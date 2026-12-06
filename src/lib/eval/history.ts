@@ -16,6 +16,13 @@ import type { EvalCompetitor } from "./facts";
 export const HISTORY_CAP = 60_000;
 export const HISTORY_DOC = "docs/evals/HISTORY-1.md";
 
+/** The checks that run this code: HISTORY-1 (RR-03, one call for all the changed lines) and HISTORY-2 (RR-04, one call for each pair of copies). */
+export type HistoryCheck = { n: 1 | 2; doc: string; command: string; results: string; raw: string };
+export const HISTORY_CHECKS: Record<"history1" | "history2", HistoryCheck> = {
+  history1: { n: 1, doc: HISTORY_DOC, command: "history1", results: "docs/evals/HISTORY-1-results.md", raw: "day0/raw/history-1.json" },
+  history2: { n: 2, doc: "docs/evals/HISTORY-2.md", command: "history2", results: "docs/evals/HISTORY-2-results.md", raw: "day0/raw/history-2.json" },
+};
+
 /** The Day 0 case of Tally: a copy of this date showed ₹285 and ₹300, and every copy after it showed ₹750 and more. */
 export const TALLY = { domain: "tallysolutions.com", date: "2025-06-10" } as const;
 
@@ -192,11 +199,11 @@ export function historyBarsOf(run: HistoryMarketRun): HistoryBars {
 const RESULT_TEXT: Record<HistoryResult, string> = { changes: "dated changes", unchanged: "no change", unconfirmed: "not confirmed", unreadable: "no history" };
 const yes = (ok: boolean | null) => (ok === null ? "n/a" : ok ? "PASS" : "FAIL");
 
-export function renderHistoryResults(run: HistoryEval): string {
+export function renderHistoryResults(run: HistoryEval, check: HistoryCheck = HISTORY_CHECKS.history1): string {
   const lines: string[] = [
-    "# History check 1: results",
+    `# History check ${check.n}: results`,
     "",
-    `Written by \`npm run eval -- history1\`. The markets, the bars and the token cap are in \`${HISTORY_DOC}\`, written before the run. Quotes are copied by code from the saved copies (at most 300 characters each); no page texts and no keys are kept here.`,
+    `Written by \`npm run eval -- ${check.command}\`. The markets, the bars and the token cap are in \`${check.doc}\`, written before the run. Quotes are copied by code from the saved copies (at most 300 characters each); no page texts and no keys are kept here.`,
     "",
     "## Pass bars",
     "",
@@ -227,25 +234,25 @@ export function renderHistoryResults(run: HistoryEval): string {
   for (const [model, u] of Object.entries(run.ledger)) lines.push(`${model}: ${u.calls} calls, ${u.promptTokens} prompt + ${u.completionTokens} completion = ${u.promptTokens + u.completionTokens} tokens.`, "");
   lines.push(`In all: ${Object.values(run.ledger).reduce((sum, u) => sum + u.promptTokens + u.completionTokens, 0)} of ${HISTORY_CAP} allowed.`);
 
-  lines.push("", "## How each competitor ended", "", "| Market | Competitor | How it ended | Archived copies | Pairs compared (changed) | AI changes | Kept | Held back | Set aside | Tokens | Seconds |", "|---|---|---|---|---|---|---|---|---|---|---|");
+  lines.push("", "## How each competitor ended", "", "| Market | Competitor | How it ended | Archived copies | Pairs compared (changed, asked about) | AI changes | Kept | Held back | Set aside | Tokens | Seconds |", "|---|---|---|---|---|---|---|---|---|---|---|");
   for (const market of run.markets) {
     for (const r of market.runs) {
       const o = r.outcome;
-      lines.push(`| ${market.name} | ${clean(r.name)} | ${o ? RESULT_TEXT[o.result] : "not run"} | ${r.archivedCopies}${r.extraAdded.length ? ` + ${r.extraAdded.length} from Day 0` : ""} | ${o ? `${o.counts.pairs} (${o.counts.pairsChanged})` : "-"} | ${o?.counts.aiChanges ?? "-"} | ${o?.counts.kept ?? "-"} | ${o?.counts.held ?? "-"} | ${o?.counts.refusedByCode ?? "-"} | ${r.tokens} | ${r.seconds.toFixed(1)} |`);
+      lines.push(`| ${market.name} | ${clean(r.name)} | ${o ? RESULT_TEXT[o.result] : "not run"} | ${r.archivedCopies}${r.extraAdded.length ? ` + ${r.extraAdded.length} from Day 0` : ""} | ${o ? `${o.counts.pairs} (${o.counts.pairsChanged}, ${o.counts.pairsAsked})` : "-"} | ${o?.counts.aiChanges ?? "-"} | ${o?.counts.kept ?? "-"} | ${o?.counts.held ?? "-"} | ${o?.counts.refusedByCode ?? "-"} | ${r.tokens} | ${r.seconds.toFixed(1)} |`);
     }
   }
 
-  lines.push("", "## Every call to the AI", "", "Seconds in all; seconds the client held the request back (its own pacing, and a wait that Groq asked for); seconds Groq took to answer; waits Groq asked for; requests sent; and why the call stopped, if it did.", "", "| Market | Competitor | Model | Seconds | Held | Groq's answer | Groq asked to wait | Requests | Stopped |", "|---|---|---|---|---|---|---|---|---|");
+  lines.push("", "## Every call to the AI", "", "Seconds in all; seconds the client held the request back (its own pacing, and a wait that Groq asked for); seconds Groq took to answer; waits Groq asked for; requests sent; and why the call stopped, if it did.", "", "| Market | Competitor | Asked about | Model | Seconds | Held | Groq's answer | Groq asked to wait | Requests | Stopped |", "|---|---|---|---|---|---|---|---|---|---|");
   const all: CallRecord[] = [];
   for (const market of run.markets) {
     for (const r of market.runs) {
       for (const c of r.calls ?? []) {
         all.push(c);
-        lines.push(`| ${market.name} | ${clean(r.name)} | ${c.model} | ${c.seconds.toFixed(1)} | ${c.heldSeconds.toFixed(1)} | ${c.answerSeconds.toFixed(1)} | ${c.waitsAsked} (${c.askedSeconds.toFixed(0)} s) | ${c.requests} | ${c.stopped ?? "no"} |`);
+        lines.push(`| ${market.name} | ${clean(r.name)} | ${clean(c.label.replace(/^history changes for [^,]*,? ?/, "") || "all the changed lines")} | ${c.model} | ${c.seconds.toFixed(1)} | ${c.heldSeconds.toFixed(1)} | ${c.answerSeconds.toFixed(1)} | ${c.waitsAsked} (${c.askedSeconds.toFixed(0)} s) | ${c.requests} | ${c.stopped ?? "no"} |`);
       }
     }
   }
-  if (all.length === 0) lines.push("| none | | | | | | | | |");
+  if (all.length === 0) lines.push("| none | | | | | | | | | |");
   lines.push("", `${all.length} calls; the slowest took ${Math.max(0, ...all.map((c) => c.seconds)).toFixed(1)} s; ${all.filter((c) => c.stopped).length} were stopped.`);
 
   const reasons = new Map<string, number>();

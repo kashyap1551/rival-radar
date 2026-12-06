@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createBudget } from "../src/lib/ai/budget";
-import { createGroqClient, type CallRecord } from "../src/lib/ai/groq";
+import { createGroqClient, type AnswerRecord, type CallRecord } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
 import { MODELS } from "../src/lib/ai/models";
 import type { MarketState } from "../src/lib/day0/types";
@@ -9,8 +9,12 @@ import { FACTS_AI_LIMITS, FACTS_DEADLINE_MS, SUPPORT_DEADLINE_MS, SUPPORT_TIMEOU
 import { MAX_WAIT_MS, MAX_WAITS } from "../src/lib/run/executors";
 import { readCompetitorPages } from "../src/lib/facts/pages";
 import { HISTORY_AI_LIMITS, HISTORY_ARCHIVE, HISTORY_DEADLINE_MS } from "../src/lib/history/serve";
-import { HISTORY_CAP, HISTORY_DOC, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, type HistoryEval, type HistoryMarket } from "../src/lib/eval/history";
+import { HISTORY_CAP, HISTORY_CHECKS, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, type HistoryCheck, type HistoryEval, type HistoryMarket } from "../src/lib/eval/history";
 import { keys, stepOf } from "../src/lib/day0/results";
+import { renderVoiceResults, runVoiceEval, VOICE_CAP, voiceBarsOf, type VoiceEvalMarket } from "../src/lib/eval/voice";
+import { selectedOf } from "../src/lib/day0/results";
+import { createHnClient } from "../src/lib/sources/hn";
+import { renderSupportResults, runSupportEval, savedSupportItems, SUPPORT_CHECKS, withUnanswered, type SupportCheck } from "../src/lib/eval/support";
 import type { Snapshots } from "../src/lib/day0/types";
 import { createMemoryCache } from "../src/lib/sources/cache";
 import { createWaybackClient } from "../src/lib/sources/wayback";
@@ -27,10 +31,14 @@ import { createWebsiteReader } from "../src/lib/sources/website";
 // npm run eval -- facts      (docs/evals/FACTS-1.md: 3 markets, cap 90,000 tokens: 60,000 on qwen, 30,000 on gpt-oss-20b)
 // npm run eval -- facts2     (docs/evals/FACTS-2.md: US and India, cap 60,000 tokens: 45,000 on qwen, 15,000 on gpt-oss-20b)
 // npm run eval -- history1   (docs/evals/HISTORY-1.md: US and India, cap 60,000 tokens, all on gpt-oss-120b)
+// npm run eval -- history2   (docs/evals/HISTORY-2.md: the same, one call for each pair of copies with a changed line worth asking about)
+// npm run eval -- support1   (docs/evals/SUPPORT-1.md: the support check alone on the FACTS-2 competitors that had unanswered claims, cap 3,000 tokens)
+// npm run eval -- support2   (docs/evals/SUPPORT-1.md: the support check alone on every saved FACTS-2 claim, after the fix, cap 7,000 tokens)
+// npm run eval -- voice1    (docs/evals/VOICE-1.md: US, India and UK, cap 50,000 tokens, all on gpt-oss-20b)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -183,7 +191,7 @@ async function runFacts2(apiKey: string): Promise<number> {
  * runs one competitor. The archived copies are read live from web.archive.org (and each site's robots.txt, to see whether its pages may be read);
  * the page "as it is today" is the page Day 0 saved. Tally also gets the copy of 2025-06-10 that Day 0 saved, if the quarterly copies lack one.
  */
-async function runHistory1(apiKey: string): Promise<number> {
+async function runHistory(apiKey: string, check: HistoryCheck): Promise<number> {
   const ledger = new Ledger();
   const budget = createBudget([{ label: "the history check", limit: HISTORY_CAP, used: () => tokensOf(ledger.total()) }]);
   const calls: CallRecord[] = [];
@@ -225,17 +233,49 @@ async function runHistory1(apiKey: string): Promise<number> {
     markets,
     (line) => console.log(line),
   );
-  const out = freeName("docs/evals/HISTORY-1-results.md", (n) => `docs/evals/HISTORY-1-results-${n}.md`);
-  writeFileSync(out, renderHistoryResults(run), "utf8");
+  const out = freeName(check.results, (n) => check.results.replace(/\.md$/, `-${n}.md`));
+  writeFileSync(out, renderHistoryResults(run, check), "utf8");
   // The full outcomes, for the owner: never committed.
   mkdirSync("day0/raw", { recursive: true });
-  writeFileSync(freeName("day0/raw/history-1.json", (n) => `day0/raw/history-1-${n}.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+  writeFileSync(freeName(check.raw, (n) => check.raw.replace(/\.json$/, `-${n}.json`)), `${JSON.stringify(run, null, 2)}\n`, "utf8");
 
-  printHistorySummary(ledger, run, out);
+  printHistorySummary(ledger, run, out, check);
   return run.stopped ? 2 : 0;
 }
 
-function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string): void {
+/**
+ * The support check alone (docs/evals/SUPPORT-1.md, RR-04 part C): on the claims that FACTS-2 sent to its support check, saved in
+ * day0/raw/facts-2.json. The raw answer of every request is recorded.
+ */
+async function runSupport(apiKey: string, check: SupportCheck): Promise<number> {
+  const file = "day0/raw/facts-2.json";
+  if (!existsSync(file)) {
+    console.log(`${file} is missing, so the support check cannot be run on the saved claims.`);
+    return 2;
+  }
+  const all = savedSupportItems(JSON.parse(readFileSync(file, "utf8")) as FactsEval);
+  const chosen = check.n === 1 ? withUnanswered(all) : all;
+  const ledger = new Ledger();
+  const budget = createBudget([{ label: "the support check", limit: check.cap, used: () => tokensOf(ledger.total()) }]);
+  const answers: AnswerRecord[] = [];
+  const ai = createGroqClient({ apiKey, ledger, budget, ...FACTS_AI_LIMITS, onWait: (message) => console.log(message), onAnswer: (answer) => void answers.push(answer) });
+  console.log(`${check.title}: ${chosen.length} competitors, ${chosen.reduce((n, c) => n + c.items.length, 0)} claims`);
+  const run = await runSupportEval({ ai, ledger, now: () => Date.now(), takeAnswers: () => answers.splice(0) }, chosen, (line) => console.log(line));
+  const out = freeName(`docs/evals/SUPPORT-${check.n}-results.md`, (n) => `docs/evals/SUPPORT-${check.n}-results-${n}.md`);
+  writeFileSync(out, renderSupportResults(run, check), "utf8");
+  mkdirSync("day0/raw", { recursive: true });
+  writeFileSync(freeName(`day0/raw/support-${check.n}.json`, (n) => `day0/raw/support-${check.n}-${n}.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  const sum = (pick: (r: (typeof run.runs)[number]) => number) => run.runs.reduce((n, r) => n + pick(r), 0);
+  console.log(`  claims ${sum((r) => r.items)}; not answered before ${sum((r) => r.before.unanswered)}, after ${sum((r) => r.after?.unanswered ?? r.items)}`);
+  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${check.cap}`);
+  console.log(`Results: ${out} (check: ${check.doc})`);
+  if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
+  return run.stopped ? 2 : 0;
+}
+
+function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string, check: HistoryCheck): void {
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
   const yes = (ok: boolean | null) => (ok === null ? "n/a" : ok ? "PASS" : "FAIL");
@@ -244,14 +284,73 @@ function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string): voi
     console.log(`  ${market.name}: bar 1 ${yes(b.bar1)}; ${b.aiChanges} AI changes, ${b.refusedByCode} refused by code, bar 2 ${yes(b.bar2)}; ${b.keptChanges} kept, ${b.quotesNotFound} quotes not found, bar 3 ${yes(b.bar3)}; ${b.decided} decided competitors, bar 4 ${yes(b.bar4)}; ${market.seconds.toFixed(1)} s`);
   }
   console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${HISTORY_CAP}`);
-  console.log(`Results: ${out} (check: ${HISTORY_DOC})`);
+  console.log(`Results: ${out} (check: ${check.doc})`);
   if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
+}
+
+/** The competitors of each market for the voice check: US and India from Day 0's saved sets, UK from the Making Tax Digital idea of propose check 2. */
+function voiceMarkets(): VoiceEvalMarket[] {
+  const markets: VoiceEvalMarket[] = [];
+  for (const [id, name, country] of [["us", "US", "US"], ["in", "India", "IN"]] as const) {
+    const file = `day0/raw/${id}/state.json`;
+    if (!existsSync(file)) {
+      console.log(`${name}: ${file} is missing, so this market cannot be run.`);
+      markets.push({ id, name, countries: [country], competitors: [] });
+      continue;
+    }
+    const state = JSON.parse(readFileSync(file, "utf8")) as MarketState;
+    markets.push({ id, name, countries: [country], competitors: selectedOf(state).map((p) => ({ name: p.name, company: p.name, domain: p.domain })) });
+  }
+  const proposeFile = latestProposeFile();
+  const uk: VoiceEvalMarket = { id: "uk", name: "UK", countries: ["GB"], competitors: [] };
+  if (!proposeFile) console.log("UK: no day0/raw/propose-2*.json found, so this market cannot be run.");
+  else {
+    const saved = JSON.parse(readFileSync(proposeFile, "utf8")) as { n: number; passing: { company: string; product: string; domain: string }[] }[];
+    uk.competitors = (saved.find((s) => s.n === 3)?.passing ?? []).slice(0, 5).map((p) => ({ name: p.product, company: p.company, domain: p.domain }));
+  }
+  markets.push(uk);
+  return markets;
+}
+
+/** The customer voice check (docs/evals/VOICE-1.md). Only gpt-oss-20b may be used: the other models are given no allowance. */
+async function runVoice(apiKey: string): Promise<number> {
+  const ledger = new Ledger();
+  const used = (model: string) => () => tokensOf(ledger.usage(model));
+  const budget = createBudget([
+    { label: "the voice check", limit: VOICE_CAP, used: () => tokensOf(ledger.total()) },
+    { label: "the voice check on openai/gpt-oss-20b", limit: VOICE_CAP, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
+    { label: "the voice check on qwen/qwen3.8-27b", limit: 0, used: used(MODELS.qwen), model: MODELS.qwen },
+    { label: "the voice check on openai/gpt-oss-120b", limit: 0, used: used(MODELS.gptOss120b), model: MODELS.gptOss120b },
+  ]);
+  // A route may wait 20 seconds for a "busy" answer and the browser waits longer ones out (MAX_WAIT_MS): for a one-call route that is the same as waiting here.
+  const ai = createGroqClient({ apiKey, ledger, budget, timeoutMs: ROUTE_AI_LIMITS.timeoutMs, maxWaitMs: MAX_WAIT_MS, onWait: (message) => console.log(message) });
+  const markets = voiceMarkets();
+  for (const m of markets) console.log(`${m.name}: ${m.competitors.map((c) => c.name).join(", ") || "no competitors"}`);
+  const run = await runVoiceEval({ ai, ledger, appStore: createAppStoreClient(), hn: createHnClient(), now: () => Date.now() }, markets, (line) => console.log(line));
+
+  const out = freeName("docs/evals/VOICE-1-results.md", (n) => `docs/evals/VOICE-1-results-${n}.md`);
+  writeFileSync(out, renderVoiceResults(run), "utf8");
+  // The full texts and tags, for the owner: never committed.
+  mkdirSync("day0/raw", { recursive: true });
+  writeFileSync(freeName("day0/raw/voice-1.json", (n) => `day0/raw/voice-1-${n}.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  const yes = (ok: boolean | null) => (ok === null ? "FAIL (not tested)" : ok ? "PASS" : "FAIL");
+  for (const market of run.markets) {
+    const b = voiceBarsOf(market);
+    console.log(`  ${market.name}: ${b.appsUsed} apps used (bar 1 is judged by hand); ${b.withCounts} competitors with counts, bar 2 ${yes(b.bar2)}; ${b.examples} examples, ${b.examplesNotFound} not found, bar 3 ${yes(b.bar3)}; ${b.untagged} of ${b.read} untagged, bar 4 ${yes(b.bar4)}; ${market.seconds.toFixed(1)} s`);
+  }
+  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${VOICE_CAP}`);
+  console.log(`Results: ${out} (check: docs/evals/VOICE-1.md)`);
+  if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
+  return run.stopped ? 2 : 0;
 }
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
-  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1")) {
+  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2" && which !== "support1" && which !== "support2" && which !== "voice1")) {
     console.log(USAGE);
     return 1;
   }
@@ -267,7 +366,9 @@ async function main(): Promise<number> {
   }
   if (which === "facts") return runFacts(apiKey);
   if (which === "facts2") return runFacts2(apiKey);
-  if (which === "history1") return runHistory1(apiKey);
+  if (which === "history1" || which === "history2") return runHistory(apiKey, HISTORY_CHECKS[which]);
+  if (which === "support1" || which === "support2") return runSupport(apiKey, SUPPORT_CHECKS[which]);
+  if (which === "voice1") return runVoice(apiKey);
   const searchKey = optionalSetting("TAVILY_API_KEY");
 
   const cap = which === "propose" ? TOKEN_CAP : TOKEN_CAP_2;

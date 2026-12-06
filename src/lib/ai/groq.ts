@@ -38,6 +38,11 @@ export type ChatRequest<T> = {
   maxCompletionTokens: number;
   /** Left out: as little thinking as the model allows. */
   reasoningEffort?: ReasoningEffort;
+  /**
+   * An answer that was cut off at the token limit is refused even when it can be read, so that it is asked for again (RR-04, part C). A list
+   * whose end was cut off still reads as a list: in FACTS-2 the support check answered 2 of 8 claims that way. Left out: a readable answer is used.
+   */
+  requireComplete?: boolean;
   /** Left out: the client's own limit. A caller that is short of time gives this call less. */
   timeoutMs?: number;
   /**
@@ -48,6 +53,13 @@ export type ChatRequest<T> = {
 };
 
 export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
+
+/**
+ * What the model sent back for one request that Groq answered (RR-04, part C1), for the check scripts: the answer's own words, why it
+ * stopped, and whether the schema accepted it. `content` is cut at 4,000 characters. It holds what the model wrote about invented or
+ * public texts, never a key.
+ */
+export type AnswerRecord = { label: string; model: ModelId; attempt: number; finishReason: string | null; usable: boolean; content: string };
 
 /**
  * What one call to `chat` cost in time (RR-03, answer 6), for the check scripts: how long it took in all, how long the client held the
@@ -140,6 +152,8 @@ export function createGroqClient(options: {
   onWait?: (message: string) => void;
   /** Called at the end of every call to `chat`, answered or stopped, with what it cost in time. */
   onCall?: (record: CallRecord) => void;
+  /** Called with the raw answer of every request that Groq answered, usable or not (RR-04, part C1). */
+  onAnswer?: (answer: AnswerRecord) => void;
   timeoutMs?: number;
   /** A longer "retry-after" than this means the day's allowance is used up: we stop instead of waiting. */
   maxWaitMs?: number;
@@ -291,8 +305,10 @@ export function createGroqClient(options: {
         const choice = body.choices?.[0];
         const read = parseJson(choice?.message?.content ?? "");
         const checked = read.ok ? request.schema.safeParse(read.value) : null;
-        if (checked?.success) return { data: checked.data, model, attempts: attempt };
-        if (choice?.finish_reason === "length") {
+        options.onAnswer?.({ label: request.label, model, attempt, finishReason: choice?.finish_reason ?? null, usable: checked?.success === true, content: (choice?.message?.content ?? "").slice(0, 4_000) });
+        const cutOff = choice?.finish_reason === "length";
+        if (checked?.success && !(cutOff && request.requireComplete)) return { data: checked.data, model, attempts: attempt };
+        if (cutOff) {
           problem = "the answer was cut off before its end";
           effort = undefined;
         } else if (!read.ok) {
@@ -302,6 +318,8 @@ export function createGroqClient(options: {
           problem = `the JSON had the wrong shape (${where.join("; ")})`;
         }
       } else if (isFailedJson(status, body)) {
+        // Groq refuses an answer it cannot read as JSON, and sends what the model wrote in `failed_generation`.
+        options.onAnswer?.({ label: request.label, model, attempt, finishReason: body.error?.code ?? "json_validate_failed", usable: false, content: (body.error?.failed_generation ?? "").slice(0, 4_000) });
         problem = "the answer was not valid JSON";
       } else if (isModelGone(status, body)) {
         // Never a quiet switch to another model: the owner decides (docs/DECISIONS.md, RR-01 question 5).

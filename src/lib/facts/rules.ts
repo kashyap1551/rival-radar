@@ -123,6 +123,42 @@ export function copyQuote(lines: readonly string[], claimText: string, plan?: st
   return pieceAround(line, at ?? 0);
 }
 
+// ── The plan's name on the line above (RR-04, answer 1c) ───────────────────────────────────────────────────────────
+
+/** A line with an amount of money in it: a currency sign next to a number, or a number next to a currency word. */
+const AMOUNT = /[$€£₹¥]\s?\d|(?<![\p{L}])(?:USD|EUR|GBP|INR|Rs\.?)\s?\d|\d\s?(?:USD|EUR|GBP|INR|Rs\.?)(?![\p{L}])/iu;
+
+/** Does the line show an amount of money? */
+export const hasAmount = (line: string): boolean => AMOUNT.test(line);
+
+/** Is the line exactly the plan's name (and nothing else), once case, quote marks and the word "plan" are set aside? "Pro" is not "Pro features". */
+function isExactly(plan: string, line: string): boolean {
+  const wanted = planWords(plan);
+  return wanted !== "" && planWords(line) === wanted;
+}
+
+/** The index of the nearest line above `index` that is not blank, or -1. */
+const lineAbove = (lines: readonly string[], index: number): number => {
+  let at = index - 1;
+  while (at >= 0 && !lines[at].trim()) at--;
+  return at;
+};
+
+/**
+ * The line directly above the cited lines (blank lines do not count), when it is exactly the claim's own plan name and that name is one of
+ * the plan names the AI gave for this competitor (RR-04, answer 1c): the plan's name as a heading over its price. It is not used when a
+ * line with an amount stands directly above the name itself: there the name follows its price ("$19", "Startup", "$29", "Organization"),
+ * and the line above a price is the name of the plan before it. A name that comes after a price is never used. Returns the index of that
+ * line in `lines`, or null when there is no such line.
+ */
+export function planLineAbove(lines: readonly string[], firstIndex: number, plan: string, plans: readonly string[]): number | null {
+  if (!plan.trim() || !plans.some((name) => isExactly(name, plan))) return null;
+  const at = lineAbove(lines, firstIndex);
+  if (at < 0 || !isExactly(plan, lines[at])) return null;
+  const before = lineAbove(lines, at);
+  return before >= 0 && hasAmount(lines[before]) ? null : at;
+}
+
 // ── The decision ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type Judged =
@@ -132,7 +168,7 @@ export type Judged =
   | { kind: "not_found"; what: string[] };
 
 /** Does the claim stand on its lines? Applies the rules of part C3 in this order, and the first that fails is the reason. */
-export function judgeClaim(draft: DraftClaim, numbered: readonly NumberedPage[]): Judged {
+export function judgeClaim(draft: DraftClaim, numbered: readonly NumberedPage[], plans: readonly string[] = []): Judged {
   // 1. A free plan or trial that is "not there" is a not-found answer, whatever the lines say.
   if ((draft.field === "free_tier" || draft.field === "trial") && statesAbsence(draft.text)) return { kind: "not_found", what: absentThings(draft.field, draft.text) };
 
@@ -140,7 +176,17 @@ export function judgeClaim(draft: DraftClaim, numbered: readonly NumberedPage[])
   const [lo, hi] = draft.first <= draft.last ? [draft.first, draft.last] : [draft.last, draft.first];
   const page = pageOfLine(numbered, lo);
   if (!page || pageOfLine(numbered, hi) !== page) return { kind: "refused", reason: "lines_not_found" };
-  const quote = copyQuote(page.lines.slice(lo - page.first, hi - page.first + 1), draft.text, draft.plan);
+  const cited = page.lines.slice(lo - page.first, hi - page.first + 1);
+  let quote = copyQuote(cited, draft.text, draft.plan);
+  let from = lo;
+  // The plan's name is a heading on the line above the lines the AI cited (RR-04, answer 1c): the quote takes it, still within 300 characters.
+  if (draft.plan?.trim() && !planInQuote(draft.plan, quote)) {
+    const at = planLineAbove(page.lines, lo - page.first, draft.plan, plans);
+    if (at !== null) {
+      const withName = copyQuote([page.lines[at], ...cited], draft.text, draft.plan);
+      if (planInQuote(draft.plan, withName)) [quote, from] = [withName, page.first + at];
+    }
+  }
 
   // 3. The quote must say something (the rule of RR-00: 8 characters, or 2 with a digit).
   if (!isLongEnough(quote)) return { kind: "refused", reason: "quote_too_short", quote };
@@ -157,5 +203,5 @@ export function judgeClaim(draft: DraftClaim, numbered: readonly NumberedPage[])
   // 6. "Not offered" cannot be shown by a quote that does not say it.
   if (statesAbsence(draft.text) && !statesAbsence(quote)) return { kind: "refused", reason: "states_absence", quote };
 
-  return { kind: "kept", quote, page, lines: [lo, hi] };
+  return { kind: "kept", quote, page, lines: [from, hi] };
 }

@@ -43,19 +43,57 @@ export function parseApps(json: unknown): AppInfo[] {
 }
 
 const squash = (text: string) => text.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+/** The words of a name, lower case, without accents or marks: "Tally.ERP 9" is tally, erp, 9. */
+const wordsOf = (text: string): string[] =>
+  text
+    .normalize("NFKD")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
 
-/** The ways a company's name may be written: "Notewell.ai" is also "Notewell". */
-function nameForms(name: string, domain: string): string[] {
-  const forms = [name, name.replace(/\s*\.(ai|io|com|in|app|co)\b/i, ""), name.replace(/\s+(app|ai)$/i, ""), domain.split(".")[0]];
-  return [...new Set(forms.map(squash).filter((form) => form.length >= 3))];
+/**
+ * The ways a product's name may be written, as lists of words (RR-04, rule 6): "Notewell.ai" is also "Notewell", and "Tally.ERP 9" is also
+ * "Tally". The maker's domain is NOT a way of writing the name: "zoho" would also be "Zoho Books".
+ */
+function productForms(product: string): string[][] {
+  const forms = [product, product.replace(/\s*\.(ai|io|com|in|app|co)\b/i, ""), product.replace(/\s+(app|ai|software)$/i, ""), product.split(".")[0]];
+  const seen = new Set<string>();
+  return forms
+    .map(wordsOf)
+    .filter((words) => squash(words.join("")).length >= 3)
+    .filter((words) => !seen.has(words.join(" ")) && !!seen.add(words.join(" ")));
+}
+
+/** Does the list of words hold the other list, whole words next to each other? "TallyIra" does not hold "tally"; "Zoho Books" does not hold "zoho invoice". */
+const holds = (words: readonly string[], wanted: readonly string[]): boolean => wanted.length > 0 && words.some((_, at) => wanted.every((word, i) => words[at + i] === word));
+
+/** The words that a legal name adds to a company's name. */
+const LEGAL = ["inc", "llc", "ltd", "limited", "pvt", "private", "corp", "corporation", "co", "company", "gmbh", "plc", "sa", "ag", "llp", "lp", "technologies", "technology", "software", "labs"];
+
+/** Is this seller the company? Its name, without the words of its legal form, is the company's name: "Notewell Inc." is, "Notewell Garden Club" is not. */
+function sellerIsCompany(seller: string, names: readonly string[]): boolean {
+  let rest = squash(seller);
+  const wanted = new Set(names.map(squash).filter((name) => name.length >= 3));
+  for (let more = true; more; ) {
+    if (wanted.has(rest)) return true;
+    const word = LEGAL.find((legal) => rest.length > legal.length && rest.endsWith(legal));
+    more = word !== undefined;
+    if (word) rest = rest.slice(0, -word.length);
+  }
+  return false;
 }
 
 /**
- * Is this app the competitor's? Strict on purpose: another company's reviews under a competitor's name would be a false claim.
- * Either the app points at the competitor's domain (its seller address or its bundle id), or the app is called exactly like the
- * competitor AND so is its seller.
+ * Is this app the competitor's product? Strict on purpose: another product's reviews under a competitor's name would be a false claim
+ * (RR-04, rule 6). Both must hold: the app's NAME holds the product's name, and its SELLER is the competitor, shown by its address or its
+ * bundle id being on the competitor's domain, or by its name being the company's. A product of the same maker with another name is not it
+ * ("Zoho Books" is not "Zoho Invoice"), and a name inside a longer word is not it ("TallyIra" is not "Tally").
+ * The answer says how the seller was matched.
  */
-export function matchApp(app: AppInfo, competitor: { name: string; domain: string }): MatchedBy | null {
+export function matchApp(app: AppInfo, competitor: { name: string; domain: string; company?: string }): MatchedBy | null {
+  const title = wordsOf(app.name);
+  if (!productForms(competitor.name).some((form) => holds(title, form))) return null;
+
   if (app.sellerUrl) {
     try {
       if (isOnDomain(new URL(app.sellerUrl).hostname, competitor.domain)) return "domain";
@@ -67,10 +105,9 @@ export function matchApp(app: AppInfo, competitor: { name: string; domain: strin
   const bundle = app.bundleId.toLowerCase();
   if (bundle === reversed || bundle.startsWith(`${reversed}.`)) return "domain";
 
-  const forms = nameForms(competitor.name, competitor.domain);
-  const title = squash(app.name.split(/:|\||\(| [-–—] |[–—]/)[0]);
-  const seller = squash(app.seller);
-  return forms.includes(title) && forms.some((form) => seller.includes(form)) ? "name" : null;
+  // The company's own name: what was proposed, the name of the product without its ending, and the domain's first label.
+  const names = [competitor.company ?? "", ...productForms(competitor.name).map((words) => words.join("")), competitor.domain.split(".")[0], competitor.domain.replace(/^www\./, "")];
+  return sellerIsCompany(app.seller, names) ? "name" : null;
 }
 
 const labelled = z.object({ label: z.string() });
@@ -118,7 +155,8 @@ export const reviewsPageUrl = (country: string, appId: number) => `https://apps.
 
 export type AppSearch =
   | { status: "found"; app: AppInfo; matchedBy: MatchedBy }
-  | { status: "not_found" }
+  /** `considered`: the apps the search found and passed over, as "name (seller)", so that a reader can see why none was taken. */
+  | { status: "not_found"; considered: string[] }
   | { status: "unavailable"; reason: string };
 
 export function createAppStoreClient(
@@ -169,13 +207,14 @@ export function createAppStoreClient(
       .filter((c): c is { app: AppInfo; matchedBy: MatchedBy } => c.matchedBy !== null)
       // A domain match beats a name match; among equals the most rated app is the main one.
       .sort((a, b) => (a.matchedBy === b.matchedBy ? b.app.ratingCount - a.app.ratingCount : a.matchedBy === "domain" ? -1 : 1));
-    if (candidates.length === 0) return { status: "not_found" };
+    const considered = searched.apps.slice(0, 10).map((app) => `${app.name} (${app.seller || "no seller named"})`);
+    if (candidates.length === 0) return { status: "not_found", considered };
 
     const confirmed = await apps(lookupUrl(candidates[0].app.id, country));
     if (!confirmed.ok) return { status: "unavailable", reason: confirmed.reason };
     const app = confirmed.apps.find((a) => a.id === candidates[0].app.id);
     const matchedBy = app ? matchApp(app, competitor) : null;
-    return app && matchedBy ? { status: "found", app, matchedBy } : { status: "not_found" };
+    return app && matchedBy ? { status: "found", app, matchedBy } : { status: "not_found", considered };
   }
 
   /** The newest reviews, up to `max` (500 at most). If a later page fails, what was read so far is kept and the problem named. */

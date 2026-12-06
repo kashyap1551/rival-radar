@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Ledger } from "@/lib/ai/ledger";
-import { HISTORY_CAP, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, tallyCheck, type HistoryCompetitor, type HistoryDeps } from "@/lib/eval/history";
+import { HISTORY_CAP, HISTORY_CHECKS, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, tallyCheck, type HistoryCompetitor, type HistoryDeps } from "@/lib/eval/history";
 import { numberPages } from "@/lib/facts/lines";
 import type { PageRecord } from "@/lib/facts/types";
 
@@ -63,12 +63,12 @@ describe("the history check", () => {
         const n = numberPages([page("pricing", "2025-01-10", silver("₹ 750"), true), page("pricing", TALLY.date, silver("₹ 285"), true), page("pricing", "2025-12-07", silver("₹ 750"), true), page("pricing", "2026-12-06", silver("₹ 750"))]);
         const at = (i: number, needle: string) => n[i].first + n[i].lines.findIndex((l) => l.includes(needle));
         expect(user).toContain("2025-06-10");
-        return {
-          changes: [
+        // Each pair is a call of its own (RR-04): the AI answers the change that belongs to the pair it is shown.
+        const all = [
             { kind: "price", plan: "TallyPrime Silver", text: "The 1 month price fell from ₹750 to ₹285.", before_text: "TallyPrime Silver 1 Month costs ₹750", after_text: "TallyPrime Silver 1 Month costs ₹285", before_first: at(0, "TallyPrime Silver"), before_last: at(0, "₹ 750"), after_first: at(1, "TallyPrime Silver"), after_last: at(1, "₹ 285") },
             { kind: "price", plan: "TallyPrime Silver", text: "The 1 month price rose from ₹285 to ₹750.", before_text: "TallyPrime Silver 1 Month costs ₹285", after_text: "TallyPrime Silver 1 Month costs ₹750", before_first: at(1, "TallyPrime Silver"), before_last: at(1, "₹ 285"), after_first: at(2, "TallyPrime Silver"), after_last: at(2, "₹ 750") },
-          ],
-        };
+        ];
+        return { changes: user.includes("taken 2025-01-10 (older)") ? [all[0]] : user.includes("taken 2025-06-10 (older)") ? [all[1]] : [] };
       },
     });
     const run = await runHistoryEval(w.deps, [{ id: "in", name: "India", competitors: [tally, acme, ghost] }]);
@@ -158,5 +158,16 @@ describe("the history check", () => {
     expect(text).toContain("| India | Ghost | no history |");
     expect(text).toContain("a bar that was not tested is not passed");
     expect(text).not.toContain("Buy TallyPrime");
+  });
+
+  it("writes the results of check 2 under its own name and document, and shows the pairs asked about", async () => {
+    const w = setUp();
+    const run = await runHistoryEval(w.deps, [{ id: "in", name: "India", competitors: [tally, acme, ghost] }]);
+    const text = renderHistoryResults(run, HISTORY_CHECKS.history2);
+    expect(text).toContain("# History check 2: results");
+    expect(text).toContain("npm run eval -- history2");
+    expect(text).toContain("docs/evals/HISTORY-2.md");
+    expect(text).toContain("Pairs compared (changed, asked about)");
+    expect(HISTORY_CHECKS.history2).toMatchObject({ results: "docs/evals/HISTORY-2-results.md", raw: "day0/raw/history-2.json" });
   });
 });

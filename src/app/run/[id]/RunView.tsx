@@ -16,6 +16,7 @@ import { CONFIRM, RUN } from "../../wording";
 import { CodePrompt } from "./CodePrompt";
 import { FactsList } from "./FactsList";
 import { HistoryList } from "./HistoryList";
+import { VoiceList } from "./VoiceList";
 import { Confirm } from "./Confirm";
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
@@ -100,6 +101,7 @@ export function RunView({ id }: { id: string }) {
   const facts = (run.confirmed ?? []).flatMap((c) => run.evidence?.facts[c.domain] ?? []);
   // What changed over time, in the same order.
   const history = (run.confirmed ?? []).flatMap((c) => run.evidence?.history?.[c.domain] ?? []);
+  const voice = (run.confirmed ?? []).flatMap((c) => (run.evidence?.reviews?.[c.domain] ? [{ competitor: c.product, domain: c.domain, read: run.evidence.reviews[c.domain], voice: run.evidence.voice?.[c.domain] }] : []));
   const anyStopped = STEPS.some((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
 
   /** The user's change is shown at once and saved behind it. */
@@ -225,6 +227,8 @@ export function RunView({ id }: { id: string }) {
       {history.length > 0 ? <HistoryList outcomes={history} /> : null}
 
       {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
+
+      {voice.length > 0 ? <VoiceList items={voice} /> : null}
 
       {run.confirmed ? (
         <section aria-labelledby="chosen" className="mt-10">

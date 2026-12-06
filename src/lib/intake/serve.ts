@@ -6,6 +6,7 @@ import { AiError, createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
+import type { HnClient } from "../sources/hn";
 import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
 import { visitorOf, type RateLimiter } from "./rateLimit";
@@ -32,8 +33,10 @@ export type ServeDeps = {
   groqKey: string | undefined;
   tavilyKey: string | undefined;
   web: WebsiteReader;
-  /** The App Store, searched for candidates. Left out: it is not searched. */
-  appStore?: Pick<AppStoreClient, "discover"> | null;
+  /** The App Store, searched for candidates (`discover`) and, in the reviews step, for a competitor's app (`findApp`, `readReviews`). Left out: it is not searched. */
+  appStore?: (Pick<AppStoreClient, "discover"> & Partial<Pick<AppStoreClient, "findApp" | "readReviews">>) | null;
+  /** Hacker News, for the comments in the reviews step. Left out: it is not read. */
+  hn?: Pick<HnClient, "findMentions"> | null;
   clock?: Clock;
   /** For tests: the network that Groq and Tavily are reached through. */
   fetcher?: Fetcher;
@@ -49,6 +52,10 @@ export type ServeDeps = {
   factsLimiter?: RateLimiter;
   /** The same for the route that reads a competitor's history. */
   historyLimiter?: RateLimiter;
+  /** The same for the route that reads a competitor's reviews and comments. */
+  reviewsLimiter?: RateLimiter;
+  /** The same for the route that tags one group of reviews or comments, which uses the free AI allowance. */
+  tagsLimiter?: RateLimiter;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */

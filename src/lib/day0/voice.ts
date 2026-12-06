@@ -1,4 +1,4 @@
-import { isLongEnough } from "../evidence/verify";
+import { containsQuote, isLongEnough } from "../evidence/verify";
 import { SENTIMENTS, TOPICS, type Claim, type Sentiment, type TaggingAnswer, type VoiceCounts } from "../report/types";
 import { reviewsPageUrl, type Review } from "../sources/appstore";
 import type { HnItem } from "../sources/hn";
@@ -61,6 +61,7 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
     const tag = tagOf.get(text.id);
     return tag?.about ? [{ text, tag }] : [];
   });
+  const untagged = read.filter((text) => !tagOf.has(text.id)).length;
   const sentiments = Object.fromEntries(SENTIMENTS.map((s) => [s, tagged.filter((t) => t.tag.sentiment === s).length])) as Record<Sentiment, number>;
 
   const topics = TOPICS.flatMap((topic) => {
@@ -78,13 +79,14 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
         capturedAt,
         kind: "fact" as const,
       }))
-      .filter((claim) => isLongEnough(claim.quote))
+      // Each example is found again in the text it is taken from, by the verifier's own function.
+      .filter((claim) => isLongEnough(claim.quote) && containsQuote(matching.find(({ text }) => text.url === claim.sourceUrl)!.text.text, claim.quote))
       .slice(0, 2);
     const lowStar = source === "appstore" ? matching.filter((t) => (t.text.rating ?? 5) <= 2).length : null;
     return [{ topic, count: matching.length, lowStar, examples }];
   }).sort((a, b) => b.count - a.count);
 
-  return { source, read: read.length, tagged: tagged.length, sentiments, topics };
+  return { source, read: read.length, tagged: tagged.length, notAbout: read.length - tagged.length - untagged, untagged, sentiments, topics };
 }
 
 /** Counts put into words by code, so that a lesson can cite them. Each shows one of the texts it counts. */

@@ -3,6 +3,10 @@ import type { FactsOutcome } from "../facts/types";
 import { unreadable } from "../history/find";
 import type { HistoryOutcome } from "../history/types";
 import { waitInWords } from "../ai/groq";
+import { countVoice } from "../day0/voice";
+import type { SavedText } from "../day0/types";
+import { batchKey, voiceBatches } from "../voice/tag";
+import type { VoiceRead, VoiceTagged } from "../voice/types";
 import type { Confirmed } from "../intake/types";
 import type { Api } from "./api";
 import { StepError, type Executors, type StepTools } from "./runner";
@@ -30,10 +34,13 @@ export const SUMMARY = {
   noPagesForHistory: "No page was read for this competitor, so there is no history to read.",
   factsDone: (facts: number, readings: number, competitors: number) =>
     `Found ${facts} ${facts === 1 ? "fact" : "facts"} for ${competitors} ${competitors === 1 ? "competitor" : "competitors"}${readings > 0 ? `, ${readings} of them shown as readings` : ""}.`,
+  reviewsWorking: (name: string, at: number, total: number) => `Reading reviews and comments: ${name} (${at} of ${total}).`,
+  tagsWorking: (name: string, at: number, total: number, group: number, groups: number) => `Tagging reviews and comments: ${name} (${at} of ${total}), group ${group} of ${groups}.`,
+  tagsWaiting: "Tagging reviews and comments",
   setAside: (refused: number, dropped: number, notFound: number) => `Set aside: ${refused} refused by the checks, ${dropped} dropped after the support check. Not found on the pages: ${notFound}.`,
 } as const;
 
-type Options = { sleep?: (ms: number) => Promise<void> };
+type Options = { sleep?: (ms: number) => Promise<void>; now?: () => number };
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -58,6 +65,7 @@ async function pool<T>(items: readonly T[], limit: number, work: (item: T) => Pr
 
 export function createExecutors(api: Api, options: Options = {}): Executors {
   const sleep = options.sleep ?? realSleep;
+  const now = options.now ?? (() => Date.now());
 
   const confirmedOf = (run: RunRecord): Confirmed[] => {
     if (!run.confirmed || run.confirmed.length === 0) throw new StepError(SUMMARY.noCompetitors, { refused: false, tokens: 0 });
@@ -133,6 +141,54 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       return { message: historySummary(outcomes) };
     },
 
+    // RR-04, part D2 and D3: one request for each competitor, one after another: its App Store reviews in the chosen countries, and Hacker News comments.
+    // No AI is used. Each competitor is saved as soon as it is read.
+    async reviews(run, tools) {
+      const confirmed = confirmedOf(run);
+      for (const [i, c] of confirmed.entries()) {
+        if (tools.current().evidence?.reviews?.[c.domain]) continue;
+        await tools.commit({ message: SUMMARY.reviewsWorking(c.product, i + 1, confirmed.length) });
+        const answer = await api.reviews({ reportId: run.id, product: c.product, company: c.company, domain: c.domain, countries: run.countries });
+        if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: 0 });
+        await tools.commit({ evidence: { reviews: { [c.domain]: answer.voice } }, sources: answer.sources, tokens: answer.tokens });
+      }
+      return { message: reviewsSummary(confirmed.flatMap((c) => tools.current().evidence?.reviews?.[c.domain] ?? [])) };
+    },
+
+    // RR-04, part D4: one request for each group of texts (25 reviews or 15 comments). The AI only tags; the counts are made here, by code,
+    // when every group of a competitor has been tried. A group whose answer could not be used stays untagged, and is counted as untagged.
+    async tags(run, tools) {
+      const confirmed = confirmedOf(run);
+      for (const [i, c] of confirmed.entries()) {
+        const read = tools.current().evidence?.reviews?.[c.domain];
+        if (!read || tools.current().evidence?.voice?.[c.domain]?.done) continue;
+        let voice: VoiceTagged = tools.current().evidence?.voice?.[c.domain] ?? { competitor: c.product, domain: c.domain, tags: [], batches: { tried: [], failed: [] }, done: false, counts: [], notes: [] };
+        const groups = voiceBatches(read.texts);
+        for (const [g, group] of groups.entries()) {
+          const key = batchKey(group);
+          if (voice.batches.tried.includes(key)) continue;
+          await tools.commit({ message: SUMMARY.tagsWorking(c.product, i + 1, confirmed.length, g + 1, groups.length) });
+          const answer = await withWaits(
+            () => api.tags({ reportId: run.id, competitor: c.product, source: group[0].source, texts: group, usedTokens: tokensOf(tools.current()) }),
+            tools,
+            c.product,
+            SUMMARY.tagsWaiting,
+          );
+          if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+          voice = {
+            ...voice,
+            tags: [...voice.tags, ...answer.tags],
+            batches: { tried: [...voice.batches.tried, key], failed: answer.failed ? [...voice.batches.failed, key] : voice.batches.failed },
+            notes: answer.failed && !voice.notes.includes(answer.failed) ? [...voice.notes, answer.failed] : voice.notes,
+          };
+          await tools.commit({ evidence: { voice: { [c.domain]: voice } }, tokens: answer.tokens });
+        }
+        voice = { ...voice, done: true, counts: countsOf(c.product, read, voice, new Date(now()).toISOString()) };
+        await tools.commit({ evidence: { voice: { [c.domain]: voice } } });
+      }
+      return { message: tagsSummary(confirmed.flatMap((c) => tools.current().evidence?.voice?.[c.domain] ?? [])) };
+    },
+
     // Part C2 to C4: one request for each competitor, one after another (the free AI allowance is small).
     async facts(run, tools) {
       const confirmed = confirmedOf(run);
@@ -178,4 +234,28 @@ export function factsSummary(outcomes: readonly FactsOutcome[]): string {
   const facts = sum((o) => o.claims.length);
   const readings = sum((o) => o.claims.filter((c) => c.kind === "reading").length);
   return `${SUMMARY.factsDone(facts, readings, outcomes.length)} ${SUMMARY.setAside(sum((o) => o.counts.refusedByCode), sum((o) => o.counts.support.no), sum((o) => o.notFound.length))}`;
+}
+
+/** The counts of one competitor, made by code from the tags: one for each source that had texts. */
+export function countsOf(competitor: string, read: VoiceRead, voice: Pick<VoiceTagged, "tags">, capturedAt: string): VoiceTagged["counts"] {
+  const saved = (source: "appstore" | "hn"): SavedText[] => read.texts.filter((text) => text.source === source);
+  return (["appstore", "hn"] as const).flatMap((source) => (saved(source).length > 0 ? [countVoice(source, competitor, saved(source), voice.tags, capturedAt)] : []));
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The line under the step when the reviews and comments are read (DRAFT). */
+export function reviewsSummary(reads: readonly VoiceRead[]): string {
+  const of = (source: "appstore" | "hn") => reads.reduce((total, r) => total + r.texts.filter((t) => t.source === source).length, 0);
+  const withApp = reads.filter((r) => r.apps.length > 0).length;
+  return `Read ${plural(of("appstore"), "review", "reviews")} and ${plural(of("hn"), "comment", "comments")} for ${plural(reads.length, "competitor", "competitors")}. ${plural(withApp, "competitor", "competitors")} with an app that is clearly theirs.`;
+}
+
+/** The line under the step when the texts are tagged (DRAFT). */
+export function tagsSummary(voices: readonly VoiceTagged[]): string {
+  const sum = (pick: (c: VoiceTagged["counts"][number]) => number) => voices.reduce((total, v) => total + v.counts.reduce((n, c) => n + pick(c), 0), 0);
+  const read = sum((c) => c.read);
+  const untagged = sum((c) => c.untagged);
+  const withCounts = voices.filter((v) => v.counts.some((c) => c.tagged > 0)).length;
+  return `Tagged ${read - untagged} of ${plural(read, "text", "texts")} for ${plural(withCounts, "competitor", "competitors")} with counts.${untagged > 0 ? ` ${plural(untagged, "text", "texts")} could not be tagged.` : ""}`;
 }

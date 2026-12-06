@@ -69,7 +69,7 @@ export const TAGGING = {
   system: [
     `You tag short texts about one software product. Reply with only a JSON object:`,
     `{"items":[{"n":number,"topics":[string],"sentiment":"positive"|"mixed"|"negative","about":boolean}]}`,
-    `One item for every numbered text. "topics": one to three of: ${TOPICS.join(", ")}.`,
+    `One item for every numbered text. "topics": one to three of: ${TOPICS.join(", ")} ("accuracy" is wrong or untrustworthy results, such as a transcript or a number that is wrong).`,
     `"sentiment": the writer's view of the product. "about": false when the text is not about this product (then "topics" is ["other"]). ${DATA_RULE}`,
   ].join("\n"),
   user: (company: string, source: Source, texts: SavedText[]) => {

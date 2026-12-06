@@ -10,7 +10,16 @@ export type PageKind = (typeof PAGE_KINDS)[number];
 export const PAGE_NAME: Record<PageKind, string> = { home: "home page", product: "product page", pricing: "pricing page" };
 
 /** One page as it was read and saved. `url`: the address that was read, or the archive's address for a copy. `lang`: its language, or "". */
-export type PageRecord = { kind: PageKind; url: string; capturedAt: string; text: string; fromArchive: boolean; lang: string };
+export type PageRecord = {
+  kind: PageKind;
+  url: string;
+  capturedAt: string;
+  text: string;
+  fromArchive: boolean;
+  lang: string;
+  /** Added by the pages route: it signs the report's id, the address, a hash of the text and the read time (src/lib/facts/sign.ts). The facts route needs it. */
+  signature?: string;
+};
 
 /** The longest text kept of one page. A page that is longer is cut at a line, and the report says so. */
 export const MAX_PAGE_CHARS = 40_000;

@@ -40,8 +40,8 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
   return {
     propose: (body: { idea: string; countries: Country[]; usedTokens: number }) => call<ProposeAnswer & { ok: true }>("/api/run/propose", body),
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
-    pages: (body: { domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
-    facts: (body: { competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
+    pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
+    facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };
 }

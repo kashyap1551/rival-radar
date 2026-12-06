@@ -92,7 +92,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       const todo = confirmed.filter((c) => !tools.current().evidence?.pages[c.domain]);
       await pool(todo, PAGES_AT_ONCE, async (c) => {
         // The first country of the report is the one whose page is looked for (RR-03, answer 3).
-        const answer = await api.pages({ domain: c.domain, productPage: c.productPage, country: run.countries[0] });
+        const answer = await api.pages({ reportId: run.id, domain: c.domain, productPage: c.productPage, country: run.countries[0] });
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: 0 });
         const done = Object.keys(tools.current().evidence?.pages ?? {}).length + 1;
         await tools.commit({
@@ -120,7 +120,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
           continue;
         }
         await tools.commit({ message: SUMMARY.factsWorking(c.product, i + 1, confirmed.length) });
-        const answer = await withWaits(() => api.facts({ competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
+        const answer = await withWaits(() => api.facts({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
         await tools.commit({ evidence: { facts: { [c.domain]: answer.outcome } }, tokens: answer.tokens });
       }

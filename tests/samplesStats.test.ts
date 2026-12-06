@@ -129,6 +129,18 @@ describe("the results file", () => {
     expect(file).not.toContain("Call recording for every call\nTeam folders");
   });
 
+  it("checks that a free brief used one model only", () => {
+    const run = withLessons();
+    const brief = (usage: Record<string, { calls: number; promptTokens: number; completionTokens: number }>): RunRecord => ({ ...run, mode: "brief", steps: { ...run.steps, propose: { ...run.steps.propose, usage }, history: { ...run.steps.history, usage: undefined }, facts: { ...run.steps.facts, usage: undefined }, tags: { ...run.steps.tags, usage: undefined } } });
+    const one = { "openai/gpt-oss-120b": { calls: 1, promptTokens: 100, completionTokens: 50 } };
+    const two = { ...one, "openai/gpt-oss-20b": { calls: 1, promptTokens: 10, completionTokens: 5 } };
+    const at = new Date("2026-12-07T00:00:00Z");
+    expect(renderSamplesResults([{ key: "brief", title: "Brief", run: brief(one), seconds: {} }], at)).toContain("Only `openai/gpt-oss-120b` may appear for the free brief: pass.");
+    expect(renderSamplesResults([{ key: "brief", title: "Brief", run: brief(two), seconds: {} }], at)).toContain("for the free brief: FAIL (also openai/gpt-oss-20b).");
+    // A full report has no such line.
+    expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], at)).not.toContain("may appear for the free brief");
+  });
+
   it("says plainly that a run is not finished, and names the step that stopped", () => {
     const run = withLessons();
     const stopped: RunRecord = { ...run, report: undefined, steps: { ...run.steps, lessons: { ...run.steps.lessons, status: "refused", message: "Groq's limit for qwen is used up for now." } } };

@@ -32,6 +32,11 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
   for (const m of stats.byModel) lines.push(`- \`${m.model}\`: ${n(m.tokens)} tokens in ${m.calls} calls.`);
   if (stats.byModel.length === 0) lines.push("- none recorded.");
   lines.push("");
+  // The free brief may use one model only (docs/evals/SAMPLES-1.md).
+  if (run.mode === "brief") {
+    const others = stats.byModel.filter((m) => m.model !== "openai/gpt-oss-120b" && m.tokens > 0);
+    lines.push(`Only \`openai/gpt-oss-120b\` may appear for the free brief: ${others.length === 0 ? "pass" : `FAIL (also ${others.map((m) => m.model).join(", ")})`}.`, "");
+  }
 
   const q = stats.quotes;
   lines.push(

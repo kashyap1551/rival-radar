@@ -86,9 +86,11 @@ export type TopicCount = {
 /** Every number here is counted by code from the AI's tags. */
 /**
  * `read` texts were read; `tagged` of them are about the product and were tagged (the counts below are out of these); `notAbout` were tagged
- * as about something else; `untagged` got no tag at all (the AI left them out, or its answer could not be used). read = tagged + notAbout + untagged.
+ * as about something else; `untagged` got no tag at all (the AI left them out, or its answer could not be used). `notTagged`: texts read that were
+ * never sent to the AI, because only the newest ones of a competitor are tagged (RR-05, answer 3); left out in a report made before that.
+ * read = tagged + notAbout + untagged + notTagged.
  */
-export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
+export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; notTagged?: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
 
 export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[] };
 

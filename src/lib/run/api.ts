@@ -1,7 +1,7 @@
 import { accessHeaders } from "../access/header";
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
 import type { FactsOutcome, PageRecord } from "../facts/types";
-import type { HistoryOutcome } from "../history/types";
+import type { HistoryPlan, PairResult } from "../history/find";
 import type { Tag } from "../day0/types";
 import type { Country } from "../report/types";
 import type { VoiceRead, VoiceText } from "../voice/types";
@@ -15,7 +15,9 @@ export const ACCESS_HELP = "Enter it again above, or leave it empty to continue 
 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
 export type FactsAnswer = { mode: Mode; outcome: FactsOutcome; tokens: number };
-export type HistoryAnswer = { mode: Mode; outcome: HistoryOutcome; sources: SourceNote[]; tokens: number };
+/** The history of a competitor takes one request to plan (no AI) and one for each pair of copies asked about (RR-05, answer 7). `stale`: the archive's copies were not the plan's. */
+export type HistoryPlanAnswer = { mode: Mode; plan: HistoryPlan; sources: SourceNote[]; tokens: number };
+export type HistoryPairAnswer = { mode: Mode; result: PairResult | null; stale: boolean; tokens: number };
 
 export type ReviewsAnswer = { mode: Mode; voice: VoiceRead; sources: SourceNote[]; tokens: number };
 export type TagsAnswer = { mode: Mode; tags: Tag[]; failed: string | null; tokens: number };
@@ -49,7 +51,8 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
     pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
     facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
-    history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryAnswer & { ok: true }>("/api/run/history", body),
+    history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryPlanAnswer & { ok: true }>("/api/run/history", body),
+    historyPair: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number; ask: string; asOf: string }) => call<HistoryPairAnswer & { ok: true }>("/api/run/history", body),
     reviews: (body: { reportId: string; product: string; company: string; domain: string; countries: Country[] }) => call<ReviewsAnswer & { ok: true }>("/api/run/reviews", body),
     tags: (body: { reportId: string; competitor: string; source: VoiceText["source"]; texts: VoiceText[]; usedTokens: number }) => call<TagsAnswer & { ok: true }>("/api/run/tags", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),

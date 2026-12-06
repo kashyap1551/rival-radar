@@ -171,3 +171,24 @@ describe("the history check", () => {
     expect(HISTORY_CHECKS.history2).toMatchObject({ results: "docs/evals/HISTORY-2-results.md", raw: "day0/raw/history-2.json" });
   });
 });
+
+describe("bar 2 as it is read after HISTORY-2 (RR-05, answer 4)", () => {
+  it("allows one refusal when the AI gives fewer than 10 changes, and 10% otherwise", async () => {
+    const { bar2Holds, HISTORY_CHECKS } = await import("@/lib/eval/history");
+    // HISTORY-2's own reading: 1 refusal of 7 changes is 14.3%, a fail. It stays so for HISTORY-1 and HISTORY-2.
+    expect(bar2Holds("ten_percent", 7, 1)).toBe(false);
+    expect(HISTORY_CHECKS.history1.bar2).toBe("ten_percent");
+    expect(HISTORY_CHECKS.history2.bar2).toBe("ten_percent");
+    // The reading for later checks.
+    expect(bar2Holds("one_refusal_under_ten", 7, 1)).toBe(true);
+    expect(bar2Holds("one_refusal_under_ten", 7, 2)).toBe(false);
+    expect(bar2Holds("one_refusal_under_ten", 9, 1)).toBe(true);
+    expect(bar2Holds("one_refusal_under_ten", 10, 1)).toBe(true);
+    expect(bar2Holds("one_refusal_under_ten", 10, 2)).toBe(false);
+    expect(bar2Holds("one_refusal_under_ten", 20, 2)).toBe(true);
+    expect(bar2Holds("one_refusal_under_ten", 20, 3)).toBe(false);
+    // The AI gave nothing: the bar cannot be shown, under either reading.
+    expect(bar2Holds("one_refusal_under_ten", 0, 0)).toBe(false);
+    expect(bar2Holds("ten_percent", 0, 0)).toBe(false);
+  });
+});

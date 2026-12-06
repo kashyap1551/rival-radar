@@ -75,6 +75,7 @@ export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "
     user: FACTS.user(competitor, showPages(numbered)),
     schema: factsAnswerSchema,
     maxCompletionTokens: FACTS.maxCompletionTokens,
+    requireComplete: true,
     timeoutMs: limits.factsTimeoutMs,
     deadlineAt: limits.factsDeadlineAt,
   });

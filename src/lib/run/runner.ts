@@ -59,6 +59,7 @@ const withEvidence = (run: RunRecord, found: Partial<Evidence> | undefined): Run
           pages: { ...run.evidence?.pages, ...found.pages },
           facts: { ...run.evidence?.facts, ...found.facts },
           history: { ...run.evidence?.history, ...found.history },
+          historyWork: { ...run.evidence?.historyWork, ...found.historyWork },
           reviews: { ...run.evidence?.reviews, ...found.reviews },
           voice: { ...run.evidence?.voice, ...found.voice },
         },

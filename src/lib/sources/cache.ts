@@ -26,10 +26,15 @@ export function createFileCache(directory: string): Cache {
   };
 }
 
-export function createMemoryCache(): Cache {
+/** `maxEntries`: the oldest answers are let go beyond it, so that a cache that lives as long as a server cannot grow without end. Left out: no limit. */
+export function createMemoryCache(maxEntries = Infinity): Cache {
   const kept = new Map<string, string>();
   return {
     get: async (key) => kept.get(key) ?? null,
-    set: async (key, value) => void kept.set(key, value),
+    set: async (key, value) => {
+      kept.delete(key);
+      kept.set(key, value);
+      while (kept.size > maxEntries) kept.delete(kept.keys().next().value as string);
+    },
   };
 }

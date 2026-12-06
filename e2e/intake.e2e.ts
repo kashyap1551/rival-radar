@@ -163,7 +163,9 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     calls.history++;
     const body = route.request().postDataJSON() as { competitor: string; domain: string };
     const outcome = historyOf(body.competitor, body.domain);
-    await route.fulfill({ json: { ok: true, mode: "full", outcome, sources: outcome.copies.filter((c) => c.fromArchive).map((c) => ({ url: c.url, what: "pricing page (web archive copy)" })), tokens: outcome.result === "changes" ? 1000 : 0, usage: {} } });
+    // The first request of the history route answers with a plan; here nothing is left to ask, so the plan holds the outcome (RR-05, answer 7).
+    const plan = { competitor: outcome.competitor, domain: outcome.domain, asOf: AT, copies: outcome.copies, notes: outcome.notes, counts: outcome.counts, between: "", range: "", asks: [], final: outcome };
+    await route.fulfill({ json: { ok: true, mode: "full", plan, sources: outcome.copies.filter((c) => c.fromArchive).map((c) => ({ url: c.url, what: "pricing page (web archive copy)" })), tokens: outcome.result === "changes" ? 1000 : 0 } });
   });
   await page.route("**/api/run/facts", async (route) => {
     calls.facts++;

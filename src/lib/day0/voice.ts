@@ -55,13 +55,18 @@ function exampleQuote(text: SavedText, source: Source, competitor: string): stri
   return isLongEnough(fromBody) ? fromBody : quoteFrom(text.text, MAX_EXAMPLE);
 }
 
-export function countVoice(source: Source, competitor: string, read: readonly SavedText[], tags: readonly Tag[], capturedAt: string): VoiceCounts {
+/**
+ * `notSent`: the ids of texts that were read but never sent to the AI because only the newest are tagged (RR-05, answer 3). They are not "untagged":
+ * nothing went wrong with them.
+ */
+export function countVoice(source: Source, competitor: string, read: readonly SavedText[], tags: readonly Tag[], capturedAt: string, notSent: ReadonlySet<string> = new Set()): VoiceCounts {
   const tagOf = new Map(tags.map((tag) => [tag.textId, tag]));
+  const notTagged = read.filter((text) => notSent.has(text.id)).length;
   const tagged = read.flatMap((text) => {
     const tag = tagOf.get(text.id);
     return tag?.about ? [{ text, tag }] : [];
   });
-  const untagged = read.filter((text) => !tagOf.has(text.id)).length;
+  const untagged = read.filter((text) => !tagOf.has(text.id) && !notSent.has(text.id)).length;
   const sentiments = Object.fromEntries(SENTIMENTS.map((s) => [s, tagged.filter((t) => t.tag.sentiment === s).length])) as Record<Sentiment, number>;
 
   const topics = TOPICS.flatMap((topic) => {
@@ -86,7 +91,7 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
     return [{ topic, count: matching.length, lowStar, examples }];
   }).sort((a, b) => b.count - a.count);
 
-  return { source, read: read.length, tagged: tagged.length, notAbout: read.length - tagged.length - untagged, untagged, sentiments, topics };
+  return { source, read: read.length, tagged: tagged.length, notAbout: read.length - tagged.length - untagged - notTagged, untagged, ...(notTagged > 0 ? { notTagged } : {}), sentiments, topics };
 }
 
 /** Counts put into words by code, so that a lesson can cite them. Each shows one of the texts it counts. */

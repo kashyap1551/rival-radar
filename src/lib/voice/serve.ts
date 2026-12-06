@@ -20,6 +20,8 @@ import { tagBatch } from "./tag";
 export const REVIEWS_ROUTE_SECONDS = 120;
 /** The tags route makes one call to the AI: a 60-second route, with the limits of the other short routes. */
 export const TAGS_ROUTE_SECONDS = 60;
+/** From the start of the request: no call to the AI is started after this, so that a second ask for the texts left out cannot outlive the route. */
+export const TAGS_DEADLINE_MS = 52_000;
 export const VOICE_NOT_IN_BRIEF = "Reviews and comments are part of the full report only.";
 
 const MAX_TAG_BODY_BYTES = 120_000;
@@ -99,6 +101,7 @@ export async function handleTags(request: Request, deps: ServeDeps): Promise<Res
   if (!body.texts.every((text) => text.source === body.source && sourceOfUrl(text.url) === body.source && textIsAsRead(key, body.reportId, text))) return fail("invalid", TEXT_CHANGED);
 
   const clock = deps.clock ?? realClock;
+  const started = clock.now();
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
   const ai = createGroqClient({
@@ -110,7 +113,7 @@ export async function handleTags(request: Request, deps: ServeDeps): Promise<Res
     ...ROUTE_AI_LIMITS,
   });
   try {
-    const result = await tagBatch(ai, { competitor: body.competitor, source: body.source, texts: body.texts });
+    const result = await tagBatch(ai, { competitor: body.competitor, source: body.source, texts: body.texts, deadlineAt: started + TAGS_DEADLINE_MS });
     return send(200, { ok: true, mode, tags: result.tags, failed: result.failed, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
     return stopped(error, mode, tokensOf(ledger.total()));

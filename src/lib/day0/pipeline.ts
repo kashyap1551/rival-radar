@@ -100,6 +100,7 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
       user: PROPOSALS.user(market),
       schema: proposalsAnswerSchema,
       maxCompletionTokens: PROPOSALS.maxCompletionTokens,
+      requireComplete: true,
     });
     const seen = new Map<string, Proposal>();
     for (const c of data.competitors) {
@@ -192,6 +193,7 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
           user: FACTS.user(p.name, pages),
           schema: pageFactsAnswerSchema,
           maxCompletionTokens: FACTS.maxCompletionTokens,
+          requireComplete: true,
         });
         return data.facts.map((fact) => {
           // The address comes from our own record of the page, never from the AI.
@@ -233,6 +235,7 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
             user: HISTORY.user(p.name, older, newer),
             schema: historyAnswerSchema,
             maxCompletionTokens: HISTORY.maxCompletionTokens,
+            requireComplete: true,
           });
           return { ...dates, unchanged: false, ...readChanges(data, older, newer) };
         });
@@ -332,6 +335,7 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
           user,
           schema: taggingAnswerSchema,
           maxCompletionTokens: TAGGING.maxCompletionTokens,
+          requireComplete: true,
         });
         return readTags(data, texts);
       });
@@ -356,7 +360,7 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
 
   async function writeLessons(model: ModelId): Promise<LessonSet> {
     const ask = async (user: string, maxCompletionTokens: number) =>
-      (await deps.ai.chat({ job: "lessons", model, label: "lessons", system: LESSONS.system, user, schema: lessonsAnswerSchema, maxCompletionTokens, reasoningEffort: "low" })).data.lessons;
+      (await deps.ai.chat({ job: "lessons", model, label: "lessons", system: LESSONS.system, user, schema: lessonsAnswerSchema, maxCompletionTokens, reasoningEffort: "low", requireComplete: true })).data.lessons;
     const first = judge(await ask(LESSONS.user(market, lines), LESSONS.maxCompletionTokens), known, names);
     const lessons = first.accepted.slice(0, LESSONS.count);
     const rejected = [...first.rejected];

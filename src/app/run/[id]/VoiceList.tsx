@@ -11,6 +11,7 @@ function Counts({ counts }: { counts: VoiceCounts }) {
     <div className="mt-4">
       <h4 className="text-sm font-semibold">{VOICE_VIEW.sourceTitle[source]}</h4>
       <p className="mt-1 text-sm text-muted">{VOICE_VIEW.readLine(counts.read, counts.tagged, counts.notAbout, counts.untagged)}</p>
+      {counts.notTagged ? <p className="text-sm text-muted">{VOICE_VIEW.newestOnly(counts.read - counts.notTagged, counts.read, source)}</p> : null}
       {counts.tagged > 0 ? <p className="text-sm text-muted">{VOICE_VIEW.toneLine(counts.sentiments.positive, counts.sentiments.mixed, counts.sentiments.negative)}</p> : null}
       {counts.topics.length === 0 ? <p className="mt-2 text-sm">{VOICE_VIEW.noTopics}</p> : null}
       <ul className="mt-2 space-y-4">

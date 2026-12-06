@@ -108,6 +108,8 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
     user: PROPOSE.user(input.idea, input.countries, wanted, candidates?.ok ? candidates.candidates : []),
     schema: proposalsAnswerSchema,
     maxCompletionTokens: PROPOSE.maxCompletionTokens,
+    // A list cut off at the token limit still reads as a list: it is asked for again (RR-05, answer 7).
+    requireComplete: true,
   });
   const model = first.model;
   let asked = 1;
@@ -162,6 +164,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
           user: PROPOSE_AGAIN.user(input.idea, input.countries, wanted, checked.map((p) => ({ product: p.product, domain: p.domain })), found.candidates.filter((c) => !tried.has(c.domain))),
           schema: moreNamesAnswerSchema,
           maxCompletionTokens: PROPOSE_AGAIN.maxCompletionTokens,
+          requireComplete: true,
           timeoutMs: Math.min(30_000, remaining() - 8_000),
         });
         asked = 2;

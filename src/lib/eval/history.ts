@@ -17,10 +17,10 @@ export const HISTORY_CAP = 60_000;
 export const HISTORY_DOC = "docs/evals/HISTORY-1.md";
 
 /** The checks that run this code: HISTORY-1 (RR-03, one call for all the changed lines) and HISTORY-2 (RR-04, one call for each pair of copies). */
-export type HistoryCheck = { n: 1 | 2; doc: string; command: string; results: string; raw: string };
+export type HistoryCheck = { n: 1 | 2; doc: string; command: string; results: string; raw: string; /** How bar 2 is read in this check. */ bar2: Bar2Rule };
 export const HISTORY_CHECKS: Record<"history1" | "history2", HistoryCheck> = {
-  history1: { n: 1, doc: HISTORY_DOC, command: "history1", results: "docs/evals/HISTORY-1-results.md", raw: "day0/raw/history-1.json" },
-  history2: { n: 2, doc: "docs/evals/HISTORY-2.md", command: "history2", results: "docs/evals/HISTORY-2-results.md", raw: "day0/raw/history-2.json" },
+  history1: { n: 1, doc: HISTORY_DOC, command: "history1", results: "docs/evals/HISTORY-1-results.md", raw: "day0/raw/history-1.json", bar2: "ten_percent" },
+  history2: { n: 2, doc: "docs/evals/HISTORY-2.md", command: "history2", results: "docs/evals/HISTORY-2-results.md", raw: "day0/raw/history-2.json", bar2: "ten_percent" },
 };
 
 /** The Day 0 case of Tally: a copy of this date showed ₹285 and ₹300, and every copy after it showed ₹750 and more. */
@@ -130,6 +130,15 @@ export async function runHistoryEval(deps: HistoryDeps, markets: readonly Histor
 
 export const REFUSED_BAR = 0.1;
 
+/**
+ * How bar 2 is read. HISTORY-1 and HISTORY-2 were run with "ten_percent": at most 10% of the AI's changes refused by code. For checks after
+ * HISTORY-2 the reviewer changed it (RR-05, answer 4, 2026-12-06, after HISTORY-2's result was seen): with fewer than 10 changes one refusal is
+ * allowed, because 1 of 7 is already 14%; with 10 or more it is 10% as before. HISTORY-2's own result stays FAIL.
+ */
+export type Bar2Rule = "ten_percent" | "one_refusal_under_ten";
+export const bar2Holds = (rule: Bar2Rule, aiChanges: number, refusedByCode: number): boolean =>
+  aiChanges > 0 && (rule === "one_refusal_under_ten" && aiChanges < 10 ? refusedByCode <= 1 : refusedByCode / aiChanges <= REFUSED_BAR);
+
 export type TallyCheck = {
   /** The copy of 2025-06-10 was one of the copies compared. */
   exercised: boolean;
@@ -177,7 +186,7 @@ export function tallyCheck(run: HistoryMarketRun): TallyCheck | null {
   };
 }
 
-export function historyBarsOf(run: HistoryMarketRun): HistoryBars {
+export function historyBarsOf(run: HistoryMarketRun, rule: Bar2Rule = "ten_percent"): HistoryBars {
   const outcomes = run.runs.flatMap((r) => (r.outcome ? [r.outcome] : []));
   const aiChanges = outcomes.reduce((sum, o) => sum + o.counts.aiChanges, 0);
   const refusedByCode = outcomes.reduce((sum, o) => sum + o.counts.refusedByCode, 0);
@@ -188,7 +197,7 @@ export function historyBarsOf(run: HistoryMarketRun): HistoryBars {
   const tally = tallyCheck(run);
   const refusedRate = aiChanges === 0 ? 0 : refusedByCode / aiChanges;
   const bar1 = tally ? complete && tally.exercised && tally.counted === 0 : null;
-  const bar2 = complete && aiChanges > 0 && refusedRate <= REFUSED_BAR;
+  const bar2 = complete && bar2Holds(rule, aiChanges, refusedByCode);
   const bar3 = complete && keptChanges > 0 && missing === 0;
   const bar4 = decided >= 2;
   return { complete, bar1, tally, aiChanges, refusedByCode, refusedRate, bar2, keptChanges, quotesNotFound: missing, bar3, decided, bar4, all: (bar1 ?? true) && bar2 && bar3 && bar4 };
@@ -207,11 +216,11 @@ export function renderHistoryResults(run: HistoryEval, check: HistoryCheck = HIS
     "",
     "## Pass bars",
     "",
-    "| Market | Competitors run | Bar 1: no counted Tally change from the 2025-06-10 copy | AI changes | Refused by code | Rate | Bar 2: at most 10% | Kept changes | Quotes not found | Bar 3: all found | Decided competitors | Bar 4: at least 2 |",
+    `| Market | Competitors run | Bar 1: no counted Tally change from the 2025-06-10 copy | AI changes | Refused by code | Rate | Bar 2: ${check.bar2 === "ten_percent" ? "at most 10%" : "at most 1 refusal under 10 changes, else 10%"} | Kept changes | Quotes not found | Bar 3: all found | Decided competitors | Bar 4: at least 2 |`,
     "|---|---|---|---|---|---|---|---|---|---|---|---|",
   ];
   for (const market of run.markets) {
-    const b = historyBarsOf(market);
+    const b = historyBarsOf(market, check.bar2);
     lines.push(
       `| ${market.name} | ${market.runs.filter((r) => r.outcome).length} of ${market.runs.length} | ${yes(b.bar1)} | ${b.aiChanges} | ${b.refusedByCode} | ${b.aiChanges === 0 ? "none given" : `${(b.refusedRate * 100).toFixed(1)}%`} | ${yes(b.bar2)} | ${b.keptChanges} | ${b.quotesNotFound} | ${yes(b.bar3)} | ${b.decided} | ${yes(b.bar4)} |`,
     );

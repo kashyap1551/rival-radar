@@ -61,3 +61,7 @@ One run. A second run is made only if a fault in the code made the check fail, a
 ## Where the result goes
 
 `docs/evals/HISTORY-2-results.md`, written by the script: the bars, the Tally case, how each competitor ended, the call table, the rules that set changes aside, and for each competitor its copies, kept changes (both quotes, dates, addresses), held-back changes and set-aside changes. Quotes are at most 300 characters; no page text is kept in it, and no keys. The full outcomes are saved under `day0/raw/` (never committed).
+
+## Note, 2026-12-06 (RR-05), written after the result was seen
+
+The reviewer changed bar 2 for checks **after** this one to "at most 1 refusal when the AI gives fewer than 10 changes, otherwise at most 10%". The bar above is the one this check was run with, and its result (the US failed bar 2 with 1 of 7 refused) stays FAIL in [HISTORY-2-results.md](HISTORY-2-results.md).

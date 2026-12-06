@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createBudget, TokenCapError } from "@/lib/ai/budget";
-import { AiError, createGroqClient, estimateTokens, GROQ_URL } from "@/lib/ai/groq";
+import { AiError, createGroqClient, estimateTokens, GROQ_URL, waitInWords } from "@/lib/ai/groq";
 import { Ledger, tokensOf } from "@/lib/ai/ledger";
 import { MODEL_FOR_JOB, MODEL_LIMITS, MODELS } from "@/lib/ai/models";
 import { createPacer, parseDuration, RequestTooLargeError } from "@/lib/ai/pacer";
@@ -132,9 +132,29 @@ describe("one chat request", () => {
     const error = await client.chat(ask).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AiError);
     expect((error as AiError).kind).toBe("capacity");
-    expect((error as Error).message).toContain("7200 s");
+    expect((error as Error).message).toContain("it asks to wait about 2 hours");
     expect(calls).toHaveLength(1);
     expect(time.sleeps).toEqual([]);
+  });
+
+  it("says a wait in words: seconds under 90 seconds, minutes under 90 minutes, then hours", () => {
+    expect(waitInWords(1_000)).toBe("1 second");
+    expect(waitInWords(12_300)).toBe("13 seconds");
+    expect(waitInWords(89_000)).toBe("89 seconds");
+    expect(waitInWords(90_000)).toBe("about 2 minutes");
+    expect(waitInWords(10 * 60_000)).toBe("about 10 minutes");
+    expect(waitInWords(89 * 60_000)).toBe("about 89 minutes");
+    expect(waitInWords(90 * 60_000)).toBe("about 2 hours");
+    expect(waitInWords(7_200_000)).toBe("about 2 hours");
+    expect(waitInWords(5 * 3_600_000)).toBe("about 5 hours");
+  });
+
+  it("tells how long Groq asked us to wait, so that a caller can wait too", async () => {
+    const { client } = setUp([() => jsonResponse({}, 429, { "retry-after": "40" })], { maxWaitMs: 20_000 });
+    const error = (await client.chat(ask).catch((e: unknown) => e)) as AiError;
+    expect(error.kind).toBe("capacity");
+    expect(error.retryAfterMs).toBe(40_000);
+    expect(error.message).toContain("it asks to wait 40 seconds");
   });
 
   it("stops with the model's name when Groq has retired it, and never tries another model", async () => {

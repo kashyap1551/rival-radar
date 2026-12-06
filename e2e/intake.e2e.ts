@@ -202,7 +202,7 @@ for (const theme of ["light", "dark"] as const) {
       await seen.start();
       const calls = newCalls();
       let tries = 0;
-      const stopped = { ok: false, kind: "capacity", message: "Groq's limit for openai/gpt-oss-120b is used up for now (it asks to wait 7200 s). Stopped at \"competitor proposals\". Try again later.", tokens: 120 };
+      const stopped = { ok: false, kind: "capacity", message: "Groq's limit for openai/gpt-oss-120b is used up for now (it asks to wait about 2 hours). Stopped at \"competitor proposals\". Try again later.", tokens: 120 };
       await fakeSteps(page, calls, () => (++tries === 1 ? stopped : { ok: true, mode: "full", proposals: PROPOSALS, sources: [], notes: ["The AI named 8 competitors."], tokens: 2000, usage: {} }));
 
       await startReport(page);

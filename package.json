@@ -12,6 +12,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "verify": "tsx scripts/verify.ts",
+    "day0": "tsx --env-file-if-exists=.env.local scripts/day0.ts",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium"
   },

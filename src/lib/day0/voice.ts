@@ -1,0 +1,103 @@
+import { isLongEnough } from "../evidence/verify";
+import { SENTIMENTS, TOPICS, type Claim, type Sentiment, type TaggingAnswer, type VoiceCounts } from "../report/types";
+import { reviewsPageUrl, type Review } from "../sources/appstore";
+import type { HnItem } from "../sources/hn";
+import { redact } from "./redact";
+import { excerptAround, quoteFrom } from "./text";
+import type { SavedText, Source, Tag } from "./types";
+
+// Customer voice. The AI only tags each text; every number here is counted by this code.
+
+export function reviewTexts(appId: number, country: string, reviews: Review[]): SavedText[] {
+  return reviews.map((review) => {
+    const title = redact(review.title);
+    const body = redact(review.text);
+    return {
+      id: `review-${review.id}`,
+      // The feed has no address for one review; the part after # keeps each one's text apart.
+      url: `${reviewsPageUrl(country, appId)}#review-${review.id}`,
+      text: [title, body].filter(Boolean).join("\n"),
+      body,
+      rating: review.rating,
+      date: review.date,
+    };
+  });
+}
+
+export function commentTexts(items: HnItem[]): SavedText[] {
+  return items.map((item) => {
+    const text = redact(item.text);
+    return { id: `hn-${item.id}`, url: item.url, text, body: text, rating: null, date: item.date };
+  });
+}
+
+export function batchesOf<T>(items: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+}
+
+/** The AI numbers its tags like the texts it was given. A number that was not given, or given twice, counts for nothing. */
+export function readTags(answer: TaggingAnswer, batch: readonly SavedText[]): Tag[] {
+  const tags = new Map<string, Tag>();
+  for (const item of answer.items) {
+    const text = batch[item.n - 1];
+    if (!text || tags.has(text.id)) continue;
+    tags.set(text.id, { textId: text.id, topics: item.topics.length > 0 ? item.topics : ["other"], sentiment: item.sentiment, about: item.about });
+  }
+  return [...tags.values()];
+}
+
+const MAX_EXAMPLE = 200;
+const sentimentRank: Record<Sentiment, number> = { negative: 0, mixed: 1, positive: 2 };
+
+function exampleQuote(text: SavedText, source: Source, competitor: string): string {
+  if (source === "hn") return excerptAround(text.body, competitor, MAX_EXAMPLE);
+  const fromBody = quoteFrom(text.body, MAX_EXAMPLE);
+  return isLongEnough(fromBody) ? fromBody : quoteFrom(text.text, MAX_EXAMPLE);
+}
+
+export function countVoice(source: Source, competitor: string, read: readonly SavedText[], tags: readonly Tag[], capturedAt: string): VoiceCounts {
+  const tagOf = new Map(tags.map((tag) => [tag.textId, tag]));
+  const tagged = read.flatMap((text) => {
+    const tag = tagOf.get(text.id);
+    return tag?.about ? [{ text, tag }] : [];
+  });
+  const sentiments = Object.fromEntries(SENTIMENTS.map((s) => [s, tagged.filter((t) => t.tag.sentiment === s).length])) as Record<Sentiment, number>;
+
+  const topics = TOPICS.flatMap((topic) => {
+    const matching = tagged.filter((t) => t.tag.topics.includes(topic));
+    if (matching.length === 0) return [];
+    const readable = (text: SavedText) => (text.body.length >= 30 && text.body.length <= 600 ? 0 : 1);
+    const examples: Claim[] = [...matching]
+      .sort((a, b) => sentimentRank[a.tag.sentiment] - sentimentRank[b.tag.sentiment] || readable(a.text) - readable(b.text) || b.text.date.localeCompare(a.text.date))
+      .map(({ text }) => ({
+        id: `${text.id}/${topic}`,
+        text: source === "appstore" ? `A ${text.rating}-star App Store review that mentions ${topic}.` : `A Hacker News comment that mentions ${topic}.`,
+        competitor,
+        sourceUrl: text.url,
+        quote: exampleQuote(text, source, competitor),
+        capturedAt,
+        kind: "fact" as const,
+      }))
+      .filter((claim) => isLongEnough(claim.quote))
+      .slice(0, 2);
+    const lowStar = source === "appstore" ? matching.filter((t) => (t.text.rating ?? 5) <= 2).length : null;
+    return [{ topic, count: matching.length, lowStar, examples }];
+  }).sort((a, b) => b.count - a.count);
+
+  return { source, read: read.length, tagged: tagged.length, sentiments, topics };
+}
+
+/** Counts put into words by code, so that a lesson can cite them. Each shows one of the texts it counts. */
+export function voiceClaims(competitor: string, counts: VoiceCounts): Omit<Claim, "id">[] {
+  return counts.topics
+    .filter((t) => t.topic !== "other" && t.count >= 2 && t.examples.length > 0)
+    .slice(0, 3)
+    .map((t) => {
+      const text =
+        counts.source === "appstore"
+          ? `${t.count} of ${counts.tagged} tagged App Store reviews of ${competitor} mention ${t.topic}; ${t.lowStar} of those gave 1 or 2 stars.`
+          : `${t.count} of ${counts.tagged} tagged Hacker News comments about ${competitor} mention ${t.topic}.`;
+      const { sourceUrl, quote, capturedAt } = t.examples[0];
+      return { text, competitor, sourceUrl, quote, capturedAt, kind: "fact" as const };
+    });
+}

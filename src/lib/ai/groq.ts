@@ -40,8 +40,14 @@ export type ChatRequest<T> = {
 
 export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
 
-/** A generous guess at the size of a prompt, used for pacing and caps before Groq tells us the real number. */
-export const estimateTokens = (text: string) => Math.ceil(text.length / 3.5) + 20;
+/**
+ * A generous guess at the size of a prompt, used for pacing and caps before Groq tells us the real number.
+ * Plain Latin text runs at about four characters a token; other scripts and symbols far fewer.
+ */
+export function estimateTokens(text: string): number {
+  const other = text.replace(/[\x00-\x7f]/g, "").length;
+  return Math.ceil((text.length - other) / 3.5 + other / 1.5) + 20;
+}
 
 const MAX_BUSY = 8;
 const MAX_FAILURES = 2;

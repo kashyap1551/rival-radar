@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* One set of tokens for colour. The colours are variables so that light and dark swap in one place. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f6f7f9;
+  --ink: #111827;
+  --muted: #4b5563;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0e1014;
+    --ink: #e8eaf0;
+    --muted: #a3abba;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+}

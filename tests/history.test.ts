@@ -324,7 +324,7 @@ describe("a competitor's history ends in a list, no change, or a reason", () => 
     const fake = ai([{ changes: [] }]);
     const outcome = await findChanges({ competitor: "Acme", domain: "acme.example.com", mode: "brief", copies }, { ai: fake as never });
     expect(fake.calls[0].job).toBe("free_brief");
-    expect(outcome).toMatchObject({ result: "unchanged", summary: "No change to prices, plans, the free tier, the trial, the promise or the audience was found between 10 January 2025 and 10 April 2025." });
+    expect(outcome).toMatchObject({ result: "unchanged", summary: "No change was found in the lines we compared (1 pair of copies, 10 January 2025 to 10 April 2025)." });
   });
 
   it("says nothing could be confirmed when every change the AI gave is refused", async () => {

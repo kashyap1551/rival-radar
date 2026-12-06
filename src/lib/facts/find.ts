@@ -67,10 +67,13 @@ export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "
     outcome.dropped.push({ text, reason, ...(quote ? { quote } : {}) });
   };
 
+  // The plan names the AI gave for this competitor: a name on the line above a price may join its quote (RR-04, answer 1c).
+  const planNames = [...new Set(asked.map((claim) => claim.plan?.trim() ?? "").filter(Boolean))];
+
   // The code's rules (part C3).
   const standing: { draft: FactClaim; checked: { sourceUrl: string; quote: string } }[] = [];
   for (const claim of asked) {
-    const judged = judgeClaim({ field: claim.field, text: claim.text, first: claim.first, last: claim.last ?? claim.first, plan: claim.plan }, numbered);
+    const judged = judgeClaim({ field: claim.field, text: claim.text, first: claim.first, last: claim.last ?? claim.first, plan: claim.plan }, numbered, planNames);
     if (judged.kind === "not_found") {
       counts.movedToNotFound++;
       for (const what of judged.what) addNotFound(what);

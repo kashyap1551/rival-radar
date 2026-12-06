@@ -107,6 +107,12 @@ function whenText(copies: readonly CopyInfo[]): string {
   return `${day(dates[0])} and ${day(dates[dates.length - 1])}`;
 }
 
+/** "10 January 2025 to 6 December 2026". */
+function rangeText(copies: readonly CopyInfo[]): string {
+  const dates = copies.map((c) => c.capturedAt).sort();
+  return `${day(dates[0])} to ${day(dates[dates.length - 1])}`;
+}
+
 export function unreadable(input: Pick<HistoryInput, "competitor" | "domain">, notes: readonly string[]): HistoryOutcome {
   const why = notes.length > 0 ? notes.join(" ") : ONE_COPY;
   return { competitor: input.competitor, domain: input.domain, result: "unreadable", summary: `No history could be read. ${why}`, changes: [], held: [], dropped: [], copies: [], counts: emptyCounts(), notes: [...notes] };
@@ -126,6 +132,7 @@ export async function findChanges(input: HistoryInput, deps: { ai: Pick<GroqClie
   counts.pairs = pairs;
   counts.pairsChanged = pairsChanged;
   const between = whenText(copies);
+  const range = rangeText(copies);
 
   // Copies that are the same line for line: nothing to ask. No tokens are used.
   if (pairsChanged === 0) {
@@ -179,7 +186,8 @@ export async function findChanges(input: HistoryInput, deps: { ai: Pick<GroqClie
     outcome.summary = `Found ${plural(kept.length, "change", "changes")} between ${between}.${heldText}`;
   } else if (asked.length === 0) {
     outcome.result = "unchanged";
-    outcome.summary = `No change to prices, plans, the free tier, the trial, the promise or the audience was found between ${between}.`;
+    // DRAFT (RR-04, answer 4): it says what was looked at, not that the pages are the same.
+    outcome.summary = `No change was found in the lines we compared (${plural(counts.pairs, "pair", "pairs")} of copies, ${range}).`;
   } else {
     outcome.result = "unconfirmed";
     outcome.summary = `The pages changed between ${between}, but no change could be shown with a quote from both copies.${heldText}`;

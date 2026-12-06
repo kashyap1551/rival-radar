@@ -5,7 +5,7 @@ import { containsQuote } from "@/lib/evidence/verify";
 import { findFacts, MAX_CLAIMS, SUPPORT_UNUSABLE_NOTE } from "@/lib/facts/find";
 import { dateInWords, notFoundText, pagesInWords } from "@/lib/facts/words";
 import { numberPages, pageOfLine, showPages } from "@/lib/facts/lines";
-import { canonicalNumber, copyQuote, judgeClaim, MAX_QUOTE, numbersIn, planInQuote, statesAbsence } from "@/lib/facts/rules";
+import { canonicalNumber, copyQuote, hasAmount, judgeClaim, MAX_QUOTE, numbersIn, planInQuote, statesAbsence } from "@/lib/facts/rules";
 import type { PageRecord } from "@/lib/facts/types";
 import { fakeClock, fakeFetch, jsonResponse } from "./helpers/fakeNet";
 
@@ -292,6 +292,101 @@ describe("the quote window of a long span (RR-03, part B2)", () => {
       expect(sent[0].system).toContain('Give "plan" only on a "plan" claim');
       expect(sent[0].system).toContain("exactly as the page writes it");
     });
+  });
+});
+
+describe("the plan's name on the line above the cited lines (RR-04, answer 1c)", () => {
+  // The Avoma block as the saved page has it: each plan's name on a line of its own, then the price (twice, for the monthly and annual
+  // views), then the words about the seat.
+  const avoma: PageRecord = {
+    kind: "pricing",
+    url: "https://avoma.example.com/pricing",
+    capturedAt: AT,
+    fromArchive: false,
+    lang: "en",
+    text: [
+      "Startup", "$19", 'Per "recorder" seat per month.', "Billed annually. Viewers are free.", // 1 to 4
+      "Organization", "$29", 'Per "recorder" seat per month.', "Billed annually. Viewers are free.", // 5 to 8
+      "Up to 100 Paid Seats", // 9
+      "Enterprise", // 10
+      "$39", "$39", 'Per "recorder" seat per month. Billed annually only. Viewers are free.', // 11 to 13
+    ].join("\n"),
+  };
+  const plans = ["Startup", "Organization", "Enterprise"];
+  const numbered = numberPages([avoma]);
+  const claim = (text: string, plan: string, first: number, last: number, known: readonly string[] = plans) => judgeClaim({ field: "plan", text, first, last, plan }, numbered, known);
+
+  it("keeps Avoma's Enterprise $39: the AI cited the price lines, and the heading above them joins the quote", () => {
+    const judged = claim("The Enterprise plan costs $39 per recorder seat per month, billed annually only.", "Enterprise", 11, 13);
+    expect(judged).toMatchObject({ kind: "kept", lines: [10, 13] });
+    if (judged.kind === "kept") {
+      expect(judged.quote).toBe('Enterprise $39 $39 Per "recorder" seat per month. Billed annually only. Viewers are free.');
+      expect(judged.quote.length).toBeLessThanOrEqual(MAX_QUOTE);
+      expect(containsQuote(avoma.text.replace(/\n/g, " "), judged.quote)).toBe(true);
+    }
+  });
+
+  it("without the plan names the AI gave, the heading is not used and the claim is refused as before", () => {
+    expect(claim("The Enterprise plan costs $39 per recorder seat per month.", "Enterprise", 11, 13, [])).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("does not take the name when it is already in the quote, and does not move the first line", () => {
+    expect(claim("The Enterprise plan costs $39 per recorder seat per month.", "Enterprise", 10, 11)).toMatchObject({ kind: "kept", quote: "Enterprise $39", lines: [10, 11] });
+  });
+
+  it("does not take another plan's name: a price under the wrong heading is still refused", () => {
+    // Line 10 says Enterprise; the AI says the $39 is the Startup's. The line above is not Startup's name.
+    expect(claim("The Startup plan costs $39 per recorder seat per month.", "Startup", 11, 13)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // Organization's price lines (6 to 8) sit under "Organization", and the Startup claim for $29 is refused.
+    expect(claim("The Startup plan costs $29 per recorder seat per month.", "Startup", 6, 8)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("does not take the line above when it says more than the plan's name", () => {
+    const text = ["Enterprise plan for large teams", "$39", "Per seat per month"].join("\n");
+    const page = numberPages([{ ...avoma, text }]);
+    expect(judgeClaim({ field: "plan", text: "The Enterprise plan costs $39 per seat per month.", first: 2, last: 3, plan: "Enterprise" }, page, ["Enterprise"])).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("does not take the plan below in a layout where the name follows its price", () => {
+    // "$19, Startup, $29, Organization": each name follows its price. The line above "$29" is Startup, and a line with an amount stands above that.
+    const after = numberPages([{ ...avoma, text: ["$19", "Startup", "$29", "Organization"].join("\n") }]);
+    const ask = (text: string, plan: string, line: number) => judgeClaim({ field: "plan", text, first: line, last: line, plan }, after, ["Startup", "Organization"]);
+    expect(ask("The Startup plan costs $29 a month.", "Startup", 3)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // The plan below the price is not taken either: "Organization" follows the $29 and belongs to the next price.
+    expect(ask("The Organization plan costs $29 a month.", "Organization", 3)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // Its own price, cited with its name on the next line, is kept: the name is in the cited lines.
+    expect(judgeClaim({ field: "plan", text: "The Startup plan costs $19 a month.", first: 1, last: 2, plan: "Startup" }, after, ["Startup", "Organization"])).toMatchObject({ kind: "kept", quote: "$19 Startup" });
+  });
+
+  it("skips a blank line between the heading and the price, and keeps the quote within 300 characters", () => {
+    const long = "Per recorder seat per month, with every feature of the plan before it and a great many more that are listed here at length ".repeat(2).trim();
+    const text = ["Enterprise", "", "$39", long].join("\n");
+    const page = numberPages([{ ...avoma, text }]);
+    const judged = judgeClaim({ field: "plan", text: "The Enterprise plan costs $39 per recorder seat per month.", first: 3, last: 4, plan: "Enterprise" }, page, ["Enterprise"]);
+    expect(judged.kind).toBe("kept");
+    if (judged.kind === "kept") {
+      expect(judged.quote.startsWith("Enterprise $39")).toBe(true);
+      expect(judged.quote.length).toBeLessThanOrEqual(MAX_QUOTE);
+      expect(judged.lines[0]).toBe(1);
+    }
+  });
+
+  it("finds an amount in the usual ways, and not in other numbers", () => {
+    expect(hasAmount("$29")).toBe(true);
+    expect(hasAmount("₹ 750")).toBe(true);
+    expect(hasAmount("Rs. 1,100 per month")).toBe(true);
+    expect(hasAmount("19 USD")).toBe(true);
+    expect(hasAmount("Up to 100 Paid Seats")).toBe(false);
+  });
+
+  it("is used by the whole step: the plan names the AI gave are the list, and the fact is kept with the heading in its quote", async () => {
+    const answer = facts([{ field: "plan", text: "The Enterprise plan costs $39 per recorder seat per month, billed annually only.", first: 11, last: 13, plan: "Enterprise" }, { field: "plan", text: "The Organization plan costs $29 per recorder seat per month.", first: 6, last: 6, plan: "Organization" }]);
+    const { ai } = setUp([answer, supports("yes", "yes")]);
+    const outcome = await findFacts({ competitor: "Avoma", domain: "avoma.example.com", mode: "full", pages: [avoma] }, { ai });
+    const enterprise = outcome.claims.find((c) => c.plan === "Enterprise");
+    expect(enterprise?.quote).toBe('Enterprise $39 $39 Per "recorder" seat per month. Billed annually only. Viewers are free.');
+    expect(outcome.counts.refusedByCode).toBe(0);
+    expect(outcome.claims.find((c) => c.plan === "Organization")?.quote).toBe("Organization $29");
   });
 });
 

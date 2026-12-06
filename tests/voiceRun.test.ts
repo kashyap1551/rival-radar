@@ -56,6 +56,7 @@ function apiWith(over: Partial<Api> = {}, log: { reviews: number; tags: string[]
     history: unused,
     historyPair: unused,
     confirm: unused,
+    lessons: unused,
     reviews: async (body) => {
       log.reviews++;
       const texts = textsOf(body.domain);

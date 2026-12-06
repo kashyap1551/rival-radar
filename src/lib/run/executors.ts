@@ -3,11 +3,14 @@ import type { FactsOutcome } from "../facts/types";
 import { finishHistory, PLAN_CHANGED, unreadable } from "../history/find";
 import type { HistoryOutcome } from "../history/types";
 import { waitInWords } from "../ai/groq";
+import { assembleReport, evidenceOf } from "../report/assemble";
+import { evidenceItems } from "../report/evidence";
+import { LESSONS_STEP, type LessonsResult } from "../report/lessons";
 import { countVoice } from "../day0/voice";
 import type { SavedText } from "../day0/types";
 import { batchKey, chooseToTag, voiceBatches } from "../voice/tag";
 import type { VoiceRead, VoiceTagged } from "../voice/types";
-import type { Confirmed } from "../intake/types";
+import { COUNTRY_NAMES, type Confirmed } from "../intake/types";
 import type { Api } from "./api";
 import { StepError, type Executors, type StepTools } from "./runner";
 import { tokensOf, type RunRecord } from "./types";
@@ -38,6 +41,11 @@ export const SUMMARY = {
   reviewsWorking: (name: string, at: number, total: number) => `Reading reviews and comments: ${name} (${at} of ${total}).`,
   tagsWorking: (name: string, at: number, total: number, group: number, groups: number) => `Tagging reviews and comments: ${name} (${at} of ${total}), group ${group} of ${groups}.`,
   tagsWaiting: "Tagging reviews and comments",
+  verified: (claims: number, counted: number, setAside: number) =>
+    `Checked ${claims} ${claims === 1 ? "claim" : "claims"} against the saved pages and copies, and counted ${counted} ${counted === 1 ? "number" : "numbers"}.${setAside > 0 ? ` ${setAside} could not be found again and ${setAside === 1 ? "was" : "were"} set aside.` : ""}`,
+  lessonsDoing: "Writing the lessons",
+  noEvidence: "There is not enough evidence to write lessons: fewer than 2 claims or counted numbers were found.",
+  assembled: "The report is put together.",
   setAside: (refused: number, dropped: number, notFound: number) => `Set aside: ${refused} refused by the checks, ${dropped} dropped after the support check. Not found on the pages: ${notFound}.`,
 } as const;
 
@@ -92,7 +100,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       const answer = await api.propose({ idea: run.idea, countries: run.countries, usedTokens: tokensOf(run) });
       // The server decides who gets a full report. A report that was started with a code but is now asked without one must not turn into a brief unnoticed.
       if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
-      return { patch: { proposals: answer.proposals }, sources: answer.sources, tokens: answer.tokens, message: answer.notes.join(" ") };
+      return { patch: { proposals: answer.proposals }, sources: answer.sources, tokens: answer.tokens, usage: answer.usage, message: answer.notes.join(" ") };
     },
     // The user answers this one: the page calls `complete` with the competitors they confirmed.
     async confirm() {
@@ -152,11 +160,11 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
             if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
             if (answer.stale || !answer.result) {
               stale = true;
-              await tools.commit({ tokens: answer.tokens });
+              await tools.commit({ tokens: answer.tokens, usage: answer.usage });
               break;
             }
             work = { ...work, results: [...work.results, answer.result] };
-            await tools.commit({ evidence: { historyWork: { [c.domain]: work } }, tokens: answer.tokens });
+            await tools.commit({ evidence: { historyWork: { [c.domain]: work } }, tokens: answer.tokens, usage: answer.usage });
           }
           if (!stale) break;
           // The archive gave other copies than the plan's: plan again, once. A second time is a failure to report.
@@ -210,7 +218,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
             batches: { tried: [...voice.batches.tried, key], failed: answer.failed ? [...voice.batches.failed, key] : voice.batches.failed },
             notes: answer.failed && !voice.notes.includes(answer.failed) ? [...voice.notes, answer.failed] : voice.notes,
           };
-          await tools.commit({ evidence: { voice: { [c.domain]: voice } }, tokens: answer.tokens });
+          await tools.commit({ evidence: { voice: { [c.domain]: voice } }, tokens: answer.tokens, usage: answer.usage });
         }
         voice = { ...voice, done: true, counts: countsOf(c.product, read, voice, new Date(now()).toISOString()) };
         await tools.commit({ evidence: { voice: { [c.domain]: voice } } });
@@ -232,12 +240,45 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
         await tools.commit({ message: SUMMARY.factsWorking(c.product, i + 1, confirmed.length) });
         const answer = await withWaits(() => api.facts({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
-        await tools.commit({ evidence: { facts: { [c.domain]: answer.outcome } }, tokens: answer.tokens });
+        await tools.commit({ evidence: { facts: { [c.domain]: answer.outcome } }, tokens: answer.tokens, usage: answer.usage });
       }
       const outcomes = confirmed.flatMap((c) => tools.current().evidence?.facts[c.domain] ?? []);
       return { message: factsSummary(outcomes) };
     },
+
+    // RR-05, part C and D. "Check the evidence": every fact's quote is looked for once more in the page it was copied from, and the claims and the counted numbers get their ids.
+    // No AI, so no tokens. The same code runs again for the lessons and for the report, so the ids agree.
+    async verify(run) {
+      const built = evidenceOf(run);
+      return { message: SUMMARY.verified(built.facts.length + built.changes.length, built.counts.length, built.setAside.length) };
+    },
+
+    // One request: the lessons, the market's players and what is changing, on Qwen (a free brief on gpt-oss-120b). The server checks every lesson (rule 7 and the rest).
+    async lessons(run, tools) {
+      const kept = tools.current().evidence?.lessons;
+      if (kept) return { message: lessonsSummary(kept) };
+      const items = evidenceItems(evidenceOf(run));
+      if (items.length < 2) return { message: SUMMARY.noEvidence };
+      const names = confirmedOf(run).map((c) => c.product);
+      const countryNames = run.countries.map((code) => COUNTRY_NAMES[code]).join(", ");
+      const answer = await withWaits(() => api.lessons({ idea: run.idea, countryNames, names, items, usedTokens: tokensOf(tools.current()) }), tools, "your report", SUMMARY.lessonsDoing);
+      if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+      return { patch: { evidence: { lessons: answer.result } }, tokens: answer.tokens, usage: answer.usage, message: lessonsSummary(answer.result) };
+    },
+
+    // The report is put together from what the steps kept, by code alone.
+    async assemble(run) {
+      return { patch: { report: assembleReport(run) }, message: SUMMARY.assembled };
+    },
   };
+}
+
+/** The line under the lessons step (DRAFT). */
+export function lessonsSummary(result: LessonsResult): string {
+  const shown = result.lessons.length;
+  const dropped = result.rejected.length;
+  const parts = [`${plural(shown, "lesson", "lessons")} kept.`, dropped > 0 ? `${plural(dropped, "lesson", "lessons")} dropped by the checks.` : "", shown < LESSONS_STEP.minimum ? `Fewer than ${LESSONS_STEP.minimum} passed the checks, so only those are shown.` : "", result.rewriteNote ?? ""];
+  return parts.filter(Boolean).join(" ");
 }
 
 /** The line under the step when the history is read (DRAFT). */

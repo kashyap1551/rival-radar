@@ -1,8 +1,7 @@
 import type { Mode } from "../intake/types";
 import { STEP_IDS, type RunRecord, type StepId, type StepState } from "./types";
 
-// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-03 "propose", "confirm", "pages",
-// "history" and "facts" are real; the rest say "not built yet" and pass nothing on. Wording is DRAFT (RR-01 report).
+// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-05 every step is real. Wording is DRAFT (RR-01 report).
 
 export type StepDef = {
   id: StepId;
@@ -22,9 +21,9 @@ export const STEPS: readonly StepDef[] = [
   { id: "facts", label: "Find the facts", built: true, skippedInBrief: false, seconds: { full: 120, brief: 40 } },
   { id: "reviews", label: "Read reviews and comments", built: true, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
   { id: "tags", label: "Tag reviews and comments", built: true, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
-  { id: "verify", label: "Check the evidence", built: false, skippedInBrief: false, seconds: { full: 10, brief: 5 } },
-  { id: "lessons", label: "Write the lessons", built: false, skippedInBrief: false, seconds: { full: 90, brief: 30 } },
-  { id: "assemble", label: "Put the report together", built: false, skippedInBrief: false, seconds: { full: 5, brief: 5 } },
+  { id: "verify", label: "Check the evidence", built: true, skippedInBrief: false, seconds: { full: 10, brief: 5 } },
+  { id: "lessons", label: "Write the lessons", built: true, skippedInBrief: false, seconds: { full: 90, brief: 30 } },
+  { id: "assemble", label: "Put the report together", built: true, skippedInBrief: false, seconds: { full: 5, brief: 5 } },
 ];
 
 export const stepDef = (id: StepId): StepDef => STEPS.find((s) => s.id === id)!;

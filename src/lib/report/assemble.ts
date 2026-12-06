@@ -1,0 +1,147 @@
+import { mergeUsage, type LedgerData } from "../ai/ledger";
+import { PAGE_NAME } from "../facts/types";
+import { notFoundText } from "../facts/words";
+import type { HistoryOutcome } from "../history/types";
+import { STEP_IDS, type RunRecord } from "../run/types";
+import { buildEvidence, claimsOf, type BuiltEvidence, type CompetitorInput } from "./evidence";
+import type { LessonsResult } from "./lessons";
+import type { CustomerVoice, Player, PricingRow, Positioning, Report, YesNoUnknown } from "./types";
+
+// The last step (RR-05, part D): the report is put together from what the steps kept. Pure and without the AI: every number, address and date here comes from
+// code or from a quote. The same function builds the evidence that the lessons were written from, so the ids in a lesson are the ids of the claims listed.
+
+/** What each competitor's steps found, in the order they were confirmed. */
+export function competitorsOf(run: RunRecord): CompetitorInput[] {
+  const found = run.evidence;
+  return (run.confirmed ?? []).map((c) => ({
+    name: c.product,
+    domain: c.domain,
+    pages: found?.pages[c.domain]?.pages.map((page) => ({ url: page.url, text: page.text })),
+    facts: found?.facts[c.domain],
+    history: found?.history?.[c.domain],
+    voice: found?.voice?.[c.domain]?.counts,
+  }));
+}
+
+/** The claims and counted numbers of a report in progress, with the ids the lessons cite. */
+export const evidenceOf = (run: RunRecord): BuiltEvidence => buildEvidence(competitorsOf(run));
+
+/** What was looked for on the pages that belongs under pricing rather than positioning. */
+const FREE_OR_TRIAL_OR_PLAN = /free|trial|plan|price|pricing|tier|\bcost/i;
+
+const yes = (found: boolean): YesNoUnknown => (found ? "yes" : "unknown");
+
+function usageOf(run: RunRecord): LedgerData {
+  return STEP_IDS.reduce<LedgerData>((total, id) => mergeUsage(total, run.steps[id].usage), {});
+}
+
+function sourcesOf(run: RunRecord): Report["sources"]["used"] {
+  const used: Report["sources"]["used"] = [];
+  const seen = new Set<string>();
+  const add = (url: string, what: string, capturedAt: string, readFromArchive: boolean) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    used.push({ url, what, capturedAt, readFromArchive });
+  };
+  const readAt = new Date(run.steps.reviews.finishedAt ?? run.createdAt).toISOString();
+  for (const c of run.confirmed ?? []) {
+    for (const page of run.evidence?.pages[c.domain]?.pages ?? []) add(page.url, `${c.product}: ${PAGE_NAME[page.kind]}`, page.capturedAt, page.fromArchive);
+    for (const copy of run.evidence?.history?.[c.domain]?.copies ?? []) add(copy.url, `${c.product}: ${PAGE_NAME[copy.page]}, an earlier copy`, copy.capturedAt, copy.fromArchive);
+    const read = run.evidence?.reviews?.[c.domain];
+    for (const app of read?.apps ?? []) add(app.reviewsUrl, `${c.product}: App Store reviews in ${app.country} (${app.name})`, readAt, false);
+    if (read?.texts.some((t) => t.source === "hn")) add(`https://hn.algolia.com/api#${c.domain}`, `${c.product}: Hacker News comments`, readAt, false);
+  }
+  return used;
+}
+
+function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Report["sources"]["couldNotRead"] {
+  const out: Report["sources"]["couldNotRead"] = [];
+  for (const c of run.confirmed ?? []) {
+    const pages = run.evidence?.pages[c.domain];
+    if (pages && pages.pages.length === 0) out.push({ what: `Pages of ${c.product}`, reason: pages.notes.join(" ") || "No page could be read." });
+    else for (const note of pages?.notes ?? []) out.push({ what: `Pages of ${c.product}`, reason: note });
+    const history: HistoryOutcome | undefined = run.evidence?.history?.[c.domain];
+    if (history?.result === "unreadable") out.push({ what: `History of ${c.product}`, reason: history.notes.join(" ") || history.summary });
+    const read = run.evidence?.reviews?.[c.domain];
+    for (const none of read?.noApp ?? []) out.push({ what: `${c.product}: App Store reviews in ${none.country}`, reason: none.reason });
+    for (const note of read?.notes ?? []) out.push({ what: `Reviews and comments of ${c.product}`, reason: note });
+    for (const note of run.evidence?.voice?.[c.domain]?.notes ?? []) out.push({ what: `Tags of ${c.product}`, reason: note });
+    for (const note of run.evidence?.facts[c.domain]?.notes ?? []) out.push({ what: `Facts of ${c.product}`, reason: note });
+  }
+  if (lessons?.rewriteNote) out.push({ what: "Lessons", reason: lessons.rewriteNote });
+  return out;
+}
+
+/** The report, from the steps' work. `lessons` may be missing (a free brief whose lessons step could not run): the lessons and the players then say so. */
+export function assembleReport(run: RunRecord): Report {
+  const built = evidenceOf(run);
+  const lessons = run.evidence?.lessons;
+  const confirmed = run.confirmed ?? [];
+
+  const positioning: Positioning[] = confirmed.map((c) => {
+    const facts = built.facts.filter((f) => f.domain === c.domain);
+    return {
+      competitor: c.product,
+      audience: facts.find((f) => f.field === "audience")?.claim ?? null,
+      promise: facts.find((f) => f.field === "promise")?.claim ?? null,
+      changes: built.changes.filter((ch) => ch.domain === c.domain && (ch.kind === "promise" || ch.kind === "audience")).map((ch) => ch.claim),
+      notFound: (run.evidence?.facts[c.domain]?.notFound ?? []).filter((n) => !FREE_OR_TRIAL_OR_PLAN.test(n.what)).map((n) => n.text),
+    };
+  });
+
+  const pricing: PricingRow[] = confirmed.map((c) => {
+    const facts = built.facts.filter((f) => f.domain === c.domain);
+    const pages = run.evidence?.pages[c.domain]?.pages ?? [];
+    const notFound = (run.evidence?.facts[c.domain]?.notFound ?? []).filter((n) => FREE_OR_TRIAL_OR_PLAN.test(n.what)).map((n) => n.text);
+    // "Has no free plan" is never said: a page cannot show it. What is said is what was looked for, on which pages, and when they were read.
+    const free = facts.some((f) => f.field === "free_tier");
+    const trial = facts.some((f) => f.field === "trial");
+    if (pages.length > 0 && !free && !notFound.some((t) => /free (plan|tier)/i.test(t))) notFound.push(notFoundText("a free plan", pages));
+    if (pages.length > 0 && !trial && !notFound.some((t) => /trial/i.test(t))) notFound.push(notFoundText("a free trial", pages));
+    return {
+      competitor: c.product,
+      plans: facts.filter((f) => f.field === "plan").map((f) => ({ name: f.plan?.trim() || "Plan", claimId: f.claim.id })),
+      freeTier: yes(free),
+      freeTierClaimId: facts.find((f) => f.field === "free_tier")?.claim.id ?? null,
+      trial: yes(trial),
+      trialClaimId: facts.find((f) => f.field === "trial")?.claim.id ?? null,
+      priceMoves: built.changes.filter((ch) => ch.domain === c.domain && ch.kind !== "promise" && ch.kind !== "audience").map((ch) => ch.claim),
+      notFound,
+    };
+  });
+
+  const voice: CustomerVoice[] = confirmed.map((c) => {
+    const read = run.evidence?.reviews?.[c.domain];
+    return { competitor: c.product, counts: run.evidence?.voice?.[c.domain]?.counts ?? [], whyPay: [], whyLeave: [], apps: read?.apps ?? [], noApp: read?.noApp ?? [], notes: [...(read?.notes ?? []), ...(run.evidence?.voice?.[c.domain]?.notes ?? [])] };
+  });
+
+  const players: Player[] = confirmed.map((c) => lessons?.players.find((p) => p.competitor === c.product) ?? { competitor: c.product, role: null, claimIds: [] });
+
+  const facts = confirmed.flatMap((c) => run.evidence?.facts[c.domain] ?? []);
+  const history = confirmed.flatMap((c) => run.evidence?.history?.[c.domain] ?? []);
+  const claimsDropped = built.setAside.length + facts.reduce((n, o) => n + o.counts.refusedByCode + o.counts.support.no, 0) + history.reduce((n, o) => n + o.counts.refusedByCode, 0);
+
+  return {
+    mode: run.mode,
+    idea: run.idea,
+    countries: run.countries,
+    createdAt: new Date(run.createdAt).toISOString(),
+    competitors: confirmed.map((c) => ({ name: c.product, domain: c.domain, reason: c.reason })),
+    claims: claimsOf(built),
+    counted: built.counts,
+    market: { players, summary: lessons?.summary ?? [] },
+    positioning,
+    pricing,
+    offer: [],
+    selling: [],
+    voice,
+    lessons: lessons?.lessons ?? [],
+    sources: {
+      used: sourcesOf(run),
+      couldNotRead: couldNotRead(run, lessons),
+      claimsDropped,
+      lessonsDropped: lessons?.rejected ?? [],
+      tokens: usageOf(run),
+    },
+  };
+}

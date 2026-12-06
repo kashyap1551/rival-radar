@@ -26,7 +26,7 @@ const unused = async (): Promise<never> => {
   throw new Error("unused");
 };
 /** An api whose calls fail unless a test gives them an answer. */
-const apiWith = (over: Partial<Api>): Api => ({ propose: unused, check: unused, pages: unused, facts: unused, history: unused, historyPair: unused, reviews: unused, tags: unused, confirm: unused, ...over });
+const apiWith = (over: Partial<Api>): Api => ({ propose: unused, check: unused, pages: unused, facts: unused, history: unused, historyPair: unused, reviews: unused, tags: unused, confirm: unused, lessons: unused, ...over });
 /** For a step that does not save anything while it runs. */
 const noTools: StepTools = { current: () => { throw new Error("unused"); }, commit: async () => undefined };
 

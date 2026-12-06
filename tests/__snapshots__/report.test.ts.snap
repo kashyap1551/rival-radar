@@ -1,0 +1,161 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the Markdown > is the same every time, and matches its snapshot 1`] = `
+"# Rival Radar: An invoicing app for small shops that sell on credit.
+
+Full report · United States · Report made on 6 December 2026.
+
+## Contents
+
+1. Market on one page
+2. Positioning
+3. Pricing ladder
+4. Offer
+5. How they sell
+6. Customer voice
+7. Lessons for you
+8. Sources and limits
+
+## 1. Market on one page
+
+### The players
+
+- **Acme:** Leader. It rests on: [The Pro plan costs $19 a user a month.](https://acme.example.com/pricing)
+- **Bolt:** Not enough evidence
+
+### What is changing
+
+- Acme moved a price up. It rests on: Acme moved a price: Pro went from $15 to $19 a user a month. It was seen on 1 June 2025 and again on 6 December 2026. (counted by code)
+
+## 2. Positioning
+
+### Acme
+
+**Audience.**
+
+- It is built for small shops. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  > Built for small shops
+
+**Promise.**
+
+- Not found on the pages read.
+
+**Changes over time.**
+
+- No change was found.
+
+### Bolt
+
+**Audience.**
+
+- Not found on the pages read.
+
+**Promise.**
+
+- Not found on the pages read.
+
+**Changes over time.**
+
+- No change was found.
+
+## 3. Pricing ladder
+
+Prices are shown in the currency the page uses. Nothing is converted.
+
+### Acme
+
+**Plans and prices, as published.**
+
+- The Pro plan costs $19 a user a month. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  > Pro $19 per user per month
+
+- **Free plan:** Shown on the pages read.
+  - There is a free plan for one user. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+    > Free plan for one user
+- **Free trial:** Shown on the pages read.
+  - A free trial is offered. **Reading.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+    > Start a free trial
+
+**Price and plan changes, with dates.**
+
+- Pro went from $15 to $19 a user a month. Seen on 1 June 2025, then on 6 December 2026. ([https://acme.example.com/pricing](https://acme.example.com/pricing))
+  > Before: Pro $15 per user per month
+  > After: Pro $19 per user per month
+
+### Bolt
+
+**Plans and prices, as published.**
+
+- Bolt's plan costs $9 a month. ([https://bolt.example.com/pricing](https://bolt.example.com/pricing), read on 6 December 2026)
+  > Bolt $9 per month
+
+- **Free plan:** Not found on the pages read.
+- **Free trial:** Not found on the pages read.
+- Not found on the pages read: a free plan (pricing page, read on 6 December 2026).
+- Not found on the pages read: a free trial (pricing page, read on 6 December 2026).
+
+**Price and plan changes, with dates.**
+
+- No change was found.
+
+## 4. Offer
+
+Not in this report yet.
+
+## 5. How they sell
+
+Not in this report yet.
+
+## 6. Customer voice
+
+### Acme
+
+- US App Store: Acme: Invoices, sold by Acme Inc.. Its seller's web address is the competitor's own. [https://apps.apple.com/us/app/id1?see-all=reviews](https://apps.apple.com/us/app/id1?see-all=reviews)
+- **App Store reviews.** 100 read. 50 about the product. 0 about something else. 0 could not be tagged.
+  The newest 50 of 100 reviews were tagged.
+  Tone: 20 positive, 5 mixed, 25 negative.
+  - Bugs: 16 of 50, 15 of 16 at 1 or 2 stars (94%)
+    - "It keeps crashing on my phone." ([https://apps.apple.com/us/app/id1?see-all=reviews\\#review-1](https://apps.apple.com/us/app/id1?see-all=reviews#review-1))
+  - Ease of use: 21 of 50, 6 of 21 at 1 or 2 stars (29%)
+
+### Bolt
+
+- US App Store: no app that is clearly theirs was found, so no reviews were read there.
+
+## 7. Lessons for you
+
+Only 2 lessons passed the checks, so only those are shown. Nothing was added to fill the list.
+
+1. **Gap to take.** Acme's Pro plan is $19 and 16 of its reviews are about bugs, so price below it and fix the bugs.
+   Based on: [The Pro plan costs $19 a user a month.](https://acme.example.com/pricing); Acme: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 21 about ease of use, 16 about bugs. By tone: 25 negative, 5 mixed and 20 positive. (counted by code)
+2. **Worth copying.** Acme shows a free trial, a reading, so offer one too. **Rests on a reading.**
+   Based on: [The Pro plan costs $19 a user a month.](https://acme.example.com/pricing); [A free trial is offered.](https://acme.example.com/pricing)
+
+## 8. Sources and limits
+
+### Pages, copies and reviews read
+
+- Acme: pricing page: [https://acme.example.com/pricing](https://acme.example.com/pricing), 6 December 2026
+- Acme: pricing page, an earlier copy: [https://web.archive.org/web/20250601000000/https://acme.example.com/pricing](https://web.archive.org/web/20250601000000/https://acme.example.com/pricing), 1 June 2025 (web archive copy)
+- Acme: App Store reviews in US (Acme: Invoices): [https://apps.apple.com/us/app/id1?see-all=reviews](https://apps.apple.com/us/app/id1?see-all=reviews), 6 December 2026
+- Bolt: pricing page: [https://bolt.example.com/pricing](https://bolt.example.com/pricing), 6 December 2026
+- Bolt: pricing page, an earlier copy: [https://web.archive.org/web/20250601000000/https://bolt.example.com/pricing](https://web.archive.org/web/20250601000000/https://bolt.example.com/pricing), 1 June 2025 (web archive copy)
+
+### What could not be read
+
+- Pages of Bolt: Bolt: its robots.txt asks us not to read the product page.
+- Bolt: App Store reviews in US: no app that is clearly theirs was found
+
+### What the checks set aside
+
+- 2 claims were set aside by the checks.
+- 1 lesson was dropped by the checks.
+  - Focus on user experience. (it cites fewer than 2 ids from the list)
+
+### Tokens used by each model
+
+- openai/gpt-oss-120b: 3 calls, 3,000 tokens (2,200 in, 800 out)
+- qwen/qwen3.8-27b: 2 calls, 2,500 tokens (2,000 in, 500 out)
+- openai/gpt-oss-20b: 5 calls, 1,500 tokens (1,100 in, 400 out)
+"
+`;

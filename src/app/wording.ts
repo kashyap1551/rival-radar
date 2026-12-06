@@ -41,6 +41,11 @@ export const RUN = {
   stepTokens: (n: number) => `Tokens used: ${n.toLocaleString("en-US")}`,
   showSources: "Show the sources",
   nothingMoreBuilt: "The steps that are built are done. The rest is not built yet.",
+  // DRAFT (RR-05)
+  ready: "Your report is ready.",
+  openedFromFile: "This report was opened from a saved file. Nothing in it was read or asked again.",
+  progressNote: "How the report was made",
+  evidenceNote: "What each step found, in detail",
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
   retry: "Try again",
@@ -139,4 +144,91 @@ export const VOICE_VIEW = {
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
   topicLine: (topic: string, count: number, tagged: number) => `${topic[0].toUpperCase()}${topic.slice(1)}: ${count} of ${tagged}`,
   notesTitle: "Notes",
+} as const;
+
+// DRAFT (RR-05, parts C to E): the report page, the lessons and the exports.
+export const REPORT_VIEW = {
+  contents: "Contents",
+  sections: {
+    market: "Market on one page",
+    positioning: "Positioning",
+    pricing: "Pricing ladder",
+    offer: "Offer",
+    selling: "How they sell",
+    voice: "Customer voice",
+    lessons: "Lessons for you",
+    sources: "Sources and limits",
+  },
+  notYet: "Not in this report yet.",
+  notInBrief: "Reviews and comments are part of the full report only.",
+  // 1. Market
+  playersTitle: "The players",
+  roles: { leader: "Leader", challenger: "Challenger", newcomer: "Newcomer" },
+  noRole: "Not enough evidence",
+  playersIntro: "A role is the AI's reading of the evidence. It is shown only when it cites a claim or a counted number.",
+  changingTitle: "What is changing",
+  noChanging: "Nothing could be said about what is changing from the evidence read.",
+  citesTitle: "It rests on",
+  // claims
+  reading: "Reading",
+  readingHelp: "A reading is a fact whose words only partly state it: read it with care.",
+  showQuote: "Show the words it rests on",
+  quoteLabel: "The words it rests on:",
+  quoteBefore: "Before:",
+  quoteAfter: "After:",
+  readOn: (date: string) => `Read on ${date}.`,
+  archiveCopy: "A copy from the web archive.",
+  counted: "Counted by code",
+  // 2. Positioning
+  audience: "Audience",
+  promise: "Promise",
+  notFound: "Not found on the pages read.",
+  changesTitle: "Changes over time",
+  noChanges: "No change was found.",
+  // 3. Pricing
+  plansTitle: "Plans and prices, as published",
+  noPlans: "No plan with a price was found on the pages read.",
+  ownCurrency: "Prices are shown in the currency the page uses. Nothing is converted.",
+  freeTier: "Free plan",
+  trial: "Free trial",
+  shown: "Shown on the pages read.",
+  movesTitle: "Price and plan changes, with dates",
+  // 4 and 5
+  offerNote: "A grid of the features each competitor's own pages list.",
+  sellingNote: "How each competitor sells, and which roles it is hiring for.",
+  // 7. Lessons
+  lessonKind: { gap: "Gap to take", copy: "Worth copying", avoid: "Avoid", pitch: "Suggested pitch", price: "Suggested price" },
+  lessonsIntro: "Each lesson cites at least 2 claims or counted numbers, and every number in it is written in one of them. Open one to see what it rests on.",
+  basedOn: "Based on",
+  restsOnReading: "Rests on a reading",
+  noLessons: "No lessons were written: there was not enough evidence.",
+  fewLessons: (n: number) => `Only ${n} ${n === 1 ? "lesson" : "lessons"} passed the checks, so only ${n === 1 ? "it is" : "those are"} shown. Nothing was added to fill the list.`,
+  unknownId: (id: string) => `${id} (not in this report)`,
+  // 8. Sources and limits
+  usedTitle: "Pages, copies and reviews read",
+  archive: "web archive copy",
+  couldNotReadTitle: "What could not be read",
+  nothingMissed: "Everything that was asked for could be read.",
+  droppedTitle: "What the checks set aside",
+  claimsDropped: (n: number) => `${n} ${n === 1 ? "claim was" : "claims were"} set aside by the checks.`,
+  lessonsDropped: (n: number) => `${n} ${n === 1 ? "lesson was" : "lessons were"} dropped by the checks.`,
+  lessonsDroppedWhy: "These lessons were not kept, and why.",
+  tokensTitle: "Tokens used by each model",
+  noTokens: "No count of tokens by model is kept for this report.",
+  tokensLine: (model: string, calls: number, prompt: number, completion: number) => `${model}: ${calls} ${calls === 1 ? "call" : "calls"}, ${(prompt + completion).toLocaleString("en-US")} tokens (${prompt.toLocaleString("en-US")} in, ${completion.toLocaleString("en-US")} out)`,
+  // Exports
+  exportTitle: "Save or share this report",
+  downloadJson: "Download as JSON",
+  downloadMarkdown: "Download as Markdown",
+  print: "Print or save as PDF",
+  exportHelp: "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF.",
+  madeOn: (date: string) => `Report made on ${date}.`,
+} as const;
+
+export const OPEN_SAVED = {
+  title: "Open a saved report",
+  help: "Choose a JSON file that you saved from a report.",
+  label: "Saved report (JSON file)",
+  opening: "Opening the file",
+  unreadable: "The file could not be read. Choose a JSON file that you saved from a report.",
 } as const;

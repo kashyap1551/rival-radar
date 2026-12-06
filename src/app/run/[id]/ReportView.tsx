@@ -1,0 +1,422 @@
+"use client";
+
+import { useEffect, useMemo } from "react";
+import { dateInWords } from "@/lib/facts/words";
+import { exportReportJson } from "@/lib/report/file";
+import { reportToMarkdown } from "@/lib/report/markdown";
+import type { Change, Claim, Report } from "@/lib/report/types";
+import { button, card, link, quietButton } from "../../styles";
+import { REPORT_VIEW, VOICE_VIEW } from "../../wording";
+import { download } from "../../download";
+import { VoiceBody } from "./VoiceList";
+
+// The finished report (RR-05, part D): a contents list, then the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
+// A reading carries the reading mark. All wording is in src/app/wording.ts (DRAFT).
+
+const SECTIONS = [
+  ["market", REPORT_VIEW.sections.market],
+  ["positioning", REPORT_VIEW.sections.positioning],
+  ["pricing", REPORT_VIEW.sections.pricing],
+  ["offer", REPORT_VIEW.sections.offer],
+  ["selling", REPORT_VIEW.sections.selling],
+  ["voice", REPORT_VIEW.sections.voice],
+  ["lessons", REPORT_VIEW.sections.lessons],
+  ["sources", REPORT_VIEW.sections.sources],
+] as const;
+
+const badge = "rounded border border-line px-1.5 py-0.5 text-xs font-medium";
+
+function Source({ url, capturedAt, fromArchive }: { url: string; capturedAt: string; fromArchive?: boolean }) {
+  return (
+    <p className="mt-1 text-sm text-muted wrap-anywhere">
+      {REPORT_VIEW.readOn(dateInWords(capturedAt))}{" "}
+      <a href={url} target="_blank" rel="noopener noreferrer" className={link}>
+        {url}
+      </a>
+      {fromArchive ? ` ${REPORT_VIEW.archiveCopy}` : ""}
+    </p>
+  );
+}
+
+/** One claim: what it says, the reading mark if it is one, and its quote and source when opened. */
+export function ClaimLine({ claim }: { claim: Claim }) {
+  return (
+    <div>
+      <p className="wrap-anywhere">
+        {claim.text}
+        {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+      </p>
+      <details className="mt-1 text-sm">
+        <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
+        <blockquote className="mt-2 border-l-2 border-line pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
+        <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
+      </details>
+    </div>
+  );
+}
+
+/** A change over time: both quotes and both addresses when opened. */
+function ChangeLine({ change }: { change: Change }) {
+  return (
+    <div>
+      <p className="wrap-anywhere">{change.text}</p>
+      <details className="mt-1 text-sm">
+        <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
+        <p className="mt-2 font-medium">{REPORT_VIEW.quoteBefore}</p>
+        <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{change.before.quote}</blockquote>
+        <Source url={change.before.sourceUrl} capturedAt={change.before.capturedAt} fromArchive={change.before.sourceUrl.includes("web.archive.org")} />
+        <p className="mt-3 font-medium">{REPORT_VIEW.quoteAfter}</p>
+        <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{change.quote}</blockquote>
+        <Source url={change.sourceUrl} capturedAt={change.capturedAt} fromArchive={change.sourceUrl.includes("web.archive.org")} />
+      </details>
+    </div>
+  );
+}
+
+const List = ({ children }: { children: React.ReactNode }) => <ul className="mt-2 space-y-3">{children}</ul>;
+
+type Known = { claims: Map<string, Claim>; counted: Map<string, Report["counted"][number]>; changes: Map<string, Change> };
+
+/** What a lesson or a role rests on: the claims (with their quotes) and the counted numbers. */
+function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
+  return (
+    <List>
+      {ids.map((id) => {
+        const change = known.changes.get(id);
+        const claim = known.claims.get(id);
+        const number = known.counted.get(id);
+        return (
+          <li key={id}>
+            {change ? (
+              <ChangeLine change={change} />
+            ) : claim ? (
+              <ClaimLine claim={claim} />
+            ) : number ? (
+              <p className="wrap-anywhere">
+                {number.text} <span className={badge}>{REPORT_VIEW.counted}</span>
+              </p>
+            ) : (
+              <p className="text-muted">{REPORT_VIEW.unknownId(id)}</p>
+            )}
+          </li>
+        );
+      })}
+    </List>
+  );
+}
+
+export function ReportView({ report }: { report: Report }) {
+  const claims = useMemo(() => new Map(report.claims.map((c) => [c.id, c])), [report]);
+  const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
+  const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
+  const known: Known = { claims, counted, changes };
+
+  // Print or "Save as PDF": every closed quote is opened for the print and closed again afterwards, so that the document shows what the page hides.
+  useEffect(() => {
+    const opened = new Set<HTMLDetailsElement>();
+    const before = () =>
+      document.querySelectorAll("details").forEach((d) => {
+        if (!d.open) {
+          d.open = true;
+          opened.add(d);
+        }
+      });
+    const after = () => {
+      opened.forEach((d) => (d.open = false));
+      opened.clear();
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
+
+  const day = report.createdAt.slice(0, 10);
+  const name = `rival-radar-report-${day}`;
+
+  return (
+    <article aria-label="Report" className="mt-8">
+      <div className="no-print rounded-xl border border-edge bg-surface p-4 sm:p-5">
+        <h2 className="text-lg font-semibold">{REPORT_VIEW.exportTitle}</h2>
+        <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className={button} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
+            {REPORT_VIEW.downloadJson}
+          </button>
+          <button type="button" className={quietButton} onClick={() => download(`${name}.md`, reportToMarkdown(report), "text/markdown")}>
+            {REPORT_VIEW.downloadMarkdown}
+          </button>
+          <button type="button" className={quietButton} onClick={() => window.print()}>
+            {REPORT_VIEW.print}
+          </button>
+        </div>
+      </div>
+
+      <p className="mt-6 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
+      <nav aria-label={REPORT_VIEW.contents} className="no-print mt-4">
+        <h2 className="text-lg font-semibold">{REPORT_VIEW.contents}</h2>
+        <ol className="mt-2 list-inside list-decimal space-y-1">
+          {SECTIONS.map(([id, title]) => (
+            <li key={id}>
+              <a href={`#section-${id}`} className={link}>
+                {title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {/* 1. Market */}
+      <section id="section-market" aria-labelledby="h-market" className="mt-10">
+        <h2 id="h-market" className="text-xl font-semibold">
+          1. {REPORT_VIEW.sections.market}
+        </h2>
+        <h3 className="mt-4 font-medium">{REPORT_VIEW.playersTitle}</h3>
+        <p className="mt-1 text-sm text-muted">{REPORT_VIEW.playersIntro}</p>
+        <ul className="mt-3 space-y-3">
+          {report.market.players.map((player) => (
+            <li key={player.competitor} className={card}>
+              <p>
+                <span className="font-medium">{player.competitor}</span> <span className={badge}>{player.role ? REPORT_VIEW.roles[player.role] : REPORT_VIEW.noRole}</span>
+              </p>
+              {player.claimIds.length > 0 ? (
+                <details className="mt-2 text-sm">
+                  <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.citesTitle}</summary>
+                  <Cites ids={player.claimIds} known={known} />
+                </details>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <h3 className="mt-6 font-medium">{REPORT_VIEW.changingTitle}</h3>
+        {report.market.summary.length === 0 ? (
+          <p className="mt-2 text-sm">{REPORT_VIEW.noChanging}</p>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {report.market.summary.map((s, i) => (
+              <li key={i} className={card}>
+                <p>{s.text}</p>
+                <details className="mt-2 text-sm">
+                  <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.citesTitle}</summary>
+                  <Cites ids={s.claimIds} known={known} />
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* 2. Positioning */}
+      <section id="section-positioning" aria-labelledby="h-positioning" className="mt-10">
+        <h2 id="h-positioning" className="text-xl font-semibold">
+          2. {REPORT_VIEW.sections.positioning}
+        </h2>
+        <ul className="mt-4 space-y-4">
+          {report.positioning.map((row) => (
+            <li key={row.competitor} className={card}>
+              <h3 className="font-medium">{row.competitor}</h3>
+              <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.audience}</h4>
+              <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+              <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.promise}</h4>
+              <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+              <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
+              {row.changes.length === 0 ? (
+                <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+              ) : (
+                <List>
+                  {row.changes.map((c) => (
+                    <li key={c.id}>
+                      <ChangeLine change={c} />
+                    </li>
+                  ))}
+                </List>
+              )}
+              {row.notFound.length > 0 ? (
+                <ul className="mt-3 space-y-1 text-sm">
+                  {row.notFound.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 3. Pricing */}
+      <section id="section-pricing" aria-labelledby="h-pricing" className="mt-10">
+        <h2 id="h-pricing" className="text-xl font-semibold">
+          3. {REPORT_VIEW.sections.pricing}
+        </h2>
+        <p className="mt-2 text-sm text-muted">{REPORT_VIEW.ownCurrency}</p>
+        <ul className="mt-4 space-y-4">
+          {report.pricing.map((row) => {
+            const shown = (id: string | null) => (id ? claims.get(id) : undefined);
+            return (
+              <li key={row.competitor} className={card}>
+                <h3 className="font-medium">{row.competitor}</h3>
+                <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.plansTitle}</h4>
+                {row.plans.length === 0 ? (
+                  <p className="mt-1 text-sm">{REPORT_VIEW.noPlans}</p>
+                ) : (
+                  <List>
+                    {row.plans.map((plan) => {
+                      const claim = claims.get(plan.claimId);
+                      return claim ? (
+                        <li key={plan.claimId}>
+                          <ClaimLine claim={claim} />
+                        </li>
+                      ) : null;
+                    })}
+                  </List>
+                )}
+                {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i]] as const).map(([key, label, value, claim, find]) => (
+                  <div key={key} className="mt-3">
+                    <h4 className="text-sm font-semibold">
+                      {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
+                    </h4>
+                    {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} /></div> : null}
+                    {value !== "yes" ? <p className="mt-1 text-sm text-muted">{row.notFound.find((t) => find.test(t)) ?? ""}</p> : null}
+                  </div>
+                ))}
+                <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.movesTitle}</h4>
+                {row.priceMoves.length === 0 ? (
+                  <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                ) : (
+                  <List>
+                    {row.priceMoves.map((c) => (
+                      <li key={c.id}>
+                        <ChangeLine change={c} />
+                      </li>
+                    ))}
+                  </List>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* 4 and 5: built in parts F2 and F3 */}
+      <section id="section-offer" aria-labelledby="h-offer" className="mt-10">
+        <h2 id="h-offer" className="text-xl font-semibold">
+          4. {REPORT_VIEW.sections.offer}
+        </h2>
+        <p className="mt-2 text-sm">{report.offer.length === 0 ? REPORT_VIEW.notYet : REPORT_VIEW.offerNote}</p>
+      </section>
+      <section id="section-selling" aria-labelledby="h-selling" className="mt-10">
+        <h2 id="h-selling" className="text-xl font-semibold">
+          5. {REPORT_VIEW.sections.selling}
+        </h2>
+        <p className="mt-2 text-sm">{report.selling.length === 0 ? REPORT_VIEW.notYet : REPORT_VIEW.sellingNote}</p>
+      </section>
+
+      {/* 6. Customer voice */}
+      <section id="section-voice" aria-labelledby="h-voice" className="mt-10">
+        <h2 id="h-voice" className="text-xl font-semibold">
+          6. {REPORT_VIEW.sections.voice}
+        </h2>
+        <p className="mt-2 text-sm text-muted">{VOICE_VIEW.intro}</p>
+        <ul className="mt-4 space-y-4">
+          {report.voice.map((row) => (
+            <li key={row.competitor} className={card}>
+              <h3 className="font-medium">{row.competitor}</h3>
+              {report.mode === "brief" ? <p className="mt-2 text-sm">{REPORT_VIEW.notInBrief}</p> : <VoiceBody apps={row.apps} noApp={row.noApp} counts={row.counts} notes={row.notes} noTexts={row.counts.length === 0 && row.apps.every((app) => app.read === 0)} />}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 7. Lessons */}
+      <section id="section-lessons" aria-labelledby="h-lessons" className="mt-10">
+        <h2 id="h-lessons" className="text-xl font-semibold">
+          7. {REPORT_VIEW.sections.lessons}
+        </h2>
+        <p className="mt-2 text-sm text-muted">{REPORT_VIEW.lessonsIntro}</p>
+        {report.lessons.length === 0 ? (
+          <p className="mt-3 font-medium">{REPORT_VIEW.noLessons}</p>
+        ) : (
+          <>
+            {report.lessons.length < 5 ? <p className="mt-3 font-medium">{REPORT_VIEW.fewLessons(report.lessons.length)}</p> : null}
+            <ol className="mt-4 space-y-4">
+              {report.lessons.map((lesson) => {
+                const reading = lesson.claimIds.some((id) => claims.get(id)?.kind === "reading");
+                return (
+                  <li key={lesson.id} className={card}>
+                    <p className="text-sm font-medium text-muted">
+                      {REPORT_VIEW.lessonKind[lesson.kind]}
+                      {reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.restsOnReading}</span> : null}
+                    </p>
+                    <p className="mt-1">{lesson.text}</p>
+                    <details className="mt-2 text-sm">
+                      <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.basedOn}</summary>
+                      <Cites ids={lesson.claimIds} known={known} />
+                    </details>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        )}
+      </section>
+
+      {/* 8. Sources and limits */}
+      <section id="section-sources" aria-labelledby="h-sources" className="mt-10">
+        <h2 id="h-sources" className="text-xl font-semibold">
+          8. {REPORT_VIEW.sections.sources}
+        </h2>
+        <h3 className="mt-4 font-medium">{REPORT_VIEW.usedTitle}</h3>
+        <ul className="mt-2 space-y-1 text-sm">
+          {report.sources.used.map((source) => (
+            <li key={source.url} className="wrap-anywhere">
+              {source.what}, {dateInWords(source.capturedAt)}
+              {source.readFromArchive ? ` (${REPORT_VIEW.archive})` : ""}:{" "}
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                {source.url}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <h3 className="mt-6 font-medium">{REPORT_VIEW.couldNotReadTitle}</h3>
+        {report.sources.couldNotRead.length === 0 ? (
+          <p className="mt-2 text-sm">{REPORT_VIEW.nothingMissed}</p>
+        ) : (
+          <ul className="mt-2 space-y-1 text-sm">
+            {report.sources.couldNotRead.map((miss, i) => (
+              <li key={i}>
+                {miss.what}: {miss.reason}
+              </li>
+            ))}
+          </ul>
+        )}
+        <h3 className="mt-6 font-medium">{REPORT_VIEW.droppedTitle}</h3>
+        <p className="mt-2 text-sm">{REPORT_VIEW.claimsDropped(report.sources.claimsDropped)}</p>
+        <p className="mt-1 text-sm">{REPORT_VIEW.lessonsDropped(report.sources.lessonsDropped.length)}</p>
+        {report.sources.lessonsDropped.length > 0 ? (
+          <details className="mt-1 text-sm">
+            <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.lessonsDroppedWhy}</summary>
+            <ul className="mt-2 space-y-2">
+              {report.sources.lessonsDropped.map((dropped, i) => (
+                <li key={i} className="wrap-anywhere">
+                  {dropped.text} ({dropped.reasons.join("; ")})
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        <h3 className="mt-6 font-medium">{REPORT_VIEW.tokensTitle}</h3>
+        {Object.keys(report.sources.tokens).length === 0 ? (
+          <p className="mt-2 text-sm">{REPORT_VIEW.noTokens}</p>
+        ) : (
+          <ul className="mt-2 space-y-1 text-sm">
+            {Object.entries(report.sources.tokens).map(([model, u]) => (
+              <li key={model}>{REPORT_VIEW.tokensLine(model, u.calls, u.promptTokens, u.completionTokens)}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </article>
+  );
+}

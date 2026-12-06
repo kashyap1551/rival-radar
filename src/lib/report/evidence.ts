@@ -122,17 +122,20 @@ function priceMoveText(name: string, change: HistoryChange): string {
   return `${name} moved a price: ${change.text} It was seen on ${dateInWords(change.before.capturedAt)} and again on ${dateInWords(change.after.capturedAt)}.`;
 }
 
-/** Every claim and counted number as one list: the competitors' claims, the counts, in the order they were given. */
+/** Every claim and counted number as one list: the claims in id order, then the counted numbers. */
 export function evidenceItems(built: BuiltEvidence): EvidenceItem[] {
-  return [
+  const claims = [
     ...built.facts.map((f): EvidenceItem => ({ id: f.claim.id, competitor: f.claim.competitor, text: f.claim.text, support: f.claim.quote, kind: f.claim.kind })),
     ...built.changes.map((c): EvidenceItem => ({ id: c.claim.id, competitor: c.claim.competitor, text: c.claim.text, support: `${c.claim.before.quote} ${c.claim.quote}`, kind: c.claim.kind })),
-    ...built.counts.map((n): EvidenceItem => ({ id: n.id, competitor: n.competitor, text: n.text, support: "", kind: "count" })),
-  ];
+  ].sort((a, b) => a.id.localeCompare(b.id));
+  return [...claims, ...built.counts.map((n): EvidenceItem => ({ id: n.id, competitor: n.competitor, text: n.text, support: "", kind: "count" }))];
 }
 
-/** The claims of the report, in id order (the ids run competitor by competitor: its facts, then its changes). */
-export const claimsOf = (built: BuiltEvidence): Claim[] => [...built.facts.map((f) => f.claim), ...built.changes.map((c) => c.claim)].sort((a, b) => a.id.localeCompare(b.id));
+/** The claims of the report, in id order (the ids run competitor by competitor: its facts, then its changes), as plain claims: a change keeps its two quotes in positioning and pricing. */
+export const claimsOf = (built: BuiltEvidence): Claim[] =>
+  [...built.facts.map((f) => f.claim), ...built.changes.map((c) => c.claim)]
+    .map(({ id, text, competitor, sourceUrl, quote, capturedAt, kind }): Claim => ({ id, text, competitor, sourceUrl, quote, capturedAt, kind }))
+    .sort((a, b) => a.id.localeCompare(b.id));
 
 const LINE_MAX = 260;
 

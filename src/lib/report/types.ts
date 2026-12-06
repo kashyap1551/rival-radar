@@ -67,7 +67,10 @@ export type PricingRow = {
   plans: { name: string; claimId: string }[];
   /** "yes" when a claim shows it; otherwise "unknown": a page cannot prove that something is missing, so "no" is never said. */
   freeTier: YesNoUnknown;
+  /** The claim that shows it, when it is shown. */
+  freeTierClaimId: string | null;
   trial: YesNoUnknown;
+  trialClaimId: string | null;
   priceMoves: Change[];
   notFound: string[];
 };
@@ -122,6 +125,9 @@ export type SourcesAndLimits = {
 /** The version of the saved file (RR-05). A file of another version is refused. */
 export const REPORT_VERSION = 1;
 
+/** A number that code counted (a voice count, a price move with its dates, a tally of free plans), written as one sentence. */
+export type CountedNumber = { id: string; competitor: string | null; text: string };
+
 export type Report = {
   mode: Mode;
   idea: string;
@@ -129,6 +135,8 @@ export type Report = {
   createdAt: string;
   competitors: Competitor[];
   claims: Claim[];
+  /** The numbers that code counted, each with the id that lessons cite (n001, ...). */
+  counted: CountedNumber[];
   market: MarketPage;
   positioning: Positioning[];
   pricing: PricingRow[];

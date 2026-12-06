@@ -17,7 +17,29 @@ import { CodePrompt } from "./CodePrompt";
 import { FactsList } from "./FactsList";
 import { HistoryList } from "./HistoryList";
 import { VoiceList } from "./VoiceList";
+import { ReportView } from "./ReportView";
 import { Confirm } from "./Confirm";
+
+/** A part of the page that is shown in full while the report is made, and folds away behind its title once the report is done. */
+function Fold({ folded, id, title, children }: { folded: boolean; id: string; title: string | null; children: React.ReactNode }) {
+  if (!folded)
+    return (
+      <section aria-labelledby={title ? id : undefined} className={title ? "mt-10" : undefined}>
+        {title ? (
+          <h2 id={id} className="text-xl font-semibold">
+            {title}
+          </h2>
+        ) : null}
+        {children}
+      </section>
+    );
+  return (
+    <details className="no-print mt-6 rounded-xl border border-edge bg-surface p-4">
+      <summary className="min-h-6 cursor-pointer text-lg font-semibold">{title}</summary>
+      {children}
+    </details>
+  );
+}
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
 
@@ -155,7 +177,7 @@ export function RunView({ id }: { id: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+    <main className={`mx-auto px-4 py-10 sm:py-16 ${run.report ? "max-w-3xl" : "max-w-2xl"}`}>
       <h1 className="text-3xl font-semibold">{RUN.title}</h1>
       <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
       <p className="mt-1 text-lg">{run.idea}</p>
@@ -165,20 +187,24 @@ export function RunView({ id }: { id: string }) {
       {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
       <p role="status" className="mt-6 font-medium">
-        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : anyStopped ? RUN.stopped : ""}
+        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : anyStopped ? RUN.stopped : ""}
       </p>
-      <p className="mt-1 text-sm text-muted">
-        {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
-        {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
-      </p>
+      {run.openedFromFile ? (
+        <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
+      ) : (
+        <p className="mt-1 text-sm text-muted">
+          {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
+          {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
+        </p>
+      )}
 
       {askForCode ? <CodePrompt onCarryOn={carryOn} /> : null}
       {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
 
-      <section aria-labelledby="progress" className="mt-10">
-        <h2 id="progress" className="text-xl font-semibold">
-          {RUN.progress}
-        </h2>
+      {run.report ? <ReportView report={run.report} /> : null}
+
+      {/* While the report is made the steps are shown; once it is done they fold away, and a reader can still open them. */}
+      <Fold folded={Boolean(run.report)} id="progress" title={run.report ? RUN.progressNote : RUN.progress}>
         <ol className="mt-4 space-y-3">
           {STEPS.map((def, i) => {
             const state = run.steps[def.id];
@@ -222,13 +248,16 @@ export function RunView({ id }: { id: string }) {
             );
           })}
         </ol>
-      </section>
+      </Fold>
 
-      {history.length > 0 ? <HistoryList outcomes={history} /> : null}
+      {/* What each step found, in detail. Folded away once the report is made, which shows the same things by competitor. */}
+      <Fold folded={Boolean(run.report)} id="evidence" title={run.report ? RUN.evidenceNote : null}>
+        {history.length > 0 ? <HistoryList outcomes={history} /> : null}
 
-      {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
+        {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
 
-      {voice.length > 0 ? <VoiceList items={voice} /> : null}
+        {voice.length > 0 ? <VoiceList items={voice} /> : null}
+      </Fold>
 
       {run.confirmed ? (
         <section aria-labelledby="chosen" className="mt-10">

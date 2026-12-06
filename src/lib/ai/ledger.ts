@@ -12,6 +12,13 @@ export function addUsage(a: Usage, b: Usage): Usage {
   return { calls: a.calls + b.calls, promptTokens: a.promptTokens + b.promptTokens, completionTokens: a.completionTokens + b.completionTokens };
 }
 
+/** Two sets of usage added together, model by model. */
+export function mergeUsage(a: LedgerData | undefined, b: LedgerData | undefined): LedgerData {
+  const out: LedgerData = { ...(a ?? {}) };
+  for (const [model, usage] of Object.entries(b ?? {})) out[model] = addUsage(out[model] ?? nothing(), usage);
+  return out;
+}
+
 export class Ledger {
   private readonly models = new Map<string, Usage>();
 

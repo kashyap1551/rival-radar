@@ -1,0 +1,161 @@
+import { z } from "zod";
+import { createBudget, TokenCapError } from "../ai/budget";
+import { checkAccess } from "../access/check";
+import { ACCESS_HEADER } from "../access/header";
+import { AiError, createGroqClient } from "../ai/groq";
+import { Ledger, tokensOf } from "../ai/ledger";
+import { normalizeDomain } from "../sources/address";
+import { realClock, type Clock, type Fetcher } from "../sources/http";
+import { createTavilyClient } from "../sources/tavily";
+import type { WebsiteReader } from "../sources/website";
+import { checkCompetitor, companyNameFrom, productPageOf } from "./check";
+import { proposeCompetitors } from "./propose";
+import {
+  CONFIRM_RANGE,
+  confirmProblem,
+  countriesProblem,
+  ideaProblem,
+  isCountry,
+  TOKEN_CAP,
+  type Confirmed,
+  type Mode,
+} from "./types";
+
+// What the three routes of the first steps do (RR-01, part D and E): propose, check one added domain, confirm. Each is one request that
+// finishes within 60 seconds. They take their parts as arguments, so that tests need no server, no network and no AI.
+
+export type ServeDeps = {
+  accessCode: string | undefined;
+  groqKey: string | undefined;
+  tavilyKey: string | undefined;
+  web: WebsiteReader;
+  clock?: Clock;
+  /** For tests: the network that Groq and Tavily are reached through. */
+  fetcher?: Fetcher;
+  /** How long the checks of one request may take together. */
+  checkBudgetMs?: number;
+};
+
+/** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */
+export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const;
+export const CHECK_BUDGET_MS = 40_000;
+
+export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
+export const WRONG_CODE = "That access code is not right.";
+export const NOT_SET_UP = "This site is not set up to write reports yet.";
+
+type Kind = "access" | "invalid" | "cap" | "capacity" | "not_set_up" | "model_gone" | "failed";
+
+/** `tokens`: what the request had used when it failed, so that the report's total stays right. */
+export type Failure = { ok: false; kind: Kind; message: string; tokens: number };
+
+const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, not_set_up: 503, model_gone: 502, failed: 502 };
+
+const send = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const fail = (kind: Kind, message: string, tokens = 0) => send(STATUS[kind], { ok: false, kind, message, tokens } satisfies Failure);
+
+/** Who is asking: the owner (a right code), or the public (no code). A code that is sent and wrong is refused. */
+function modeOf(request: Request, deps: ServeDeps): Mode | "wrong" {
+  const access = checkAccess(deps.accessCode, request.headers.get(ACCESS_HEADER));
+  return access === "wrong" ? "wrong" : access === "granted" ? "full" : "brief";
+}
+
+const MAX_BODY_BYTES = 100_000;
+
+async function bodyOf<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return null;
+  const body = (await request.json().catch(() => null)) as unknown;
+  const parsed = schema.safeParse(body);
+  return parsed.success ? parsed.data : null;
+}
+
+const NOT_USABLE = "The request could not be read.";
+
+// ── 1. Propose ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const proposeBody = z.object({ idea: z.string(), countries: z.array(z.string()), usedTokens: z.number().int().min(0).default(0) });
+
+export async function handlePropose(request: Request, deps: ServeDeps): Promise<Response> {
+  const mode = modeOf(request, deps);
+  if (mode === "wrong") return fail("access", WRONG_CODE);
+  const body = await bodyOf(request, proposeBody);
+  if (!body) return fail("invalid", NOT_USABLE);
+  const problem = ideaProblem(body.idea) ?? countriesProblem(body.countries) ?? (body.countries.every(isCountry) ? null : "Pick a country from the list.");
+  if (problem) return fail("invalid", problem);
+  const countries = body.countries.filter(isCountry);
+
+  if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);
+  const ledger = new Ledger();
+  const used = () => body.usedTokens + tokensOf(ledger.total());
+  // A route lives 60 seconds: no waiting for long, and the report's own cap counts what earlier steps used.
+  const ai = createGroqClient({
+    apiKey: deps.groqKey,
+    fetcher: deps.fetcher,
+    clock: deps.clock ?? realClock,
+    ledger,
+    budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    ...ROUTE_AI_LIMITS,
+  });
+  const tavily = deps.tavilyKey ? createTavilyClient({ apiKey: deps.tavilyKey, fetcher: deps.fetcher }) : null;
+
+  try {
+    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS });
+    return send(200, { ok: true, mode, ...result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
+  } catch (error) {
+    const tokens = tokensOf(ledger.total());
+    if (error instanceof TokenCapError) return fail("cap", error.message, tokens);
+    if (error instanceof AiError) {
+      if (error.kind === "capacity") return fail("capacity", mode === "brief" ? FREE_CAPACITY_USED_UP : error.message, tokens);
+      if (error.kind === "model_gone") return fail("model_gone", error.message, tokens);
+      return fail("failed", error.message, tokens);
+    }
+    return fail("failed", "The step failed. Try again.", tokens);
+  }
+}
+
+// ── 2. Check one added domain ───────────────────────────────────────────────────────────────────────────────────────
+
+const checkBody = z.object({ domain: z.string().max(300), product: z.string().max(120).optional() });
+
+export async function handleCheck(request: Request, deps: ServeDeps): Promise<Response> {
+  const mode = modeOf(request, deps);
+  if (mode === "wrong") return fail("access", WRONG_CODE);
+  const body = await bodyOf(request, checkBody);
+  if (!body) return fail("invalid", NOT_USABLE);
+
+  // The user gives a domain, so the product page is its home page; the product name is the user's, or the company's.
+  const domain = normalizeDomain(body.domain);
+  const { proposal, homeTitle } = await checkCompetitor(
+    { company: "", product: body.product?.trim() ?? "", domain: body.domain, productPage: domain ? `https://${domain}/` : "", reason: "Added by you.", origin: "added" },
+    deps.web,
+  );
+  const company = domain ? companyNameFrom(homeTitle, domain) : body.domain.trim().slice(0, 60);
+  return send(200, { ok: true, mode, proposal: { ...proposal, company, product: proposal.product || company, ticked: proposal.check.ok } });
+}
+
+// ── 3. Confirm ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const confirmBody = z.object({
+  confirmed: z.array(z.object({ company: z.string(), product: z.string(), domain: z.string(), productPage: z.string(), reason: z.string() })).max(50),
+});
+
+export async function handleConfirm(request: Request, deps: ServeDeps): Promise<Response> {
+  const mode = modeOf(request, deps);
+  if (mode === "wrong") return fail("access", WRONG_CODE);
+  const body = await bodyOf(request, confirmBody);
+  if (!body) return fail("invalid", NOT_USABLE);
+
+  const confirmed: Confirmed[] = [];
+  const seen = new Set<string>();
+  for (const c of body.confirmed) {
+    const domain = normalizeDomain(c.domain);
+    const page = domain ? productPageOf(c.productPage, domain) : null;
+    if (!domain || !page) return fail("invalid", `${c.company || c.domain} is not a usable competitor.`);
+    if (seen.has(domain)) return fail("invalid", `${c.company || domain} is listed twice.`);
+    seen.add(domain);
+    confirmed.push({ company: c.company.trim().slice(0, 120), product: (c.product.trim() || c.company.trim()).slice(0, 120), domain, productPage: page.toString(), reason: c.reason.trim().slice(0, 300) });
+  }
+  const problem = confirmProblem(mode, confirmed.length);
+  if (problem) return fail("invalid", problem);
+  return send(200, { ok: true, mode, confirmed, range: CONFIRM_RANGE[mode] });
+}

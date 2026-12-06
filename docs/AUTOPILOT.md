@@ -6,7 +6,7 @@ Written by the reviewer, 2026-12-06, on the owner's request: build fast, few int
 1. The reviewer writes round files into `docs/rounds/` (RR-00, RR-01, ...).
 2. The owner types one word to the builder: **next**.
 3. The builder runs the round below, alone, start to finish.
-4. The builder pushes, opens the pull request and writes the round report.
+4. The builder pushes the branch and writes the round report. The reviewer opens the pull request (`gh` is not installed).
 5. The owner tells the reviewer "done" (or the reviewer checks). The reviewer reads the report, the diff and the checks, does the live check in the browser, merges, and writes the next round.
 
 The owner no longer copies transcripts. The round report in the repository replaces them.
@@ -16,7 +16,7 @@ The owner no longer copies transcripts. The round report in the repository repla
 2. Pick the round: the lowest-numbered `docs/rounds/RR-xx.md` that has no `RR-xx-report.md` on main, or whose report on its branch says `STOPPED`. For a stopped round, switch to its branch and do only the unfinished parts.
 3. New round: `git switch -c rr-xx-<short-name>`. The new round file is given and uncommitted; `git status` may show only it.
 4. Do the parts in order. After each part, run `npm run verify`, and also `npm run e2e` if any page changed. If a check fails, fix it, at most 2 attempts per part. Then commit that part by named files, with a message starting "RR-xx".
-5. At the end, run both checks once more, push the branch, and open a pull request with `gh pr create --base main`. The title is "RR-xx: <name>". The body is the summary part of the report.
+5. At the end, run both checks once more. Push the branch. The reviewer opens the pull request (`gh` is not installed).
 6. Write `docs/rounds/RR-xx-report.md`, commit it and push it. It must contain:
    - **Status:** DONE or STOPPED, with the reason
    - **Parts:** each part done, with the files changed
@@ -27,7 +27,7 @@ The owner no longer copies transcripts. The round report in the repository repla
    - **Questions:** anything the reviewer must decide
 7. **Chain:** if the round file says `Chain: RR-yy`, every check is green and no OWNER step is open, go straight on to RR-yy on the same branch and in the same pull request, and add its report. Never chain more than 2 rounds.
 
-## Stop, report STOPPED, and open the pull request as a draft when
+## Stop, report STOPPED, push the branch and stop when
 - a check is still red after 2 fixes
 - a part is marked OWNER (something only the owner can do, such as adding a key)
 - a live AI run would go over the round's token cap

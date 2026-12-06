@@ -2,6 +2,8 @@ import { checkAddress, isOnDomain, siteKey } from "./address";
 import { readHtml, type PageContent } from "./html";
 import { createThrottle, fetchRaw, isRedirect, realClock, type Clock, type Fetcher, type Throttle } from "./http";
 import { pathAllowed, rulesFor, type RobotsRule } from "./robots";
+import { realResolver, resolvePublic, type Resolver } from "./resolve";
+import { createSafeFetcher } from "./safeFetch";
 
 // A competitor's own website, read politely: robots.txt is obeyed, one request a second per site, 10 seconds each.
 
@@ -70,8 +72,23 @@ const looksMissing = (page: Page) => /\b(404|page not found|not found)\b/i.test(
 
 type Robots = { kind: "rules"; rules: RobotsRule[] } | { kind: "unreachable"; reason: "timeout" | "network" | "http_error"; status?: number };
 
-export function createWebsiteReader(options: { fetcher?: Fetcher; clock?: Clock; throttle?: Throttle; timeoutMs?: number; minIntervalMs?: number } = {}) {
-  const fetcher: Fetcher = options.fetcher ?? ((input, init) => fetch(input, init));
+type Options = {
+  /** Left out: the safe fetcher (src/lib/sources/safeFetch.ts), which connects only to public addresses. */
+  fetcher?: Fetcher;
+  /**
+   * Where names point. Left out: the real lookup. With a fetcher handed in (tests) and no resolver, names are not looked up at all,
+   * because that fetcher stands in for the whole network. `null` switches the look-up before each request off.
+   */
+  resolver?: Resolver | null;
+  clock?: Clock;
+  throttle?: Throttle;
+  timeoutMs?: number;
+  minIntervalMs?: number;
+};
+
+export function createWebsiteReader(options: Options = {}) {
+  const resolver: Resolver | null = options.resolver !== undefined ? options.resolver : options.fetcher ? null : realResolver;
+  const fetcher: Fetcher = options.fetcher ?? createSafeFetcher({ resolver: resolver ?? realResolver });
   const clock = options.clock ?? realClock;
   const throttle = options.throttle ?? createThrottle(clock);
   const timeoutMs = options.timeoutMs ?? 10_000;
@@ -79,13 +96,27 @@ export function createWebsiteReader(options: { fetcher?: Fetcher; clock?: Clock;
   const robotsByOrigin = new Map<string, Promise<Robots>>();
 
   const request = (url: URL, accept: string, maxBytes?: number) =>
-    throttle(siteKey(url.hostname), minIntervalMs, () => fetchRaw(fetcher, url.toString(), { timeoutMs, accept, maxBytes }));
+    // Every request to a website asks for English, so that a site that serves by language does not pick one for us (RR-01).
+    throttle(siteKey(url.hostname), minIntervalMs, () => fetchRaw(fetcher, url.toString(), { timeoutMs, accept, acceptLanguage: "en", maxBytes }));
+
+  /** Every address a name points to must be public, before each request (the connection checks again while connecting). */
+  async function pointsAtPublic(hostname: string): Promise<"ok" | "unsafe_address" | "network"> {
+    if (!resolver) return "ok";
+    const resolved = await resolvePublic(resolver, hostname);
+    return resolved.ok ? "ok" : resolved.reason;
+  }
 
   async function loadRobots(origin: string): Promise<Robots> {
     let url = new URL("/robots.txt", origin);
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const where = await pointsAtPublic(url.hostname);
+      if (where === "network") return { kind: "unreachable", reason: "network" };
+      if (where !== "ok") break;
       const response = await request(url, "text/plain,*/*", 500 * 1024);
-      if (!response.ok) return { kind: "unreachable", reason: response.failure };
+      if (!response.ok) {
+        if (response.unsafe) break;
+        return { kind: "unreachable", reason: response.failure };
+      }
       if (isRedirect(response.status)) {
         const next = checkAddress(new URL(response.headers.get("location") ?? "", url).toString());
         if (!next) break;
@@ -115,12 +146,14 @@ export function createWebsiteReader(options: { fetcher?: Fetcher; clock?: Clock;
     if (!url) return fail("unsafe_address");
 
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const where = await pointsAtPublic(url.hostname);
+      if (where !== "ok") return fail(where);
       const robots = await robotsFor(url.origin);
       if (robots.kind === "unreachable") return fail(robots.reason, robots.status);
       if (!pathAllowed(robots.rules, `${url.pathname}${url.search}`)) return fail("robots");
 
       const response = await request(url, "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5");
-      if (!response.ok) return fail(response.failure);
+      if (!response.ok) return fail(response.unsafe ? "unsafe_address" : response.failure);
       const { status } = response;
       if (isRedirect(status)) {
         let next: URL | null;

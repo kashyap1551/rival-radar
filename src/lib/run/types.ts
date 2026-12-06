@@ -1,0 +1,44 @@
+import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
+import type { Country } from "../report/types";
+
+// A report in progress, as the browser keeps it (IndexedDB). Plain data, so that it can be saved, reloaded and continued.
+
+/** The steps, in the order of docs/PRD.md section 8. */
+export const STEP_IDS = ["propose", "confirm", "pages", "history", "facts", "reviews", "tags", "verify", "lessons", "assemble"] as const;
+export type StepId = (typeof STEP_IDS)[number];
+
+export type StepStatus =
+  | "waiting"
+  | "running"
+  | "done"
+  /** The step waits for the user (confirming competitors). */
+  | "needs_you"
+  | "failed"
+  /** A cap or a used-up allowance: nothing more can be sent for now. */
+  | "refused"
+  | "not_built"
+  | "skipped";
+
+export type StepState = {
+  status: StepStatus;
+  startedAt: number | null;
+  finishedAt: number | null;
+  message: string;
+  sources: SourceNote[];
+  tokens: number;
+};
+
+export type RunRecord = {
+  version: 1;
+  id: string;
+  createdAt: number;
+  idea: string;
+  countries: Country[];
+  mode: Mode;
+  steps: Record<StepId, StepState>;
+  /** The proposals as the user is editing them: ticked, removed or added. */
+  proposals: Proposal[];
+  confirmed: Confirmed[] | null;
+};
+
+export const tokensOf = (run: RunRecord) => STEP_IDS.reduce((sum, id) => sum + run.steps[id].tokens, 0);

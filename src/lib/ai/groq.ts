@@ -11,7 +11,7 @@ import { createPacer, type Pacer } from "./pacer";
 
 export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-export type AiErrorKind = "invalid_answer" | "capacity" | "refused" | "unavailable";
+export type AiErrorKind = "invalid_answer" | "capacity" | "refused" | "unavailable" | "model_gone";
 
 export class AiError extends Error {
   constructor(
@@ -70,6 +70,11 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false } {
 
 const isFailedJson = (status: number, body: Body) =>
   status === 400 && (body.error?.code === "json_validate_failed" || /(generate|valid)[^.]*json|json[^.]*(generate|schema|valid)/i.test(body.error?.message ?? ""));
+
+/** Groq answers 400 "model_decommissioned" or 404 "model_not_found" for a model it has retired or no longer lists. */
+const isModelGone = (status: number, body: Body) =>
+  (status === 400 || status === 404) &&
+  (body.error?.code === "model_decommissioned" || body.error?.code === "model_not_found" || /decommission|does not exist|no longer (supported|available)/i.test(body.error?.message ?? ""));
 
 /** Groq's own words, shortened, without account ids. */
 const why = (body: Body) => (body.error?.message ?? "").replace(/org_[A-Za-z0-9]+/g, "org_[hidden]").slice(0, 200);
@@ -202,6 +207,9 @@ export function createGroqClient(options: {
         }
       } else if (isFailedJson(status, body)) {
         problem = "the answer was not valid JSON";
+      } else if (isModelGone(status, body)) {
+        // Never a quiet switch to another model: the owner decides (docs/DECISIONS.md, RR-01 question 5).
+        throw new AiError("model_gone", `The model ${model} is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.`);
       } else if (status === 401 || status === 403) {
         throw new AiError("refused", `Groq refused the key (status ${status}). Check GROQ_API_KEY.`);
       } else {

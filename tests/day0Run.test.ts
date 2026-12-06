@@ -145,6 +145,13 @@ describe("the Day 0 test from end to end", () => {
     expect(saved).not.toContain("Fills your CRM fields");
   });
 
+  it("says in the limits when a page is served in another language", async () => {
+    const { result } = await run();
+    expect(result.limits).toContainEqual({ what: "Pitchpad", reason: "home page served in German" });
+    expect(result.limits.filter((l) => l.reason.includes("served in"))).toHaveLength(1);
+    expect(await file("DAY0-REPORT.md")).toContain("home page served in German");
+  });
+
   it("reads a site that turns it away from the web archive, and says so", async () => {
     const { result } = await run({
       override: (url) => (url.hostname.endsWith("notewell.example.com") && url.pathname !== "/robots.txt" ? new Response("no", { status: 403 }) : undefined),

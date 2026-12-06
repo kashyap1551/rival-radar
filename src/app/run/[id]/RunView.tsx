@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
+import { storedAccessCode } from "@/lib/run/access";
+import { createApi } from "@/lib/run/api";
+import { createExecutors } from "@/lib/run/executors";
+import { openRunStore } from "@/lib/run/idb";
+import { createRunner, type Runner } from "@/lib/run/runner";
+import { isSettled, secondsLeft, STEPS, timeLeftText } from "@/lib/run/steps";
+import { tokensOf, type RunRecord } from "@/lib/run/types";
+import { button, card, link } from "../../styles";
+import { CONFIRM, RUN } from "../../wording";
+import { Confirm } from "./Confirm";
+
+type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
+
+export function RunView({ id }: { id: string }) {
+  const [view, setView] = useState<View>({ kind: "loading" });
+  const [saved, setSaved] = useState(true);
+  const [now, setNow] = useState(() => Date.now());
+  const runner = useRef<Runner | null>(null);
+  // The report as it is on the screen now, for the actions that wait for an answer (adding a competitor takes a moment).
+  const latest = useRef<RunRecord | null>(null);
+  const api = useMemo(() => createApi({ code: storedAccessCode }), []);
+
+  const show = useCallback((run: RunRecord) => {
+    latest.current = run;
+    setView({ kind: "ready", run });
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      const opened = await openRunStore();
+      const run = await opened.store.get(id);
+      setSaved(opened.saved);
+      if (!run) return setView({ kind: "missing" });
+      // Every change the runner makes is saved and shown. A report opened again goes on from its last finished step.
+      runner.current = createRunner({ store: opened.store, executors: createExecutors(api), onChange: show });
+      show(run);
+      await runner.current.advance(run);
+    })();
+  }, [id, api, show]);
+
+  // The time left is worked out from the clock: it is brought up to date every few seconds while something runs.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (view.kind === "loading") {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+        <p role="status">{RUN.loading}</p>
+      </main>
+    );
+  }
+  if (view.kind === "missing") {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+        <h1 className="text-3xl font-semibold">{RUN.missingTitle}</h1>
+        <p className="mt-3 text-muted">{RUN.missing}</p>
+        <p className="mt-6">
+          <Link href="/start" className={button}>
+            {RUN.startNew}
+          </Link>
+        </p>
+      </main>
+    );
+  }
+
+  const { run } = view;
+  const current = STEPS.find((def) => run.steps[def.id].status === "running");
+  const remaining = secondsLeft(run, now);
+  const allSettled = STEPS.every((def) => isSettled(run.steps[def.id].status));
+  const needsAnswer = run.steps.confirm.status === "needs_you";
+  const anyStopped = STEPS.some((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
+
+  /** The user's change is shown at once and saved behind it. */
+  function change(proposals: Proposal[]) {
+    const next = { ...(latest.current ?? run), proposals };
+    show(next);
+    void runner.current?.edit(next);
+  }
+
+  async function add(domain: string, product: string): Promise<{ proposal: Proposal } | { problem: string }> {
+    try {
+      const { proposal } = await api.check({ domain, product: product || undefined });
+      const shown = latest.current ?? run;
+      const known = shown.proposals.find((p) => p.domain === proposal.domain);
+      if (known) return { problem: CONFIRM.alreadyListed(known.product) };
+      // A competitor added by the user is ticked when it passes its checks, unless the list is already full.
+      const room = shown.proposals.filter((p) => p.ticked).length < CONFIRM_RANGE[shown.mode].max;
+      change([...shown.proposals, { ...proposal, ticked: proposal.ticked && room }]);
+      return { proposal };
+    } catch (error) {
+      return { problem: error instanceof Error ? error.message : "The check failed. Try again." };
+    }
+  }
+
+  /** Returns a sentence when it could not be done. */
+  async function confirm(): Promise<string | null> {
+    const shown = latest.current ?? run;
+    try {
+      const { confirmed } = await api.confirm({ confirmed: shown.proposals.filter((p) => p.ticked).map(confirmedOf) });
+      await runner.current?.complete(shown, "confirm", { patch: { confirmed } });
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : "The step failed. Try again.";
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+      <h1 className="text-3xl font-semibold">{RUN.title}</h1>
+      <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
+      <p className="mt-1 text-lg">{run.idea}</p>
+      <p className="mt-2 text-sm text-muted">
+        {run.mode === "brief" ? RUN.brief : RUN.full} · {run.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
+      </p>
+      {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
+
+      <p role="status" className="mt-6 font-medium">
+        {current ? RUN.current(current.label) : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : anyStopped ? RUN.stopped : ""}
+      </p>
+      <p className="mt-1 text-sm text-muted">
+        {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
+        {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
+      </p>
+
+      {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
+
+      <section aria-labelledby="progress" className="mt-10">
+        <h2 id="progress" className="text-xl font-semibold">
+          {RUN.progress}
+        </h2>
+        <ol className="mt-4 space-y-3">
+          {STEPS.map((def, i) => {
+            const state = run.steps[def.id];
+            const stopped = state.status === "failed" || state.status === "refused";
+            const quiet = state.status === "not_built" || state.status === "skipped";
+            return (
+              <li key={def.id} className={card}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="font-medium">
+                    {i + 1}. {def.label}
+                  </h3>
+                  <span className={`text-sm font-medium ${stopped ? "text-danger" : "text-muted"}`}>{RUN.status[state.status]}</span>
+                </div>
+                {state.message && !quiet ? <p className={`mt-2 text-sm ${stopped ? "font-medium text-danger" : ""}`}>{state.message}</p> : null}
+                {!quiet && state.status !== "waiting" ? (
+                  <p className="mt-2 text-sm text-muted">
+                    {RUN.sources(state.sources.length)} · {RUN.stepTokens(state.tokens)}
+                  </p>
+                ) : null}
+                {state.sources.length > 0 ? (
+                  <details className="mt-2 text-sm">
+                    <summary className="min-h-6 cursor-pointer">{RUN.showSources}</summary>
+                    <ul className="mt-2 space-y-1">
+                      {state.sources.map((source) => (
+                        <li key={source.url} className="wrap-anywhere">
+                          {source.what}:{" "}
+                          <a href={source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                            {source.url}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+                {stopped ? (
+                  <button type="button" onClick={() => void runner.current?.retry(run, def.id)} className={`${button} mt-3`}>
+                    {RUN.retry}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {run.confirmed ? (
+        <section aria-labelledby="chosen" className="mt-10">
+          <h2 id="chosen" className="text-xl font-semibold">
+            {CONFIRM.confirmedTitle}
+          </h2>
+          <ul className="mt-4 space-y-2">
+            {run.confirmed.map((c) => (
+              <li key={c.domain} className="wrap-anywhere">
+                <span className="font-medium">{c.product}</span> <span className="text-muted">{c.domain}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </main>
+  );
+}

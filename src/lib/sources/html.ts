@@ -1,11 +1,13 @@
 import { load } from "cheerio";
+import { languageOf } from "./language";
 
 // HTML in, clean text and links out. Pure. The text this makes is the "saved text" of a source: the AI quotes from it and the
 // verifier looks each quote up in it (src/lib/evidence/verify.ts).
 
 export type Link = { url: string; text: string };
 
-export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[] };
+/** `lang`: the language the page says it is in ("de"), or "" when it does not say. */
+export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[]; lang: string };
 
 type Node = { type: string; name?: string; data?: string; children?: Node[] };
 
@@ -97,5 +99,5 @@ export function readHtml(html: string, pageUrl: string): PageContent {
 
   const body = textOf($("body").toArray() as unknown as Node[]);
   const text = [title, description === title ? "" : description, body].filter(Boolean).join("\n");
-  return { title, description, headline, text, links };
+  return { title, description, headline, text, links, lang: languageOf($("html").attr("lang")) };
 }

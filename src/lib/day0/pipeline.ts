@@ -3,10 +3,12 @@ import { AiError, estimateTokens, type GroqClient } from "../ai/groq";
 import type { ModelId } from "../ai/models";
 import { historyAnswerSchema, lessonsAnswerSchema, pageFactsAnswerSchema, proposalsAnswerSchema, taggingAnswerSchema } from "../report/types";
 import { normalizeDomain } from "../sources/address";
+import { servedInNote } from "../sources/language";
+import { FAILURE_REASON } from "../sources/reasons";
 import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
 import type { Clock } from "../sources/http";
-import { domainAnswers, pageCandidates, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
+import { domainAnswers, pageCandidates, type Page, type WebsiteReader } from "../sources/website";
 import { monthsBefore, type ArchivedPage, type WaybackClient } from "../sources/wayback";
 import { pairsOf, readChanges } from "./history";
 import { inKindOrder, judge, shuffleSets, withoutModelNames } from "./lessons";
@@ -43,20 +45,10 @@ const EXPECTED = { facts: 5_500, pair: 2_600, pairsPerCompetitor: 4, lessonSet: 
 
 export const newState = (market: Market, asOf: Date): MarketState => ({ version: 1, market: market.id, asOf: asOf.toISOString(), activeMs: 0, steps: {} });
 
-const REASONS: Record<PageFailure, string> = {
-  unsafe_address: "not an ordinary public web address",
-  robots: "its robots.txt asks us not to read it",
-  blocked: "the site turned our reader away",
-  not_found: "the page was not found",
-  http_error: "the site answered with an error",
-  timeout: "no answer within 10 seconds",
-  network: "the site could not be reached",
-  not_html: "the answer was not a web page",
-  too_many_redirects: "too many redirects",
-};
+const REASONS = FAILURE_REASON;
 
-const livePage = (page: Page): SavedPage => ({ url: page.finalUrl, capturedAt: page.fetchedAt, headline: page.headline, text: page.text, fromArchive: false });
-const archivedPage = (page: ArchivedPage): SavedPage => ({ url: page.snapshotUrl, capturedAt: page.capturedAt, headline: page.headline, text: page.text, fromArchive: true });
+const livePage = (page: Page): SavedPage => ({ url: page.finalUrl, capturedAt: page.fetchedAt, headline: page.headline, text: page.text, fromArchive: false, lang: page.lang });
+const archivedPage = (page: ArchivedPage): SavedPage => ({ url: page.snapshotUrl, capturedAt: page.capturedAt, headline: page.headline, text: page.text, fromArchive: true, lang: page.lang });
 
 export async function runMarket(market: Market, state: MarketState, deps: Deps): Promise<{ failures: Note[]; stopped: string | null }> {
   const asOf = new Date(state.asOf);
@@ -171,6 +163,11 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
           }
         }
       } else note(`no page could be read, live or from the archive: ${check.reason}`);
+    }
+    // "Sources and limits" says when a page came in another language, because its quotes then are in that language too.
+    for (const [what, page] of [["home", home], ["pricing", pricing]] as const) {
+      const served = servedInNote(what, page?.lang);
+      if (served) note(served);
     }
     if (home && !pricing) note("no pricing page found");
     if (home && !home.fromArchive && home.text.length < 400) note("the home page holds little text without JavaScript");

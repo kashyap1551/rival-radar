@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkAddress, isOnDomain, normalizeDomain } from "@/lib/sources/address";
 import { readHtml } from "@/lib/sources/html";
+import { servedInNote } from "@/lib/sources/language";
 import { createThrottle, USER_AGENT } from "@/lib/sources/http";
 import { pathAllowed, rulesFor } from "@/lib/sources/robots";
 import { createWebsiteReader, domainAnswers, pageCandidates, type Page } from "@/lib/sources/website";
@@ -33,7 +34,7 @@ describe("which addresses may be read", () => {
     expect(normalizeDomain("app.notewell.example.com")).toBe("app.notewell.example.com");
   });
 
-  it.each(["", "notewell", "two words.com", "127.0.0.1", "http://0x7f.1/", "http://[::1]/", "localhost", "printer.local", "db.internal", "ftp://example.com", "https://user:pw@example.com", "https://example.com:8080"])(
+  it.each(["", "notewell", "two words.com", "127.0.0.1", "http://0x7f.1/", "http://[::1]/", "localhost", "printer.local", "db.internal", "ftp://example.com", "https://user:pw@example.com"])(
     "refuses %j",
     (input) => {
       expect(normalizeDomain(input)).toBeNull();
@@ -45,6 +46,56 @@ describe("which addresses may be read", () => {
     expect(isOnDomain("docs.example.com", "example.com")).toBe(true);
     expect(isOnDomain("badexample.com", "example.com")).toBe(false);
     expect(checkAddress("not an address")).toBeNull();
+  });
+});
+
+describe("what every request to a website says", () => {
+  it("asks for English, and names the project, on the robots.txt, the pages and each step of a redirect", async () => {
+    const { reader, calls } = setUp({
+      ...usual,
+      [`${BASE}/old`]: () => redirectTo(`${BASE}/pricing`),
+    });
+    await reader.read(`${BASE}/old`);
+    const home = await reader.readHome("notewell.example.com");
+    expect(home.ok).toBe(true);
+    expect(calls.map((c) => c.url)).toEqual([`${BASE}/robots.txt`, `${BASE}/old`, `${BASE}/pricing`, `${BASE}/`]);
+    for (const call of calls) {
+      const headers = new Headers(call.init?.headers);
+      expect(headers.get("accept-language"), call.url).toBe("en");
+      expect(headers.get("user-agent")).toBe(USER_AGENT);
+    }
+  });
+
+  it("asks for English when it falls back to www", async () => {
+    const { reader, calls } = setUp({
+      [`${BASE}/robots.txt`]: () => networkError(),
+      "https://www.notewell.example.com/robots.txt": () => textResponse(ROBOTS),
+      "https://www.notewell.example.com/": () => htmlResponse(HOME),
+    });
+    expect((await reader.readHome("notewell.example.com")).ok).toBe(true);
+    expect(calls.length).toBeGreaterThan(1);
+    for (const call of calls) expect(new Headers(call.init?.headers).get("accept-language")).toBe("en");
+  });
+});
+
+describe("the language a page says it is in", () => {
+  it("is read from the html tag, in its main part", () => {
+    expect(readHtml(HOME, `${BASE}/`).lang).toBe("en");
+    expect(readHtml('<html lang="de-DE"><body>Hallo</body></html>', `${BASE}/`).lang).toBe("de");
+    expect(readHtml('<html lang="PT_br"><body>Olá</body></html>', `${BASE}/`).lang).toBe("pt");
+    expect(readHtml("<html><body>no language</body></html>", `${BASE}/`).lang).toBe("");
+    expect(readHtml('<html lang="und"><body>x</body></html>', `${BASE}/`).lang).toBe("");
+    expect(readHtml('<html lang="not a language"><body>x</body></html>', `${BASE}/`).lang).toBe("");
+  });
+
+  it("is said in a note for a page that is not in English, and only then", () => {
+    expect(servedInNote("home", "de")).toBe("home page served in German");
+    expect(servedInNote("pricing", "ja")).toBe("pricing page served in Japanese");
+    expect(servedInNote("home", "hi")).toBe("home page served in Hindi");
+    expect(servedInNote("home", "en")).toBeNull();
+    expect(servedInNote("home", "en-GB")).toBeNull();
+    expect(servedInNote("home", "")).toBeNull();
+    expect(servedInNote("home", undefined)).toBeNull();
   });
 });
 

@@ -1,0 +1,38 @@
+import { accessHeaders } from "../access/header";
+import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
+import type { Country } from "../report/types";
+import { StepError } from "./runner";
+
+// The requests the browser makes for the steps (src/app/api/run/*). Each answer is `{ ok: true, ... }` or `{ ok: false, kind, message, tokens }`.
+// A cap or a used-up allowance becomes a "refused" step; everything else a "failed" one. Wording is DRAFT (RR-01 report).
+
+export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
+export const ACCESS_HELP = "Go back to the start page to change it, or leave it empty for the free brief.";
+
+export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number };
+
+export function createApi(options: { code: () => string; fetcher?: typeof fetch }) {
+  const doFetch: typeof fetch = options.fetcher ?? ((input, init) => fetch(input, init));
+
+  async function call<T>(path: string, body: object): Promise<T> {
+    let response: Response;
+    try {
+      response = await doFetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...accessHeaders(options.code()) }, body: JSON.stringify(body) });
+    } catch {
+      throw new StepError(COULD_NOT_REACH, { refused: false, tokens: 0 });
+    }
+    const answer = (await response.json().catch(() => null)) as { ok?: boolean; kind?: string; message?: string; tokens?: number } | null;
+    if (answer?.ok === true) return answer as T;
+    const kind = answer?.kind ?? "failed";
+    const message = answer?.message ?? `The server answered ${response.status}.`;
+    throw new StepError(kind === "access" ? `${message} ${ACCESS_HELP}` : message, { refused: kind === "cap" || kind === "capacity", tokens: answer?.tokens ?? 0 });
+  }
+
+  return {
+    propose: (body: { idea: string; countries: Country[]; usedTokens: number }) => call<ProposeAnswer & { ok: true }>("/api/run/propose", body),
+    check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
+    confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
+  };
+}
+
+export type Api = ReturnType<typeof createApi>;

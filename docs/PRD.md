@@ -12,7 +12,7 @@ A founder describes an idea and gets an evidence-backed market report on 5 to 8 
 ## 3. What the user can do (version 1)
 1. **Read a sample report** with no sign-up: 3 ready reports (US AI meeting note-takers; Indian GST billing and invoicing apps; AI lead-finding tools, which is Pipefinch's own market).
 2. **Start a report:** write the idea (20 to 600 characters), pick countries (US, India, UK; at least one).
-3. **Confirm competitors:** AI proposes up to 8 with domain and a one-line reason; the code checks each domain answers. The user ticks, removes or adds by domain. Full report: 5 to 8. Free brief: 3.
+3. **Confirm competitors:** AI proposes up to 8. Each proposal has a company name, a product name, a domain, a product page and a one-line reason. The code checks that the domain is an ordinary public address, that the home page and the product page answer, and that robots.txt allows both. The user ticks, removes or adds by domain. Full report: 5 to 8. Free brief: 3.
 4. **Watch progress:** each step shows status, sources read, tokens used and time left. Closing the tab and coming back resumes from the last finished step.
 5. **Read the report** (section 5), open any source quote, copy the report as Markdown, print it or save it as PDF from the browser, download the report JSON.
 6. **Re-check now:** reruns the website reading for the report's competitors and shows what changed since the report date.
@@ -39,7 +39,7 @@ Every claim is stored as `{id, text, competitor, sourceUrl, quote, capturedAt, k
 ## 6. Data sources (all free; checked 2026-12-06)
 | Source | Access | Limits and rules |
 |---|---|---|
-| Competitor websites | Plain HTTP fetch from the server | Respect robots.txt, 1 request a second per site, 10 s timeout, a user agent naming the project. If a site blocks us, use its latest Wayback snapshot and mark it "read from archive". |
+| Competitor websites | Plain HTTP fetch from the server | Respect robots.txt, 1 request a second per site, 10 s timeout, `Accept-Language: en`, a user agent naming the project. If a site's robots.txt disallows our user agent or `*` for a page, we do not read that page, neither live nor from the web archive, and the report says "its robots.txt asks us not to read it". If a page fails in another way (an error, a timeout, a refusal without robots.txt), use its latest Wayback snapshot and mark it "read from archive". |
 | Wayback Machine | CDX API and snapshot fetch, no key | One snapshot per quarter for 2 years, for the home and pricing pages. Be polite: at most 1 request a second. Cache everything. |
 | App Store | iTunes Search and Lookup to find the app; Apple's public customer-reviews feed (JSON) | Up to 500 newest reviews per app per country (Apple's cap: 10 pages of 50). Version 1 reads up to 100 per competitor in total. |
 | Hacker News | Algolia HN Search API, no key | Search the competitor's name and domain; up to 50 comments from the last 2 years. |
@@ -71,6 +71,7 @@ Rules: JSON output validated with a schema, one retry on invalid JSON, then the 
 ## 8. How it is built
 - **Stack:** copy Pipefinch's setup (framework, TypeScript settings, lint, unit tests, Playwright end-to-end tests, GitHub Actions CI, `npm run verify` and `npm run e2e`, Vercel config, access-code gate). Do not copy Pipefinch's product code.
 - **Pipeline:** the browser runs the steps in order; each step is one server route that finishes within 60 seconds. Steps: propose competitors, confirm, read pages, read history, extract facts, read reviews and comments, tag them, verify evidence, write lessons, assemble. Progress is saved after each step in IndexedDB, so a reload resumes.
+- **Address safety:** a domain typed by a user or proposed by the AI is normalised (lower case, no scheme, path, port or leading "www.", punycode), refused if it is an IP address, a single-label name, `localhost` or ends in `.local`, `.internal` or `.localhost`, and refused if any address it resolves to is loopback, private, link-local, carrier-grade NAT, multicast or reserved. The check runs inside the connection's own address lookup, and again at every redirect (http or https, ports 80 and 443 only, at most 5 hops).
 - **Evidence verifier (code, not AI):** a quote is kept only if, after normalising case, whitespace and quote marks, it appears in the saved text of its source. Dropped claims are counted and listed in section 8 of the report.
 - **Counts in code:** every number in "Customer voice" comes from code counting tags, never from AI text.
 - **Generic-advice check:** a lesson containing a phrase from `src/lib/generic-phrases.ts` (for example "focus on user experience", "leverage social media", "build a strong brand") without a cited number or competitor name fails, and is rewritten once or dropped.
@@ -84,6 +85,15 @@ Rules: JSON output validated with a schema, one retry on invalid JSON, then the 
 4. Accessibility: axe checks with no serious or critical issues on every page.
 5. Screenshots of changed pages (light, dark, phone) saved under `screenshots/` (not committed), listed in the round report.
 6. CI green on the pull request before the reviewer merges.
+
+**Accuracy rules (from Day 0).** A quote that is really on the page does not prove the sentence above it. These rules close the gap, in the round shown:
+1. The AI cites line numbers of the saved, numbered source text, and code copies the quote from those lines. (RR-02)
+2. Every number and currency amount in a claim must appear in its quote. A plan the claim names must appear in its quote. (RR-02)
+3. "Has no X" is never a fact. It is shown as "not found on the pages read", with the pages and dates. (RR-02)
+4. A second check by `openai/gpt-oss-20b` asks whether the quote states the claim. "No" drops the claim; "partly" turns it into a reading. (RR-02)
+5. A price change counts only if the new price appears in at least 2 archived copies in a row, or in one copy and the live page. (RR-03)
+6. App Store apps are matched by product name, not only by the maker's domain, and the report names the app. (RR-04)
+7. Every number in a lesson must come from a cited claim or a code count. (RR-05)
 
 ## 10. Success measures for version 1
 - Day 0 pass bars met (docs/rounds/RR-00.md).
@@ -123,7 +133,7 @@ Never cut: the evidence verifier, counted customer voice, history, the sample re
 | Lessons come out generic | Day 0 test, at least 2 citations per lesson, the generic-phrase check |
 | Groq limits slow reports | Three models with separate budgets, pacing by headers, resumable steps, honest "capacity used" message |
 | Wayback is slow or limits us | Quarterly sampling, caching, timeouts, skip with a note in "Sources and limits" |
-| Sites block our reader | Fall back to the latest Wayback snapshot, marked as such |
+| Sites block our reader | Fall back to the latest Wayback snapshot, marked as such, unless robots.txt forbids the page |
 | Apple's review feed changes | One adapter with fixtures; the report says "reviews unavailable" instead of failing |
 | A wrong claim about a real company | Quote verification, dates on every claim, "reading" labels, a visible note that the report is generated from public pages |
 

@@ -51,7 +51,8 @@ export type RawResponse = { status: number; headers: Headers; body: string; trun
 
 export type FetchFailure = "timeout" | "network";
 
-export type RawResult = ({ ok: true } & RawResponse) | { ok: false; failure: FetchFailure };
+/** `unsafe` is set when the connection refused the address because it is not a public one (only the safe fetcher does that). */
+export type RawResult = ({ ok: true } & RawResponse) | { ok: false; failure: FetchFailure; unsafe?: true };
 
 const DEFAULT_MAX_BYTES = 3 * 1024 * 1024;
 
@@ -87,18 +88,20 @@ async function readCapped(response: Response, maxBytes: number): Promise<{ body:
 export async function fetchRaw(
   fetcher: Fetcher,
   url: string,
-  options: { timeoutMs: number; accept?: string; maxBytes?: number },
+  options: { timeoutMs: number; accept?: string; acceptLanguage?: string; maxBytes?: number },
 ): Promise<RawResult> {
   try {
     const response = await fetcher(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(options.timeoutMs),
-      headers: { "User-Agent": USER_AGENT, Accept: options.accept ?? "*/*" },
+      headers: { "User-Agent": USER_AGENT, Accept: options.accept ?? "*/*", ...(options.acceptLanguage ? { "Accept-Language": options.acceptLanguage } : {}) },
     });
     const read = await readCapped(response, options.maxBytes ?? DEFAULT_MAX_BYTES);
     return { ok: true, status: response.status, headers: response.headers, ...read };
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
+    // The safe fetcher refuses a non-public address while connecting (src/lib/sources/safeFetch.ts).
+    if (name === "UnsafeAddressError") return { ok: false, failure: "network", unsafe: true };
     return { ok: false, failure: name === "TimeoutError" || name === "AbortError" ? "timeout" : "network" };
   }
 }

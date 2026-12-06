@@ -17,3 +17,4 @@ Rules that always apply:
 - Tests never call the network or the AI. Live calls only happen in `npm run day0`, `npm run sample` and `npm run eval`, and each prints the tokens it used.
 - Every number in "Customer voice" is counted by code. Every shown claim has a quote that the verifier found in its saved source.
 - Words a user will see are written in plain English, sentence case, with no emoji. New wording is marked DRAFT in the round report.
+- A document written for the owner to approve (any text marked "DRAFT for the owner") lives in `private/`, which git ignores, until the owner approves it in chat. Only then may a round move it into `docs/` and commit it. Round files and reports stay in `docs/rounds/` as before, and never quote a document from `private/`.

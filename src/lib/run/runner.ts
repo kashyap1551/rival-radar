@@ -1,0 +1,144 @@
+import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
+import type { Country } from "../report/types";
+import type { RunStore } from "./store";
+import { emptySteps, isSettled, NOT_BUILT, NOT_IN_BRIEF, STEPS } from "./steps";
+import type { RunRecord, StepId, StepState } from "./types";
+
+// The pipeline runner (RR-01, part E). It goes through the steps in order, saves the report after every change, and stops at a step
+// that failed, was refused, or waits for the user. Opening a saved report goes on from the last finished step. It runs in the browser;
+// each real step is one request to the server (executors.ts). Nothing here knows about React or about IndexedDB.
+
+/** A step that stopped. `refused`: a cap or a used-up allowance, so nothing more can be sent for now. `tokens`: what it used before it stopped. */
+export class StepError extends Error {
+  constructor(
+    message: string,
+    readonly options: { refused: boolean; tokens: number },
+  ) {
+    super(message);
+    this.name = "StepError";
+  }
+}
+
+export type StepResult = {
+  sources?: SourceNote[];
+  tokens?: number;
+  /** A line shown under the step. */
+  message?: string;
+  /** The step waits for the user: nothing is run after it until `complete` is called. */
+  pause?: boolean;
+  patch?: { proposals?: Proposal[]; confirmed?: Confirmed[] };
+};
+
+export type Executor = (run: RunRecord) => Promise<StepResult>;
+export type Executors = Partial<Record<StepId, Executor>>;
+
+/** A fresh id for a report. `crypto.randomUUID` exists only on secure pages (https and localhost); the fallback keeps other pages working. */
+export function newRunId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+export function newRun(input: { id: string; idea: string; countries: Country[]; mode: Mode; now: number }): RunRecord {
+  return { version: 1, id: input.id, createdAt: input.now, idea: input.idea.trim(), countries: input.countries, mode: input.mode, steps: emptySteps(), proposals: [], confirmed: null };
+}
+
+const with_ = (run: RunRecord, id: StepId, change: Partial<StepState>): RunRecord => ({ ...run, steps: { ...run.steps, [id]: { ...run.steps[id], ...change } } });
+
+/** One advance at a time for each report in this tab, so that a second call (a re-render) cannot start a step twice. */
+const going = new Set<string>();
+
+export function createRunner(options: { store: RunStore; executors: Executors; now?: () => number; onChange?: (run: RunRecord) => void }) {
+  const now = options.now ?? (() => Date.now());
+
+  async function save(run: RunRecord): Promise<RunRecord> {
+    await options.store.put(run);
+    options.onChange?.(run);
+    return run;
+  }
+
+  /** Does the steps that are waiting, in order, until one stops. Returns the report as it ended. */
+  async function advance(start: RunRecord): Promise<RunRecord> {
+    if (going.has(start.id)) return start;
+    going.add(start.id);
+    try {
+      let run = start;
+      // A step still "running" in a saved report was cut off by a reload or a closed tab: its answer is lost, so it starts again.
+      for (const def of STEPS) if (run.steps[def.id].status === "running") run = with_(run, def.id, { status: "waiting" });
+
+      for (const def of STEPS) {
+        const state = run.steps[def.id];
+        if (isSettled(state.status)) continue;
+        if (state.status !== "waiting") break; // needs_you, failed or refused: it is the user's turn
+
+        if (run.mode === "brief" && def.skippedInBrief) {
+          run = await save(with_(run, def.id, { status: "skipped", message: NOT_IN_BRIEF, finishedAt: now() }));
+          continue;
+        }
+        const executor = options.executors[def.id];
+        if (!def.built || !executor) {
+          // Not built yet: it says so and passes nothing on.
+          run = await save(with_(run, def.id, { status: "not_built", message: NOT_BUILT, finishedAt: now() }));
+          continue;
+        }
+
+        run = await save(with_(run, def.id, { status: "running", startedAt: now(), finishedAt: null, message: "" }));
+        try {
+          const result = await executor(run);
+          run = settle(run, def.id, result);
+        } catch (error) {
+          const stopped = error instanceof StepError ? error.options : { refused: false, tokens: 0 };
+          run = with_(run, def.id, {
+            status: stopped.refused ? "refused" : "failed",
+            message: error instanceof Error ? error.message : "The step failed. Try again.",
+            tokens: run.steps[def.id].tokens + stopped.tokens,
+            finishedAt: now(),
+          });
+        }
+        run = await save(run);
+        if (run.steps[def.id].status !== "done") break;
+      }
+      return run;
+    } finally {
+      going.delete(start.id);
+    }
+  }
+
+  function settle(run: RunRecord, id: StepId, result: StepResult): RunRecord {
+    const state = run.steps[id];
+    const next = with_(run, id, {
+      status: result.pause ? "needs_you" : "done",
+      message: result.message ?? "",
+      sources: result.sources ?? state.sources,
+      tokens: state.tokens + (result.tokens ?? 0),
+      finishedAt: result.pause ? null : now(),
+    });
+    return { ...next, ...(result.patch?.proposals ? { proposals: result.patch.proposals } : {}), ...(result.patch?.confirmed ? { confirmed: result.patch.confirmed } : {}) };
+  }
+
+  return {
+    advance,
+
+    /** A failed or refused step is tried again, and the steps after it follow. */
+    async retry(run: RunRecord, id: StepId): Promise<RunRecord> {
+      const status = run.steps[id].status;
+      if (status !== "failed" && status !== "refused") return run;
+      return advance(await save(with_(run, id, { status: "waiting", message: "" })));
+    },
+
+    /**
+     * The user's own change, such as ticking a competitor: the caller has already shown it, so this only saves, and a reload keeps it.
+     * Not reported through `onChange`, which would show an older state again if two changes came quickly.
+     */
+    async edit(run: RunRecord): Promise<void> {
+      await options.store.put(run);
+    },
+
+    /** The user has answered the step that waited for them: it is done, and the steps after it go on. */
+    async complete(run: RunRecord, id: StepId, result: StepResult): Promise<RunRecord> {
+      if (run.steps[id].status !== "needs_you") return run;
+      return advance(await save(settle(run, id, result)));
+    },
+  };
+}
+
+export type Runner = ReturnType<typeof createRunner>;

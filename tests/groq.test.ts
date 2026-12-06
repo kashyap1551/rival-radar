@@ -137,6 +137,20 @@ describe("one chat request", () => {
     expect(time.sleeps).toEqual([]);
   });
 
+  it("stops with the model's name when Groq has retired it, and never tries another model", async () => {
+    const retired = () => jsonResponse({ error: { message: "The model `qwen/qwen3.8-27b` has been decommissioned and is no longer supported.", code: "model_decommissioned" } }, 400);
+    const missing = () => jsonResponse({ error: { message: "The model `qwen/qwen3.8-27b` does not exist or you do not have access to it.", code: "model_not_found" } }, 404);
+    for (const answer of [retired, missing]) {
+      const { client, calls } = setUp([answer]);
+      const error = await client.chat({ ...ask, job: "page_facts" }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(AiError);
+      expect((error as AiError).kind).toBe("model_gone");
+      expect((error as AiError).message).toContain("qwen/qwen3.8-27b");
+      expect((error as AiError).message).toContain("src/lib/ai/models.ts");
+      expect(calls).toHaveLength(1);
+    }
+  });
+
   it("gives up after a server error or a timeout that repeats, counting what may have been worked on", async () => {
     const broken = setUp([() => jsonResponse({}, 503)]);
     await expect(broken.client.chat(ask)).rejects.toThrow("Groq answered 503");

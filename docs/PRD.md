@@ -21,7 +21,7 @@ A founder describes an idea and gets an evidence-backed market report on 5 to 8 
 
 ## 4. Access and capacity
 - **Full reports** need the owner's access code (the same pattern as Pipefinch). They use the three Groq models below.
-- **Free brief** (3 competitors, website and history only, no reviews) is open to anyone and runs only on the third model, so the public can never use up the capacity of full reports. When that model's daily limit is reached, the page says: "Today's free capacity is used up. Read a sample report, or come back tomorrow." No database is needed for this.
+- **Free brief** (3 competitors, website and history only, no reviews) is open to anyone and runs only on `openai/gpt-oss-120b`, so the public can never use up the strongest model's capacity for full reports. When that model's daily limit is reached, the page says: "Today's free capacity is used up. Read a sample report, or come back tomorrow." No database is needed for this.
 - No accounts and no login in version 1. Reports live in the user's browser (IndexedDB) and can be exported.
 
 ## 5. The report
@@ -51,9 +51,18 @@ Groq's base limits per model (the docs list them for the Developer plan; the new
 
 | Model | Job |
 |---|---|
-| `openai/gpt-oss-120b` | Competitor proposals, lessons, the market summary |
-| `openai/gpt-oss-20b` | Page facts, history changes |
-| `qwen/qwen3.8-27b` | Review and comment tagging; all of the public free brief |
+| `qwen/qwen3.8-27b` | The strongest model on the account: page facts, lessons, the market summary |
+| `openai/gpt-oss-120b` | Competitor proposals, history changes, all of the public free brief |
+| `openai/gpt-oss-20b` | Review and comment tagging |
+
+Changed by the reviewer on 2026-12-06. Artificial Analysis currently scores Qwen3.8 27B well above gpt-oss-120b:
+- Intelligence Index: 20 against 4
+- Rate of answers that are not made up: 71% against 13%
+- GDPval Elo: 1430 against 618
+
+Artificial Analysis also marks Qwen3.8 27B as superseded by a newer Qwen, so Groq may retire it. The model names live in one config file, so a swap is a one-line change. The Day 0 test checks the choice by writing the lessons with both models and having the owner rate them blind.
+
+If a model returns reasoning text, use Groq's reasoning settings for that model to keep it short, and count reasoning tokens in the budget.
 
 Rules: JSON output validated with a schema, one retry on invalid JSON, then the step fails with a clear message. A client-side scheduler paces calls per model using Groq's rate-limit response headers and waits on 429 using `retry-after`. Every run records tokens per model.
 

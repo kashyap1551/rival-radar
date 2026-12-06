@@ -96,7 +96,8 @@ export function createWebsiteReader(options: Options = {}) {
   const robotsByOrigin = new Map<string, Promise<Robots>>();
 
   const request = (url: URL, accept: string, maxBytes?: number) =>
-    throttle(siteKey(url.hostname), minIntervalMs, () => fetchRaw(fetcher, url.toString(), { timeoutMs, accept, maxBytes }));
+    // Every request to a website asks for English, so that a site that serves by language does not pick one for us (RR-01).
+    throttle(siteKey(url.hostname), minIntervalMs, () => fetchRaw(fetcher, url.toString(), { timeoutMs, accept, acceptLanguage: "en", maxBytes }));
 
   /** Every address a name points to must be public, before each request (the connection checks again while connecting). */
   async function pointsAtPublic(hostname: string): Promise<"ok" | "unsafe_address" | "network"> {

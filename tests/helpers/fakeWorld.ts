@@ -10,7 +10,8 @@ export const domainOf = (name: string) => `${name.toLowerCase()}.example.com`;
 const GONE = domainOf("Talkledger");
 
 const named = (html: string, name: string) => html.replaceAll("Notewell", name).replaceAll("notewell", name.toLowerCase());
-const homeOf = (name: string) => named(fixture("website/home.html"), name);
+// Pitchpad serves its home page in German, to test the "page served in" note.
+const homeOf = (name: string) => named(fixture("website/home.html"), name).replace('<html lang="en">', name === "Pitchpad" ? '<html lang="de-DE">' : '<html lang="en">');
 const pricingOf = (name: string) => named(fixture("website/pricing.html"), name);
 const oldPricingOf = (name: string) => named(fixture("wayback/pricing-old.html"), name);
 

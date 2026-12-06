@@ -357,12 +357,15 @@ describe("the checks of one proposal", () => {
     expect(calls.filter((c) => c.url === "https://alpha.example.com/")).toHaveLength(1);
   });
 
-  it("sends the project's user agent with each request to a site", async () => {
+  it("sends English as the language, and the project's user agent, with each request to a site", async () => {
     const { deps, calls } = setUp({ answer: { competitors: [competitor("Alpha")] } });
     await ask(handlePropose, post(proposeBody()), deps);
     const sites = calls.filter((c) => c.url.includes("alpha.example.com"));
     expect(sites.length).toBeGreaterThan(0);
-    for (const c of sites) expect(new Headers(c.init?.headers).get("user-agent")).toContain("RivalRadar");
+    for (const c of sites) {
+      expect(new Headers(c.init?.headers).get("user-agent")).toContain("RivalRadar");
+      expect(new Headers(c.init?.headers).get("accept-language")).toBe("en");
+    }
   });
 
   it("gives a check that never ends only its own time: the others keep their answers", async () => {

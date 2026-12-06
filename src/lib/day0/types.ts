@@ -21,7 +21,8 @@ export type Proposal = ProposalsAnswer["competitors"][number];
 
 export type DomainCheck = { answers: boolean; reason: string; home: Page | null };
 
-export type SavedPage = { url: string; capturedAt: string; headline: string; text: string; fromArchive: boolean };
+/** `lang`: what the page says its language is; left out in results saved before RR-01. */
+export type SavedPage = { url: string; capturedAt: string; headline: string; text: string; fromArchive: boolean; lang?: string };
 
 export type Pages = { home: SavedPage | null; pricing: SavedPage | null; pricingAddress: string | null; notes: Note[] };
 

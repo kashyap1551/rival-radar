@@ -88,13 +88,13 @@ async function readCapped(response: Response, maxBytes: number): Promise<{ body:
 export async function fetchRaw(
   fetcher: Fetcher,
   url: string,
-  options: { timeoutMs: number; accept?: string; maxBytes?: number },
+  options: { timeoutMs: number; accept?: string; acceptLanguage?: string; maxBytes?: number },
 ): Promise<RawResult> {
   try {
     const response = await fetcher(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(options.timeoutMs),
-      headers: { "User-Agent": USER_AGENT, Accept: options.accept ?? "*/*" },
+      headers: { "User-Agent": USER_AGENT, Accept: options.accept ?? "*/*", ...(options.acceptLanguage ? { "Accept-Language": options.acceptLanguage } : {}) },
     });
     const read = await readCapped(response, options.maxBytes ?? DEFAULT_MAX_BYTES);
     return { ok: true, status: response.status, headers: response.headers, ...read };

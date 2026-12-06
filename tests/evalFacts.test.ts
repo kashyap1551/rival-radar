@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createBudget } from "@/lib/ai/budget";
-import { createGroqClient, GROQ_URL } from "@/lib/ai/groq";
+import { createGroqClient, GROQ_URL, type CallRecord } from "@/lib/ai/groq";
 import { Ledger, tokensOf } from "@/lib/ai/ledger";
 import { MODELS } from "@/lib/ai/models";
-import { barsOf, CAPS, day0Competitors, pagesFromDay0, problemChecks, renderFactsResults, runFactsEval, type EvalCompetitor, type EvalMarket } from "@/lib/eval/facts";
+import { barsOf, CAPS, CAPS_2, day0Competitors, FACTS_2, LOST_IN_FACTS_1, pagesFromDay0, problemChecks, renderFactsResults, runFactsEval, survivalOf, WRONG_IN_FACTS_1, type EvalCompetitor, type EvalMarket } from "@/lib/eval/facts";
 import type { MarketState } from "@/lib/day0/types";
 import type { PageRecord } from "@/lib/facts/types";
 import { fakeClock, fakeFetch, jsonResponse } from "./helpers/fakeNet";
@@ -168,6 +168,112 @@ describe("facts check 1", () => {
     expect(text).toContain("- Not found on the pages read: a free plan (home page and pricing page, read on 6 December 2026).");
     expect(text).not.toContain(KEY);
     expect(text).not.toContain("Accounting for small shops\n");
+  });
+});
+
+describe("facts check 2 (docs/evals/FACTS-2.md)", () => {
+  const avoma = competitor("Avoma", "avoma.com", "Meeting notes for sales teams", ["Pricing", "Team", "$19", "Per seat per month.", "Organization", "$29", "Per seat per month.", "Enterprise", "$39", "Per seat per month."].join("\n"));
+  const said = {
+    Avoma: {
+      claims: [
+        // Right: the plan's name is in the lines it cites.
+        { field: "plan", text: "The Enterprise plan costs $39 per seat per month.", first: 9, last: 10, plan: "Enterprise" },
+        // Wrong: the price of Team put on Organization. The lines it cites hold Team and $19.
+        { field: "plan", text: "The Organization plan costs $19 per seat per month.", first: 2, last: 3, plan: "Organization" },
+      ],
+      notFound: [],
+    },
+  };
+
+  /** A new client for each request, as the facts route makes one; the first request for Avoma is told by Groq to wait 30 seconds. */
+  function setUp2(over: { retryAfter?: number; always429?: boolean } = {}) {
+    const time = fakeClock();
+    const ledger = new Ledger();
+    const calls: CallRecord[] = [];
+    const clients: number[] = [];
+    let qwenRequests = 0;
+    const net = fakeFetch((url, init) => {
+      if (url !== GROQ_URL) return undefined;
+      const body = JSON.parse(String(init?.body));
+      const user = String(body.messages[1].content);
+      const reply = (data: object) => jsonResponse({ choices: [{ message: { content: JSON.stringify(data) }, finish_reason: "stop" }], usage: { prompt_tokens: 3_000, completion_tokens: 500 } });
+      if (body.model === MODELS.qwen) {
+        if (over.retryAfter && (over.always429 || qwenRequests++ === 0)) return jsonResponse({ error: { message: "busy" } }, 429, { "retry-after": String(over.retryAfter) });
+        return reply(said.Avoma);
+      }
+      return reply({ checks: [...user.matchAll(/^(\d+)\. CLAIM:/gm)].map((m) => ({ n: Number(m[1]), answer: "yes" })) });
+    }, time.clock.now);
+    const budget = createBudget([
+      { label: "the facts check 2", limit: CAPS_2.total, used: () => tokensOf(ledger.total()) },
+      { label: "the facts check 2 on qwen/qwen3.8-27b", limit: CAPS_2.qwen, used: () => tokensOf(ledger.usage(MODELS.qwen)), model: MODELS.qwen },
+      { label: "the facts check 2 on openai/gpt-oss-20b", limit: CAPS_2.small, used: () => tokensOf(ledger.usage(MODELS.gptOss20b)), model: MODELS.gptOss20b },
+    ]);
+    const deps = {
+      ai: () => (clients.push(1), createGroqClient({ apiKey: KEY, fetcher: net.fetcher, clock: time.clock, ledger, budget, maxWaitMs: 20_000, onCall: (r) => void calls.push(r) })),
+      ledger,
+      now: time.clock.now,
+      waiting: { sleep: time.clock.sleep, maxWaitMs: 90_000, maxWaits: 5 },
+      takeCalls: () => calls.splice(0),
+    };
+    return { deps, clients, time };
+  }
+
+  it("makes a new client for each request, and waits out and asks again when Groq asks for a long wait, as the browser does", async () => {
+    const { deps, clients, time } = setUp2({ retryAfter: 30 });
+    const run = await runFactsEval(deps, [{ id: "us", name: "US", competitors: [avoma] }]);
+    const result = run.markets[0].runs[0];
+    expect(result.outcome).not.toBeNull();
+    expect(result.waits).toEqual({ count: 1, seconds: 31 });
+    expect(time.sleeps).toContain(31_000);
+    // Two requests (the first told to wait), each with its own client.
+    expect(clients).toHaveLength(2);
+    // Every call is recorded: the first stopped with a wait that Groq asked for, then the claims call and the support check.
+    expect(result.calls!.map((c) => [c.model, c.stopped, c.waitsAsked])).toEqual([[MODELS.qwen, "capacity", 1], [MODELS.qwen, null, 0], [MODELS.gptOss20b, null, 0]]);
+    expect(result.calls![0].askedSeconds).toBe(30);
+  });
+
+  it("stops a competitor when Groq asks for a wait longer than the browser waits, or too many times", async () => {
+    const long = setUp2({ retryAfter: 600, always429: true });
+    const run = await runFactsEval(long.deps, [{ id: "us", name: "US", competitors: [avoma] }]);
+    expect(run.markets[0].runs[0].outcome).toBeNull();
+    expect(run.markets[0].runs[0].waits).toEqual({ count: 0, seconds: 0 });
+    expect(run.stopped).toContain("it asks to wait about 10 minutes");
+
+    const often = setUp2({ retryAfter: 30, always429: true });
+    const second = await runFactsEval(often.deps, [{ id: "us", name: "US", competitors: [avoma] }]);
+    expect(second.markets[0].runs[0].outcome).toBeNull();
+    expect(second.markets[0].runs[0].waits!.count).toBe(5);
+  });
+
+  it("says what became of the 7 right claims FACTS-1 lost and the 6 prices on the wrong plan it refused", async () => {
+    const { deps } = setUp2();
+    const run = await runFactsEval(deps, [{ id: "us", name: "US", competitors: [avoma] }]);
+    const { lost, wrong } = survivalOf(run.markets);
+    expect(lost).toHaveLength(LOST_IN_FACTS_1.length);
+    expect(wrong).toHaveLength(WRONG_IN_FACTS_1.length);
+    expect(lost.map((l) => [l.claim.label.slice(0, 11), l.standing])).toEqual([["Avoma: Ente", "kept"], ["Xero (UK, r", "not_produced"], ["Tally: Silv", "not_produced"], ["Tally: Silv", "not_produced"], ["Tally: Silv", "not_produced"], ["Tally: Gold", "not_produced"], ["Tally: Gold", "not_produced"]]);
+    // Organization at $19 was written by the AI and refused (its lines hold "Team $19"); the other five were not written.
+    expect(wrong.map((w) => w.standing)).toEqual(["not_produced", "not_produced", "not_produced", "not_produced", "refused", "not_produced"]);
+  });
+
+  it("writes a results file for check 2: the claims lost, the wrong prices, every call, the waits, and the extra market left out of the bars", async () => {
+    const { deps } = setUp2({ retryAfter: 30 });
+    const run = await runFactsEval(deps, [{ id: "us", name: "US", competitors: [avoma] }, { id: "uk", name: "UK", competitors: [competitor("Other", "other.example.com", "Home")], extra: true }]);
+    const text = renderFactsResults(run, FACTS_2);
+    expect(text).toContain("# Facts check 2: results");
+    expect(text).toContain("`npm run eval -- facts2`");
+    expect(text).toContain("`docs/evals/FACTS-2.md`");
+    expect(text).toContain("## The 7 right claims that FACTS-1 lost\n\nKept again: 1 of 7. Written by the AI and refused: 0. Not written by the AI this time: 6.");
+    expect(text).toContain("## The 6 prices on the wrong plan that FACTS-1 rightly refused\n\nKept: 0 of 6. Written by the AI and refused again: 1. Not written by the AI this time: 5.");
+    expect(text).toContain("| US | Avoma | facts | qwen/qwen3.8-27b | 0.0 | 0.0 | 0.0 | 1 (30 s) | 1 | capacity |");
+    expect(text).toContain("| US | Avoma | 1 | 31 |");
+    expect(text).toContain("of 45000 allowed.");
+    expect(text).toContain("## UK (run apart: not in the bars)");
+    // The bars table lists only the US.
+    const bars = text.split("## The support check")[0];
+    expect(bars).toContain("| US | 1 of 1 |");
+    expect(bars).not.toContain("| UK |");
+    expect(text).not.toContain(KEY);
   });
 });
 

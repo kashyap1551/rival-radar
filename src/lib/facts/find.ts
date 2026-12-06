@@ -26,11 +26,15 @@ export const emptyOutcome = (competitor: string, domain: string): FactsOutcome =
 
 export type FindInput = { competitor: string; domain: string; mode: Mode; pages: readonly FactPage[] };
 
+/** Time limits for the two AI calls, on the AI client's clock (RR-03, answer 6): how long one request may take, and when the call must end. */
+export type FindLimits = { factsTimeoutMs?: number; factsDeadlineAt?: number; supportTimeoutMs?: number; supportDeadlineAt?: number };
+
 function emptyCounts(): FactsCounts {
   return { aiClaims: 0, refusedByCode: 0, movedToNotFound: 0, support: { yes: 0, partly: 0, no: 0, unanswered: 0 }, kept: 0 };
 }
 
-export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "chat"> }): Promise<FactsOutcome> {
+export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "chat">; limits?: FindLimits }): Promise<FactsOutcome> {
+  const limits = deps.limits ?? {};
   const { competitor, domain, mode } = input;
   const pages = input.pages.filter((page) => page.text.trim());
   const outcome: FactsOutcome = { competitor, domain, claims: [], notFound: [], dropped: [], counts: emptyCounts(), notes: [] };
@@ -44,6 +48,8 @@ export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "
     user: FACTS.user(competitor, showPages(numbered)),
     schema: factsAnswerSchema,
     maxCompletionTokens: FACTS.maxCompletionTokens,
+    timeoutMs: limits.factsTimeoutMs,
+    deadlineAt: limits.factsDeadlineAt,
   });
 
   const asked = data.claims.slice(0, MAX_CLAIMS);
@@ -99,11 +105,14 @@ export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "
         user: SUPPORT.user(kept.map((s) => ({ text: s.draft.text, quote: s.draft.quote }))),
         schema: supportAnswerSchema,
         maxCompletionTokens: SUPPORT.maxCompletionTokens(kept.length),
+        timeoutMs: limits.supportTimeoutMs,
+        deadlineAt: limits.supportDeadlineAt,
       });
       for (const check of support.checks) if (check.n <= kept.length && !answers.has(check.n)) answers.set(check.n, check.answer);
     } catch (error) {
-      // The claims were found and verified: they are not lost because this one check could not be read. A stop that is not about this answer (a cap, a refused key) goes on.
-      if (!(error instanceof AiError && error.kind === "invalid_answer")) throw error;
+      // The claims were found and verified: they are not lost because this one check could not be read, or ran out of time. A stop that is
+      // not about this check (a cap, a refused key, a wait that Groq asks for) goes on.
+      if (!(error instanceof AiError && (error.kind === "invalid_answer" || error.kind === "unavailable"))) throw error;
       outcome.notes.push(SUPPORT_UNUSABLE_NOTE);
     }
   }

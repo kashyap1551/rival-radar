@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, modeOf, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, tooMany, WRONG_CODE, NOT_SET_UP, type ServeDeps } from "../intake/serve";
+import { bodyOf, fail, modeOf, NOT_USABLE, send, stopped, tooMany, WRONG_CODE, NOT_SET_UP, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { COUNTRIES } from "../report/types";
 import { within } from "../intake/within";
@@ -17,6 +17,20 @@ import { MAX_PAGE_CHARS, PAGE_KINDS } from "./types";
 
 /** Reading the pages is given this long; what has been read by then is kept and the answer says so. */
 export const PAGES_BUDGET_MS = 48_000;
+
+/**
+ * How long the facts route may take. Vercel's Hobby plan lets a function run for 300 seconds, by default and at most ("Max duration" in
+ * https://vercel.com/docs/functions/limitations, page last updated 2026-08-24; also https://vercel.com/docs/functions/configuring-functions/duration).
+ * `src/app/api/run/facts/route.ts` says the same number (a test checks). One request is one competitor: two AI calls, one after the other.
+ */
+export const FACTS_ROUTE_SECONDS = 300;
+/** One request to Groq may take 90 seconds and the client waits at most 20 seconds for a "busy": a longer wait is told to the browser, which waits instead. */
+export const FACTS_AI_LIMITS = { timeoutMs: 90_000, maxWaitMs: 20_000 } as const;
+/** From the start of the request: the claims call ends by 200 seconds, the support check by 270, which leaves 30 seconds to check the quotes and answer. */
+export const FACTS_DEADLINE_MS = 200_000;
+export const SUPPORT_DEADLINE_MS = 270_000;
+/** The support check is a short answer from a small model. */
+export const SUPPORT_TIMEOUT_MS = 60_000;
 
 export const PAGES_TOO_SLOW_NOTE = "Reading the pages took too long, so only what was read in time is kept.";
 
@@ -82,10 +96,14 @@ export async function handleFacts(request: Request, deps: ServeDeps): Promise<Re
     clock: deps.clock ?? realClock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
-    ...ROUTE_AI_LIMITS,
+    ...FACTS_AI_LIMITS,
   });
+  const started = (deps.clock ?? realClock).now();
   try {
-    const outcome = await findFacts({ competitor: body.competitor, domain: body.domain, mode, pages: body.pages }, { ai });
+    const outcome = await findFacts(
+      { competitor: body.competitor, domain: body.domain, mode, pages: body.pages },
+      { ai, limits: { factsDeadlineAt: started + FACTS_DEADLINE_MS, supportTimeoutMs: SUPPORT_TIMEOUT_MS, supportDeadlineAt: started + SUPPORT_DEADLINE_MS } },
+    );
     return send(200, { ok: true, mode, outcome, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
     return stopped(error, mode, tokensOf(ledger.total()));

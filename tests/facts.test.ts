@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGroqClient, GROQ_URL } from "@/lib/ai/groq";
+import { AiError, createGroqClient, GROQ_URL } from "@/lib/ai/groq";
 import { Ledger } from "@/lib/ai/ledger";
 import { containsQuote } from "@/lib/evidence/verify";
 import { findFacts, MAX_CLAIMS, SUPPORT_UNUSABLE_NOTE } from "@/lib/facts/find";
@@ -399,6 +399,55 @@ describe("finding the facts (part C2 to C4)", () => {
     const { ai } = setUp([facts([claims[3]], [{ what: "A free plan." }, { what: "a free plan" }]), supports()]);
     const outcome = await findFacts(input(), { ai });
     expect(outcome.notFound.map((n) => n.what)).toEqual(["a free plan"]);
+  });
+});
+
+describe("the time limits of the two AI calls (RR-03, answer 6)", () => {
+  const AUDIENCE = { field: "audience", text: "It is for sales leaders and sales enablement teams.", first: 3 };
+
+  it("are handed to each call: the claims call and the support check have their own request time and deadline", async () => {
+    const seen: { label: string; timeoutMs?: number; deadlineAt?: number }[] = [];
+    const answers = [facts([AUDIENCE]), supports("yes")];
+    let next = 0;
+    const ai = { chat: async (request: { label: string; timeoutMs?: number; deadlineAt?: number; schema: { parse: (v: unknown) => unknown } }) => (seen.push({ label: request.label, timeoutMs: request.timeoutMs, deadlineAt: request.deadlineAt }), { data: request.schema.parse(answers[next++]), model: "m", attempts: 1 }) };
+    const outcome = await findFacts(input(), { ai: ai as never, limits: { factsTimeoutMs: 90_000, factsDeadlineAt: 200_000, supportTimeoutMs: 60_000, supportDeadlineAt: 270_000 } });
+    expect(seen).toEqual([{ label: "facts for Acme", timeoutMs: 90_000, deadlineAt: 200_000 }, { label: "support check for Acme", timeoutMs: 60_000, deadlineAt: 270_000 }]);
+    expect(outcome.claims).toHaveLength(1);
+  });
+
+  it("keep the claims as readings, with a note, when the support check runs out of time", async () => {
+    const answers = [facts([AUDIENCE])];
+    let next = 0;
+    const ai = {
+      chat: async (request: { label: string; schema: { parse: (v: unknown) => unknown } }) => {
+        if (request.label.startsWith("support")) throw new AiError("unavailable", 'The AI step "support check for Acme" ran out of time before Groq answered.');
+        return { data: request.schema.parse(answers[next++]), model: "m", attempts: 1 };
+      },
+    };
+    const outcome = await findFacts(input(), { ai: ai as never });
+    expect(outcome.claims.map((c) => c.kind)).toEqual(["reading"]);
+    expect(outcome.notes).toEqual([SUPPORT_UNUSABLE_NOTE]);
+    expect(outcome.counts.support.unanswered).toBe(1);
+  });
+
+  it("do not hide a wait that Groq asks for: the whole request goes back to the browser", async () => {
+    const ai = { chat: async (request: { label: string; schema: { parse: (v: unknown) => unknown } }) => {
+      if (request.label.startsWith("support")) throw new AiError("capacity", "Groq is busy", 30_000);
+      return { data: request.schema.parse(facts([AUDIENCE])), model: "m", attempts: 1 };
+    } };
+    await expect(findFacts(input(), { ai: ai as never })).rejects.toMatchObject({ kind: "capacity", retryAfterMs: 30_000 });
+  });
+
+  it("fit in the 300 seconds that Vercel's Hobby plan allows, and the route file says that number", async () => {
+    const { FACTS_AI_LIMITS, FACTS_DEADLINE_MS, FACTS_ROUTE_SECONDS, SUPPORT_DEADLINE_MS, SUPPORT_TIMEOUT_MS } = await import("@/lib/facts/serve");
+    const { readFileSync } = await import("node:fs");
+    expect(FACTS_ROUTE_SECONDS).toBe(300);
+    expect(new RegExp(`export const maxDuration = ${FACTS_ROUTE_SECONDS};`).test(readFileSync("src/app/api/run/facts/route.ts", "utf8"))).toBe(true);
+    // The claims call ends before the support check's deadline, which leaves at least 30 seconds of the route's time for the checks and the answer.
+    expect(FACTS_DEADLINE_MS).toBeLessThan(SUPPORT_DEADLINE_MS);
+    expect(FACTS_ROUTE_SECONDS * 1000 - SUPPORT_DEADLINE_MS).toBeGreaterThanOrEqual(30_000);
+    expect(FACTS_AI_LIMITS.timeoutMs).toBeLessThanOrEqual(FACTS_DEADLINE_MS);
+    expect(SUPPORT_TIMEOUT_MS).toBeLessThanOrEqual(SUPPORT_DEADLINE_MS - FACTS_DEADLINE_MS);
   });
 });
 

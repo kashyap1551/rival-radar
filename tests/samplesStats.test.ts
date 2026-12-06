@@ -132,7 +132,7 @@ describe("the results file", () => {
   it("shows the earlier attempts that stopped before the report, with their tokens", () => {
     const run = withLessons();
     const file = renderSamplesResults([{ key: "us", title: "US", run, seconds: {}, attempts: [{ tokens: 792, seconds: 42, competitors: 0, note: '"Confirm competitors" needs_you: The App Store search took too long.' }] }], new Date("2026-12-07T00:00:00Z"));
-    expect(file).toContain("Earlier attempts, stopped before the report was made and started again: 1 (792 tokens in all, which are not in the table below).");
+    expect(file).toContain("Earlier attempts, kept when the run was started again: 1 (792 tokens in all, which are not in the table below).");
     expect(file).toContain("- Attempt 1: 792 tokens, 42 s, 0 proposals passed the checks. Stopped at");
     expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"))).not.toContain("Earlier attempts");
   });

@@ -41,3 +41,15 @@ export const redirectTo = (location: string, status = 301) => new Response(null,
 
 export const timeoutError = () => Promise.reject(new DOMException("took too long", "TimeoutError"));
 export const networkError = () => Promise.reject(new TypeError("fetch failed"));
+
+/** Where names point, for a test: a table of host → addresses. A host that is not in it does not resolve. */
+export function fakeResolver(table: Record<string, string[]>) {
+  const asked: string[] = [];
+  const resolver = async (hostname: string): Promise<string[]> => {
+    asked.push(hostname);
+    const answer = table[hostname];
+    if (!answer) throw Object.assign(new Error(`no such name: ${hostname}`), { code: "ENOTFOUND" });
+    return answer;
+  };
+  return { resolver, asked };
+}

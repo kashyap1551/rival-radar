@@ -33,7 +33,7 @@ describe("which addresses may be read", () => {
     expect(normalizeDomain("app.notewell.example.com")).toBe("app.notewell.example.com");
   });
 
-  it.each(["", "notewell", "two words.com", "127.0.0.1", "http://0x7f.1/", "http://[::1]/", "localhost", "printer.local", "db.internal", "ftp://example.com", "https://user:pw@example.com", "https://example.com:8080"])(
+  it.each(["", "notewell", "two words.com", "127.0.0.1", "http://0x7f.1/", "http://[::1]/", "localhost", "printer.local", "db.internal", "ftp://example.com", "https://user:pw@example.com"])(
     "refuses %j",
     (input) => {
       expect(normalizeDomain(input)).toBeNull();

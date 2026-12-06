@@ -26,7 +26,7 @@ function world(w: World = {}) {
       findApp: async (competitor, country) => {
         asked.findApp.push({ ...competitor, country });
         const found = w.apps?.[country] ?? "none";
-        if (found === "none") return { status: "not_found" };
+        if (found === "none") return { status: "not_found", considered: ["Notewell Garden (Quiet Pages Studio)"] };
         if (found === "down") return { status: "unavailable", reason: "Apple answered 503" };
         return { status: "found", app: found, matchedBy: "domain" };
       },
@@ -83,7 +83,7 @@ describe("reading the reviews of a competitor's own app", () => {
   it("says when no app is clearly theirs, and when the store did not answer, and goes on with the other countries", async () => {
     const w = world({ apps: { US: "none", IN: "down", GB: appOf(3) }, reviews: { GB: [review("g", 5)] } });
     const read = await readTexts({ ...TARGET, countries: ["US", "IN", "GB"], now: NOW }, w.deps);
-    expect(read.noApp).toEqual([{ country: "US", reason: NO_APP_TEXT }]);
+    expect(read.noApp).toEqual([{ country: "US", reason: NO_APP_TEXT, considered: ["Notewell Garden (Quiet Pages Studio)"] }]);
     expect(read.notes).toContain("The App Store search did not answer for IN: Apple answered 503.");
     expect(read.apps.map((a) => a.country)).toEqual(["GB"]);
     expect(read.reviews).toHaveLength(1);

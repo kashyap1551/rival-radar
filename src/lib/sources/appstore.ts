@@ -155,7 +155,8 @@ export const reviewsPageUrl = (country: string, appId: number) => `https://apps.
 
 export type AppSearch =
   | { status: "found"; app: AppInfo; matchedBy: MatchedBy }
-  | { status: "not_found" }
+  /** `considered`: the apps the search found and passed over, as "name (seller)", so that a reader can see why none was taken. */
+  | { status: "not_found"; considered: string[] }
   | { status: "unavailable"; reason: string };
 
 export function createAppStoreClient(
@@ -206,13 +207,14 @@ export function createAppStoreClient(
       .filter((c): c is { app: AppInfo; matchedBy: MatchedBy } => c.matchedBy !== null)
       // A domain match beats a name match; among equals the most rated app is the main one.
       .sort((a, b) => (a.matchedBy === b.matchedBy ? b.app.ratingCount - a.app.ratingCount : a.matchedBy === "domain" ? -1 : 1));
-    if (candidates.length === 0) return { status: "not_found" };
+    const considered = searched.apps.slice(0, 10).map((app) => `${app.name} (${app.seller || "no seller named"})`);
+    if (candidates.length === 0) return { status: "not_found", considered };
 
     const confirmed = await apps(lookupUrl(candidates[0].app.id, country));
     if (!confirmed.ok) return { status: "unavailable", reason: confirmed.reason };
     const app = confirmed.apps.find((a) => a.id === candidates[0].app.id);
     const matchedBy = app ? matchApp(app, competitor) : null;
-    return app && matchedBy ? { status: "found", app, matchedBy } : { status: "not_found" };
+    return app && matchedBy ? { status: "found", app, matchedBy } : { status: "not_found", considered };
   }
 
   /** The newest reviews, up to `max` (500 at most). If a later page fails, what was read so far is kept and the problem named. */

@@ -10,8 +10,8 @@ export type VoiceText = SavedText & { source: VoiceSource; country: Country | nu
 /** An App Store app whose reviews were read. The report names it, so that a reader can see which product the reviews are about. */
 export type AppUsed = { country: Country; id: number; name: string; seller: string; matchedBy: MatchedBy; reviewsUrl: string; read: number };
 
-/** A country where no app was used, and why. */
-export type NoApp = { country: Country; reason: string };
+/** A country where no app was used, and why. `considered`: the apps the search found and passed over, as "name (seller)". */
+export type NoApp = { country: Country; reason: string; considered?: string[] };
 
 export type VoiceRead = {
   competitor: string;

@@ -8,9 +8,9 @@ import { isCountry, TOKEN_CAP, type SourceNote } from "../intake/types";
 import { COUNTRIES, type VoiceSource } from "../report/types";
 import { normalizeDomain } from "../sources/address";
 import { realClock } from "../sources/http";
-import { readTexts } from "./read";
+import { readTexts, toVoiceRead } from "./read";
 import { tagBatch } from "./tag";
-import type { VoiceRead, VoiceText } from "./types";
+
 
 // The two routes of part D (RR-04). "Read reviews and comments": one request for one competitor, no AI. "Tag reviews and comments": one request
 // for one batch of texts, one call to the AI. Both are part of the full report only. The texts the first route reads are signed, like the pages
@@ -57,20 +57,7 @@ export async function handleReviews(request: Request, deps: ServeDeps): Promise<
   );
 
   const key = signingKey(deps.groqKey);
-  const sign = (text: Omit<VoiceText, "signature" | "source" | "country">, source: VoiceSource, country: VoiceText["country"]): VoiceText => ({
-    ...text,
-    source,
-    country,
-    signature: signPage(key, { reportId: body.reportId, url: text.url, text: text.text, capturedAt: text.date }),
-  });
-  const voice: VoiceRead = {
-    competitor: body.product,
-    domain,
-    apps: read.apps,
-    noApp: read.noApp,
-    texts: [...read.reviews.map(({ country, ...text }) => sign(text, "appstore", country)), ...read.comments.map((text) => sign(text, "hn", null))],
-    notes: read.notes,
-  };
+  const voice = toVoiceRead({ competitor: body.product, domain }, read, (text) => signPage(key, { reportId: body.reportId, url: text.url, text: text.text, capturedAt: text.date }));
   const sources: SourceNote[] = [
     ...read.apps.map((app) => ({ url: app.reviewsUrl, what: `${app.name}: App Store reviews (${app.country})` })),
     ...(read.comments.length > 0 ? [{ url: "https://hn.algolia.com/api", what: `Hacker News comments about ${body.product}` }] : []),

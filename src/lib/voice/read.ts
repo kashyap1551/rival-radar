@@ -4,7 +4,7 @@ import type { Country } from "../report/types";
 import { reviewsPageUrl, type AppStoreClient, type Review } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
 import { cutAtWord } from "../day0/text";
-import { NO_APP_TEXT, type AppUsed, type NoApp } from "./types";
+import { NO_APP_TEXT, type AppUsed, type NoApp, type VoiceRead, type VoiceText } from "./types";
 
 // Reading what customers say (RR-04, part D2 and D3): up to 100 App Store reviews for a competitor across the chosen countries, newest first,
 // and up to 50 Hacker News comments from the last two years that name the product. Names are never read; links, addresses and numbers
@@ -47,7 +47,7 @@ export async function readTexts(input: VoiceReadInput, deps: VoiceReadDeps): Pro
       continue;
     }
     if (search.status === "not_found") {
-      out.noApp.push({ country, reason: NO_APP_TEXT });
+      out.noApp.push({ country, reason: NO_APP_TEXT, considered: search.considered });
       continue;
     }
     const { id, name, seller } = search.app;
@@ -76,4 +76,17 @@ export async function readTexts(input: VoiceReadInput, deps: VoiceReadDeps): Pro
   out.notes.push(...mentions.problems.map((reason) => `Hacker News: ${reason}.`));
   out.comments = commentTexts(mentions.items).map(shorten).sort(newestFirst);
   return out;
+}
+
+/** What the reading route answers with: the texts as read, each given its signature by `sign` (the reading route signs; a check that has no server leaves it empty). */
+export function toVoiceRead(target: { competitor: string; domain: string }, read: TextsRead, sign: (text: SavedText) => string): VoiceRead {
+  const withSignature = (text: SavedText, source: VoiceText["source"], country: VoiceText["country"]): VoiceText => ({ ...text, source, country, signature: sign(text) });
+  return {
+    competitor: target.competitor,
+    domain: target.domain,
+    apps: read.apps,
+    noApp: read.noApp,
+    texts: [...read.reviews.map(({ country, ...text }) => withSignature(text, "appstore", country)), ...read.comments.map((text) => withSignature(text, "hn", null))],
+    notes: read.notes,
+  };
 }

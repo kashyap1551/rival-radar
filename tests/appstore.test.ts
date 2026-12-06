@@ -83,9 +83,17 @@ describe("finding the app", () => {
 
   it("finds nothing when no app is the competitor's, or the lookup does not confirm it", async () => {
     const stranger = setUp(() => jsonResponse({ results: [] }));
-    expect(await stranger.client.findApp(NOTEWELL, "in")).toEqual({ status: "not_found" });
+    expect(await stranger.client.findApp(NOTEWELL, "in")).toEqual({ status: "not_found", considered: [] });
     const unconfirmed = setUp((url) => jsonResponse(url.includes("/search?") ? SEARCH : { results: [] }));
-    expect(await unconfirmed.client.findApp(NOTEWELL, "us")).toEqual({ status: "not_found" });
+    expect(await unconfirmed.client.findApp(NOTEWELL, "us")).toMatchObject({ status: "not_found" });
+  });
+
+  it("takes no app when the search finds only another product of the same maker, and says which apps it passed over", async () => {
+    const books = { trackId: 5, trackName: "Accounting App - Zoho Books", sellerName: "Zoho Corporation", sellerUrl: "https://www.zoho.com", bundleId: "com.zoho.books", userRatingCount: 900 };
+    const { client, calls } = setUp(() => jsonResponse({ resultCount: 1, results: [books] }));
+    expect(await client.findApp({ name: "Zoho Invoice", domain: "zoho.com" }, "in")).toEqual({ status: "not_found", considered: ["Accounting App - Zoho Books (Zoho Corporation)"] });
+    // No lookup is made for an app that is not taken.
+    expect(calls).toHaveLength(1);
   });
 
   it("says the store is unavailable instead of failing", async () => {

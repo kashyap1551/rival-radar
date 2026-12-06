@@ -31,7 +31,7 @@ function world(over: { groq?: () => Response; answer?: unknown; findApp?: "found
     discover: async () => ({ ok: true as const, apps: [] }),
     findApp: async () =>
       over.findApp === "none"
-        ? { status: "not_found" as const }
+        ? { status: "not_found" as const, considered: [] as string[] }
         : { status: "found" as const, matchedBy: "domain" as const, app: { id: 1, name: "Notewell: Call Notes", seller: "Notewell Inc.", sellerUrl: "https://notewell.example.com", bundleId: "", ratingCount: 5 } },
     readReviews: async () => ({ reviews: [{ id: "r1", rating: 2, title: "Pricey", text: "The price doubled and I am leaving.", date: "2026-11-20T10:00:00-07:00", version: "1" }], pagesRead: 1 }),
   };
@@ -67,7 +67,7 @@ describe("the route that reads reviews and comments", () => {
   it("says no app is clearly theirs, and still reads the comments", async () => {
     const result = await (await handleReviews(post("reviews", reviewsBody()), world({ findApp: "none" }).deps)).json();
     expect(result.voice.apps).toEqual([]);
-    expect(result.voice.noApp).toEqual([{ country: "US", reason: "no app that is clearly theirs was found" }]);
+    expect(result.voice.noApp).toEqual([{ country: "US", reason: "no app that is clearly theirs was found", considered: [] }]);
     expect(result.voice.texts).toHaveLength(1);
   });
 

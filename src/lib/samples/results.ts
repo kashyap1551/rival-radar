@@ -5,7 +5,7 @@ import { BARS, sampleTags, statsOf, TAGS_LISTED, TAGS_SEED, type RunStats } from
 // The results file of docs/evals/SAMPLES-1.md (RR-06, part E): per-step tokens and seconds for each report, the five bars, the lessons for the reviewer to rate and 30 random
 // tagged texts for the reviewer to judge. Counts, names and the report's own words only: no page text, no keys, no raw run data. Pure.
 
-export type Attempt = { tokens: number; seconds: number; note: string; competitors: number };
+export type Attempt = { tokens: number; seconds: number; note: string; competitors: number; /** The earlier run made its report (it was kept because the report was made again). */ finished?: boolean };
 /** `attempts`: runs of the same report that stopped before it was made and were started again (`npm run sample -- <id> --again`). Their tokens were spent, so they are shown. */
 export type ResultRun = { key: string; title: string; run: RunRecord; seconds: Partial<Record<StepId, number>>; attempts?: Attempt[] };
 
@@ -22,8 +22,8 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
 
   if (entry.attempts?.length) {
     const spent = entry.attempts.reduce((sum, a) => sum + a.tokens, 0);
-    lines.push(`Earlier attempts, stopped before the report was made and started again: ${entry.attempts.length} (${n(spent)} tokens in all, which are not in the table below).`, "");
-    for (const [i, a] of entry.attempts.entries()) lines.push(`- Attempt ${i + 1}: ${n(a.tokens)} tokens, ${a.seconds.toFixed(0)} s, ${a.competitors} proposals passed the checks. Stopped at ${cell(a.note)}`);
+    lines.push(`Earlier attempts, kept when the run was started again: ${entry.attempts.length} (${n(spent)} tokens in all, which are not in the table below).`, "");
+    for (const [i, a] of entry.attempts.entries()) lines.push(`- Attempt ${i + 1}: ${n(a.tokens)} tokens, ${a.seconds.toFixed(0)} s, ${a.competitors} proposals passed the checks. ${a.finished ? "The earlier run, which made its report (its results are in the file of the check before this one)." : `Stopped at ${cell(a.note)}`}`);
     lines.push("");
   }
   const stopped = stats.steps.find((s) => s.status === "failed" || s.status === "refused" || s.status === "needs_you");
@@ -67,13 +67,24 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
   return lines;
 }
 
+/** What differs in the results file of a later check. */
+export type ResultsOptions = {
+  title?: string;
+  /** The first paragraph, after the title. */
+  intro?: string;
+  /** List 30 tagged texts for the reviewer (SAMPLES-1). Left out for a check that has its own table of tagged texts. */
+  tags?: boolean;
+  /** Sections added at the end, as lines of Markdown. */
+  extra?: readonly string[];
+};
+
 /** The whole results file, from the runs on disk. `now`: the day it is written. */
-export function renderSamplesResults(entries: readonly ResultRun[], now: Date, notRun: readonly string[] = []): string {
+export function renderSamplesResults(entries: readonly ResultRun[], now: Date, notRun: readonly string[] = [], options: ResultsOptions = {}): string {
   const stats = entries.map((entry) => statsOf(entry.run, entry.seconds));
   const lines: string[] = [
-    "# Sample reports and the free brief: results (RR-06, part E)",
+    options.title ?? "# Sample reports and the free brief: results (RR-06, part E)",
     "",
-    `Written by \`npm run sample -- results\` on ${now.toISOString().slice(0, 10)}. The ideas, the bars and the caps are in \`docs/evals/SAMPLES-1.md\`, written before any call. This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`,
+    options.intro ?? `Written by \`npm run sample -- results\` on ${now.toISOString().slice(0, 10)}. The ideas, the bars and the caps are in \`docs/evals/SAMPLES-1.md\`, written before any call. This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`,
     "",
     "## Summary",
     "",
@@ -103,6 +114,10 @@ export function renderSamplesResults(entries: readonly ResultRun[], now: Date, n
   }
   lines.push("");
 
+  if (options.tags === false) {
+    lines.push(...(options.extra ?? []));
+    return lines.join("\n");
+  }
   const texts = sampleTags(entries.filter((e) => e.run.mode === "full").map((e) => e.run));
   lines.push(
     `## ${texts.length} tagged texts for the reviewer to judge`,
@@ -113,6 +128,6 @@ export function renderSamplesResults(entries: readonly ResultRun[], now: Date, n
     "|---|---|---|---|---|---|---|---|---|",
   );
   for (const [i, t] of texts.entries()) lines.push(`| ${i + 1} | ${cell(t.competitor)} | ${t.source === "appstore" ? `review, ${t.rating} stars` : "comment"} | ${t.date.slice(0, 10)} | ${cell(t.text)} ([link](${t.url})) | ${t.topics.join(", ")} | ${t.sentiment} | ${t.about ? "yes" : "no"} | |`);
-  lines.push("");
+  lines.push("", ...(options.extra ?? []));
   return lines.join("\n");
 }

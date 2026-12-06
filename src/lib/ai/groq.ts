@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { realClock, USER_AGENT, type Clock, type Fetcher } from "../sources/http";
-import type { Budget } from "./budget";
+import { TokenCapError, type Budget } from "./budget";
 import { Ledger } from "./ledger";
 import { MODEL_FOR_JOB, reasoningSettings, type Job, type ModelId, type ReasoningEffort } from "./models";
 import { createPacer, type Pacer } from "./pacer";
@@ -40,9 +40,42 @@ export type ChatRequest<T> = {
   reasoningEffort?: ReasoningEffort;
   /** Left out: the client's own limit. A caller that is short of time gives this call less. */
   timeoutMs?: number;
+  /**
+   * The time, on the client's clock, after which nothing more is sent for this call (RR-03): a request that would end later is given
+   * only what is left, and a call that has too little left stops as "unavailable". Left out: no deadline.
+   */
+  deadlineAt?: number;
 };
 
 export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
+
+/**
+ * What one call to `chat` cost in time (RR-03, answer 6), for the check scripts: how long it took in all, how long the client held the
+ * request back to keep inside the model's allowance for a minute, how long Groq took to answer the requests that were sent, and what
+ * Groq asked us to wait. `stopped` is null when the call ended with an answer, else why it ended.
+ */
+export type CallRecord = {
+  label: string;
+  model: ModelId;
+  /** From the start of the call to its end, in seconds. */
+  seconds: number;
+  /** Seconds the client itself held the request back before sending (its pacing, which also serves a wait that Groq asked for). */
+  heldSeconds: number;
+  /** Seconds Groq took to answer, summed over the requests that were sent. */
+  answerSeconds: number;
+  /** Requests sent to Groq: more than one for a retry after a "busy" answer, a broken connection or an answer that could not be used. */
+  requests: number;
+  /** How many times Groq said "too many requests", and the seconds it asked us to wait, summed. */
+  waitsAsked: number;
+  askedSeconds: number;
+  /** Requests that Groq did not answer in time. */
+  timeouts: number;
+  promptTokens: number;
+  completionTokens: number;
+  stopped: AiErrorKind | "cap" | null;
+};
+
+type CallStats = { requests: number; heldMs: number; answerMs: number; waitsAsked: number; askedMs: number; timeouts: number; promptTokens: number; completionTokens: number };
 
 /**
  * A generous guess at the size of a prompt, used for pacing and caps before Groq tells us the real number.
@@ -62,6 +95,8 @@ export function waitInWords(ms: number): string {
   return `about ${Math.round(minutes / 60)} hours`;
 }
 
+/** A request is not started with less time than this before the deadline. */
+const MIN_REQUEST_MS = 3_000;
 const MAX_BUSY = 8;
 const MAX_FAILURES = 2;
 const DEFAULT_RETRY_AFTER_S = 10;
@@ -103,6 +138,8 @@ export function createGroqClient(options: {
   onUsage?: (model: ModelId, promptTokens: number, completionTokens: number) => void;
   /** Called when a wait of more than a few seconds starts. */
   onWait?: (message: string) => void;
+  /** Called at the end of every call to `chat`, answered or stopped, with what it cost in time. */
+  onCall?: (record: CallRecord) => void;
   timeoutMs?: number;
   /** A longer "retry-after" than this means the day's allowance is used up: we stop instead of waiting. */
   maxWaitMs?: number;
@@ -115,13 +152,24 @@ export function createGroqClient(options: {
   const maxWaitMs = options.maxWaitMs ?? 10 * 60_000;
 
   /** One answered request: waits for room, retries "busy" and broken connections, records tokens. */
-  async function send(model: ModelId, label: string, request: object, estimate: number, limitMs: number): Promise<{ status: number; body: Body }> {
+  async function send(model: ModelId, label: string, request: object, estimate: number, requestLimitMs: number, stats: CallStats, deadlineAt?: number): Promise<{ status: number; body: Body }> {
     let busy = 0;
     let failures = 0;
     for (;;) {
+      // What is left before the deadline, so that a retry never runs past it.
+      let limitMs = requestLimitMs;
+      if (deadlineAt !== undefined) {
+        const left = deadlineAt - clock.now();
+        if (left < MIN_REQUEST_MS) throw new AiError("unavailable", `The AI step "${label}" ran out of time before Groq answered.`);
+        limitMs = Math.min(limitMs, left);
+      }
       const release = options.budget?.reserve(estimate, model);
       try {
+        const heldFrom = clock.now();
         const reservation = await pacer.acquire(model, estimate);
+        const sentAt = clock.now();
+        stats.heldMs += sentAt - heldFrom;
+        stats.requests++;
         let response: Response;
         let body: Body;
         try {
@@ -132,8 +180,11 @@ export function createGroqClient(options: {
             signal: AbortSignal.timeout(limitMs),
           });
           body = (await response.json().catch(() => ({}))) as Body;
+          stats.answerMs += clock.now() - sentAt;
         } catch (error) {
+          stats.answerMs += clock.now() - sentAt;
           if (error instanceof Error && error.name === "TimeoutError") {
+            stats.timeouts++;
             // The request reached Groq and may have been worked on: count the guess, so that caps stay on the safe side.
             ledger.record(model, estimate, 0);
             options.onUsage?.(model, estimate, 0);
@@ -148,6 +199,8 @@ export function createGroqClient(options: {
           reservation.settle(0);
           const header = Number(response.headers.get("retry-after"));
           const waitMs = Math.ceil((Number.isFinite(header) && header > 0 ? header : DEFAULT_RETRY_AFTER_S) * 1000);
+          stats.waitsAsked++;
+          stats.askedMs += waitMs;
           if (waitMs > maxWaitMs || ++busy > MAX_BUSY) {
             throw new AiError("capacity", `Groq's limit for ${model} is used up for now (it asks to wait ${waitInWords(waitMs)}). Stopped at "${label}". Try again later.`, waitMs);
           }
@@ -166,6 +219,8 @@ export function createGroqClient(options: {
         if (typeof prompt === "number" && typeof completion === "number") {
           // Whatever the total holds beyond the prompt was generated, thinking included.
           const generated = Math.max(completion, (body.usage?.total_tokens ?? 0) - prompt);
+          stats.promptTokens += prompt;
+          stats.completionTokens += generated;
           ledger.record(model, prompt, generated);
           reservation.settle(prompt + generated);
           options.onUsage?.(model, prompt, generated);
@@ -185,6 +240,34 @@ export function createGroqClient(options: {
 
   async function chat<T>(request: ChatRequest<T>): Promise<ChatResult<T>> {
     const model = request.model ?? MODEL_FOR_JOB[request.job];
+    const started = clock.now();
+    const stats: CallStats = { requests: 0, heldMs: 0, answerMs: 0, waitsAsked: 0, askedMs: 0, timeouts: 0, promptTokens: 0, completionTokens: 0 };
+    let stopped: CallRecord["stopped"] = null;
+    try {
+      return await converse(request, model, stats);
+    } catch (error) {
+      stopped = error instanceof AiError ? error.kind : error instanceof TokenCapError ? "cap" : "unavailable";
+      throw error;
+    } finally {
+      const seconds = (ms: number) => Math.round(ms) / 1000;
+      options.onCall?.({
+        label: request.label,
+        model,
+        seconds: seconds(clock.now() - started),
+        heldSeconds: seconds(stats.heldMs),
+        answerSeconds: seconds(stats.answerMs),
+        requests: stats.requests,
+        waitsAsked: stats.waitsAsked,
+        askedSeconds: seconds(stats.askedMs),
+        timeouts: stats.timeouts,
+        promptTokens: stats.promptTokens,
+        completionTokens: stats.completionTokens,
+        stopped,
+      });
+    }
+  }
+
+  async function converse<T>(request: ChatRequest<T>, model: ModelId, stats: CallStats): Promise<ChatResult<T>> {
     let user = request.user;
     let effort = request.reasoningEffort;
 
@@ -201,7 +284,7 @@ export function createGroqClient(options: {
         ...reasoningSettings(model, effort),
       };
       const estimate = estimateTokens(request.system) + estimateTokens(user) + request.maxCompletionTokens;
-      const { status, body } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs);
+      const { status, body } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs, stats, request.deadlineAt);
 
       let problem: string;
       if (status === 200) {

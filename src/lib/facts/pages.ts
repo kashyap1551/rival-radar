@@ -1,9 +1,11 @@
+import type { Country } from "../report/types";
 import { normalizeDomain } from "../sources/address";
 import { servedInNote } from "../sources/language";
 import { FAILURE_REASON } from "../sources/reasons";
 import type { ArchivedPage, WaybackClient } from "../sources/wayback";
 import { looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
 import type { SourceNote } from "../intake/types";
+import { countryAddresses, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
 import { MAX_PAGE_CHARS, PAGE_NAME, type PageKind, type PageRecord } from "./types";
 
 // Reading a competitor's pages (RR-02, part C1): the home page, the product page and the pricing page, with the Day 0 adapters.
@@ -12,7 +14,14 @@ import { MAX_PAGE_CHARS, PAGE_NAME, type PageKind, type PageRecord } from "./typ
 
 export type PagesOutput = { pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
 
-export type PagesInput = { domain: string; /** The address the check found for the product, or the home page. */ productPage: string; now?: Date };
+export type PagesInput = {
+  domain: string;
+  /** The address the check found for the product, or the home page. */
+  productPage: string;
+  now?: Date;
+  /** The report's country: the page meant for it is looked for first (RR-03). Left out: the default pages. */
+  country?: Country;
+};
 
 export type PagesDeps = { web: WebsiteReader; wayback?: Pick<WaybackClient, "latest"> | null };
 
@@ -41,6 +50,24 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
   }
   const now = input.now ?? new Date();
   const { web, wayback } = deps;
+  const { country } = input;
+
+  /** The page meant for the country, when the site has one (its hreflang entries, then the usual addresses on the same domain); else the page itself. */
+  async function forCountry(page: Page): Promise<{ page: Page; found: boolean }> {
+    if (!country) return { page, found: true };
+    if (isForCountry(page, country)) return { page, found: true };
+    for (const address of countryAddresses(page, country)) {
+      const result = await web.read(address);
+      if (!result.ok) continue;
+      const other = result.page;
+      // An address that answers with the same page, a "not found" page or a page in another language is not the country's page.
+      if (other.finalUrl === page.finalUrl || other.text === page.text || looksMissing(other) || (other.lang && other.lang !== "en")) continue;
+      return { page: other, found: true };
+    }
+    return { page, found: false };
+  }
+  /** Whether the page for the country was found, for the pages that show prices. */
+  const countryFound: Partial<Record<PageKind, boolean>> = {};
 
   const add = (record: PageRecord) => {
     const { text, cut } = cutPageText(record.text);
@@ -73,7 +100,9 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
   const homeResult = await web.readHome(domain);
   let home: Page | null = null;
   if (homeResult.ok) {
-    home = homeResult.page;
+    const chosen = await forCountry(homeResult.page);
+    home = chosen.page;
+    countryFound.home = chosen.found;
     add(live("home", home));
   } else await fromArchive("home", `https://${domain}/`, homeResult.reason);
 
@@ -85,15 +114,18 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
     if (result.ok) {
       const { page } = result;
       if (page.finalUrl === home?.finalUrl || page.text === home?.text || looksMissing(page)) into.notes.push("product page: the same as the home page, so it is not read twice.");
-      else add(live("product", page));
+      else add(live("product", (await forCountry(page)).page));
     } else await fromArchive("product", wanted, result.reason);
   }
 
   // 3. The pricing page: from the links of the home page, then the usual addresses.
   if (home) {
     const found = await web.find("pricing", home);
-    if (found.page) add(live("pricing", found.page));
-    else {
+    if (found.page) {
+      const chosen = await forCountry(found.page);
+      countryFound.pricing = chosen.found;
+      add(live("pricing", chosen.page));
+    } else {
       // A site that turned our reader away can still be read from the archive; one whose robots.txt forbids it cannot.
       const robots = found.tried.find((t) => t.reason === "robots");
       const turned = found.tried.find((t) => t.reason !== "not_this_page" && t.reason !== "not_found" && t.reason !== "robots");
@@ -110,6 +142,17 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
         into.notes.push(ARCHIVE_NOTE(PAGE_NAME.pricing, "the home page was read from there too"));
       } else into.notes.push("pricing page: not found.");
     } else into.notes.push("pricing page: not found.");
+  }
+
+  // What the pages say about the country (RR-03, answer 3): no page meant for it, and prices in another currency.
+  if (country) {
+    const priced = countryFound.pricing !== undefined ? countryFound.pricing : countryFound.home;
+    if (priced === false) into.notes.push(NOT_FOUND_COUNTRY_NOTE(country));
+    for (const record of into.pages) {
+      if (record.kind === "product") continue;
+      const note = currencyNote(record.kind, record.text, country);
+      if (note) into.notes.push(note);
+    }
   }
   return into;
 }

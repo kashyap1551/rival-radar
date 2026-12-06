@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGroqClient, GROQ_URL } from "@/lib/ai/groq";
+import { AiError, createGroqClient, GROQ_URL } from "@/lib/ai/groq";
 import { Ledger } from "@/lib/ai/ledger";
 import { containsQuote } from "@/lib/evidence/verify";
 import { findFacts, MAX_CLAIMS, SUPPORT_UNUSABLE_NOTE } from "@/lib/facts/find";
@@ -224,6 +224,77 @@ describe("the quote of a long span of lines", () => {
   });
 });
 
+describe("the quote window of a long span (RR-03, part B2)", () => {
+  const filler = (n: number) => Array.from({ length: n }, (_, i) => `A feature line number ${i + 1} that says little about the price`);
+
+  // The TallyPrime Silver block of RR-02's FACTS-1, as the saved page has it: the plan's name, then its prices, with selectors before.
+  const tally: PageRecord = {
+    kind: "pricing",
+    url: "https://tally.example.com/pricing",
+    capturedAt: AT,
+    fromArchive: false,
+    lang: "en",
+    text: [
+      "Select Licence Type", "Single User", "Multi User", "India Works only in India", "International", "All Countries except North America", "North America", "Works in all countries", // 1 to 8
+      "TallyPrime Silver - Suitable for businesses that need TallyPrime on a single PC", // 9
+      "1 Month", // 10
+      "₹ 750", // 11
+      "41628", "+18% GST", "Auto-renew until cancelled", "Auto-renew until cancelled", "Add to Cart", // 12 to 16
+    ].join("\n"),
+  };
+
+  it("keeps the plan's name with the price when the cited lines are longer than 300 characters (the TallyPrime Silver block)", () => {
+    const numbered = numberPages([tally]);
+    expect(tally.text.length).toBeGreaterThan(MAX_QUOTE);
+    const judged = judgeClaim({ field: "plan", text: "The TallyPrime Silver plan costs ₹750 for a 1-month subscription.", first: 1, last: 16, plan: "TallyPrime Silver" }, numbered);
+    expect(judged).toMatchObject({ kind: "kept", quote: "TallyPrime Silver - Suitable for businesses that need TallyPrime on a single PC 1 Month ₹ 750" });
+    if (judged.kind === "kept") {
+      expect(judged.quote.length).toBeLessThanOrEqual(MAX_QUOTE);
+      expect(containsQuote(tally.text, judged.quote) || containsQuote(tally.text.replace(/\n/g, " "), judged.quote)).toBe(true);
+    }
+  });
+
+  it("is the shortest run that holds the plan's name and all the numbers, when the numbers are on lines next to each other", () => {
+    const lines = [...filler(4), "Standard", "$5.40 per month for the first 3 months", "Then $54 per month", ...filler(2)];
+    const quote = copyQuote(lines, "The Standard plan costs $54 per month after $5.40 for the first 3 months.", "Standard");
+    expect(quote).toBe("Standard $5.40 per month for the first 3 months Then $54 per month");
+  });
+
+  it("does not use a plan's name that comes after the price: it belongs to the next plan", () => {
+    const lines = [...filler(5), "$19", "Per seat per month", ...filler(1), "Organization", "$29"];
+    const quote = copyQuote(lines, "The Organization plan costs $19 per seat per month.", "Organization");
+    expect(quote).not.toContain("Organization");
+    expect(quote).toContain("$19");
+    // So the plan rule refuses it, with that quote to show.
+    const numbered = numberPages([{ ...tally, text: lines.join("\n") }]);
+    expect(judgeClaim({ field: "plan", text: "The Organization plan costs $19 per seat per month.", first: 1, last: lines.length, plan: "Organization" }, numbered)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("still refuses a price that sits under the wrong plan (the Avoma block: Team costs $19, Organization $29)", () => {
+    const lines = [...filler(3), "Team", "$19", 'Per "recorder" seat per month, billed annually.', ...filler(3), "Organization", "$29", 'Per "recorder" seat per month, billed annually.'];
+    const numbered = numberPages([{ ...tally, text: lines.join("\n") }]);
+    const claim = (text: string, plan: string) => judgeClaim({ field: "plan", text, first: 1, last: lines.length, plan }, numbered);
+    expect(claim("The Organization plan costs $19 per recorder seat per month.", "Organization")).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // The right pairings stand, each with its own plan's name in the quote.
+    expect(claim("The Team plan costs $19 per recorder seat per month.", "Team")).toMatchObject({ kind: "kept", quote: "Team $19" });
+    expect(claim("The Organization plan costs $29 per recorder seat per month.", "Organization")).toMatchObject({ kind: "kept", quote: "Organization $29" });
+  });
+
+  it("takes the shortest run that holds the numbers, when the plan's name is too far away to come with them", () => {
+    const lines = ["Silver", ...filler(8), "$750 for one month"];
+    const quote = copyQuote(lines, "Silver costs $750 a month.", "Silver");
+    expect(quote).toBe("$750 for one month");
+  });
+
+  it("asks the AI for a plan's name on plan claims only, as the page writes it", () => {
+    const { ai, sent } = setUp([facts([]), supports()]);
+    return findFacts(input(), { ai }).then(() => {
+      expect(sent[0].system).toContain('Give "plan" only on a "plan" claim');
+      expect(sent[0].system).toContain("exactly as the page writes it");
+    });
+  });
+});
+
 describe("finding the facts (part C2 to C4)", () => {
   const claims = [
     { field: "audience", text: "It is for sales leaders and sales enablement teams.", first: 3 },
@@ -328,6 +399,55 @@ describe("finding the facts (part C2 to C4)", () => {
     const { ai } = setUp([facts([claims[3]], [{ what: "A free plan." }, { what: "a free plan" }]), supports()]);
     const outcome = await findFacts(input(), { ai });
     expect(outcome.notFound.map((n) => n.what)).toEqual(["a free plan"]);
+  });
+});
+
+describe("the time limits of the two AI calls (RR-03, answer 6)", () => {
+  const AUDIENCE = { field: "audience", text: "It is for sales leaders and sales enablement teams.", first: 3 };
+
+  it("are handed to each call: the claims call and the support check have their own request time and deadline", async () => {
+    const seen: { label: string; timeoutMs?: number; deadlineAt?: number }[] = [];
+    const answers = [facts([AUDIENCE]), supports("yes")];
+    let next = 0;
+    const ai = { chat: async (request: { label: string; timeoutMs?: number; deadlineAt?: number; schema: { parse: (v: unknown) => unknown } }) => (seen.push({ label: request.label, timeoutMs: request.timeoutMs, deadlineAt: request.deadlineAt }), { data: request.schema.parse(answers[next++]), model: "m", attempts: 1 }) };
+    const outcome = await findFacts(input(), { ai: ai as never, limits: { factsTimeoutMs: 90_000, factsDeadlineAt: 200_000, supportTimeoutMs: 60_000, supportDeadlineAt: 270_000 } });
+    expect(seen).toEqual([{ label: "facts for Acme", timeoutMs: 90_000, deadlineAt: 200_000 }, { label: "support check for Acme", timeoutMs: 60_000, deadlineAt: 270_000 }]);
+    expect(outcome.claims).toHaveLength(1);
+  });
+
+  it("keep the claims as readings, with a note, when the support check runs out of time", async () => {
+    const answers = [facts([AUDIENCE])];
+    let next = 0;
+    const ai = {
+      chat: async (request: { label: string; schema: { parse: (v: unknown) => unknown } }) => {
+        if (request.label.startsWith("support")) throw new AiError("unavailable", 'The AI step "support check for Acme" ran out of time before Groq answered.');
+        return { data: request.schema.parse(answers[next++]), model: "m", attempts: 1 };
+      },
+    };
+    const outcome = await findFacts(input(), { ai: ai as never });
+    expect(outcome.claims.map((c) => c.kind)).toEqual(["reading"]);
+    expect(outcome.notes).toEqual([SUPPORT_UNUSABLE_NOTE]);
+    expect(outcome.counts.support.unanswered).toBe(1);
+  });
+
+  it("do not hide a wait that Groq asks for: the whole request goes back to the browser", async () => {
+    const ai = { chat: async (request: { label: string; schema: { parse: (v: unknown) => unknown } }) => {
+      if (request.label.startsWith("support")) throw new AiError("capacity", "Groq is busy", 30_000);
+      return { data: request.schema.parse(facts([AUDIENCE])), model: "m", attempts: 1 };
+    } };
+    await expect(findFacts(input(), { ai: ai as never })).rejects.toMatchObject({ kind: "capacity", retryAfterMs: 30_000 });
+  });
+
+  it("fit in the 300 seconds that Vercel's Hobby plan allows, and the route file says that number", async () => {
+    const { FACTS_AI_LIMITS, FACTS_DEADLINE_MS, FACTS_ROUTE_SECONDS, SUPPORT_DEADLINE_MS, SUPPORT_TIMEOUT_MS } = await import("@/lib/facts/serve");
+    const { readFileSync } = await import("node:fs");
+    expect(FACTS_ROUTE_SECONDS).toBe(300);
+    expect(new RegExp(`export const maxDuration = ${FACTS_ROUTE_SECONDS};`).test(readFileSync("src/app/api/run/facts/route.ts", "utf8"))).toBe(true);
+    // The claims call ends before the support check's deadline, which leaves at least 30 seconds of the route's time for the checks and the answer.
+    expect(FACTS_DEADLINE_MS).toBeLessThan(SUPPORT_DEADLINE_MS);
+    expect(FACTS_ROUTE_SECONDS * 1000 - SUPPORT_DEADLINE_MS).toBeGreaterThanOrEqual(30_000);
+    expect(FACTS_AI_LIMITS.timeoutMs).toBeLessThanOrEqual(FACTS_DEADLINE_MS);
+    expect(SUPPORT_TIMEOUT_MS).toBeLessThanOrEqual(SUPPORT_DEADLINE_MS - FACTS_DEADLINE_MS);
   });
 });
 

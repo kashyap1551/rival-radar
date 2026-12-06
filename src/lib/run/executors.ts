@@ -1,5 +1,7 @@
 import { emptyOutcome } from "../facts/find";
 import type { FactsOutcome } from "../facts/types";
+import { unreadable } from "../history/find";
+import type { HistoryOutcome } from "../history/types";
 import { waitInWords } from "../ai/groq";
 import type { Confirmed } from "../intake/types";
 import type { Api } from "./api";
@@ -22,7 +24,10 @@ export const SUMMARY = {
   pagesDone: (pages: number, competitors: number) => `Read ${pages} ${pages === 1 ? "page" : "pages"} of ${competitors} ${competitors === 1 ? "competitor" : "competitors"}.`,
   noPages: (names: string[]) => `No page could be read for: ${names.join(", ")}.`,
   factsWorking: (name: string, at: number, total: number) => `Finding the facts: ${name} (${at} of ${total}).`,
-  waiting: (name: string, wait: string) => `Finding the facts: ${name}. The free AI allowance is used up for the moment; waiting ${wait}, then going on.`,
+  waiting: (name: string, wait: string, doing = "Finding the facts") => `${doing}: ${name}. The free AI allowance is used up for the moment; waiting ${wait}, then going on.`,
+  historyWorking: (name: string, at: number, total: number) => `Reading the history: ${name} (${at} of ${total}).`,
+  historyWaiting: "Reading the history",
+  noPagesForHistory: "No page was read for this competitor, so there is no history to read.",
   factsDone: (facts: number, readings: number, competitors: number) =>
     `Found ${facts} ${facts === 1 ? "fact" : "facts"} for ${competitors} ${competitors === 1 ? "competitor" : "competitors"}${readings > 0 ? `, ${readings} of them shown as readings` : ""}.`,
   setAside: (refused: number, dropped: number, notFound: number) => `Set aside: ${refused} refused by the checks, ${dropped} dropped after the support check. Not found on the pages: ${notFound}.`,
@@ -60,14 +65,14 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
   };
 
   /** A request that is told to wait (the free AI allowance is per minute) waits and asks again; any other stop is passed on. */
-  async function withWaits<T>(work: () => Promise<T>, tools: StepTools, name: string): Promise<T> {
+  async function withWaits<T>(work: () => Promise<T>, tools: StepTools, name: string, doing?: string): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       try {
         return await work();
       } catch (error) {
         const wait = error instanceof StepError ? error.options.retryAfterMs : undefined;
         if (!(error instanceof StepError) || wait === undefined || wait > MAX_WAIT_MS || attempt >= MAX_WAITS) throw error;
-        await tools.commit({ tokens: error.options.tokens, message: SUMMARY.waiting(name, waitInWords(wait + 1_000)) });
+        await tools.commit({ tokens: error.options.tokens, message: SUMMARY.waiting(name, waitInWords(wait + 1_000), doing) });
         await sleep(wait + 1_000);
       }
     }
@@ -91,7 +96,8 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       const confirmed = confirmedOf(run);
       const todo = confirmed.filter((c) => !tools.current().evidence?.pages[c.domain]);
       await pool(todo, PAGES_AT_ONCE, async (c) => {
-        const answer = await api.pages({ domain: c.domain, productPage: c.productPage });
+        // The first country of the report is the one whose page is looked for (RR-03, answer 3).
+        const answer = await api.pages({ reportId: run.id, domain: c.domain, productPage: c.productPage, country: run.countries[0] });
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: 0 });
         const done = Object.keys(tools.current().evidence?.pages ?? {}).length + 1;
         await tools.commit({
@@ -107,6 +113,26 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       return { message: [SUMMARY.pagesDone(total, confirmed.length), none.length > 0 ? SUMMARY.noPages(none) : "", ...notes].filter(Boolean).join(" ") };
     },
 
+    // Part D: one request for each competitor, one after another: the archived copies of its home page and pricing page, and what changed.
+    async history(run, tools) {
+      const confirmed = confirmedOf(run);
+      for (const [i, c] of confirmed.entries()) {
+        const now = tools.current();
+        if (now.evidence?.history?.[c.domain]) continue;
+        const pages = now.evidence?.pages[c.domain]?.pages ?? [];
+        if (!pages.some((page) => page.text.trim())) {
+          await tools.commit({ evidence: { history: { [c.domain]: unreadable({ competitor: c.product, domain: c.domain }, [SUMMARY.noPagesForHistory]) } } });
+          continue;
+        }
+        await tools.commit({ message: SUMMARY.historyWorking(c.product, i + 1, confirmed.length) });
+        const answer = await withWaits(() => api.history({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product, SUMMARY.historyWaiting);
+        if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+        await tools.commit({ evidence: { history: { [c.domain]: answer.outcome } }, tokens: answer.tokens, sources: answer.sources });
+      }
+      const outcomes = confirmed.flatMap((c) => tools.current().evidence?.history?.[c.domain] ?? []);
+      return { message: historySummary(outcomes) };
+    },
+
     // Part C2 to C4: one request for each competitor, one after another (the free AI allowance is small).
     async facts(run, tools) {
       const confirmed = confirmedOf(run);
@@ -119,7 +145,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
           continue;
         }
         await tools.commit({ message: SUMMARY.factsWorking(c.product, i + 1, confirmed.length) });
-        const answer = await withWaits(() => api.facts({ competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
+        const answer = await withWaits(() => api.facts({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
         await tools.commit({ evidence: { facts: { [c.domain]: answer.outcome } }, tokens: answer.tokens });
       }
@@ -127,6 +153,23 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       return { message: factsSummary(outcomes) };
     },
   };
+}
+
+/** The line under the step when the history is read (DRAFT). */
+export function historySummary(outcomes: readonly HistoryOutcome[]): string {
+  const count = (result: HistoryOutcome["result"]) => outcomes.filter((o) => o.result === result).length;
+  const changes = outcomes.reduce((total, o) => total + o.changes.length, 0);
+  const held = outcomes.reduce((total, o) => total + o.held.length, 0);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const parts = [
+    `Read the history of ${plural(outcomes.length, "competitor", "competitors")}.`,
+    `${plural(changes, "change", "changes")} found for ${plural(count("changes"), "competitor", "competitors")}.`,
+    `${plural(count("unchanged"), "competitor", "competitors")} with no change.`,
+    count("unconfirmed") > 0 ? `${plural(count("unconfirmed"), "competitor", "competitors")} with changes that could not be confirmed.` : "",
+    count("unreadable") > 0 ? `${plural(count("unreadable"), "competitor", "competitors")} with no history that could be read.` : "",
+    held > 0 ? `${plural(held, "price change", "price changes")} held back until a second copy shows the new price.` : "",
+  ];
+  return parts.filter(Boolean).join(" ");
 }
 
 /** The line under the step when the facts are found. */

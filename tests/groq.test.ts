@@ -203,6 +203,72 @@ describe("one chat request", () => {
   });
 });
 
+describe("a record of each call's time (RR-03, answer 6)", () => {
+  const records = () => {
+    const out: import("@/lib/ai/groq").CallRecord[] = [];
+    return { out, onCall: (record: import("@/lib/ai/groq").CallRecord) => void out.push(record) };
+  };
+
+  it("tells how long Groq took to answer, apart from the time the client held the request back", async () => {
+    const { out, onCall } = records();
+    const time = fakeClock();
+    const net = fakeFetch(() => (time.advance(2_500), reply('{"colour":"blue"}')), time.clock.now);
+    const client = createGroqClient({ apiKey: KEY, fetcher: net.fetcher, clock: time.clock, onCall });
+    await client.chat(ask);
+    expect(out).toEqual([{ label: "facts", model: MODELS.gptOss120b, seconds: 2.5, heldSeconds: 0, answerSeconds: 2.5, requests: 1, waitsAsked: 0, askedSeconds: 0, timeouts: 0, promptTokens: 100, completionTokens: 20, stopped: null }]);
+  });
+
+  it("tells when the client's own pacing held a call back for most of a minute", async () => {
+    const { out, onCall } = records();
+    const { client } = setUp([() => reply('{"colour":"blue"}', { prompt_tokens: 6_000, completion_tokens: 1_500 }), () => reply('{"colour":"blue"}')], { onCall });
+    // The first call uses 7,500 of a minute's 8,000 tokens: the second, which needs more than 500, waits for the first to leave the minute.
+    await client.chat(ask);
+    await client.chat({ ...ask, maxCompletionTokens: 1_000 });
+    expect(out.map((r) => [r.seconds, r.heldSeconds, r.answerSeconds, r.waitsAsked])).toEqual([[0, 0, 0, 0], [60, 60, 0, 0]]);
+  });
+
+  it("counts the waits Groq asks for, and the seconds", async () => {
+    const { out, onCall } = records();
+    const { client } = setUp([() => jsonResponse({ error: { message: "slow down" } }, 429, { "retry-after": "12" }), () => reply('{"colour":"blue"}')], { onCall });
+    await client.chat(ask);
+    expect(out[0]).toMatchObject({ requests: 2, waitsAsked: 1, askedSeconds: 12, stopped: null });
+    expect(out[0].seconds).toBeGreaterThanOrEqual(12);
+  });
+
+  it("says why a call was stopped: a wait that is too long, a timeout that repeats, an answer that cannot be used, a cap", async () => {
+    const stoppedBy = async (answers: (() => Response | Promise<Response>)[], extra: Partial<Parameters<typeof createGroqClient>[0]> = {}) => {
+      const { out, onCall } = records();
+      const { client } = setUp(answers, { onCall, ...extra });
+      await client.chat(ask).catch(() => undefined);
+      return out[0];
+    };
+    expect(await stoppedBy([() => jsonResponse({}, 429, { "retry-after": "40" })], { maxWaitMs: 20_000 })).toMatchObject({ stopped: "capacity", waitsAsked: 1, askedSeconds: 40, requests: 1 });
+    expect(await stoppedBy([() => timeoutError()])).toMatchObject({ stopped: "unavailable", timeouts: 3, requests: 3 });
+    expect(await stoppedBy([() => reply("not json")])).toMatchObject({ stopped: "invalid_answer", requests: 2 });
+    const capped = await stoppedBy([() => reply('{"colour":"blue"}')], { budget: createBudget([{ label: "test", limit: 10, used: () => 0 }]) });
+    expect(capped).toMatchObject({ stopped: "cap", requests: 0, promptTokens: 0 });
+  });
+});
+
+describe("a deadline for a call (RR-03)", () => {
+  it("sends no new request when too little time is left, and stops as unavailable", async () => {
+    const out: import("@/lib/ai/groq").CallRecord[] = [];
+    const { client, calls, time } = setUp([() => timeoutError()], { onCall: (r) => void out.push(r) });
+    const error = (await client.chat({ ...ask, deadlineAt: time.clock.now() + 5_000 }).catch((e: unknown) => e)) as AiError;
+    expect(error).toBeInstanceOf(AiError);
+    expect(error.kind).toBe("unavailable");
+    expect(error.message).toContain("ran out of time");
+    // One request, a wait of 2 seconds, a second request, a wait of 4 seconds: then 1 second is left, which is too little.
+    expect(calls).toHaveLength(2);
+    expect(out[0]).toMatchObject({ requests: 2, timeouts: 2, stopped: "unavailable" });
+  });
+
+  it("does not stop a call that has time", async () => {
+    const { client, time } = setUp([() => reply('{"colour":"blue"}')]);
+    expect((await client.chat({ ...ask, deadlineAt: time.clock.now() + 60 * 60_000 })).data.colour).toBe("blue");
+  });
+});
+
 describe("a token cap for one model (RR-02, FACTS-1)", () => {
   it("counts only that model's requests, and still lets the other models go on", async () => {
     const ledger = new Ledger();

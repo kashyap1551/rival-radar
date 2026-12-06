@@ -47,10 +47,16 @@ export type ServeDeps = {
   pagesLimiter?: RateLimiter;
   /** The same for the route that finds the facts, which uses the free AI allowance. */
   factsLimiter?: RateLimiter;
+  /** The same for the route that reads a competitor's history. */
+  historyLimiter?: RateLimiter;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
-  wayback?: Pick<WaybackClient, "latest"> | null;
+  wayback?: Pick<WaybackClient, "latest" | "history"> | null;
+  /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
+  historyWayback?: Pick<WaybackClient, "history"> | null;
   /** The most the pages route may spend reading. Left out: 48 seconds. */
   pagesBudgetMs?: number;
+  /** The most the history route may spend reading the web archive. Left out: 150 seconds. */
+  historyReadBudgetMs?: number;
 };
 
 /** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */

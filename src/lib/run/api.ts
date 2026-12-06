@@ -1,6 +1,7 @@
 import { accessHeaders } from "../access/header";
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
 import type { FactsOutcome, PageRecord } from "../facts/types";
+import type { HistoryOutcome } from "../history/types";
 import type { Country } from "../report/types";
 import { StepError } from "./runner";
 
@@ -12,6 +13,7 @@ export const ACCESS_HELP = "Enter it again above, or leave it empty to continue 
 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
 export type FactsAnswer = { mode: Mode; outcome: FactsOutcome; tokens: number };
+export type HistoryAnswer = { mode: Mode; outcome: HistoryOutcome; sources: SourceNote[]; tokens: number };
 
 export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number };
 
@@ -40,8 +42,9 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
   return {
     propose: (body: { idea: string; countries: Country[]; usedTokens: number }) => call<ProposeAnswer & { ok: true }>("/api/run/propose", body),
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
-    pages: (body: { domain: string; productPage: string }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
-    facts: (body: { competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
+    pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
+    facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
+    history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryAnswer & { ok: true }>("/api/run/history", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };
 }

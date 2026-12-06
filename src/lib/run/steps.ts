@@ -1,8 +1,8 @@
 import type { Mode } from "../intake/types";
 import { STEP_IDS, type RunRecord, type StepId, type StepState } from "./types";
 
-// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-02 "propose", "confirm", "pages"
-// and "facts" are real; the rest say "not built yet" and pass nothing on. Wording is DRAFT (RR-01 report).
+// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-03 "propose", "confirm", "pages",
+// "history" and "facts" are real; the rest say "not built yet" and pass nothing on. Wording is DRAFT (RR-01 report).
 
 export type StepDef = {
   id: StepId;
@@ -18,7 +18,7 @@ export const STEPS: readonly StepDef[] = [
   { id: "propose", label: "Propose competitors", built: true, skippedInBrief: false, seconds: { full: 40, brief: 25 } },
   { id: "confirm", label: "Confirm competitors", built: true, skippedInBrief: false, seconds: { full: 45, brief: 30 } },
   { id: "pages", label: "Read their pages", built: true, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
-  { id: "history", label: "Read their history", built: false, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
+  { id: "history", label: "Read their history", built: true, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
   { id: "facts", label: "Find the facts", built: true, skippedInBrief: false, seconds: { full: 120, brief: 40 } },
   { id: "reviews", label: "Read reviews and comments", built: false, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
   { id: "tags", label: "Tag reviews and comments", built: false, skippedInBrief: true, seconds: { full: 120, brief: 0 } },

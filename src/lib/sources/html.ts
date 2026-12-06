@@ -6,8 +6,14 @@ import { languageOf } from "./language";
 
 export type Link = { url: string; text: string };
 
-/** `lang`: the language the page says it is in ("de"), or "" when it does not say. */
-export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[]; lang: string };
+/** `<link rel="alternate" hreflang="en-gb" href="...">`: another version of the page, for a language or a country. `hreflang` is in lower case. */
+export type Alternate = { hreflang: string; url: string };
+
+/**
+ * `lang`: the language the page says it is in ("de"), or "" when it does not say. `locale`: the whole `lang` value in lower case
+ * ("en-gb"), or "". `alternates`: the other versions of the page that it points at.
+ */
+export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[]; lang: string; locale: string; alternates: Alternate[] };
 
 type Node = { type: string; name?: string; data?: string; children?: Node[] };
 
@@ -18,6 +24,7 @@ const BLOCKS = new Set(
 );
 
 const MAX_LINKS = 400;
+const MAX_ALTERNATES = 80;
 
 function textOf(nodes: Node[]): string {
   let out = "";
@@ -97,7 +104,25 @@ export function readHtml(html: string, pageUrl: string): PageContent {
     links.push({ url: address, text });
   }
 
+  const alternates: Alternate[] = [];
+  for (const element of $("link[hreflang][href]").toArray()) {
+    if (alternates.length >= MAX_ALTERNATES) break;
+    const tag = $(element);
+    if (!/\balternate\b/i.test(tag.attr("rel") ?? "")) continue;
+    const hreflang = (tag.attr("hreflang") ?? "").trim().toLowerCase().replace(/_/g, "-");
+    if (!hreflang) continue;
+    try {
+      const url = new URL(tag.attr("href")!.trim(), base);
+      if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+      url.hash = "";
+      alternates.push({ hreflang, url: url.toString() });
+    } catch {
+      // An unreadable address is ignored.
+    }
+  }
+
   const body = textOf($("body").toArray() as unknown as Node[]);
   const text = [title, description === title ? "" : description, body].filter(Boolean).join("\n");
-  return { title, description, headline, text, links, lang: languageOf($("html").attr("lang")) };
+  const locale = ($("html").attr("lang") ?? "").trim().toLowerCase().replace(/_/g, "-");
+  return { title, description, headline, text, links, lang: languageOf($("html").attr("lang")), locale: /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(locale) ? locale : "", alternates };
 }

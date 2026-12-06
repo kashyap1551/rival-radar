@@ -182,6 +182,17 @@ export function createWebsiteReader(options: Options = {}) {
     return fail("too_many_redirects");
   }
 
+  /**
+   * Does the site's robots.txt let our reader read this address? Used before the web archive is asked for the address too (RR-01, answer 3).
+   * A robots.txt that cannot be reached forbids nothing here: the same rule as for a page that fails in another way.
+   */
+  async function allowed(address: string): Promise<boolean> {
+    const url = checkAddress(address);
+    if (!url) return false;
+    const robots = await robotsFor(url.origin);
+    return robots.kind === "unreachable" ? true : pathAllowed(robots.rules, `${url.pathname}${url.search}`);
+  }
+
   /** Looks for the page of one kind: first the best links of the home page, then the usual paths. */
   async function find(kind: PageKind, home: Page): Promise<Found> {
     const origin = new URL(home.finalUrl).origin;
@@ -215,7 +226,7 @@ export function createWebsiteReader(options: Options = {}) {
     return second.ok ? second : first;
   }
 
-  return { read, find, readHome };
+  return { read, find, readHome, allowed };
 }
 
 export type WebsiteReader = ReturnType<typeof createWebsiteReader>;

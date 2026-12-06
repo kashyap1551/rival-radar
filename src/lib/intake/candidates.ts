@@ -5,12 +5,13 @@ import type { AppStoreNote, SourceNote } from "./types";
 import type { RawCompetitor } from "./check";
 
 // Real candidates from evidence (RR-02, part B1): the App Store is searched, for each chosen country, with the short search terms the
-// AI wrote in its propose answer. The apps with the most ratings whose seller gives a domain become candidates, and are merged with the
-// AI's proposals by domain. Nothing here calls the AI.
+// AI wrote in its propose answer. The apps whose seller gives a domain become candidates, in the order the store's search gives them
+// (its own relevance, RR-03 answer 1: rating count is not a sign of a competitor), and are merged with the AI's proposals by domain.
+// Nothing here calls the AI.
 
 /** The most searches one propose step makes: Apple allows about 20 a minute, and each is spaced 3 seconds apart. */
 export const MAX_SEARCHES = 6;
-/** The most candidates kept, the apps with the most ratings first. */
+/** The most candidates kept, the store's most relevant first. */
 export const KEEP_CANDIDATES = 15;
 
 export type AppCandidate = {
@@ -67,7 +68,10 @@ function domainOf(sellerUrl: string): { domain: string; page: string } | null {
   return { domain, page: address.toString() };
 }
 
-/** The apps found, as candidates: one for each domain (its most rated app), the most rated first, at most `keep`. Pure. */
+/**
+ * The apps found, as candidates, in the order given (the store's own order): one for each domain, its first app, at most `keep`. A rating
+ * count is carried to be shown, never to rank. Pure.
+ */
 export function candidatesFrom(found: readonly Found[], keep = KEEP_CANDIDATES): AppCandidate[] {
   const byDomain = new Map<string, AppCandidate>();
   for (const { country, app } of found) {
@@ -84,24 +88,30 @@ export function candidatesFrom(found: readonly Found[], keep = KEEP_CANDIDATES):
       country,
       url: `https://apps.apple.com/${country.toLowerCase()}/app/id${app.id}`,
     };
-    const known = byDomain.get(where.domain);
-    if (!known || candidate.ratingCount > known.ratingCount) byDomain.set(where.domain, candidate);
+    if (!byDomain.has(where.domain)) byDomain.set(where.domain, candidate);
   }
-  return [...byDomain.values()].sort((a, b) => b.ratingCount - a.ratingCount || a.name.localeCompare(b.name)).slice(0, keep);
+  return [...byDomain.values()].slice(0, keep);
+}
+
+/** The results of several searches in one list: the first result of every search, then the second of every search, and so on. Pure. */
+export function interleave<T>(lists: readonly (readonly T[])[]): T[] {
+  const out: T[] = [];
+  for (let rank = 0; lists.some((list) => rank < list.length); rank++) for (const list of lists) if (rank < list.length) out.push(list[rank]);
+  return out;
 }
 
 export type CandidateSearch = { candidates: AppCandidate[]; problems: string[] };
 
-/** Searches the App Store one search after another (the client spaces them) and keeps the best candidates. Never throws. */
+/** Searches the App Store one search after another (the client spaces them) and keeps the store's most relevant candidates. Never throws. */
 export async function findCandidates(appStore: Pick<AppStoreClient, "discover">, terms: readonly string[], countries: readonly Country[]): Promise<CandidateSearch> {
-  const found: Found[] = [];
+  const lists: Found[][] = [];
   const problems = new Set<string>();
   for (const { term, country } of searchPlan(tidyTerms(terms), countries)) {
     const result = await appStore.discover(term, country);
     if (!result.ok) problems.add(`The App Store search did not answer: ${result.reason}.`);
-    else for (const app of result.apps) found.push({ country, app });
+    else lists.push(result.apps.map((app) => ({ country, app })));
   }
-  return { candidates: candidatesFrom(found), problems: [...problems] };
+  return { candidates: candidatesFrom(interleave(lists)), problems: [...problems] };
 }
 
 export const appStoreNote = (candidate: AppCandidate): AppStoreNote => ({ name: candidate.name, ratingCount: candidate.ratingCount, url: candidate.url });

@@ -3,7 +3,8 @@ import { emptyOutcome } from "@/lib/facts/find";
 import type { FactsOutcome, PageRecord } from "@/lib/facts/types";
 import type { Confirmed } from "@/lib/intake/types";
 import type { Api } from "@/lib/run/api";
-import { createExecutors, factsSummary, MAX_WAIT_MS, MAX_WAITS, PAGES_AT_ONCE, CODE_MISSING } from "@/lib/run/executors";
+import { createExecutors, factsSummary, historySummary, MAX_WAIT_MS, MAX_WAITS, PAGES_AT_ONCE, CODE_MISSING } from "@/lib/run/executors";
+import type { HistoryOutcome } from "@/lib/history/types";
 import { createRunner, newRun, StepError, type Executors, type StepTools } from "@/lib/run/runner";
 import { createMemoryStore } from "@/lib/run/store";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
@@ -25,7 +26,29 @@ const outcome = (n: number, claims = 1, over: Partial<FactsOutcome> = {}): Facts
 const unused = async (): Promise<never> => {
   throw new Error("unused");
 };
-const apiWith = (over: Partial<Api>): Api => ({ propose: unused, check: unused, pages: unused, facts: unused, confirm: unused, ...over });
+/** A competitor whose pages did not change: what the history step says unless a test says otherwise. */
+const historyOutcome = (n: number, over: Partial<HistoryOutcome> = {}): HistoryOutcome => ({
+  competitor: `Product ${n}`,
+  domain: `p${n}.example.com`,
+  result: "unchanged",
+  summary: "The pages did not change between 10 March 2026 and 6 December 2026.",
+  changes: [],
+  held: [],
+  dropped: [],
+  copies: [],
+  counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 2, pairsChanged: 0 },
+  notes: [],
+  ...over,
+});
+const apiWith = (over: Partial<Api>): Api => ({
+  propose: unused,
+  check: unused,
+  pages: unused,
+  facts: unused,
+  history: async (body) => ({ ok: true, mode: "full", outcome: historyOutcome(Number(/p(\d)/.exec(body.domain)![1])), sources: [], tokens: 0 }),
+  confirm: unused,
+  ...over,
+});
 
 /** A report that has been confirmed with `n` competitors, and has run up to "Read their pages". */
 function confirmedRun(n: number, mode: "full" | "brief" = "full"): RunRecord {
@@ -103,6 +126,13 @@ describe("the step 'Read their pages'", () => {
     expect(ended.steps.pages.sources).toHaveLength(6);
     expect(Object.keys(ended.evidence!.pages).sort()).toEqual(["p1.example.com", "p2.example.com", "p3.example.com"]);
     expect(ended.evidence!.pages["p2.example.com"].notes).toEqual(["Product 2: pricing page: not found."]);
+  });
+
+  it("asks for the page meant for the report's first country (RR-03, answer 3)", async () => {
+    const countries: unknown[] = [];
+    const { runner } = runnerFor(createExecutors(apiWith({ pages: async (body) => (countries.push(body.country), answer(1)) })));
+    await runner.advance({ ...confirmedRun(1), countries: ["GB", "US"] });
+    expect(countries).toEqual(["GB"]);
   });
 
   it("reads at most 3 competitors at the same time", async () => {
@@ -229,7 +259,7 @@ describe("the step 'Find the facts'", () => {
 });
 
 describe("a report from pages to facts", () => {
-  it("goes through both steps, leaves the history step as not built, and keeps everything it found when the tab is opened again", async () => {
+  it("goes through the three steps, and keeps everything it found when the tab is opened again", async () => {
     const executors = createExecutors(
       apiWith({
         pages: async (body) => ({ ok: true, mode: "full", domain: body.domain, pages: [page(Number(/p(\d)/.exec(body.domain)![1]))], notes: [], sources: [] }),
@@ -239,11 +269,12 @@ describe("a report from pages to facts", () => {
     const { runner, store } = runnerFor(executors);
     const ended = await runner.advance(confirmedRun(2));
     expect(ended.steps.pages.status).toBe("done");
-    expect(ended.steps.history.status).toBe("not_built");
+    expect(ended.steps.history.status).toBe("done");
     expect(ended.steps.facts.status).toBe("done");
     expect(ended.steps.reviews.status).toBe("not_built");
     const reopened = (await store.get("r"))!;
     expect(Object.keys(reopened.evidence!.facts)).toEqual(["p1.example.com", "p2.example.com"]);
+    expect(Object.keys(reopened.evidence!.history!)).toEqual(["p1.example.com", "p2.example.com"]);
     expect(reopened.steps.facts.tokens).toBe(1_000);
   });
 
@@ -254,5 +285,107 @@ describe("a report from pages to facts", () => {
     const ended = await runner.advance(old);
     expect(ended.evidence?.pages["p1.example.com"]).toMatchObject({ pages: [] });
     expect(ended.evidence?.facts["p1.example.com"]).toMatchObject({ notes: ["No page could be read, so no facts were looked for."] });
+    expect(ended.evidence?.history?.["p1.example.com"]).toMatchObject({ result: "unreadable", summary: "No history could be read. No page was read for this competitor, so there is no history to read." });
+  });
+});
+
+describe("the step 'Read their history'", () => {
+  const withPages = (run: RunRecord, ...ns: number[]): RunRecord => ({
+    ...run,
+    evidence: { facts: {}, pages: Object.fromEntries(ns.map((n) => [`p${n}.example.com`, { domain: `p${n}.example.com`, pages: [{ ...page(n), signature: `signature-${n}` }, page(n, "pricing")], notes: [] }])) },
+  });
+  const changed = (n: number): HistoryOutcome =>
+    historyOutcome(n, {
+      result: "changes",
+      summary: "Found 1 change between 10 March 2026 and 6 December 2026.",
+      changes: [{ kind: "trial", text: "The free trial grew from 14 to 30 days.", page: "pricing", before: { quote: "Free trial for 14 days", sourceUrl: "https://web.archive.org/a", capturedAt: "2026-06-10T10:00:00Z", fromArchive: true, lines: [4, 4] }, after: { quote: "Free trial for 30 days", sourceUrl: "https://web.archive.org/b", capturedAt: "2026-09-10T10:00:00Z", fromArchive: true, lines: [9, 9] } }],
+    });
+
+  it("reads the history of each competitor in turn with the report's id and signed pages, counts its tokens, and saves each outcome and its sources", async () => {
+    const asked: { reportId: string; domain: string; used: number; signatures: (string | undefined)[] }[] = [];
+    const executors = createExecutors(
+      apiWith({
+        history: async (body) => {
+          asked.push({ reportId: body.reportId, domain: body.domain, used: body.usedTokens, signatures: body.pages.map((p) => p.signature) });
+          return { ok: true, mode: "full", outcome: changed(Number(/p(\d)/.exec(body.domain)![1])), sources: [{ url: "https://web.archive.org/a", what: "pricing page (web archive copy)" }], tokens: 2_000 };
+        },
+        facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 0 }),
+      }),
+    );
+    const { runner, saved } = runnerFor(executors);
+    const ended = await runner.advance(withPages(confirmedRun(2), 1, 2));
+    expect(asked).toEqual([
+      { reportId: "r", domain: "p1.example.com", used: 900, signatures: ["signature-1", undefined] },
+      { reportId: "r", domain: "p2.example.com", used: 2_900, signatures: ["signature-2", undefined] },
+    ]);
+    expect(ended.steps.history).toMatchObject({ status: "done", tokens: 4_000, sources: [{ url: "https://web.archive.org/a", what: "pricing page (web archive copy)" }] });
+    expect(Object.keys(ended.evidence!.history!)).toEqual(["p1.example.com", "p2.example.com"]);
+    expect(ended.steps.history.message).toBe("Read the history of 2 competitors. 2 changes found for 2 competitors. 0 competitors with no change.");
+    expect(saved.some((run) => run.steps.history.message === "Reading the history: Product 2 (2 of 2).")).toBe(true);
+    // The pages and the facts of the same report are not touched.
+    expect(ended.evidence!.pages["p1.example.com"].pages).toHaveLength(2);
+  });
+
+  it("asks nothing about a competitor with no page text, says so, and goes on from the competitors that are done when asked again", async () => {
+    const asked: string[] = [];
+    let fail = true;
+    const executors = createExecutors(
+      apiWith({
+        history: async (body) => {
+          asked.push(body.domain);
+          if (body.domain === "p2.example.com" && fail) throw new StepError("The archive is down.", { refused: false, tokens: 0 });
+          return { ok: true, mode: "full", outcome: historyOutcome(Number(/p(\d)/.exec(body.domain)![1])), sources: [], tokens: 0 };
+        },
+        facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 0 }),
+      }),
+    );
+    const run = withPages(confirmedRun(3), 1, 2);
+    run.evidence!.pages["p3.example.com"] = { domain: "p3.example.com", pages: [], notes: ["home page: the site could not be reached."] };
+    const { runner } = runnerFor(executors);
+    const stopped = await runner.advance(run);
+    expect(stopped.steps.history).toMatchObject({ status: "failed", message: "The archive is down." });
+    expect(asked).toEqual(["p1.example.com", "p2.example.com"]);
+    fail = false;
+    asked.length = 0;
+    const again = await runner.retry(stopped, "history");
+    expect(asked).toEqual(["p2.example.com"]);
+    expect(again.steps.history.status).toBe("done");
+    expect(again.evidence!.history!["p3.example.com"]).toMatchObject({ result: "unreadable" });
+  });
+
+  it("waits when the free AI allowance is used up for a minute, and says it is reading the history while it waits", async () => {
+    const waits: number[] = [];
+    let attempts = 0;
+    const executors = createExecutors(
+      apiWith({
+        history: async () => {
+          if (++attempts < 2) throw new StepError("Groq's limit is used up for now.", { refused: true, tokens: 300, retryAfterMs: 30_000 });
+          return { ok: true, mode: "full", outcome: historyOutcome(1), sources: [], tokens: 700 };
+        },
+        facts: async () => ({ ok: true, mode: "full", outcome: outcome(1), tokens: 0 }),
+      }),
+      { sleep: async (ms) => void waits.push(ms) },
+    );
+    const { runner, saved } = runnerFor(executors);
+    const ended = await runner.advance(withPages(confirmedRun(1), 1));
+    expect(waits).toEqual([31_000]);
+    expect(ended.steps.history).toMatchObject({ status: "done", tokens: 1_000 });
+    expect(saved.some((run) => run.steps.history.message === "Reading the history: Product 1. The free AI allowance is used up for the moment; waiting 31 seconds, then going on.")).toBe(true);
+  });
+
+  it("refuses to turn a full report into a free brief when the code is missing", async () => {
+    const executors = createExecutors(apiWith({ history: async () => ({ ok: true, mode: "brief", outcome: historyOutcome(1), sources: [], tokens: 300 }) }));
+    const ended = await runnerFor(executors).runner.advance(withPages(confirmedRun(1), 1));
+    expect(ended.steps.history).toMatchObject({ status: "failed", message: CODE_MISSING, tokens: 300 });
+  });
+
+  it("sums the outcomes in a line under the step", () => {
+    const text = historySummary([
+      changed(1),
+      historyOutcome(2),
+      historyOutcome(3, { result: "unconfirmed", held: [{ ...changed(3).changes[0], why: "x" }] }),
+      historyOutcome(4, { result: "unreadable" }),
+    ]);
+    expect(text).toBe("Read the history of 4 competitors. 1 change found for 1 competitor. 1 competitor with no change. 1 competitor with changes that could not be confirmed. 1 competitor with no history that could be read. 1 price change held back until a second copy shows the new price.");
   });
 });

@@ -5,6 +5,12 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
 }
 
 :root {
@@ -12,6 +18,12 @@
   --paper: #f6f7f9;
   --ink: #111827;
   --muted: #4b5563;
+  --surface: #ffffff;
+  --line: #6b7280;
+  --edge: #d1d5db;
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --danger: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +32,12 @@
     --paper: #0e1014;
     --ink: #e8eaf0;
     --muted: #a3abba;
+    --surface: #171a21;
+    --line: #6f7a8f;
+    --edge: #2b313c;
+    --accent: #8ab4ff;
+    --accent-ink: #0b1020;
+    --danger: #ff9b9b;
   }
 }
 
@@ -28,5 +46,10 @@
     background: var(--paper);
     color: var(--ink);
     line-height: 1.5;
+  }
+  /* A visible ring for keyboard users, on every control. */
+  :where(a, button, input, textarea, summary):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 }

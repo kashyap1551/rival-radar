@@ -1,0 +1,58 @@
+import type { Mode } from "../intake/types";
+import { STEP_IDS, type RunRecord, type StepId, type StepState } from "./types";
+
+// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-01 only "propose" and
+// "confirm" are real; the rest say "not built yet" and pass nothing on. Wording is DRAFT (RR-01 report).
+
+export type StepDef = {
+  id: StepId;
+  label: string;
+  built: boolean;
+  /** Not part of the free brief (no reviews, docs/PRD.md section 4). */
+  skippedInBrief: boolean;
+  /** About how long it takes, in seconds. The sum is the 15 minutes of a full report and the 5 minutes of a free brief (PRD section 7). */
+  seconds: Record<Mode, number>;
+};
+
+export const STEPS: readonly StepDef[] = [
+  { id: "propose", label: "Propose competitors", built: true, skippedInBrief: false, seconds: { full: 40, brief: 25 } },
+  { id: "confirm", label: "Confirm competitors", built: true, skippedInBrief: false, seconds: { full: 45, brief: 30 } },
+  { id: "pages", label: "Read their pages", built: false, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
+  { id: "history", label: "Read their history", built: false, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
+  { id: "facts", label: "Find the facts", built: false, skippedInBrief: false, seconds: { full: 120, brief: 40 } },
+  { id: "reviews", label: "Read reviews and comments", built: false, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
+  { id: "tags", label: "Tag reviews and comments", built: false, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
+  { id: "verify", label: "Check the evidence", built: false, skippedInBrief: false, seconds: { full: 10, brief: 5 } },
+  { id: "lessons", label: "Write the lessons", built: false, skippedInBrief: false, seconds: { full: 90, brief: 30 } },
+  { id: "assemble", label: "Put the report together", built: false, skippedInBrief: false, seconds: { full: 5, brief: 5 } },
+];
+
+export const stepDef = (id: StepId): StepDef => STEPS.find((s) => s.id === id)!;
+
+export const emptyStep = (): StepState => ({ status: "waiting", startedAt: null, finishedAt: null, message: "", sources: [], tokens: 0 });
+
+export const emptySteps = (): RunRecord["steps"] => Object.fromEntries(STEP_IDS.map((id) => [id, emptyStep()])) as RunRecord["steps"];
+
+export const NOT_BUILT = "Not built yet.";
+export const NOT_IN_BRIEF = "Not part of the free brief.";
+
+/** A step that will not run any more: it is finished, skipped, or has no code yet. */
+export const isSettled = (status: StepState["status"]) => status === "done" || status === "skipped" || status === "not_built";
+
+/** About how many seconds the steps that are not settled still need. A running step counts what is left of its time, at least 5 seconds. */
+export function secondsLeft(run: RunRecord, now: number): number {
+  let total = 0;
+  for (const def of STEPS) {
+    const state = run.steps[def.id];
+    if (isSettled(state.status)) continue;
+    const expected = def.seconds[run.mode];
+    total += state.status === "running" && state.startedAt !== null ? Math.max(expected - (now - state.startedAt) / 1000, 5) : expected;
+  }
+  return Math.round(total);
+}
+
+export function timeLeftText(seconds: number): string {
+  if (seconds < 60) return "Less than a minute left";
+  const minutes = Math.round(seconds / 60);
+  return `About ${minutes} minute${minutes === 1 ? "" : "s"} left`;
+}

@@ -72,6 +72,10 @@ export const TAGGING = {
     `One item for every numbered text. "topics": one to three of: ${TOPICS.join(", ")} ("accuracy" is wrong or untrustworthy results, such as a transcript or a number that is wrong).`,
     `A text that names no topic is "other": do not pick a topic for a text that says nothing about one.`,
     `Give only the topics the text itself names; most texts have one.`,
+    `Praise or complaint that names no topic, such as 'amazing', 'best app' or 'game changer', is 'other'.`,
+    `Use 'missing features' only when the text says something is missing or wanted.`,
+    `If the text is about something else and names the product only in passing, say it is not about the product.`,
+    `When a text praises and also asks for something, its tone is mixed.`,
     `"sentiment": the writer's view of the product. "about": false when the text is not about this product (then "topics" is ["other"]). ${DATA_RULE}`,
   ].join("\n"),
   user: (company: string, source: Source, texts: SavedText[]) => {

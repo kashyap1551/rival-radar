@@ -93,7 +93,7 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
               <ClaimLine claim={claim} />
             ) : number ? (
               <p className="wrap-anywhere">
-                {number.text} <span className={badge}>{REPORT_VIEW.counted}</span>
+                {number.text} <span className={badge}>{number.example ? REPORT_VIEW.picked : REPORT_VIEW.counted}</span>
               </p>
             ) : (
               <p className="text-muted">{REPORT_VIEW.unknownId(id)}</p>

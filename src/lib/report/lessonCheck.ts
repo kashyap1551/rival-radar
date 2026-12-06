@@ -15,10 +15,10 @@ export const LESSON_CHECK = {
   /** Room for the answers (about 14 tokens for each lesson) and for the model's thinking, which counts too, as in the support check. */
   maxCompletionTokens: (lessons: number) => Math.min(1_500, 600 + 25 * lessons),
   /** What is shown of one entry: its statement and the words it rests on. */
-  statementChars: 260,
+  statementChars: 320,
   quoteChars: 200,
   system: [
-    `You check advice against evidence. Each numbered item has a LESSON and the ENTRIES it cites. Each entry is a statement about a company, with the quote it rests on or the words "counted by code".`,
+    `You check advice against evidence. Each numbered item has a LESSON and the ENTRIES it cites. Each entry is a statement about a company, with the quote it rests on, or the words "counted by code", or the words "a recent text picked by code" (a review or comment that is an example of a counted topic).`,
     `For each item decide whether the ENTRIES state what the LESSON says about the companies, their prices, their plans and their numbers:`,
     `"yes": the entries state it. "partly": the entries state some of it, or only suggest it. "no": the entries do not state it, or state something different.`,
     `A comparison such as "the lowest", "the highest", "the only one", "all" or "none" is stated only when the entries show every price or company that it compares; otherwise answer "no".`,
@@ -35,7 +35,7 @@ export function entryLines(ids: readonly string[], byId: ReadonlyMap<string, Evi
   return ids.flatMap((id) => {
     const item = byId.get(id);
     if (!item) return [];
-    const rests = item.kind === "count" ? "counted by code" : `quote: "${cut(item.support.replace(/\s+/g, " ").trim(), LESSON_CHECK.quoteChars)}"`;
+    const rests = item.kind === "count" ? (item.example ? "a recent text picked by code" : "counted by code") : `quote: "${cut(item.support.replace(/\s+/g, " ").trim(), LESSON_CHECK.quoteChars)}"`;
     return [`${id}${item.competitor ? ` [${item.competitor}]` : ""} ${cut(item.text.replace(/\s+/g, " ").trim(), LESSON_CHECK.statementChars)} (${rests})`];
   });
 }

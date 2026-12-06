@@ -132,7 +132,7 @@ const AMOUNT = /[$€£₹¥]\s?\d|(?<![\p{L}])(?:USD|EUR|GBP|INR|Rs\.?)\s?\d|\d
 export const hasAmount = (line: string): boolean => AMOUNT.test(line);
 
 /** Is the line exactly the plan's name (and nothing else), once case, quote marks and the word "plan" are set aside? "Pro" is not "Pro features". */
-function isExactly(plan: string, line: string): boolean {
+export function isExactly(plan: string, line: string): boolean {
   const wanted = planWords(plan);
   return wanted !== "" && planWords(line) === wanted;
 }

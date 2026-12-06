@@ -81,7 +81,7 @@ export async function handleHistory(request: Request, deps: ServeDeps): Promise<
   });
 
   const read: CopiesOutput = { copies: [], notes: [], sources: [] };
-  const finished = await within(deps.historyReadBudgetMs ?? HISTORY_READ_BUDGET_MS, readCopies({ domain, pages: body.pages, now: asOf }, { web: deps.web, wayback: deps.historyWayback ?? deps.wayback ?? null }, read).then(() => true), false);
+  const finished = await within(deps.historyReadBudgetMs ?? HISTORY_READ_BUDGET_MS, readCopies({ domain, pages: body.pages, now: asOf, mode }, { web: deps.web, wayback: deps.historyWayback ?? deps.wayback ?? null }, read).then(() => true), false);
   // Whatever the slow work finds after this point is not part of the answer.
   const copies = [...read.copies];
   const notes = [...read.notes, ...(finished ? [] : [HISTORY_TOO_SLOW_NOTE])];

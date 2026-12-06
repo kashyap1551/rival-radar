@@ -1,4 +1,4 @@
-import type { SourceNote } from "../intake/types";
+import type { Mode, SourceNote } from "../intake/types";
 import { cutPageText } from "../facts/pages";
 import { PAGE_NAME, type PageRecord } from "../facts/types";
 import { FAILURE_REASON } from "../sources/reasons";
@@ -6,14 +6,19 @@ import type { WaybackClient } from "../sources/wayback";
 import type { WebsiteReader } from "../sources/website";
 import { HISTORY_PAGES } from "./types";
 
-// Reading the archived copies of a competitor's home page and pricing page (RR-03, part D1): one copy for each quarter over the last two years,
+// Reading the archived copies of a competitor's home page and pricing page (RR-03, part D1): one copy for each quarter over the last two years (a free brief: one for each half-year, RR-07, part B4),
 // from the Wayback Machine only (the client keeps every answer in its cache and asks at most once a second). robots.txt rule (RR-01, answer 3):
 // a page that the site's robots.txt asks us not to read is not read from the archive either. No AI here.
 
 export const COPY_INTERVAL_MONTHS = 3;
+/** A free brief reads one copy for each half-year, so about half the archive requests, which are what take its time (RR-07, part B4). */
+export const BRIEF_COPY_INTERVAL_MONTHS = 6;
 export const COPY_YEARS = 2;
 
-export type CopiesInput = { domain: string; pages: readonly PageRecord[]; now: Date };
+/** How many months apart the archived copies are: a quarter for a full report, a half-year for a free brief. */
+export const copyIntervalMonths = (mode: Mode): number => (mode === "brief" ? BRIEF_COPY_INTERVAL_MONTHS : COPY_INTERVAL_MONTHS);
+
+export type CopiesInput = { domain: string; pages: readonly PageRecord[]; now: Date; /** Left out: a full report. */ mode?: Mode };
 export type CopiesDeps = { web: Pick<WebsiteReader, "allowed">; wayback: Pick<WaybackClient, "history"> | null };
 export type CopiesOutput = { copies: PageRecord[]; notes: string[]; sources: SourceNote[] };
 
@@ -54,7 +59,7 @@ export async function readCopies(input: CopiesInput, deps: CopiesDeps, into: Cop
       into.notes.push(ROBOTS_NOTE(what));
       continue;
     }
-    const got = await wayback.history(address, { now: input.now, intervalMonths: COPY_INTERVAL_MONTHS, years: COPY_YEARS });
+    const got = await wayback.history(address, { now: input.now, intervalMonths: copyIntervalMonths(input.mode ?? "full"), years: COPY_YEARS });
     if (!got.ok) {
       into.notes.push(got.reason === "busy" || got.reason === "timeout" || got.reason === "network" ? ARCHIVE_DOWN_NOTE(what) : ARCHIVE_NO_LIST_NOTE(what));
       continue;

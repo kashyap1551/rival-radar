@@ -34,6 +34,16 @@ describe("the tagging instructions (answer 2)", () => {
     // RR-06, part B8: the common fault of VOICE-2 was an extra topic that the text does not name.
     expect(TAGGING.system).toContain("Give only the topics the text itself names; most texts have one.");
   });
+
+  it("carry the four sentences of RR-07, part B3, as written", () => {
+    // The faults of SAMPLES-1's 30 tagged texts: general praise tagged "ease of use", "missing features" for praise, a text about something else, and a mixed tone.
+    for (const sentence of [
+      "Praise or complaint that names no topic, such as 'amazing', 'best app' or 'game changer', is 'other'.",
+      "Use 'missing features' only when the text says something is missing or wanted.",
+      "If the text is about something else and names the product only in passing, say it is not about the product.",
+      "When a text praises and also asks for something, its tone is mixed.",
+    ]) expect(TAGGING.system.split("\n")).toContain(`${sentence.replace(/^/, "")}`);
+  });
 });
 
 describe("which texts are tagged (answer 3)", () => {

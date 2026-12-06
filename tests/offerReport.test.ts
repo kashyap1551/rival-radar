@@ -68,10 +68,9 @@ describe("the features and roles as evidence", () => {
 
   it("counts which features the pages list across competitors, only when at least 2 competitors had features, and never says that a feature is missing", () => {
     const texts = built.counts.filter((n) => n.competitor === null && /feature/i.test(n.text)).map((n) => n.text);
-    expect(texts).toEqual([
-      "Features listed on the most competitors' pages, among 2 competitors with features found: call recording (2: Acme, Bolt).",
-      "3 features are listed on the pages of one competitor only, among 2 competitors with features found: invoice reminders (Acme); team folders (Acme); payment links (Bolt).",
-    ]);
+    // The count of features on one competitor's pages only is not given to the lessons (RR-07, part B2): names are matched as written, so it is inflated. The grid keeps its mark.
+    expect(texts).toEqual(["Features listed on the most competitors' pages, among 2 competitors with features found: call recording (2: Acme, Bolt)."]);
+    expect(built.counts.map((n) => n.text).join(" ")).not.toMatch(/one competitor only/);
     expect(texts.join(" ")).not.toMatch(/\bno\b|lack|missing|not offer/i);
     // One competitor with features is nothing to compare.
     expect(featureCounts(built.features.filter((f) => f.domain === "acme.example.com"), ["Acme"])).toEqual([]);

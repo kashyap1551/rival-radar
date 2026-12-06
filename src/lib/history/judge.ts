@@ -1,6 +1,6 @@
 import { containsQuote, isLongEnough, normalize } from "../evidence/verify";
 import { pageOfLine, type NumberedPage } from "../facts/lines";
-import { copyQuote, MAX_QUOTE, numbersIn, planInQuote } from "../facts/rules";
+import { copyQuote, hasAmount, isExactly, MAX_QUOTE, numbersIn, planInQuote } from "../facts/rules";
 import type { PageKind } from "../facts/types";
 import type { ChangesAnswer } from "./answer";
 import { HISTORY_PAGES, type HeldChange, type HistoryChange, type HistoryDropReason, type HistoryPage } from "./types";
@@ -63,7 +63,50 @@ export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text)
  */
 export type AskedPair = { older: NumberedPage; newer: NumberedPage };
 
-export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[], asked?: AskedPair): Judged {
+// ── The plan's name above the price (RR-07, part B1) ──────────────────────────────────────────────────────────────
+
+/** How many lines up from the price a plan's name may stand, counting only lines with text. */
+export const NAME_LINES_UP = 3;
+/** A line that names a plan is a heading, not a sentence that mentions the plan: at most this many characters. */
+export const HEADING_CHARS = 60;
+/** Names that pricing tables use for a plan. A line between a plan's name and its price that is exactly one of these (other than the plan's own) is another plan's heading. */
+const COMMON_PLAN_NAMES = ["free", "starter", "basic", "essentials", "standard", "plus", "pro", "professional", "premium", "premier", "advanced", "business", "team", "teams", "growth", "scale", "enterprise", "ultimate", "unlimited", "individual", "personal", "solo", "lite"] as const;
+
+/**
+ * The plan's name as a heading above the price (RR-07, part B1): the line index, in `lines`, of the nearest line that holds the plan's name, when it
+ * stands at most `NAME_LINES_UP` lines above the first line of the price (blank lines do not count), is a heading (at most `HEADING_CHARS` characters,
+ * no amount in it), and no line between it and the price holds an amount or is another plan's heading (a line that is exactly another plan's name, as
+ * "Team" or "Team plan" is: "For teams" and "Free 14-day trial" are not). `others`: the names of other plans (the common ones are always added).
+ * Returns null when there is no such line.
+ */
+export function planHeadingAbove(lines: readonly string[], firstIndex: number, plan: string, others: readonly string[] = []): number | null {
+  const rivals = [...new Set([...others, ...COMMON_PLAN_NAMES])].filter((name) => name.trim() && !planInQuote(name, plan) && !planInQuote(plan, name));
+  const rival = (line: string) => rivals.some((name) => isExactly(name, line));
+  let seen = 0;
+  for (let k = firstIndex - 1; k >= 0 && seen < NAME_LINES_UP; k--) {
+    const line = lines[k].replace(/\s+/g, " ").trim();
+    if (!line) continue;
+    seen++;
+    if (planInQuote(plan, line)) return line.length <= HEADING_CHARS && !hasAmount(line) && !rival(line) ? k : null;
+    if (hasAmount(line) || rival(line)) return null;
+  }
+  return null;
+}
+
+/** The quote of one side with the plan's name: the quote as it is when it holds the name, otherwise (a price change only) from the heading above the price to the price. */
+function withHeading(copy: NumberedPage, lo: number, hi: number, quote: string, sideText: string, plan: string, others: readonly string[]): { quote: string; from: number } {
+  if (planInQuote(plan, quote)) return { quote, from: lo };
+  const at = planHeadingAbove(copy.lines, lo - copy.first, plan, others);
+  if (at === null) return { quote, from: lo };
+  const extended = copyQuote(copy.lines.slice(at, hi - copy.first + 1), sideText, plan);
+  return planInQuote(plan, extended) ? { quote: extended, from: copy.first + at } : { quote, from: lo };
+}
+
+/**
+ * `others`: the plan names that the AI gave for the other changes of the same pair, so that a line between a plan's name and its price that names
+ * one of them is seen as another plan's (RR-07, part B1).
+ */
+export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[], asked?: AskedPair, others: readonly string[] = []): Judged {
   const ordered = (a: number, b: number | undefined): [number, number] => (b === undefined || a <= b ? [a, b ?? a] : [b, a]);
   const [bLo, bHi] = ordered(draft.before_first, draft.before_last);
   const [aLo, aHi] = ordered(draft.after_first, draft.after_last);
@@ -80,8 +123,14 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
   if (asked && (older !== asked.older || newer !== asked.newer)) return { kind: "refused", reason: "not_consecutive" };
 
   const plan = draft.plan?.trim() ?? "";
-  const beforeQuote = copyQuote(older.lines.slice(bLo - older.first, bHi - older.first + 1), draft.before_text, plan || undefined);
-  const afterQuote = copyQuote(newer.lines.slice(aLo - newer.first, aHi - newer.first + 1), draft.after_text, plan || undefined);
+  let beforeQuote = copyQuote(older.lines.slice(bLo - older.first, bHi - older.first + 1), draft.before_text, plan || undefined);
+  let afterQuote = copyQuote(newer.lines.slice(aLo - newer.first, aHi - newer.first + 1), draft.after_text, plan || undefined);
+  // A price change may stand when the plan's name is not in the cited lines but is a heading just above the price (RR-07, part B1): the quote then runs from the name to the price.
+  let [bFrom, aFrom] = [bLo, aLo];
+  if (draft.kind === "price" && plan) {
+    ({ quote: beforeQuote, from: bFrom } = withHeading(older, bLo, bHi, beforeQuote, draft.before_text, plan, others));
+    ({ quote: afterQuote, from: aFrom } = withHeading(newer, aLo, aHi, afterQuote, draft.after_text, plan, others));
+  }
   const refuse = (reason: HistoryDropReason): Judged => ({ kind: "refused", reason, before: beforeQuote, after: afterQuote });
 
   // 3. Both quotes must say something.
@@ -95,7 +144,8 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
   if (beforeNumbers.some((n) => !inBefore.has(n)) || afterNumbers.some((n) => !inAfter.has(n)) || numbersIn(draft.text).some((n) => !inBefore.has(n) && !inAfter.has(n))) return refuse("number_not_in_quote");
   if (draft.kind === "price" && (beforeNumbers.length === 0 || afterNumbers.length === 0)) return refuse("no_amount");
 
-  // 5. The plan: a price or plan change names it; the name is in the quote of each side (of the newer one only, for a plan that was renamed).
+  // 5. The plan: a price or plan change names it; the name is in the quote of each side (of the newer one only, for a plan that was renamed). For a price, the
+  // quote may have been taken up to the name's heading above the price (above).
   if ((draft.kind === "price" || draft.kind === "plan") && !plan) return refuse("plan_not_named");
   if (plan) {
     const needed = draft.kind === "plan" ? [afterQuote] : [beforeQuote, afterQuote];
@@ -125,8 +175,8 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
     text: draft.text,
     ...(plan ? { plan } : {}),
     page: newer.page.kind as HistoryPage,
-    before: { quote: beforeQuote, sourceUrl: older.page.url, capturedAt: older.page.capturedAt, fromArchive: older.page.fromArchive, lines: [bLo, bHi] },
-    after: { quote: afterQuote, sourceUrl: newer.page.url, capturedAt: newer.page.capturedAt, fromArchive: newer.page.fromArchive, lines: [aLo, aHi] },
+    before: { quote: beforeQuote, sourceUrl: older.page.url, capturedAt: older.page.capturedAt, fromArchive: older.page.fromArchive, lines: [bFrom, bHi] },
+    after: { quote: afterQuote, sourceUrl: newer.page.url, capturedAt: newer.page.capturedAt, fromArchive: newer.page.fromArchive, lines: [aFrom, aHi] },
   };
   if (draft.kind !== "price") return { kind: "kept", change };
 

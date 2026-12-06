@@ -185,6 +185,7 @@ export async function handleCheck(request: Request, deps: ServeDeps): Promise<Re
   const { proposal, homeTitle } = await checkCompetitor(
     { company: "", product: body.product?.trim() ?? "", domain: body.domain, productPage: domain ? `https://${domain}/` : "", reason: "Added by you.", origin: "added" },
     deps.web,
+    deps.clock,
   );
   const company = domain ? companyNameFrom(homeTitle, domain) : body.domain.trim().slice(0, 60);
   return send(200, { ok: true, mode, proposal: { ...proposal, company, product: proposal.product || company, ticked: proposal.check.ok } });

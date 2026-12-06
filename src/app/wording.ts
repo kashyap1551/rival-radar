@@ -222,6 +222,8 @@ export const REPORT_VIEW = {
   readOn: (date: string) => `Read on ${date}.`,
   archiveCopy: "A copy from the web archive.",
   counted: "Counted by code",
+  // DRAFT (RR-07, part B2): a recent review or comment that code picked as an example of a counted topic; it is not a count.
+  picked: "Picked by code",
   // 2. Positioning
   audience: "Audience",
   promise: "Promise",

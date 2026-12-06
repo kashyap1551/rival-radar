@@ -194,8 +194,56 @@ describe("the rules for each side of a change", () => {
     expect(judgeChange(pro({ plan: undefined }), numbered)).toMatchObject({ kind: "refused", reason: "plan_not_named" });
     // "Team" is on the pages, but the lines of this change are Pro's.
     expect(judgeChange(pro({ plan: "Team" }), numbered)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
-    // Lines that start at the price, without the name that is the line before: the name is not in the quote.
-    expect(judgeChange(pro({ before_first: lineOf(numbered, 1, "$10"), after_first: lineOf(numbered, 2, "$12") }), numbered)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("lets a price change stand when the plan's name is a heading just above the price (RR-07, part B1), and quotes from the name to the price", () => {
+    // The lines that the AI points to start at the price; "Pro" is the line before it.
+    const judged = judgeChange(pro({ before_first: lineOf(numbered, 1, "$10"), before_last: undefined, after_first: lineOf(numbered, 2, "$12"), after_last: undefined }), numbered);
+    expect(judged.kind).toBe("kept");
+    if (judged.kind !== "kept") return;
+    expect(judged.change.before.quote).toBe("Pro $10 per user per month");
+    expect(judged.change.after.quote).toBe("Pro $12 per user per month");
+    // The lines shown run from the name to the price.
+    expect(judged.change.before.lines).toEqual([lineOf(numbered, 1, "Pro"), lineOf(numbered, 1, "$10")]);
+    expect(judged.change.after.lines).toEqual([lineOf(numbered, 2, "Pro"), lineOf(numbered, 2, "$12")]);
+    // The same rule is not used for any other plan: the heading above "Team"'s price is "Team", not "Pro".
+    expect(judgeChange(pro({ plan: "Team", before_first: lineOf(numbered, 1, "$25"), before_last: undefined, after_first: lineOf(numbered, 2, "$25"), after_last: undefined }), numbered)).toMatchObject({ kind: "refused" });
+  });
+
+  it("looks at most 3 lines up for the name, and never past another plan's name or price (RR-07, part B1)", () => {
+    const table = (name: string, between: readonly string[], price: string) => [name, ...between, price].join("\n");
+    const run = (older: string, newer: string, plan = "Pro", others: readonly string[] = []) => {
+      const two = numberPages([copy("pricing", "2025-01-10", `Plans\n${older}`), copy("pricing", "2025-04-10", `Plans\n${newer}`)]);
+      return judgeChange(
+        draft({ plan, text: "The price went from $10 to $12.", before_text: "It costs $10 a month", after_text: "It costs $12 a month", before_first: lineOf(two, 0, "$10"), after_first: lineOf(two, 1, "$12") }),
+        two,
+        undefined,
+        others,
+      );
+    };
+    // Two copies only, so Rule 5 holds a price change back ("held"); what is tested here is the plan rule, which refuses or lets it go on.
+    const stands = (judged: ReturnType<typeof run>) => judged.kind !== "refused";
+    // The name is 3 lines up: it stands. 4 lines up: it is refused.
+    expect(stands(run(table("Pro", ["For teams", "Most popular"], "$10 a month"), table("Pro", ["For teams", "Most popular"], "$12 a month")))).toBe(true);
+    expect(run(table("Pro", ["For teams", "Most popular", "Billed yearly"], "$10 a month"), table("Pro", ["For teams", "Most popular", "Billed yearly"], "$12 a month"))).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // Another plan's price in between: the name belongs to that plan's table row, not to this price.
+    expect(run(table("Pro", ["£5 a month"], "$10 a month"), table("Pro", ["£5 a month"], "$12 a month"))).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // Another plan's name in between, one the common list knows and one that only the AI named.
+    expect(run(table("Pro", ["Team"], "$10 a month"), table("Pro", ["Team"], "$12 a month"))).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    expect(stands(run(table("Pro", ["Organization"], "$10 a month"), table("Pro", ["Organization"], "$12 a month")))).toBe(true);
+    expect(run(table("Pro", ["Organization"], "$10 a month"), table("Pro", ["Organization"], "$12 a month"), "Pro", ["Organization"])).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // A sentence that mentions the plan is not a heading; nor is a line that holds an amount.
+    expect(run(table("Everything in Pro, plus the whole of the extra features that teams ask for", [], "$10 a month"), table("Everything in Pro, plus the whole of the extra features that teams ask for", [], "$12 a month"))).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    expect(run(table("Pro $9", [], "$10 a month"), table("Pro $9", [], "$12 a month"))).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("does not look above the price for a change that is not a price, and still needs the name on both sides", () => {
+    const renamed = numberPages([copy("pricing", "2025-01-10", "Plans\nStarter\n$10 per month"), copy("pricing", "2025-04-10", "Plans\nBasic\n$10 per month")]);
+    const asked = draft({ kind: "plan", plan: "Basic", text: "Starter was renamed Basic.", before_text: "The plan costs $10 per month", after_text: "The plan costs $10 per month", before_first: lineOf(renamed, 0, "$10"), after_first: lineOf(renamed, 1, "$10") });
+    expect(judgeChange(asked, renamed)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // A price change whose name is above only one of the two sides is refused.
+    const lopsided = numberPages([copy("pricing", "2025-01-10", "Plans\nPro\n$10 per user per month"), copy("pricing", "2025-04-10", "Plans\nTeam\n$12 per user per month")]);
+    expect(judgeChange(draft({ plan: "Pro", text: "Pro went from $10 to $12.", before_text: "Pro costs $10", after_text: "Pro costs $12", before_first: lineOf(lopsided, 0, "$10"), after_first: lineOf(lopsided, 1, "$12") }), lopsided)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
   });
 
   it("refuses a price change without an amount on a side, and a change that the quotes do not show", () => {

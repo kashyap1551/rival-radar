@@ -44,15 +44,15 @@ function voiceLines(counts: VoiceCounts): string[] {
 }
 
 export function reportToMarkdown(report: Report): string {
-  const byId = new Map<string, { text: string; url: string | null }>();
+  const byId = new Map<string, { text: string; url: string | null; label?: string }>();
   for (const claim of report.claims) byId.set(claim.id, { text: claim.text, url: claim.sourceUrl });
-  for (const n of report.counted) byId.set(n.id, { text: n.text, url: null });
+  for (const n of report.counted) byId.set(n.id, { text: n.text, url: null, label: (n.example ? REPORT_VIEW.picked : REPORT_VIEW.counted).toLowerCase() });
   const cited = (ids: readonly string[]) =>
     ids
       .map((id) => {
         const item = byId.get(id);
         if (!item) return REPORT_VIEW.unknownId(id);
-        return item.url ? link(item.text, item.url) : `${escape(item.text)} (${REPORT_VIEW.counted.toLowerCase()})`;
+        return item.url ? link(item.text, item.url) : `${escape(item.text)} (${item.label})`;
       })
       .join("; ");
 

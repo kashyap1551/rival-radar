@@ -3,7 +3,7 @@ import { PAGE_NAME } from "../facts/types";
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
-import { buildEvidence, claimsOf, type BuiltEvidence, type CompetitorInput } from "./evidence";
+import { buildEvidence, claimsOf, type BuiltEvidence, type CompetitorInput, type TaggedText } from "./evidence";
 import type { LessonsResult } from "./lessons";
 import { countByTeam } from "../selling/count";
 import type { CustomerVoice, Feature, Player, PricingRow, Positioning, Report, SalesMotion, Selling, YesNoUnknown } from "./types";
@@ -23,7 +23,17 @@ export function competitorsOf(run: RunRecord): CompetitorInput[] {
     voice: found?.voice?.[c.domain]?.counts,
     offer: found?.offer?.[c.domain],
     selling: found?.selling?.[c.domain],
+    recentTexts: taggedTextsOf(run, c.domain),
   }));
+}
+
+/** The texts of a competitor that were tagged, each with its tags (RR-07, part B2). */
+function taggedTextsOf(run: RunRecord, domain: string): TaggedText[] {
+  const tags = new Map((run.evidence?.voice?.[domain]?.tags ?? []).map((tag) => [tag.textId, tag]));
+  return (run.evidence?.reviews?.[domain]?.texts ?? []).flatMap((t) => {
+    const tag = tags.get(t.id);
+    return tag ? [{ id: t.id, source: t.source, date: t.date, rating: t.rating, text: t.text, topics: tag.topics, about: tag.about }] : [];
+  });
 }
 
 /** The claims and counted numbers of a report in progress, with the ids the lessons cite. */

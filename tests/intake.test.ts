@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACCESS_HEADER } from "@/lib/access/header";
 import { GROQ_URL } from "@/lib/ai/groq";
-import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_USED_NOTE, linksForProduct, otherLanguageSegment, productPageOf, sameLanguage } from "@/lib/intake/check";
+import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_RETRY_AFTER_MS, HOME_USED_NOTE, linksForProduct, otherLanguageSegment, productPageOf, sameLanguage } from "@/lib/intake/check";
 import { NO_TERMS_NOTE, NOT_ASKED_AGAIN_NOTE } from "@/lib/intake/propose";
 import type { AppInfo } from "@/lib/sources/appstore";
 import { readHtml } from "@/lib/sources/html";
@@ -10,7 +10,7 @@ import { handleCheck, handleConfirm, handlePropose, FREE_CAPACITY_USED_UP, NOT_S
 import { CONFIRM_RANGE, confirmProblem, countriesProblem, failureText, ideaProblem, TOKEN_CAP } from "@/lib/intake/types";
 import { TAVILY_URL } from "@/lib/sources/tavily";
 import { createWebsiteReader } from "@/lib/sources/website";
-import { fakeClock, fakeFetch, fakeResolver, htmlResponse, jsonResponse, textResponse, timeoutError } from "./helpers/fakeNet";
+import { fakeClock, fakeFetch, fakeResolver, htmlResponse, jsonResponse, networkError, textResponse, timeoutError } from "./helpers/fakeNet";
 
 // RR-01, part D: the propose, check and confirm requests, on an invented network with an invented AI and an invented search.
 
@@ -352,6 +352,62 @@ describe("the checks of one proposal", () => {
     expect((await checked(competitor("Alpha"), routes)).check).toEqual({ ok: false, reason: "the site answered with an error", where: "home page" });
     const nobody = await checked(competitor("Zulu"), {}, {});
     expect(nobody.check).toMatchObject({ ok: false, where: "home page" });
+  });
+
+  describe("a home page that gave no answer within 10 seconds is asked for once more after 5 seconds (RR-07, part B5)", () => {
+    /** A route that gives no answer the first time and what `then` gives after that. */
+    const slowOnce = (then: () => Response | Promise<Response>): (() => Response | Promise<Response>) => {
+      let asked = 0;
+      return () => (asked++ === 0 ? timeoutError() : then());
+    };
+    const run = async (routes: Routes) => {
+      const time = fakeClock();
+      const { deps, sent } = setUp({ answer: { competitors: [competitor("Alpha")] }, routes, deps: { clock: time.clock } });
+      const { answer } = await ask(handlePropose, post(proposeBody()), deps);
+      return { proposal: answer.proposals![0], sent, waited: time.sleeps.filter((ms) => ms === HOME_RETRY_AFTER_MS).length };
+    };
+
+    it("passes a home page that answers the second time, after one wait of 5 seconds", async () => {
+      expect(HOME_RETRY_AFTER_MS).toBe(5_000);
+      const { proposal, sent, waited } = await run({ "https://alpha.example.com/": slowOnce(() => htmlResponse(page("Alpha"))) });
+      expect(proposal).toMatchObject({ ticked: true, check: { ok: true } });
+      expect(sent("https://alpha.example.com/")).toHaveLength(2);
+      expect(waited).toBe(1);
+    });
+
+    it("asks again when it was the site's robots.txt that gave no answer, and does not use the first failure again", async () => {
+      const { proposal, sent } = await run({ "https://alpha.example.com/robots.txt": slowOnce(() => textResponse("User-agent: *\nDisallow: /admin\n")) });
+      expect(proposal.check).toMatchObject({ ok: true });
+      expect(sent("https://alpha.example.com/robots.txt")).toHaveLength(2);
+    });
+
+    it("fails with the same reason when the second try gives no answer either, after asking exactly twice", async () => {
+      const { proposal, sent, waited } = await run({ "https://alpha.example.com/": () => timeoutError() });
+      expect(proposal).toMatchObject({ ticked: false, check: { ok: false, reason: "no answer within 10 seconds", where: "home page" } });
+      expect(sent("https://alpha.example.com/")).toHaveLength(2);
+      expect(waited).toBe(1);
+    });
+
+    it("does not ask again after any other failure: an error, a refusal, a site that cannot be reached, or a product page that gives no answer", async () => {
+      for (const route of [() => htmlResponse("down", 503), () => htmlResponse("not here", 404), () => networkError()]) {
+        const { proposal, sent, waited } = await run({ "https://alpha.example.com/": route });
+        expect(proposal.check.ok).toBe(false);
+        expect(sent("https://alpha.example.com/"), String(route)).toHaveLength(1);
+        expect(waited).toBe(0);
+      }
+      const product = await run({ "https://alpha.example.com/product": () => timeoutError() });
+      expect(product.proposal.check).toMatchObject({ ok: false, reason: "no answer within 10 seconds", where: "product page" });
+      expect(product.sent("https://alpha.example.com/product")).toHaveLength(1);
+      expect(product.waited).toBe(0);
+    });
+
+    it("does it for a domain the user adds too, with the same wait", async () => {
+      const time = fakeClock();
+      const { deps } = setUp({ routes: { "https://alpha.example.com/": slowOnce(() => htmlResponse(page("Alpha"))) }, deps: { clock: time.clock } });
+      const { answer } = await ask(handleCheck, post({ domain: "alpha.example.com" }), deps);
+      expect(answer.proposal).toMatchObject({ ticked: true, check: { ok: true } });
+      expect(time.sleeps.filter((ms) => ms === HOME_RETRY_AFTER_MS)).toHaveLength(1);
+    });
   });
 
   it("lets through a site that turns our reader away, with a note that its archived copy will be used", async () => {

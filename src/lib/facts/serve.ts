@@ -10,7 +10,7 @@ import { normalizeDomain } from "../sources/address";
 import { realClock } from "../sources/http";
 import { findFacts } from "./find";
 import { readCompetitorPages, type PagesOutput } from "./pages";
-import { PAGE_CHANGED, pageIsAsRead, signPage, signingKey } from "./sign";
+import { PAGE_CHANGED, pagesAreAsRead, signPage, signingKey } from "./sign";
 import { MAX_PAGE_CHARS, PAGE_KINDS } from "./types";
 
 // What the two routes of part C do (RR-02): read one competitor's pages, and find one competitor's facts. Each is one request that
@@ -71,7 +71,7 @@ export async function handlePages(request: Request, deps: ServeDeps): Promise<Re
 // ── 2. Find the facts ───────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Three pages at most, each with the most text that is kept of a page. */
-const pageBody = z.object({
+export const pageBody = z.object({
   kind: z.enum(PAGE_KINDS),
   url: z.string().max(2_000),
   capturedAt: z.string().max(40),
@@ -103,7 +103,7 @@ export async function handleFacts(request: Request, deps: ServeDeps): Promise<Re
   if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);
   // Part C: the text must be what the pages route read for this report. One changed character, or a page signed for another report, is refused.
   const key = signingKey(deps.groqKey);
-  if (!body.pages.every((page) => pageIsAsRead(key, { reportId: body.reportId, url: page.url, text: page.text, capturedAt: page.capturedAt }, page.signature))) return fail("invalid", PAGE_CHANGED);
+  if (!pagesAreAsRead(key, body.reportId, body.pages)) return fail("invalid", PAGE_CHANGED);
 
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());

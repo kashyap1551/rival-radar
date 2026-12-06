@@ -34,5 +34,10 @@ export function pageIsAsRead(key: Buffer, fields: SignedFields, signature: strin
   return given.length === expected.length && /^[0-9a-f]{64}$/i.test(signature) && timingSafeEqual(given, expected);
 }
 
+/** True when every page is as the pages route read it, for this report. An empty list is as read. */
+export function pagesAreAsRead(key: Buffer, reportId: string, pages: readonly { url: string; text: string; capturedAt: string; signature: string }[]): boolean {
+  return pages.every((page) => pageIsAsRead(key, { reportId, url: page.url, text: page.text, capturedAt: page.capturedAt }, page.signature));
+}
+
 /** DRAFT: shown when the facts route finds text that no longer matches its signature. */
 export const PAGE_CHANGED = "This page text was changed after it was read. Read the pages again.";

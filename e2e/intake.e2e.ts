@@ -1,11 +1,11 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import type { Confirmed, Proposal } from "../src/lib/intake/types";
-import { CONFIRM, FACTS_VIEW, RUN, START } from "../src/app/wording";
+import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, RUN, START } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // RR-01: the start page, the report page with its progress view, and the confirm step, in a real browser. RR-02: the steps that read
-// the pages and find the facts. The server's step routes are answered by the test (page.route), so nothing here reaches a website or an AI.
-// Screenshots go to screenshots/rr-01/ and screenshots/rr-02/ (not kept in git).
+// the pages and find the facts. RR-03: the step that reads their history. The server's step routes are answered by the test (page.route),
+// so nothing here reaches a website or an AI. Screenshots go to screenshots/rr-01/, rr-02/ and rr-03/ (not kept in git).
 
 const IDEA = "A UPI app for flatmates to split rent, bills and groceries.";
 
@@ -41,7 +41,7 @@ const PROPOSALS: Proposal[] = [
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
 
-type Calls = { propose: number; check: number; confirm: number; pages: number; facts: number; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
+type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
 
 const AT = "2026-12-06T10:00:00.000Z";
 
@@ -68,6 +68,37 @@ const outcomeOf = (product: string, domain: string) => ({
   notes: [],
 });
 
+const COPIES = (domain: string) => [
+  { page: "pricing", capturedAt: "2026-03-10T10:00:00Z", url: `https://web.archive.org/web/20260310100000/https://${domain}/pricing`, fromArchive: true },
+  { page: "pricing", capturedAt: "2026-06-10T10:00:00Z", url: `https://web.archive.org/web/20260610100000/https://${domain}/pricing`, fromArchive: true },
+  { page: "pricing", capturedAt: "2026-09-10T10:00:00Z", url: `https://web.archive.org/web/20260910100000/https://${domain}/pricing`, fromArchive: true },
+  { page: "pricing", capturedAt: AT, url: `https://${domain}/pricing`, fromArchive: false },
+];
+
+/** What the invented server says it read of a competitor's history: two changes, one price held back and one change set aside (Splitly); no history (Roomfund); or no change. */
+const historyOf = (product: string, domain: string) => {
+  const base = { competitor: product, domain, changes: [], held: [], dropped: [], copies: COPIES(domain), counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 3, pairsChanged: 0 }, notes: [] };
+  if (product === "Splitly") {
+    const side = (date: string, quote: string, fromArchive = true) => ({ quote, sourceUrl: fromArchive ? `https://web.archive.org/web/${date.replace(/-/g, "")}100000/https://${domain}/pricing` : `https://${domain}/pricing`, capturedAt: `${date}T10:00:00Z`, fromArchive, lines: [2, 3] });
+    const price = { kind: "price", plan: "Plus", page: "pricing", text: "The Plus plan went from $5 to $6 per month.", before: side("2026-06-10", "Plus $5 per month"), after: side("2026-09-10", "Plus $6 per month") };
+    const trial = { kind: "trial", page: "pricing", text: "The free trial grew from 14 to 30 days.", before: side("2026-06-10", "Free trial for 14 days"), after: side("2026-12-06", "Free trial for 30 days", false) };
+    return {
+      ...base,
+      result: "changes",
+      summary: "Found 2 changes between 10 March 2026 and 6 December 2026. 1 price change was held back: the new price was not seen in two copies in a row.",
+      changes: [price, trial],
+      held: [{ ...price, text: "The Plus plan went from $6 to $7 per month.", before: side("2026-09-10", "Plus $6 per month"), after: side("2026-12-06", "Plus $7 per month", false), why: "The new price is seen in the last copy only, so it is not counted as a change yet." }],
+      dropped: [{ text: "The Pro plan went from $9 to $90.", reason: "number_not_in_quote", before: "Pro $9", after: "Pro $9" }],
+      counts: { aiChanges: 4, refusedByCode: 1, held: 1, kept: 2, pairs: 3, pairsChanged: 3 },
+    };
+  }
+  if (product === "Roomfund") {
+    const notes = ["pricing page: its robots.txt asks us not to read it.", "home page: the web archive has no copy of it in the last two years."];
+    return { ...base, result: "unreadable", summary: `No history could be read. ${notes.join(" ")}`, copies: [], notes };
+  }
+  return { ...base, result: "unchanged", summary: "The pages did not change between 10 March 2026 and 6 December 2026." };
+};
+
 /** Answers the step routes. `propose` and `facts` may be replaced to test a refused step. */
 async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts?: (n: number) => { status: number; body: object } | null) {
   await page.route("**/api/run/propose", async (route) => {
@@ -86,6 +117,12 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     const { domain } = route.request().postDataJSON() as { domain: string };
     await route.fulfill({ json: { ok: true, mode: "full", domain, pages: pagesOf(domain), notes: [], sources: pagesOf(domain).map((p) => ({ url: p.url, what: p.kind === "home" ? "home page" : "pricing page (web archive copy)" })) } });
   });
+  await page.route("**/api/run/history", async (route) => {
+    calls.history++;
+    const body = route.request().postDataJSON() as { competitor: string; domain: string };
+    const outcome = historyOf(body.competitor, body.domain);
+    await route.fulfill({ json: { ok: true, mode: "full", outcome, sources: outcome.copies.filter((c) => c.fromArchive).map((c) => ({ url: c.url, what: "pricing page (web archive copy)" })), tokens: outcome.result === "changes" ? 1000 : 0, usage: {} } });
+  });
   await page.route("**/api/run/facts", async (route) => {
     calls.facts++;
     const body = route.request().postDataJSON() as { competitor: string; domain: string; usedTokens: number };
@@ -101,7 +138,7 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
   });
 }
 
-const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, facts: 0, factsBody: [], confirmBody: null, code: null });
+const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, factsBody: [], confirmBody: null, code: null });
 
 async function startReport(page: Page) {
   await page.goto("/start", { waitUntil: "networkidle" });
@@ -251,17 +288,46 @@ for (const theme of ["light", "dark"] as const) {
       await expect(stepRow(reopened, "Read their pages").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Read their pages").getByText("Read 10 pages of 5 competitors.")).toBeVisible();
       await expect(stepRow(reopened, "Read their pages").getByText(RUN.sources(10))).toBeVisible();
-      await expect(stepRow(reopened, "Read their history").getByText(RUN.status.not_built)).toBeVisible();
+      await expect(stepRow(reopened, "Read their history").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Read their history").getByText("Read the history of 5 competitors. 2 changes found for 1 competitor. 3 competitors with no change. 1 competitor with no history that could be read. 1 price change held back until a second copy shows the new price.")).toBeVisible();
+      await expect(stepRow(reopened, "Read their history").getByText(RUN.stepTokens(1000))).toBeVisible();
       await expect(stepRow(reopened, "Find the facts").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Find the facts").getByText(/^Found 10 facts for 5 competitors, 5 of them shown as readings\./)).toBeVisible();
       await expect(stepRow(reopened, "Put the report together").getByText(RUN.status.not_built)).toBeVisible();
       await expect(reopened.getByText(RUN.nothingMoreBuilt)).toBeVisible();
       expect(calls.pages).toBe(5);
+      expect(calls.history).toBe(5);
       expect(calls.facts).toBe(5);
       // Each request counts what the report had used before it: 2,480 for the proposals, then 3,100 more for each competitor.
-      expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([2480, 5580, 8680, 11780, 14880]);
-      await expect(reopened.getByText(RUN.tokens(2480 + 5 * 3100, 150000))).toBeVisible();
+      expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([3480, 6580, 9680, 12780, 15880]);
+      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100, 150000))).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
+
+      // What changed over time: a dated list with both quotes, a price held back, a change set aside, "no change", and a reason when none could be read.
+      const history = reopened.getByRole("region", { name: HISTORY_VIEW.title });
+      await expect(history.getByRole("heading", { level: 3 })).toHaveCount(5);
+      const splitly = history.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Splitly" }) }).first();
+      await expect(splitly.getByText(HISTORY_VIEW.results.changes, { exact: true })).toBeVisible();
+      await expect(splitly.getByText("The Plus plan went from $5 to $6 per month.")).toBeVisible();
+      await expect(splitly.getByText(HISTORY_VIEW.between("10 June 2026", "10 September 2026"))).toBeVisible();
+      await expect(splitly.getByText(HISTORY_VIEW.before("10 June 2026"))).toHaveCount(2);
+      await expect(splitly.getByText("Plus $5 per month", { exact: true })).toBeVisible();
+      await expect(splitly.getByText("Plus $6 per month", { exact: true }).first()).toBeVisible();
+      await expect(splitly.getByText(HISTORY_VIEW.after("6 December 2026 (the page as it is today)"))).toBeVisible();
+      await expect(splitly.getByText(HISTORY_VIEW.heldTitle(1))).toBeVisible();
+      await splitly.getByText(HISTORY_VIEW.heldTitle(1)).click();
+      await expect(splitly.getByText(/The Plus plan went from \$6 to \$7 per month\. \(The new price is seen in the last copy only/)).toBeVisible();
+      await splitly.getByText(HISTORY_VIEW.droppedTitle(1)).click();
+      await expect(splitly.getByText(/The Pro plan went from \$9 to \$90\. \(a number in it is not in its quote\)\./)).toBeVisible();
+      await expect(splitly.getByText(HISTORY_VIEW.copiesTitle(4))).toBeVisible();
+      const roomfund = history.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Roomfund" }) }).first();
+      await expect(roomfund.getByText(HISTORY_VIEW.results.unreadable, { exact: true })).toBeVisible();
+      await expect(roomfund.getByText(/its robots\.txt asks us not to read it/)).toBeVisible();
+      const billmate = history.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Billmate" }) }).first();
+      await expect(billmate.getByText(HISTORY_VIEW.results.unchanged, { exact: true })).toBeVisible();
+      await expect(billmate.getByText("The pages did not change between 10 March 2026 and 6 December 2026.")).toBeVisible();
+      await accessible(reopened);
+      await reopened.screenshot({ path: `screenshots/rr-03/history-${info.project.name}-${theme}.png`, fullPage: true });
 
       // What the pages say: each fact with its words, a reading marked, what was not found, and what was set aside with the reason.
       const facts = reopened.getByRole("region", { name: FACTS_VIEW.title });
@@ -284,7 +350,9 @@ for (const theme of ["light", "dark"] as const) {
       // A reload does not read or ask for anything again.
       await reopened.reload({ waitUntil: "networkidle" });
       await expect(facts.getByRole("heading", { level: 3 })).toHaveCount(5);
+      await expect(history.getByRole("heading", { level: 3 })).toHaveCount(5);
       expect(calls.pages).toBe(5);
+      expect(calls.history).toBe(5);
       expect(calls.facts).toBe(5);
       expect(seen.outside, "requests to other hosts").toEqual([]);
     });

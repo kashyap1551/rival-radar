@@ -15,6 +15,7 @@ import { button, card, link } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
 import { CodePrompt } from "./CodePrompt";
 import { FactsList } from "./FactsList";
+import { HistoryList } from "./HistoryList";
 import { Confirm } from "./Confirm";
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
@@ -97,6 +98,8 @@ export function RunView({ id }: { id: string }) {
   const needsAnswer = run.steps.confirm.status === "needs_you" && !askForCode;
   // The facts found so far, in the order the competitors were confirmed.
   const facts = (run.confirmed ?? []).flatMap((c) => run.evidence?.facts[c.domain] ?? []);
+  // What changed over time, in the same order.
+  const history = (run.confirmed ?? []).flatMap((c) => run.evidence?.history?.[c.domain] ?? []);
   const anyStopped = STEPS.some((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
 
   /** The user's change is shown at once and saved behind it. */
@@ -218,6 +221,8 @@ export function RunView({ id }: { id: string }) {
           })}
         </ol>
       </section>
+
+      {history.length > 0 ? <HistoryList outcomes={history} /> : null}
 
       {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
 

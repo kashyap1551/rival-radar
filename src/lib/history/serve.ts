@@ -1,0 +1,80 @@
+import { z } from "zod";
+import { createBudget } from "../ai/budget";
+import { createGroqClient } from "../ai/groq";
+import { Ledger, tokensOf } from "../ai/ledger";
+import { pageBody, FACTS_MAX_BODY_BYTES } from "../facts/serve";
+import { PAGE_CHANGED, pagesAreAsRead, signingKey } from "../facts/sign";
+import { bodyOf, fail, modeOf, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, WRONG_CODE, type ServeDeps } from "../intake/serve";
+import { TOKEN_CAP } from "../intake/types";
+import { within } from "../intake/within";
+import { normalizeDomain } from "../sources/address";
+import { realClock } from "../sources/http";
+import { readCopies, type CopiesOutput } from "./copies";
+import { findChanges } from "./find";
+
+// The route of part D: read one competitor's archived copies and find what changed (RR-03). One request for one competitor, like the facts
+// route, and under the same limits: Vercel's Hobby plan lets a function run for 300 seconds (see FACTS_ROUTE_SECONDS in src/lib/facts/serve.ts).
+// The pages it is given are the signed ones of the pages step (part C): the live page is the last copy, so its text must be what was read.
+
+export const HISTORY_ROUTE_SECONDS = 300;
+/** One request to Groq may take 90 seconds; a "busy" answer is waited out for at most 20 seconds, and a longer one is told to the browser. */
+export const HISTORY_AI_LIMITS = { timeoutMs: 90_000, maxWaitMs: 20_000 } as const;
+/** Reading the archive is given this long; the copies read by then are used and the answer says so. */
+export const HISTORY_READ_BUDGET_MS = 150_000;
+/** From the start of the request: the AI call ends by then, which leaves 30 seconds to check the quotes and answer. */
+export const HISTORY_DEADLINE_MS = 270_000;
+
+/**
+ * How the archive is asked for the history: it is slower than a website (a list of copies can take 10 seconds), and the route lives long enough
+ * to wait for it once more. The pages route, which lives 48 seconds for all of its reading, asks once and gently (src/lib/intake/deps.ts).
+ */
+export const HISTORY_ARCHIVE = { timeoutMs: 25_000, retryDelaysMs: [3_000] } as const;
+
+export const HISTORY_TOO_SLOW_NOTE = "Reading the web archive took too long, so only the copies read in time are used.";
+
+const historyBody = z.object({
+  reportId: z.string().trim().min(1).max(100),
+  competitor: z.string().trim().min(1).max(120),
+  domain: z.string().max(300),
+  pages: z.array(pageBody).max(3),
+  usedTokens: z.number().int().min(0).default(0),
+});
+
+export async function handleHistory(request: Request, deps: ServeDeps): Promise<Response> {
+  const turned = tooMany(request, deps.historyLimiter);
+  if (turned) return turned;
+  const mode = modeOf(request, deps);
+  if (mode === "wrong") return fail("access", WRONG_CODE);
+  const body = await bodyOf(request, historyBody, FACTS_MAX_BODY_BYTES);
+  if (!body) return fail("invalid", NOT_USABLE);
+  const domain = normalizeDomain(body.domain);
+  if (!domain) return fail("invalid", "That is not a usable domain.");
+  if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);
+  if (!pagesAreAsRead(signingKey(deps.groqKey), body.reportId, body.pages)) return fail("invalid", PAGE_CHANGED);
+
+  const clock = deps.clock ?? realClock;
+  const started = clock.now();
+  const ledger = new Ledger();
+  const used = () => body.usedTokens + tokensOf(ledger.total());
+  const ai = createGroqClient({
+    apiKey: deps.groqKey,
+    fetcher: deps.fetcher,
+    clock,
+    ledger,
+    budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    ...HISTORY_AI_LIMITS,
+  });
+
+  const read: CopiesOutput = { copies: [], notes: [], sources: [] };
+  const finished = await within(deps.historyReadBudgetMs ?? HISTORY_READ_BUDGET_MS, readCopies({ domain, pages: body.pages, now: new Date(started) }, { web: deps.web, wayback: deps.historyWayback ?? deps.wayback ?? null }, read).then(() => true), false);
+  // Whatever the slow work finds after this point is not part of the answer.
+  const copies = [...read.copies];
+  const notes = [...read.notes, ...(finished ? [] : [HISTORY_TOO_SLOW_NOTE])];
+  const sources = [...read.sources];
+  try {
+    const outcome = await findChanges({ competitor: body.competitor, domain, mode, copies, notes }, { ai, limits: { timeoutMs: HISTORY_AI_LIMITS.timeoutMs, deadlineAt: started + HISTORY_DEADLINE_MS } });
+    return send(200, { ok: true, mode, outcome, sources, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
+  } catch (error) {
+    return stopped(error, mode, tokensOf(ledger.total()));
+  }
+}

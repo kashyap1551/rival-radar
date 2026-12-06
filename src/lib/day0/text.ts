@@ -56,7 +56,7 @@ export function condense(text: string, maxTokens: number): string {
 }
 
 /** Where the lines stand that one text has and the other has not, ignoring differences that carry no meaning. */
-function onlyIn(from: readonly string[], against: readonly string[]): number[] {
+export function onlyIn(from: readonly string[], against: readonly string[]): number[] {
   const spare = new Map<string, number>();
   for (const line of against) {
     const key = normalize(line);

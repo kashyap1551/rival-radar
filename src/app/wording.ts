@@ -100,3 +100,23 @@ export const FACTS_VIEW = {
   quoteWas: "Its quote was:",
   notesTitle: "Notes",
 } as const;
+
+// DRAFT (RR-03, part D): the history of prices and promises.
+export const HISTORY_VIEW = {
+  title: "What changed over time",
+  intro: "Each change shows the words from both copies of the page. Code copied those words from the saved copies and found them there again. A price change is counted only when the old price and the new price each stand in two copies in a row.",
+  between: (from: string, to: string) => `Between ${from} and ${to}`,
+  before: (date: string) => `Before, in the copy of ${date}:`,
+  after: (date: string) => `After, in the copy of ${date}:`,
+  today: "the page as it is today",
+  archiveCopy: "A copy from the web archive.",
+  noChanges: "No changes to show for this competitor.",
+  heldTitle: (n: number) => `Held back (${n})`,
+  heldIntro: "These price changes are not counted yet, and why.",
+  droppedTitle: (n: number) => `Set aside (${n})`,
+  droppedIntro: "The AI gave these changes, and the checks did not keep them.",
+  quoteWas: "Its quotes were:",
+  copiesTitle: (n: number) => `Copies compared (${n})`,
+  notesTitle: "Notes",
+  results: { changes: "Changes found", unchanged: "No change", unconfirmed: "Not confirmed", unreadable: "No history" },
+} as const;

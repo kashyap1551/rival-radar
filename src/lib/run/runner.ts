@@ -52,7 +52,7 @@ export function newRun(input: { id: string; idea: string; countries: Country[]; 
 
 /** What a step found is added to what is there: by competitor, the newer replacing the older. */
 const withEvidence = (run: RunRecord, found: Partial<Evidence> | undefined): RunRecord =>
-  found ? { ...run, evidence: { pages: { ...run.evidence?.pages, ...found.pages }, facts: { ...run.evidence?.facts, ...found.facts } } } : run;
+  found ? { ...run, evidence: { pages: { ...run.evidence?.pages, ...found.pages }, facts: { ...run.evidence?.facts, ...found.facts }, history: { ...run.evidence?.history, ...found.history } } } : run;
 
 const withSources = (known: SourceNote[], more: SourceNote[] | undefined): SourceNote[] => [...known, ...(more ?? []).filter((m) => !known.some((k) => k.url === m.url))];
 

@@ -8,6 +8,10 @@ import { CAPS, CAPS_2, day0Competitors, FACTS_2, renderFactsResults, runFactsEva
 import { FACTS_AI_LIMITS, FACTS_DEADLINE_MS, SUPPORT_DEADLINE_MS, SUPPORT_TIMEOUT_MS } from "../src/lib/facts/serve";
 import { MAX_WAIT_MS, MAX_WAITS } from "../src/lib/run/executors";
 import { readCompetitorPages } from "../src/lib/facts/pages";
+import { HISTORY_AI_LIMITS, HISTORY_ARCHIVE, HISTORY_DEADLINE_MS } from "../src/lib/history/serve";
+import { HISTORY_CAP, HISTORY_DOC, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, type HistoryEval, type HistoryMarket } from "../src/lib/eval/history";
+import { keys, stepOf } from "../src/lib/day0/results";
+import type { Snapshots } from "../src/lib/day0/types";
 import { createMemoryCache } from "../src/lib/sources/cache";
 import { createWaybackClient } from "../src/lib/sources/wayback";
 import { MissingSettingError, optionalSetting, requireSetting } from "../src/lib/config";
@@ -22,10 +26,11 @@ import { createWebsiteReader } from "../src/lib/sources/website";
 // npm run eval -- propose2   (docs/evals/PROPOSE-2.md: 4 ideas, cap 15,000 tokens)
 // npm run eval -- facts      (docs/evals/FACTS-1.md: 3 markets, cap 90,000 tokens: 60,000 on qwen, 30,000 on gpt-oss-20b)
 // npm run eval -- facts2     (docs/evals/FACTS-2.md: US and India, cap 60,000 tokens: 45,000 on qwen, 15,000 on gpt-oss-20b)
+// npm run eval -- history1   (docs/evals/HISTORY-1.md: US and India, cap 60,000 tokens, all on gpt-oss-120b)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -173,10 +178,80 @@ async function runFacts2(apiKey: string): Promise<number> {
   return run.stopped ? 2 : 0;
 }
 
+/**
+ * History check 1 (docs/evals/HISTORY-1.md): the history step on the competitors Day 0 read in the US and India, as the live history route
+ * runs one competitor. The archived copies are read live from web.archive.org (and each site's robots.txt, to see whether its pages may be read);
+ * the page "as it is today" is the page Day 0 saved. Tally also gets the copy of 2025-06-10 that Day 0 saved, if the quarterly copies lack one.
+ */
+async function runHistory1(apiKey: string): Promise<number> {
+  const ledger = new Ledger();
+  const budget = createBudget([{ label: "the history check", limit: HISTORY_CAP, used: () => tokensOf(ledger.total()) }]);
+  const calls: CallRecord[] = [];
+  const makeAi = () => createGroqClient({ apiKey, ledger, budget, ...HISTORY_AI_LIMITS, onWait: (message) => console.log(message), onCall: (record) => void calls.push(record) });
+  const web = createWebsiteReader();
+  const wayback = createWaybackClient({ cache: createMemoryCache(), timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs] });
+
+  const markets: HistoryMarket[] = [];
+  for (const [id, name] of [["us", "US"], ["in", "India"]] as const) {
+    const file = `day0/raw/${id}/state.json`;
+    if (!existsSync(file)) {
+      console.log(`${name}: ${file} is missing, so this market cannot be run.`);
+      markets.push({ id, name, competitors: [] });
+      continue;
+    }
+    const state = JSON.parse(readFileSync(file, "utf8")) as MarketState;
+    const competitors = day0Competitors(state)
+      .filter((c) => c.pages.length > 0)
+      .map((c) => {
+        if (c.domain !== TALLY.domain) return c;
+        const saved = stepOf<Snapshots>(state, keys.history(c.domain))?.copies ?? [];
+        const extraCopies = saved.filter((copy) => copy.capturedAt.startsWith(TALLY.date)).map((copy) => ({ kind: "pricing" as const, url: copy.url, capturedAt: copy.capturedAt, text: copy.text, fromArchive: true, lang: copy.lang ?? "" }));
+        return { ...c, extraCopies };
+      });
+    markets.push({ id, name, competitors });
+  }
+
+  const run = await runHistoryEval(
+    {
+      ai: makeAi,
+      ledger,
+      now: () => Date.now(),
+      web,
+      wayback,
+      limits: () => ({ timeoutMs: HISTORY_AI_LIMITS.timeoutMs, deadlineAt: Date.now() + HISTORY_DEADLINE_MS }),
+      waiting: { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), maxWaitMs: MAX_WAIT_MS, maxWaits: MAX_WAITS },
+      takeCalls: () => calls.splice(0),
+    },
+    markets,
+    (line) => console.log(line),
+  );
+  const out = freeName("docs/evals/HISTORY-1-results.md", (n) => `docs/evals/HISTORY-1-results-${n}.md`);
+  writeFileSync(out, renderHistoryResults(run), "utf8");
+  // The full outcomes, for the owner: never committed.
+  mkdirSync("day0/raw", { recursive: true });
+  writeFileSync(freeName("day0/raw/history-1.json", (n) => `day0/raw/history-1-${n}.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+
+  printHistorySummary(ledger, run, out);
+  return run.stopped ? 2 : 0;
+}
+
+function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string): void {
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  const yes = (ok: boolean | null) => (ok === null ? "n/a" : ok ? "PASS" : "FAIL");
+  for (const market of run.markets) {
+    const b = historyBarsOf(market);
+    console.log(`  ${market.name}: bar 1 ${yes(b.bar1)}; ${b.aiChanges} AI changes, ${b.refusedByCode} refused by code, bar 2 ${yes(b.bar2)}; ${b.keptChanges} kept, ${b.quotesNotFound} quotes not found, bar 3 ${yes(b.bar3)}; ${b.decided} decided competitors, bar 4 ${yes(b.bar4)}; ${market.seconds.toFixed(1)} s`);
+  }
+  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${HISTORY_CAP}`);
+  console.log(`Results: ${out} (check: ${HISTORY_DOC})`);
+  if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
-  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2")) {
+  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1")) {
     console.log(USAGE);
     return 1;
   }
@@ -192,6 +267,7 @@ async function main(): Promise<number> {
   }
   if (which === "facts") return runFacts(apiKey);
   if (which === "facts2") return runFacts2(apiKey);
+  if (which === "history1") return runHistory1(apiKey);
   const searchKey = optionalSetting("TAVILY_API_KEY");
 
   const cap = which === "propose" ? TOKEN_CAP : TOKEN_CAP_2;

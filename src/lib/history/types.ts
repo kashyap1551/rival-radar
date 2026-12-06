@@ -1,0 +1,86 @@
+import type { PageKind } from "../facts/types";
+
+// What the history step finds (RR-03, part D): changes between two archived copies of a competitor's page in a row, or between the last copy
+// and the page as it is today. Every change carries two quotes, one from each copy, copied by code.
+
+/** The kinds of change that are looked for. */
+export const CHANGE_KINDS = ["price", "plan", "free_tier", "trial", "promise", "audience"] as const;
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
+
+/** The words a user sees for a kind (DRAFT). */
+export const KIND_NAME: Record<ChangeKind, string> = { price: "Price", plan: "Plan", free_tier: "Free tier", trial: "Trial", promise: "Promise", audience: "Audience" };
+
+/** The pages whose history is read: the home page and the pricing page. */
+export const HISTORY_PAGES = ["home", "pricing"] as const satisfies readonly PageKind[];
+export type HistoryPage = (typeof HISTORY_PAGES)[number];
+
+/** One side of a change: what the copy says, where, and when it was captured. */
+export type Side = { quote: string; sourceUrl: string; capturedAt: string; fromArchive: boolean; lines: [number, number] };
+
+export type HistoryChange = {
+  kind: ChangeKind;
+  /** One plain sentence saying what changed, written by the AI; every number in it stands in the two quotes. */
+  text: string;
+  plan?: string;
+  page: HistoryPage;
+  before: Side;
+  after: Side;
+};
+
+/** A price change that Rule 5 does not count yet, with the reason in words. */
+export type HeldChange = HistoryChange & { why: string };
+
+export const DROP_REASONS = ["lines_not_found", "not_consecutive", "quote_too_short", "no_amount", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "no_change_shown", "currency_differs", "quote_not_found"] as const;
+export type HistoryDropReason = (typeof DROP_REASONS)[number];
+
+/** DRAFT: why a change was set aside, in words for the list of what was set aside. */
+export const DROP_TEXT: Record<HistoryDropReason, string> = {
+  lines_not_found: "the lines it points to are not in the copies",
+  not_consecutive: "the two sides are not from two copies of the same page in a row",
+  quote_too_short: "a quote is too short to prove it",
+  no_amount: "a price change must show an amount on both sides",
+  number_not_in_quote: "a number in it is not in its quote",
+  plan_not_named: "it gives a price but names no plan",
+  plan_not_in_quote: "the plan's name is not in the quote",
+  no_change_shown: "the two quotes do not show a change",
+  currency_differs: "the two copies show different currencies, which is more likely the visitor's country than a change",
+  quote_not_found: "a quote was not found in its saved copy",
+};
+
+export type RefusedChange = { text: string; reason: HistoryDropReason; before?: string; after?: string };
+
+/** The copies that were compared: the date and address of each, so that the report can say what it read. */
+export type CopyInfo = { page: HistoryPage; capturedAt: string; url: string; fromArchive: boolean };
+
+export type HistoryCounts = {
+  /** What the AI gave. */
+  aiChanges: number;
+  /** Refused by the rules of the code. A price change that Rule 5 holds back is counted in `held`, not here. */
+  refusedByCode: number;
+  held: number;
+  kept: number;
+  /** How many pairs of copies in a row were compared, and how many of them had lines that differ. */
+  pairs: number;
+  pairsChanged: number;
+};
+
+/**
+ * How a competitor ends. "changes": a dated list. "unchanged": the pages did not change (or no change of the kinds looked for was found).
+ * "unconfirmed": the pages changed but nothing could be shown with two quotes, or only price changes that Rule 5 holds back.
+ * "unreadable": no history could be read, and the summary says why.
+ */
+export type HistoryResult = "changes" | "unchanged" | "unconfirmed" | "unreadable";
+
+export type HistoryOutcome = {
+  competitor: string;
+  domain: string;
+  result: HistoryResult;
+  /** One plain sentence for the end of the competitor's line (DRAFT). */
+  summary: string;
+  changes: HistoryChange[];
+  held: HeldChange[];
+  dropped: RefusedChange[];
+  copies: CopyInfo[];
+  counts: HistoryCounts;
+  notes: string[];
+};

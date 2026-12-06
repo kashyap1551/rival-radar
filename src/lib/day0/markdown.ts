@@ -115,7 +115,7 @@ function market(result: MarketResult): string {
 export function renderDay0Report(results: MarketResult[]): string {
   return [
     "# Day 0 test",
-    "Written by `npm run day0`. Competitor names, pages, reviews and comments are real and public; quotes are short pieces of them. Each claim shown was looked up by code in the saved text of its source. This report is generated from public pages and may be wrong.",
+    "Written by `npm run day0`. Competitor names, pages, reviews and comments are real and public; quotes are short pieces of them. Each claim shown was looked up by code in the saved text of its source. The code checks that the quote is there, not that the sentence reads it correctly, and it does not check the numbers inside lessons. This report is generated from public pages and may be wrong.",
     "## For the owner",
     "1. Under each market, mark every lesson of both sets as specific or generic. The bar: at least 7 of 10 specific in the set we keep.\n2. Answer the question under each competitor list.\n3. Which model wrote which set is not written here, so that you rate them blind.",
     ...results.map(market),

@@ -1,6 +1,6 @@
 # Handoff: the owner's open steps
 
-As of 2026-12-06, RR-05 is built on `rr-05-report`; the reviewer opens and merges its pull request. Pull requests #1 to #5 (RR-00 to RR-04) are merged; the merge commit of #5 is 01f4b9be99e3d031cc9990d62dfd6e27ea89a484.
+As of 2026-12-06, RR-06 is built on `rr-06-public`; the reviewer opens and merges its pull request. Pull requests #1 to #6 (RR-00 to RR-05) are merged; the merge commit of #6 is 8624f3b28161729d2383c2c45cea0e78d05fdeaf.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.

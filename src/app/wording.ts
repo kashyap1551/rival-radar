@@ -1,4 +1,4 @@
-// Every sentence a user sees on a page. All of it is DRAFT until the owner approves it (listed in the round reports).
+// Every sentence a user sees on a page. A sentence is DRAFT until it is approved (listed in the round reports); the comment above a block says who approved it and when.
 // Plain English, sentence case, no emoji.
 
 export const UI = {
@@ -41,7 +41,7 @@ export const RUN = {
   stepTokens: (n: number) => `Tokens used: ${n.toLocaleString("en-US")}`,
   showSources: "Show the sources",
   nothingMoreBuilt: "The steps that are built are done. The rest is not built yet.",
-  // DRAFT (RR-05)
+  // Approved by the reviewer, 2026-12-06 (RR-05, approved in RR-06)
   ready: "Your report is ready.",
   openedFromFile: "This report was opened from a saved file. Nothing in it was read or asked again.",
   progressNote: "How the report was made",
@@ -139,14 +139,14 @@ export const VOICE_VIEW = {
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
   noTopics: "No text could be counted by topic.",
-  // DRAFT (RR-05, answer 3): only the newest texts of a competitor are tagged.
+  // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${source === "appstore" ? "reviews" : "comments"} were tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
   topicLine: (topic: string, count: number, tagged: number) => `${topic[0].toUpperCase()}${topic.slice(1)}: ${count} of ${tagged}`,
   notesTitle: "Notes",
 } as const;
 
-// DRAFT (RR-05, parts C to E): the report page, the lessons and the exports.
+// Approved by the reviewer, 2026-12-06 (RR-05, parts C to E): the report page, the lessons and the exports.
 export const REPORT_VIEW = {
   contents: "Contents",
   sections: {

@@ -273,7 +273,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
   };
 }
 
-/** The line under the lessons step (DRAFT). */
+/** The line under the lessons step (approved by the reviewer, 2026-12-06). */
 export function lessonsSummary(result: LessonsResult): string {
   const shown = result.lessons.length;
   const dropped = result.rejected.length;

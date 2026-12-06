@@ -77,7 +77,7 @@ const COPIES = (domain: string) => [
 
 /** What the invented server says it read of a competitor's history: two changes, one price held back and one change set aside (Splitly); no history (Roomfund); or no change. */
 const historyOf = (product: string, domain: string) => {
-  const base = { competitor: product, domain, changes: [], held: [], dropped: [], copies: COPIES(domain), counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 3, pairsChanged: 0 }, notes: [] };
+  const base = { competitor: product, domain, changes: [], held: [], dropped: [], copies: COPIES(domain), counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 3, pairsChanged: 0, pairsAsked: 0 }, notes: [] };
   if (product === "Splitly") {
     const side = (date: string, quote: string, fromArchive = true) => ({ quote, sourceUrl: fromArchive ? `https://web.archive.org/web/${date.replace(/-/g, "")}100000/https://${domain}/pricing` : `https://${domain}/pricing`, capturedAt: `${date}T10:00:00Z`, fromArchive, lines: [2, 3] });
     const price = { kind: "price", plan: "Plus", page: "pricing", text: "The Plus plan went from $5 to $6 per month.", before: side("2026-06-10", "Plus $5 per month"), after: side("2026-09-10", "Plus $6 per month") };
@@ -89,7 +89,7 @@ const historyOf = (product: string, domain: string) => {
       changes: [price, trial],
       held: [{ ...price, text: "The Plus plan went from $6 to $7 per month.", before: side("2026-09-10", "Plus $6 per month"), after: side("2026-12-06", "Plus $7 per month", false), why: "The new price is seen in the last copy only, so it is not counted as a change yet." }],
       dropped: [{ text: "The Pro plan went from $9 to $90.", reason: "number_not_in_quote", before: "Pro $9", after: "Pro $9" }],
-      counts: { aiChanges: 4, refusedByCode: 1, held: 1, kept: 2, pairs: 3, pairsChanged: 3 },
+      counts: { aiChanges: 4, refusedByCode: 1, held: 1, kept: 2, pairs: 3, pairsChanged: 3, pairsAsked: 3 },
     };
   }
   if (product === "Roomfund") {

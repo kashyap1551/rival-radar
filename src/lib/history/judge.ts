@@ -45,7 +45,25 @@ export const NEW_PRICE_ONCE = "The new price is seen in one copy only, so it is 
 export const NEW_PRICE_LAST = "The new price is seen in the last copy only, so it is not counted as a change yet.";
 export const OLD_PRICE_ONCE = "The old price is seen in one copy only, between copies that do not show it, so it is not counted as a change.";
 
-export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[]): Judged {
+/** The amounts of money in a text, as plain digits: "$1,100.50" and "1100.50 USD" both give "1100.5". */
+export function amountsIn(text: string): string[] {
+  const amount = /(?:[$€£₹¥]|(?<![\p{L}])(?:USD|EUR|GBP|INR|Rs\.?))\s?(\d+(?:,\d+)*(?:\.\d+)?)|(\d+(?:,\d+)*(?:\.\d+)?)\s?(?:USD|EUR|GBP|INR|Rs\.?)(?![\p{L}])/giu;
+  return [...text.matchAll(amount)].map((m) => String(Number((m[1] ?? m[2]).replace(/,/g, ""))));
+}
+
+/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2). */
+const PROMOTION = /\b\d+(?:\.\d+)?\s?%\s?(?:off|discount)|(?<![\p{L}\p{N}])-\s?\d+(?:\.\d+)?\s?%|\b(?:coupon|promo(?:tion(?:al)?)?|discount(?:ed)?|save\s+(?:up to\s+)?[$€£₹]?\d|limited[- ]time|introductory|special offer|off for (?:the )?(?:first )?\d+)\b/iu;
+
+/** Does the text speak of a discount or an offer? */
+export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text);
+
+/**
+ * The copies that the AI was shown for this call, when it was shown one pair (RR-04, part B): the change's two sides must be these two copies.
+ * Without it, any two copies of one page in a row are accepted.
+ */
+export type AskedPair = { older: NumberedPage; newer: NumberedPage };
+
+export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[], asked?: AskedPair): Judged {
   const ordered = (a: number, b: number | undefined): [number, number] => (b === undefined || a <= b ? [a, b ?? a] : [b, a]);
   const [bLo, bHi] = ordered(draft.before_first, draft.before_last);
   const [aLo, aHi] = ordered(draft.after_first, draft.after_last);
@@ -58,6 +76,8 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
   // 2. The two copies are of one page and next to each other in time.
   const at = numbered.indexOf(older);
   if (numbered[at + 1] !== newer || older.page.kind !== newer.page.kind) return { kind: "refused", reason: "not_consecutive" };
+  // ...and, when the AI was shown one pair, they are that pair: lines of any other copy are not what it was asked about.
+  if (asked && (older !== asked.older || newer !== asked.newer)) return { kind: "refused", reason: "not_consecutive" };
 
   const plan = draft.plan?.trim() ?? "";
   const beforeQuote = copyQuote(older.lines.slice(bLo - older.first, bHi - older.first + 1), draft.before_text, plan || undefined);
@@ -87,6 +107,12 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
   if (containsQuote(newer.page.text, beforeQuote) && containsQuote(older.page.text, afterQuote)) return refuse("no_change_shown");
   if (draft.kind === "price") {
     if (sameNumbers(beforeNumbers, afterNumbers)) return refuse("no_change_shown");
+    // A discount is not a change of price (RR-04, part B2): the old price is still shown beside the new one ("$18 $10 -40%", "$30 $24 20% off
+    // for 3 months"), or a side speaks of a discount, a coupon or an offer. The plan's usual price did not change, or cannot be told.
+    const oldAmounts = amountsIn(beforeQuote).filter((n) => beforeNumbers.includes(n));
+    const shownAfter = amountsIn(afterQuote);
+    if (oldAmounts.length > 0 && oldAmounts.every((n) => shownAfter.includes(n))) return refuse("old_price_still_shown");
+    if (speaksOfPromotion(beforeQuote) || speaksOfPromotion(afterQuote)) return refuse("promotion");
     const [from, to] = [currencyOf(draft.before_text + beforeQuote), currencyOf(draft.after_text + afterQuote)];
     if (from.size > 0 && to.size > 0 && ![...from].some((c) => to.has(c))) return refuse("currency_differs");
   }

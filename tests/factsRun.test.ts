@@ -36,7 +36,7 @@ const historyOutcome = (n: number, over: Partial<HistoryOutcome> = {}): HistoryO
   held: [],
   dropped: [],
   copies: [],
-  counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 2, pairsChanged: 0 },
+  counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 2, pairsChanged: 0, pairsAsked: 0 },
   notes: [],
   ...over,
 });

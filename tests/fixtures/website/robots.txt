@@ -1,0 +1,11 @@
+# invented rules
+User-agent: *
+Disallow: /admin
+Allow: /admin/help$
+Disallow: /*?preview=
+Disallow:
+
+User-agent: otherbot
+Disallow: /
+
+Sitemap: https://notewell.example.com/sitemap.xml

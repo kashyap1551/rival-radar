@@ -1,11 +1,11 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import type { Confirmed, Proposal } from "../src/lib/intake/types";
-import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, RUN, START } from "../src/app/wording";
+import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // RR-01: the start page, the report page with its progress view, and the confirm step, in a real browser. RR-02: the steps that read
-// the pages and find the facts. RR-03: the step that reads their history. The server's step routes are answered by the test (page.route),
-// so nothing here reaches a website or an AI. Screenshots go to screenshots/rr-01/, rr-02/ and rr-03/ (not kept in git).
+// the pages and find the facts. RR-03: the step that reads their history. RR-04: the steps that read and tag reviews and comments. The server's step routes are answered by the test (page.route),
+// so nothing here reaches a website or an AI. Screenshots go to screenshots/rr-01/ to rr-04/ (not kept in git).
 
 const IDEA = "A UPI app for flatmates to split rent, bills and groceries.";
 
@@ -41,7 +41,7 @@ const PROPOSALS: Proposal[] = [
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
 
-type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
+type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
 
 const AT = "2026-12-06T10:00:00.000Z";
 
@@ -99,6 +99,48 @@ const historyOf = (product: string, domain: string) => {
   return { ...base, result: "unchanged", summary: "The pages did not change between 10 March 2026 and 6 December 2026." };
 };
 
+const REVIEWS_URL = (id: number, review?: string) => `https://apps.apple.com/us/app/id${id}?see-all=reviews${review ? `#review-${review}` : ""}`;
+
+type Text = { id: string; url: string; text: string; body: string; rating: number | null; date: string; source: "appstore" | "hn"; country: "US" | null; signature: string };
+const reviewText = (appId: number, n: number, rating: number, body: string): Text => ({ id: `review-${appId}${n}`, url: REVIEWS_URL(appId, `${appId}${n}`), text: `Title ${n}\n${body}`, body, rating, date: `2026-11-${10 + n}T10:00:00-07:00`, source: "appstore", country: "US", signature: "invented" });
+const commentText = (domain: string, n: number, body: string): Text => ({ id: `hn-${domain}-${n}`, url: `https://news.ycombinator.com/item?id=${domain.length}${n}`, text: body, body, rating: null, date: "2026-10-01T00:00:00Z", source: "hn", country: null, signature: "invented" });
+
+/**
+ * What the invented server says it read: Splitly has an app, reviews and comments; Roomfund has no app but one comment; Billmate has nothing;
+ * Chorepay and Paypool have an app with two reviews each, and one of Paypool's cannot be tagged (it has no word the invented AI knows).
+ */
+const voiceReadOf = (product: string, domain: string, countries: string[]) => {
+  const app = (id: number, name: string) => ({ country: "US", id, name, seller: `${product} Labs`, matchedBy: "domain", reviewsUrl: REVIEWS_URL(id), read: 0 });
+  const noApp = (list: string[]) => list.map((country) => ({ country, reason: "no app that is clearly theirs was found" }));
+  const other = countries.filter((c) => c !== "US");
+  const base = { competitor: product, domain, apps: [] as object[], noApp: noApp(countries), texts: [] as Text[], notes: [] as string[] };
+  if (product === "Splitly") {
+    const texts = [
+      reviewText(11, 1, 1, "The price doubled this year and I am leaving for good."),
+      reviewText(11, 2, 2, "Too expensive now, the price is not fair for flatmates."),
+      reviewText(11, 3, 5, "It is easy to use and my flatmates got it in a minute."),
+      reviewText(11, 4, 1, "The app will crash every time I open the bills screen."),
+      commentText(domain, 1, "Splitly is the one we use, it is easy to use for a house."),
+      commentText(domain, 2, "Splitly raised the price again, which is a shame."),
+    ];
+    return { ...base, apps: [{ ...app(11, "Splitly: Split Bills"), read: 4 }], noApp: noApp(other), texts };
+  }
+  if (product === "Roomfund") return { ...base, texts: [commentText(domain, 1, "Roomfund is easy to use but it has no way to export a list.")] };
+  if (product === "Billmate") return base;
+  const id = product === "Chorepay" ? 12 : 13;
+  const texts = [reviewText(id, 1, 1, "The price went up and the support never answered me."), reviewText(id, 2, 4, product === "Paypool" ? "Nothing to say about the banana." : "It is easy to use and I like how it looks.")];
+  return { ...base, apps: [{ ...app(id, `${product}: Shared Money`), read: 2 }], noApp: noApp(other), texts };
+};
+
+/** The invented AI tags by a few words. A text with none of them is left without a tag. */
+const tagOf = (text: Text) => {
+  const price = /price|expensive/.test(text.body);
+  const bug = /crash/.test(text.body);
+  const easy = /easy to use/.test(text.body);
+  if (!price && !bug && !easy) return null;
+  return { textId: text.id, topics: [price ? "price" : bug ? "bugs" : "ease of use"], sentiment: price || bug ? "negative" : "positive", about: true };
+};
+
 /** Answers the step routes. `propose` and `facts` may be replaced to test a refused step. */
 async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts?: (n: number) => { status: number; body: object } | null) {
   await page.route("**/api/run/propose", async (route) => {
@@ -131,6 +173,17 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     if (special) return route.fulfill({ status: special.status, json: special.body });
     await route.fulfill({ json: { ok: true, mode: "full", outcome: outcomeOf(body.competitor, body.domain), tokens: 3100, usage: {} } });
   });
+  await page.route("**/api/run/reviews", async (route) => {
+    calls.reviews++;
+    const body = route.request().postDataJSON() as { product: string; domain: string; countries: string[] };
+    const voice = voiceReadOf(body.product, body.domain, body.countries);
+    await route.fulfill({ json: { ok: true, mode: "full", voice, sources: voice.apps.map((a) => ({ url: (a as { reviewsUrl: string }).reviewsUrl, what: `${(a as { name: string }).name}: App Store reviews (US)` })), tokens: 0 } });
+  });
+  await page.route("**/api/run/tags", async (route) => {
+    calls.tags++;
+    const body = route.request().postDataJSON() as { texts: Text[] };
+    await route.fulfill({ json: { ok: true, mode: "full", tags: body.texts.flatMap((t) => tagOf(t) ?? []), failed: null, tokens: 600, usage: {} } });
+  });
   await page.route("**/api/run/confirm", async (route) => {
     calls.confirm++;
     calls.confirmBody = route.request().postDataJSON() as Calls["confirmBody"];
@@ -138,7 +191,7 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
   });
 }
 
-const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, factsBody: [], confirmBody: null, code: null });
+const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, factsBody: [], confirmBody: null, code: null });
 
 async function startReport(page: Page) {
   await page.goto("/start", { waitUntil: "networkidle" });
@@ -293,14 +346,22 @@ for (const theme of ["light", "dark"] as const) {
       await expect(stepRow(reopened, "Read their history").getByText(RUN.stepTokens(1000))).toBeVisible();
       await expect(stepRow(reopened, "Find the facts").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Find the facts").getByText(/^Found 10 facts for 5 competitors, 5 of them shown as readings\./)).toBeVisible();
+      await expect(stepRow(reopened, "Read reviews and comments").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Read reviews and comments").getByText("Read 8 reviews and 3 comments for 5 competitors. 3 competitors with an app that is clearly theirs.")).toBeVisible();
+      await expect(stepRow(reopened, "Tag reviews and comments").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Tag reviews and comments").getByText("Tagged 10 of 11 texts for 4 competitors with counts. 1 text could not be tagged.")).toBeVisible();
+      await expect(stepRow(reopened, "Tag reviews and comments").getByText(RUN.stepTokens(3000))).toBeVisible();
       await expect(stepRow(reopened, "Put the report together").getByText(RUN.status.not_built)).toBeVisible();
       await expect(reopened.getByText(RUN.nothingMoreBuilt)).toBeVisible();
       expect(calls.pages).toBe(5);
       expect(calls.history).toBe(5);
       expect(calls.facts).toBe(5);
+      expect(calls.reviews).toBe(5);
+      // Splitly 2 groups (reviews, comments), Roomfund 1, Billmate none, Chorepay 1, Paypool 1.
+      expect(calls.tags).toBe(5);
       // Each request counts what the report had used before it: 2,480 for the proposals, then 3,100 more for each competitor.
       expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([3480, 6580, 9680, 12780, 15880]);
-      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100, 150000))).toBeVisible();
+      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000, 150000))).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
 
       // What changed over time: a dated list with both quotes, a price held back, a change set aside, "no change", and a reason when none could be read.
@@ -347,13 +408,42 @@ for (const theme of ["light", "dark"] as const) {
       await accessible(reopened);
       await reopened.screenshot({ path: `screenshots/rr-02/facts-${info.project.name}-${theme}.png`, fullPage: true });
 
+
+      // What customers say: the app used (or why none), counts by topic with the share at 1 or 2 stars, and two linked examples for each topic.
+      const voice = reopened.getByRole("region", { name: VOICE_VIEW.title });
+      await expect(voice.getByRole("heading", { level: 3 })).toHaveCount(5);
+      const splitlyVoice = voice.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Splitly" }) }).first();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.appUsed("US", "Splitly: Split Bills", "Splitly Labs"))).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.matched.domain)).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.noApp("IN"))).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.sourceTitle.appstore)).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.readLine(4, 4, 0, 0))).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.toneLine(1, 0, 3))).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.topicLine("price", 2, 4))).toBeVisible();
+      await expect(splitlyVoice.getByText(VOICE_VIEW.stars(2, 2), { exact: false })).toBeVisible();
+      await expect(splitlyVoice.getByText("The price doubled this year and I am leaving for good.", { exact: true })).toBeVisible();
+      await expect(splitlyVoice.getByRole("link", { name: REVIEWS_URL(11, "111") })).toHaveAttribute("href", REVIEWS_URL(11, "111"));
+      await expect(splitlyVoice.getByText(VOICE_VIEW.sourceTitle.hn)).toBeVisible();
+      const roomfundVoice = voice.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Roomfund" }) }).first();
+      await expect(roomfundVoice.getByText(VOICE_VIEW.noApp("US"))).toBeVisible();
+      await expect(roomfundVoice.getByText(VOICE_VIEW.noApp("IN"))).toBeVisible();
+      const billmateVoice = voice.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Billmate" }) }).first();
+      await expect(billmateVoice.getByText(VOICE_VIEW.noTexts)).toBeVisible();
+      const paypoolVoice = voice.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Paypool" }) }).first();
+      await expect(paypoolVoice.getByText(VOICE_VIEW.readLine(2, 1, 0, 1))).toBeVisible();
+      await accessible(reopened);
+      await reopened.screenshot({ path: `screenshots/rr-04/voice-${info.project.name}-${theme}.png`, fullPage: true });
+
       // A reload does not read or ask for anything again.
       await reopened.reload({ waitUntil: "networkidle" });
       await expect(facts.getByRole("heading", { level: 3 })).toHaveCount(5);
       await expect(history.getByRole("heading", { level: 3 })).toHaveCount(5);
+      await expect(voice.getByRole("heading", { level: 3 })).toHaveCount(5);
       expect(calls.pages).toBe(5);
       expect(calls.history).toBe(5);
       expect(calls.facts).toBe(5);
+      expect(calls.reviews).toBe(5);
+      expect(calls.tags).toBe(5);
       expect(seen.outside, "requests to other hosts").toEqual([]);
     });
 

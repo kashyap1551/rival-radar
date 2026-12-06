@@ -45,6 +45,8 @@ const apiWith = (over: Partial<Api>): Api => ({
   check: unused,
   pages: unused,
   facts: unused,
+  reviews: unused,
+  tags: unused,
   history: async (body) => ({ ok: true, mode: "full", outcome: historyOutcome(Number(/p(\d)/.exec(body.domain)![1])), sources: [], tokens: 0 }),
   confirm: unused,
   ...over,
@@ -264,6 +266,7 @@ describe("a report from pages to facts", () => {
       apiWith({
         pages: async (body) => ({ ok: true, mode: "full", domain: body.domain, pages: [page(Number(/p(\d)/.exec(body.domain)![1]))], notes: [], sources: [] }),
         facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 500 }),
+        reviews: async (body) => ({ ok: true, mode: "full", voice: { competitor: body.product, domain: body.domain, apps: [], noApp: [{ country: "US", reason: "no app that is clearly theirs was found" }], texts: [], notes: [] }, sources: [], tokens: 0 }),
       }),
     );
     const { runner, store } = runnerFor(executors);
@@ -271,7 +274,9 @@ describe("a report from pages to facts", () => {
     expect(ended.steps.pages.status).toBe("done");
     expect(ended.steps.history.status).toBe("done");
     expect(ended.steps.facts.status).toBe("done");
-    expect(ended.steps.reviews.status).toBe("not_built");
+    expect(ended.steps.reviews.status).toBe("done");
+    expect(ended.steps.tags.status).toBe("done");
+    expect(ended.steps.verify.status).toBe("not_built");
     const reopened = (await store.get("r"))!;
     expect(Object.keys(reopened.evidence!.facts)).toEqual(["p1.example.com", "p2.example.com"]);
     expect(Object.keys(reopened.evidence!.history!)).toEqual(["p1.example.com", "p2.example.com"]);

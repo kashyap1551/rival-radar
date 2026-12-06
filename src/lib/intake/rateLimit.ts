@@ -50,3 +50,7 @@ export const PAGES_LIMIT = { limit: 60, windowMs: 10 * 60_000 } as const;
 export const FACTS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 /** Reading the history of one competitor reads the web archive and spends the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-03 report. */
 export const HISTORY_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
+/** Reading the reviews and comments of one competitor reads the App Store and Hacker News: up to 8 a report. Not set by the reviewer; see the RR-04 report. */
+export const REVIEWS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
+/** Tagging one group of reviews or comments spends the free AI allowance: up to 10 groups for each of 8 competitors in a report, so the limit is higher. Not set by the reviewer; see the RR-04 report. */
+export const TAGS_LIMIT = { limit: 120, windowMs: 10 * 60_000 } as const;

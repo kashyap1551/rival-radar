@@ -4,7 +4,7 @@ import type { LedgerData } from "../ai/ledger";
 // The report (docs/PRD.md section 5): the claim every line rests on, the eight sections, and a schema for everything the AI returns.
 // Addresses, dates and counts are never taken from the AI: code adds them.
 
-export const TOPICS = ["price", "ease of use", "missing features", "bugs", "support", "speed", "integrations", "privacy", "other"] as const;
+export const TOPICS = ["ease of use", "price", "bugs", "speed", "support", "missing features", "integrations", "accuracy", "other"] as const;
 export const SENTIMENTS = ["positive", "mixed", "negative"] as const;
 export const FACT_FIELDS = ["audience", "promise", "plan", "free_tier", "trial", "sales_motion"] as const;
 export const CHANGE_FIELDS = ["price", "plans", "free_tier", "headline"] as const;
@@ -84,7 +84,11 @@ export type TopicCount = {
 };
 
 /** Every number here is counted by code from the AI's tags. */
-export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
+/**
+ * `read` texts were read; `tagged` of them are about the product and were tagged (the counts below are out of these); `notAbout` were tagged
+ * as about something else; `untagged` got no tag at all (the AI left them out, or its answer could not be used). read = tagged + notAbout + untagged.
+ */
+export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
 
 export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[] };
 

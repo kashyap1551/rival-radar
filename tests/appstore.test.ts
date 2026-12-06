@@ -34,14 +34,32 @@ describe("finding the app", () => {
     expect(parseApps(JSON.parse(SEARCH))).toHaveLength(2);
   });
 
-  it("accepts an app that points at the competitor's domain", () => {
-    expect(matchApp(app({ name: "Call Notes", sellerUrl: "https://www.notewell.example.com" }), NOTEWELL)).toBe("domain");
-    expect(matchApp(app({ name: "Call Notes", bundleId: "com.example.notewell.ios" }), NOTEWELL)).toBe("domain");
+  it("accepts an app that holds the product's name and points at the competitor's domain", () => {
+    expect(matchApp(app({ name: "Notewell: Call Notes", sellerUrl: "https://www.notewell.example.com" }), NOTEWELL)).toBe("domain");
+    expect(matchApp(app({ name: "Notewell Call Notes", bundleId: "com.example.notewell.ios" }), NOTEWELL)).toBe("domain");
   });
 
-  it("accepts a name only when the seller carries it too", () => {
+  it("accepts a name when the seller is the company, with or without the words of its legal form", () => {
     expect(matchApp(app({ name: "Notewell: Call Notes", seller: "Notewell Inc." }), NOTEWELL)).toBe("name");
     expect(matchApp(app({ name: "Notewell.ai - Notes", seller: "NOTEWELL.AI, INC" }), { name: "Notewell.ai", domain: "notewell.example.com" })).toBe("name");
+    expect(matchApp(app({ name: "Tally Mobile", seller: "Tally Solutions Private Limited" }), { name: "Tally", domain: "tallysolutions.com" })).toBe("name");
+    expect(matchApp(app({ name: "Notewell", seller: "Acme Labs" }), { name: "Notewell", domain: "notewell.example.com", company: "Acme" })).toBe("name");
+  });
+
+  it("refuses an app that is the maker's but not the product's: the name must hold the product's name (RR-04, rule 6)", () => {
+    // Day 0 took these by domain alone.
+    expect(matchApp(app({ name: "Accounting App - Zoho Books", seller: "Zoho Corporation", sellerUrl: "https://www.zoho.com" }), { name: "Zoho Invoice", domain: "zoho.com" })).toBeNull();
+    expect(matchApp(app({ name: "TallyIra", seller: "Tally Solutions Pvt Ltd", sellerUrl: "https://tallysolutions.com" }), { name: "Tally", domain: "tallysolutions.com" })).toBeNull();
+    expect(matchApp(app({ name: "ClearPro", seller: "Defmacro Software", sellerUrl: "https://cleartax.in" }), { name: "ClearTax", domain: "cleartax.in" })).toBeNull();
+    expect(matchApp(app({ name: "ClearPro", seller: "Defmacro Software", sellerUrl: "https://cleartax.in" }), { name: "ClearTax GST", domain: "cleartax.in" })).toBeNull();
+    // A domain alone proves nothing about the name.
+    expect(matchApp(app({ name: "Call Notes", sellerUrl: "https://www.notewell.example.com" }), NOTEWELL)).toBeNull();
+  });
+
+  it("takes the product's own app, and a product written with its ending", () => {
+    expect(matchApp(app({ name: "Zoho Invoice - Invoice Maker", seller: "Zoho Corporation", sellerUrl: "https://www.zoho.com" }), { name: "Zoho Invoice", domain: "zoho.com" })).toBe("domain");
+    expect(matchApp(app({ name: "Tally", seller: "Tally Solutions Pvt Ltd", sellerUrl: "https://tallysolutions.com" }), { name: "Tally.ERP 9", domain: "tallysolutions.com" })).toBe("domain");
+    expect(matchApp(app({ name: "Otter Transcribe Voice Notes", sellerUrl: "https://otter.ai" }), { name: "Otter.ai", domain: "otter.ai" })).toBe("domain");
   });
 
   it("refuses another company's app with the same name", () => {

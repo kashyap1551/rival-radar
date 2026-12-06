@@ -2,7 +2,9 @@ import { accessHeaders } from "../access/header";
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
 import type { FactsOutcome, PageRecord } from "../facts/types";
 import type { HistoryOutcome } from "../history/types";
+import type { Tag } from "../day0/types";
 import type { Country } from "../report/types";
+import type { VoiceRead, VoiceText } from "../voice/types";
 import { StepError } from "./runner";
 
 // The requests the browser makes for the steps (src/app/api/run/*). Each answer is `{ ok: true, ... }` or `{ ok: false, kind, message, tokens }`.
@@ -14,6 +16,9 @@ export const ACCESS_HELP = "Enter it again above, or leave it empty to continue 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
 export type FactsAnswer = { mode: Mode; outcome: FactsOutcome; tokens: number };
 export type HistoryAnswer = { mode: Mode; outcome: HistoryOutcome; sources: SourceNote[]; tokens: number };
+
+export type ReviewsAnswer = { mode: Mode; voice: VoiceRead; sources: SourceNote[]; tokens: number };
+export type TagsAnswer = { mode: Mode; tags: Tag[]; failed: string | null; tokens: number };
 
 export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number };
 
@@ -45,6 +50,8 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
     facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
     history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryAnswer & { ok: true }>("/api/run/history", body),
+    reviews: (body: { reportId: string; product: string; company: string; domain: string; countries: Country[] }) => call<ReviewsAnswer & { ok: true }>("/api/run/reviews", body),
+    tags: (body: { reportId: string; competitor: string; source: VoiceText["source"]; texts: VoiceText[]; usedTokens: number }) => call<TagsAnswer & { ok: true }>("/api/run/tags", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };
 }

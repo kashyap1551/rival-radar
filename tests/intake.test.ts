@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACCESS_HEADER } from "@/lib/access/header";
 import { GROQ_URL } from "@/lib/ai/groq";
-import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_USED_NOTE, linksForProduct, productPageOf, sameLanguage } from "@/lib/intake/check";
+import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_USED_NOTE, linksForProduct, otherLanguageSegment, productPageOf, sameLanguage } from "@/lib/intake/check";
 import { NO_TERMS_NOTE, NOT_ASKED_AGAIN_NOTE } from "@/lib/intake/propose";
 import type { AppInfo } from "@/lib/sources/appstore";
 import { readHtml } from "@/lib/sources/html";
@@ -677,16 +677,39 @@ describe("a product page that is not found (RR-02)", () => {
   });
 
   it("does not take a link that leads to a page in another language than the home page (PROPOSE-2 first run: Zoho Books in German)", async () => {
-    const english = '<html lang="en"><head><title>Alpha</title></head><body><h1>Alpha</h1><a href="/de-de/alpha">Alpha</a><a href="/en/products/alpha">Alpha</a></body></html>';
+    const english = '<html lang="en"><head><title>Alpha</title></head><body><h1>Alpha</h1><a href="/alpha-deutsch">Alpha</a><a href="/en/products/alpha">Alpha</a></body></html>';
     const { proposal, calls } = await checkedWith({
       "https://alpha.example.com/": () => htmlResponse(english),
-      "https://alpha.example.com/de-de/alpha": () => htmlResponse('<html lang="de-DE"><head><title>Alpha Bücher</title></head><body><h1>Alpha Bücher</h1></body></html>'),
+      "https://alpha.example.com/alpha-deutsch": () => htmlResponse('<html lang="de-DE"><head><title>Alpha Bücher</title></head><body><h1>Alpha Bücher</h1></body></html>'),
       "https://alpha.example.com/en/products/alpha": () => htmlResponse('<html lang="en-GB"><head><title>Alpha Books</title></head><body><h1>Alpha Books</h1></body></html>'),
     });
     // The German page is the better match and is read first, then set aside.
-    expect(calls.some((c) => c.url === "https://alpha.example.com/de-de/alpha")).toBe(true);
+    expect(calls.some((c) => c.url === "https://alpha.example.com/alpha-deutsch")).toBe(true);
     expect(proposal.productPage).toBe("https://alpha.example.com/en/products/alpha");
     expect(proposal.check).toMatchObject({ ok: true, fallback: "link" });
+  });
+
+  it("leaves out a link whose address names another language, even when the page does not say its language (PROPOSE-2 second run: Zoho Books)", () => {
+    const home = readHtml('<html lang="en"><body><a href="/de-de/books/?ireft=nhome">Zoho Books</a><a href="/books/">Zoho Books</a><a href="/pt-br/books/">Zoho Books</a></body></html>', "https://zoho.example.com/");
+    const page = { ...home, url: "https://zoho.example.com/", finalUrl: "https://zoho.example.com/", status: 200, fetchedAt: "2026-12-06T00:00:00.000Z", truncated: false };
+    expect(linksForProduct(page, "Zoho Books", "Zoho")).toEqual(["https://zoho.example.com/books/"]);
+    // A home page that is itself in that language keeps its own.
+    const german = { ...page, finalUrl: "https://zoho.example.com/de-de/", url: "https://zoho.example.com/de-de/" };
+    expect(linksForProduct(german, "Zoho Books", "Zoho")).toEqual(["https://zoho.example.com/books/", "https://zoho.example.com/de-de/books/?ireft=nhome"]);
+  });
+
+  it("reads the language out of an address only where it is plain", () => {
+    expect(otherLanguageSegment("/de-de/books/")).toBe("de-de");
+    expect(otherLanguageSegment("/fr/")).toBe("fr");
+    expect(otherLanguageSegment("/pt_BR/x")).toBe("pt_br");
+    expect(otherLanguageSegment("/es-mx")).toBe("es-mx");
+    expect(otherLanguageSegment("/en/products/alpha")).toBeNull();
+    expect(otherLanguageSegment("/en-gb/")).toBeNull();
+    expect(otherLanguageSegment("/uk/books/")).toBeNull();
+    expect(otherLanguageSegment("/in/pricing")).toBeNull();
+    expect(otherLanguageSegment("/ai/tools")).toBeNull();
+    expect(otherLanguageSegment("/")).toBeNull();
+    expect(otherLanguageSegment("/pricing")).toBeNull();
   });
 
   it("knows when two language codes are the same language", () => {

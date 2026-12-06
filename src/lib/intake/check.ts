@@ -67,6 +67,13 @@ const NOT_A_PRODUCT_PAGE = /\/(blog|careers?|jobs|login|log-in|signin|sign-in|si
  * for the name without the company's name in front of it ("Zoho Books" by Zoho is also "Books"); a name shorter than 4 letters is too
  * common to find anything with.
  */
+/** "de-de" in "/de-de/books/": the part of an address that names a language other than English, or null. Two letters alone are taken only for the common languages ("/uk/" is a country, "/ai/" a product). */
+export function otherLanguageSegment(pathname: string): string | null {
+  const first = pathname.split("/")[1]?.toLowerCase() ?? "";
+  if (/^en([-_][a-z]{2})?$/.test(first)) return null;
+  return /^(de|fr|es|it|pt|nl|ja|ko|zh|ru|pl|tr|sv|da|fi|nb|cs|ar|he|id|th|vi|hu|ro|el)([-_][a-z]{2,4})?$/.test(first) || /^[a-z]{2}-[a-z]{2}$/.test(first) ? first : null;
+}
+
 export function linksForProduct(home: Page, product: string, company: string): string[] {
   const homeUrl = new URL(home.finalUrl);
   const names = new Set([squash(product)]);
@@ -85,6 +92,9 @@ export function linksForProduct(home: Page, product: string, company: string): s
     }
     if (!isOnDomain(url.hostname, homeUrl.hostname) || NOT_A_PRODUCT_PAGE.test(url.pathname)) continue;
     if (url.pathname === homeUrl.pathname && url.search === "") continue;
+    // A page of another language than the home page's own ("/de-de/") is the same product in a language the report would quote in.
+    const language = otherLanguageSegment(url.pathname);
+    if (language && language !== otherLanguageSegment(homeUrl.pathname)) continue;
     let path = url.pathname;
     try {
       path = decodeURIComponent(path);

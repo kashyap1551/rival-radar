@@ -119,7 +119,7 @@ export function createGroqClient(options: {
     let busy = 0;
     let failures = 0;
     for (;;) {
-      const release = options.budget?.reserve(estimate);
+      const release = options.budget?.reserve(estimate, model);
       try {
         const reservation = await pacer.acquire(model, estimate);
         let response: Response;

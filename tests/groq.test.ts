@@ -36,6 +36,7 @@ describe("the models", () => {
       history_changes: "openai/gpt-oss-120b",
       free_brief: "openai/gpt-oss-120b",
       tagging: "openai/gpt-oss-20b",
+      fact_support: "openai/gpt-oss-20b",
     });
     for (const model of Object.values(MODELS)) {
       expect(MODEL_LIMITS[model]).toEqual({ requestsPerMinute: 30, tokensPerMinute: 8000, requestsPerDay: 1000, tokensPerDay: 200000 });
@@ -199,6 +200,36 @@ describe("one chat request", () => {
     const error = await client.chat(ask).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TokenCapError);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("a token cap for one model (RR-02, FACTS-1)", () => {
+  it("counts only that model's requests, and still lets the other models go on", async () => {
+    const ledger = new Ledger();
+    const budget = createBudget([
+      { label: "the larger model", limit: 500, used: () => tokensOf(ledger.usage(MODELS.qwen)), model: MODELS.qwen },
+      { label: "the small model", limit: 100_000, used: () => tokensOf(ledger.usage(MODELS.gptOss20b)), model: MODELS.gptOss20b },
+    ]);
+    const { client, calls } = setUp([() => reply('{"colour":"blue"}', { prompt_tokens: 250, completion_tokens: 60 }), () => reply('{"colour":"blue"}', { prompt_tokens: 30, completion_tokens: 6 }), () => reply('{"colour":"blue"}', { prompt_tokens: 30, completion_tokens: 6 })], { ledger, budget });
+    await client.chat({ ...ask, job: "page_facts" });
+    const stopped = await client.chat({ ...ask, job: "page_facts" }).catch((e: unknown) => e);
+    expect(stopped).toBeInstanceOf(TokenCapError);
+    expect((stopped as TokenCapError).label).toBe("the larger model");
+    // The small model's own cap is far away: it is asked.
+    await client.chat({ ...ask, job: "fact_support" });
+    await client.chat({ ...ask, job: "tagging" });
+    expect(calls).toHaveLength(3);
+  });
+
+  it("sets aside what a request in flight may use, for its own model only, and gives it back", () => {
+    const budget = createBudget([{ label: "the small model", limit: 1_000, used: () => 0, model: MODELS.gptOss20b }]);
+    const give = budget.reserve(800, MODELS.gptOss20b);
+    expect(() => budget.reserve(300, MODELS.gptOss20b)).toThrow(TokenCapError);
+    // Another model is not counted against it.
+    expect(() => budget.reserve(5_000, MODELS.qwen)).not.toThrow();
+    give();
+    give();
+    expect(() => budget.reserve(300, MODELS.gptOss20b)).not.toThrow();
   });
 });
 

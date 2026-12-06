@@ -233,7 +233,7 @@ export async function runMarket(market: Market, state: MarketState, deps: Deps):
             job: "history_changes",
             label: `history changes for ${p.name}`,
             system: HISTORY.system,
-            user: HISTORY.user(p.name, older, newer, diff),
+            user: HISTORY.user(p.name, older, newer),
             schema: historyAnswerSchema,
             maxCompletionTokens: HISTORY.maxCompletionTokens,
           });

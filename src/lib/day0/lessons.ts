@@ -6,13 +6,15 @@ import type { Blind, DraftLesson } from "./types";
 // Judging the lessons, and keeping the two sets alike on the page, so that the owner cannot tell the writers apart by anything
 // but what they say.
 
-const ID = String.raw`(?:us|in)-c\d{3}`;
+// "in-c021", and the same without the market, "c021", as some writers cite it.
+const ID = String.raw`(?:(?:[Uu][Ss]|[Ii][Nn])-[Cc]|c)\d{3}`;
+const LABEL = String.raw`(?:(?:[Cc]laims?|[Ii][Dd][Ss]?):?\s*)?`;
 
 /** The text as it will be shown: without claim ids, and with one kind of space, hyphen and quote mark. */
 export function tidy(text: string): string {
   return text
-    .replace(new RegExp(String.raw`\s*[([【]\s*(?:ids?:?\s*)?${ID}(?:\s*[,;&]\s*${ID})*\s*[)\]】]`, "gi"), "")
-    .replace(new RegExp(String.raw`\s*\b${ID}\b`, "gi"), "")
+    .replace(new RegExp(String.raw`\s*[([【]\s*${LABEL}${ID}(?:\s*(?:[,;&]|and)\s*${ID})*\s*[)\]】]`, "g"), "")
+    .replace(new RegExp(String.raw`\s*\b${ID}\b`, "g"), "")
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/[‐‑‒]/g, "-")
@@ -20,6 +22,15 @@ export function tidy(text: string): string {
     .replace(/\s+/g, " ")
     .replace(/ ([.,;:])/g, "$1")
     .trim();
+}
+
+/** The claim an id means. Without its market ("c021") it counts only when exactly one claim ends that way. */
+function knownId(given: string, known: ReadonlySet<string>): string | null {
+  const id = given.replace(/[[\]()\s]/g, "").toLowerCase();
+  if (known.has(id)) return id;
+  if (!/^c\d{3}$/.test(id)) return null;
+  const matches = [...known].filter((k) => k.endsWith(`-${id}`));
+  return matches.length === 1 ? matches[0] : null;
 }
 
 export function judge(
@@ -33,7 +44,7 @@ export function judge(
   const seen = new Set(already.map((l) => l.text.toLowerCase()));
   for (const lesson of lessons) {
     const text = tidy(lesson.text);
-    const claimIds = [...new Set(lesson.claim_ids.map((id) => id.replace(/[[\]\s]/g, "").toLowerCase()))].filter((id) => known.has(id));
+    const claimIds = [...new Set(lesson.claim_ids.flatMap((id) => knownId(id, known) ?? []))];
     const reasons: string[] = [];
     if (claimIds.length < 2) reasons.push("it cites fewer than 2 claim ids from the list");
     const check = checkLesson(text, competitors);

@@ -19,7 +19,7 @@ const MAX_LINE = 300;
  * Chooses lines within a number of tokens: lines that speak of prices and plans first, then lines with numbers, then the rest from
  * the top. The chosen lines stay in their order; "[...]" marks what was left out between them.
  */
-export function pickLines(lines: readonly string[], maxTokens: number, keepFirst = 0): string {
+export function pickLines(lines: readonly string[], maxTokens: number, keepFirst = 0, at: readonly number[] = lines.map((_, i) => i)): string {
   const short = lines.map((line) => cutAtWord(line, MAX_LINE));
   const rank = (i: number) => (i < keepFirst ? 3 : SIGNAL.test(short[i]) ? 2 : /\d/.test(short[i]) ? 1 : 0);
   const order = short.map((_, i) => i).sort((a, b) => rank(b) - rank(a) || a - b);
@@ -34,9 +34,10 @@ export function pickLines(lines: readonly string[], maxTokens: number, keepFirst
   const out: string[] = [];
   let previous = -1;
   for (const i of [...chosen].sort((a, b) => a - b)) {
-    if (i !== previous + 1) out.push("[...]");
+    // "at" says where each line stands in its page: lines that are not neighbours there are never shown as neighbours.
+    if (at[i] !== previous + 1) out.push("[...]");
     out.push(short[i]);
-    previous = i;
+    previous = at[i];
   }
   return out.join("\n");
 }
@@ -46,23 +47,41 @@ export function condense(text: string, maxTokens: number): string {
   return pickLines(text.split("\n"), maxTokens, 8);
 }
 
-/** The lines one text has and the other has not, ignoring differences that carry no meaning. */
+/** Where the lines stand that one text has and the other has not, ignoring differences that carry no meaning. */
+function onlyIn(from: readonly string[], against: readonly string[]): number[] {
+  const spare = new Map<string, number>();
+  for (const line of against) {
+    const key = normalize(line);
+    spare.set(key, (spare.get(key) ?? 0) + 1);
+  }
+  return from.flatMap((line, i) => {
+    const key = normalize(line);
+    if (!key) return [];
+    const left = spare.get(key) ?? 0;
+    if (left > 0) spare.set(key, left - 1);
+    return left === 0 ? [i] : [];
+  });
+}
+
 export function changedLines(older: string, newer: string): { removed: string[]; added: string[] } {
-  const only = (from: string, against: string) => {
-    const spare = new Map<string, number>();
-    for (const line of against.split("\n")) {
-      const key = normalize(line);
-      spare.set(key, (spare.get(key) ?? 0) + 1);
-    }
-    return from.split("\n").filter((line) => {
-      const key = normalize(line);
-      if (!key) return false;
-      const left = spare.get(key) ?? 0;
-      if (left > 0) spare.set(key, left - 1);
-      return left === 0;
-    });
+  const before = older.split("\n");
+  const after = newer.split("\n");
+  return { removed: onlyIn(before, after).map((i) => before[i]), added: onlyIn(after, before).map((i) => after[i]) };
+}
+
+/**
+ * The changed lines of each text as they stand in it, each with the line before and after, so that a price keeps the words around
+ * it. What is shown as one run of lines is one run in the page, so a quote taken across them can be found there.
+ */
+export function changedRuns(older: string, newer: string, maxTokens: number): { older: string; newer: string } {
+  const before = older.split("\n");
+  const after = newer.split("\n");
+  const runs = (lines: string[], other: string[]) => {
+    const near = new Set(onlyIn(lines, other).flatMap((i) => [i - 1, i, i + 1]));
+    const at = [...near].filter((i) => i >= 0 && i < lines.length).sort((a, b) => a - b);
+    return pickLines(at.map((i) => lines[i]), maxTokens, 0, at);
   };
-  return { removed: only(older, newer), added: only(newer, older) };
+  return { older: runs(before, after), newer: runs(after, before) };
 }
 
 /** A stretch of a long text around the first mention of a name. */

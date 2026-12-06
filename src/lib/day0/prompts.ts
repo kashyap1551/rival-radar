@@ -1,5 +1,5 @@
 import { TOPICS } from "../report/types";
-import { condense, excerptAround, pickLines } from "./text";
+import { changedRuns, condense, excerptAround } from "./text";
 import type { Market, Pages, SavedPage, SavedText, Source } from "./types";
 
 // The instructions to the AI, in one place. DRAFT until the owner has seen what they produce. Pages, reviews and comments are
@@ -29,7 +29,8 @@ export const FACTS = {
     `- "free_tier": whether there is a free plan; "value" is "yes" or "no".`,
     `- "trial": whether there is a free trial; "value" is "yes" or "no".`,
     `- "sales_motion": "value" is "self-serve" (anyone can sign up and pay), "talk to sales", or "both".`,
-    `Rules: "quote" is copied exactly, character for character, from the page text given: one continuous piece of at most 160 characters, never joined across "[...]". For a plan the quote contains the price.`,
+    `Rules: "quote" is copied exactly, character for character, from the page text given: one unbroken piece of at most 160 characters. Never put "..." in a quote, never skip words and never join across "[...]".`,
+    `For a plan the quote is the price with the words right next to it. The plan's name goes in "plan" and need not be in the quote.`,
     `"text" is one plain sentence in English. Do not guess: leave out anything the pages do not say. ${DATA_RULE}`,
   ].join("\n"),
   user: (company: string, pages: Pages) =>
@@ -47,16 +48,19 @@ export const HISTORY = {
     `{"changes":[{"field":"price"|"plans"|"free_tier"|"headline","text":string,"before_quote":string,"after_quote":string}]}`,
     `Report only real changes to prices, to plans or their limits, to the free plan, or to the main headline.`,
     `Ignore rewording, menus, testimonials, dates, and a different currency that only comes from the visitor's country.`,
-    `"before_quote" is copied exactly from the OLDER lines and "after_quote" exactly from the NEWER lines, each one continuous piece of at most 160 characters.`,
+    `Each copy is shown as the runs of lines that changed, with the line before and after; "[...]" marks a gap.`,
+    `"before_quote" is copied exactly from the OLDER copy and "after_quote" exactly from the NEWER copy, each one unbroken piece of at most 160 characters. Never put "..." in a quote, never skip words and never join across "[...]".`,
     `"text" is one plain sentence in English saying what changed from what to what, without dates. At most five changes.`,
     `If nothing meaningful changed, reply {"changes":[]}. ${DATA_RULE}`,
   ].join("\n"),
-  user: (company: string, older: SavedPage, newer: SavedPage, diff: { removed: string[]; added: string[] }) =>
-    [
+  user: (company: string, older: SavedPage, newer: SavedPage) => {
+    const runs = changedRuns(older.text, newer.text, 700);
+    return [
       `Company: ${company}`,
-      `\n=== OLDER copy, headline: ${older.headline || "(none)"} ===\nLines only in the older copy:\n${pickLines(diff.removed, 600) || "(none)"}`,
-      `\n=== NEWER copy, headline: ${newer.headline || "(none)"} ===\nLines only in the newer copy:\n${pickLines(diff.added, 600) || "(none)"}`,
-    ].join("\n"),
+      `\n=== OLDER copy, headline: ${older.headline || "(none)"} ===\n${runs.older || "(no lines of its own)"}`,
+      `\n=== NEWER copy, headline: ${newer.headline || "(none)"} ===\n${runs.newer || "(no lines of its own)"}`,
+    ].join("\n");
+  },
 };
 
 export const TAGGING = {

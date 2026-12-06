@@ -7,7 +7,7 @@ import { MARKETS } from "@/lib/day0/markets";
 import { FACTS, HISTORY, LESSONS, PROPOSALS, TAGGING } from "@/lib/day0/prompts";
 import { redact } from "@/lib/day0/redact";
 import { evidenceLines, type KeptClaim } from "@/lib/day0/results";
-import { changedLines, condense, excerptAround, quoteFrom } from "@/lib/day0/text";
+import { changedLines, changedRuns, condense, excerptAround, quoteFrom } from "@/lib/day0/text";
 import type { SavedPage, SavedText } from "@/lib/day0/types";
 import { countVoice, readTags, voiceClaims } from "@/lib/day0/voice";
 import { containsQuote } from "@/lib/evidence/verify";
@@ -46,6 +46,16 @@ describe("fitting pages into the allowance", () => {
 
   it("finds the lines that differ, whatever their order", () => {
     expect(changedLines("A\nTeam $15\nB", "B\nA\nTeam $19\nNew line")).toEqual({ removed: ["Team $15"], added: ["Team $19", "New line"] });
+  });
+
+  it("shows changed lines only as neighbours when they are neighbours in the page", () => {
+    const older = ["Pricing", "Silver", "₹ 285", "a month", "Far", "away", "lines", "between", "Gold", "₹ 900", "a year"].join("\n");
+    const newer = older.replace("₹ 285", "₹ 750").replace("₹ 900", "₹ 950");
+    expect(changedRuns(older, newer, 700)).toEqual({
+      older: "[...]\nSilver\n₹ 285\na month\n[...]\nGold\n₹ 900\na year",
+      newer: "[...]\nSilver\n₹ 750\na month\n[...]\nGold\n₹ 950\na year",
+    });
+    for (const run of changedRuns(older, newer, 700).older.split("[...]").filter((r) => r.trim().length > 8)) expect(containsQuote(older, run.trim())).toBe(true);
   });
 
   it("cuts a long comment around the product's name, and a quote at a sentence", () => {
@@ -134,6 +144,13 @@ describe("lessons", () => {
     expect(tidy("Beat **Notewell** (us-c001, us-c002) on price [us-c003] – it’s 19 per user‑month us-c004.")).toBe("Beat Notewell on price – it's 19 per user-month.");
   });
 
+  it("knows a claim cited without its market, and shows no trace of it", () => {
+    const out = judge([lesson("Charge under Notewell's $19 (c001) as claims c001 and c002 show (claims c001, c002).", ["c001", "(c002)", "c099"])], known, ["Notewell"]);
+    expect(out.accepted).toEqual([{ kind: "gap", text: "Charge under Notewell's $19 as claims and show.", claimIds: ["us-c001", "us-c002"] }]);
+    expect(tidy("The Mercedes C300 costs more.")).toBe("The Mercedes C300 costs more.");
+    expect(judge([lesson("Beat Notewell.", ["c001", "c002"])], new Set(["us-c001", "in-c001", "us-c002"]), ["Notewell"]).accepted).toEqual([]);
+  });
+
   it("refuses what cites too little, says nothing, or says it again", () => {
     const out = judge(
       [
@@ -181,7 +198,7 @@ describe("no request is larger than a model may take in a minute", () => {
   it.each([
     ["proposals", size(PROPOSALS, PROPOSALS.user(market))],
     ["facts", size(FACTS, FACTS.user("Competitor", { home: page, pricing: page, pricingAddress: page.url, notes: [] }))],
-    ["history", size(HISTORY, HISTORY.user("Competitor", page, page, { removed: wall.split("\n"), added: wall.split("\n") }))],
+    ["history", size(HISTORY, HISTORY.user("Competitor", page, { ...page, text: wall.replaceAll("1,499", "1,799") }))],
     ["tagging reviews", size(TAGGING, TAGGING.user("Competitor", "appstore", Array(TAGGING.batchSize.appstore).fill(text)))],
     ["tagging comments", size(TAGGING, TAGGING.user("Competitor", "hn", Array(TAGGING.batchSize.hn).fill(text)))],
     ["lessons", size(LESSONS, LESSONS.user(market, evidence))],

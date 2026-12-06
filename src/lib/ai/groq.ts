@@ -1,0 +1,208 @@
+import type { z } from "zod";
+import { realClock, USER_AGENT, type Clock, type Fetcher } from "../sources/http";
+import type { Budget } from "./budget";
+import { Ledger } from "./ledger";
+import { MODEL_FOR_JOB, reasoningSettings, type Job, type ModelId, type ReasoningEffort } from "./models";
+import { createPacer, type Pacer } from "./pacer";
+
+// One way to talk to Groq (https://console.groq.com/docs/api-reference#chat-create): ask for JSON, check it against a schema,
+// try once more if it will not do, wait out a "too many requests", and write down every token. Server code and scripts only.
+// The key is handed in; no message here ever holds it.
+
+export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+export type AiErrorKind = "invalid_answer" | "capacity" | "refused" | "unavailable";
+
+export class AiError extends Error {
+  constructor(
+    readonly kind: AiErrorKind,
+    message: string,
+  ) {
+    super(message);
+    this.name = "AiError";
+  }
+}
+
+export type ChatRequest<T> = {
+  job: Job;
+  /** Names the step in messages. */
+  label: string;
+  /** Must ask for JSON and describe its shape. */
+  system: string;
+  user: string;
+  schema: z.ZodType<T>;
+  maxCompletionTokens: number;
+  reasoningEffort?: ReasoningEffort;
+};
+
+export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
+
+/** A generous guess at the size of a prompt, used for pacing and caps before Groq tells us the real number. */
+export const estimateTokens = (text: string) => Math.ceil(text.length / 3.5) + 20;
+
+const MAX_BUSY = 8;
+const MAX_FAILURES = 2;
+const DEFAULT_RETRY_AFTER_S = 10;
+
+type Body = {
+  choices?: { message?: { content?: string | null }; finish_reason?: string }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+  error?: { message?: string; code?: string; type?: string; failed_generation?: string };
+};
+
+function parseJson(text: string): { ok: true; value: unknown } | { ok: false } {
+  const bare = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    return { ok: true, value: JSON.parse(bare) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+const isFailedJson = (status: number, body: Body) =>
+  status === 400 && (body.error?.code === "json_validate_failed" || /(generate|valid)[^.]*json|json[^.]*(generate|schema|valid)/i.test(body.error?.message ?? ""));
+
+/** Groq's own words, shortened, without account ids. */
+const why = (body: Body) => (body.error?.message ?? "").replace(/org_[A-Za-z0-9]+/g, "org_[hidden]").slice(0, 200);
+
+export function createGroqClient(options: {
+  apiKey: string;
+  fetcher?: Fetcher;
+  clock?: Clock;
+  pacer?: Pacer;
+  ledger?: Ledger;
+  budget?: Budget;
+  /** Called after every answer that reports tokens, so that they can be saved at once. */
+  onUsage?: (model: ModelId, promptTokens: number, completionTokens: number) => void;
+  /** Called when a wait of more than a few seconds starts. */
+  onWait?: (message: string) => void;
+  timeoutMs?: number;
+  /** A longer "retry-after" than this means the day's allowance is used up: we stop instead of waiting. */
+  maxWaitMs?: number;
+}) {
+  const fetcher: Fetcher = options.fetcher ?? ((input, init) => fetch(input, init));
+  const clock = options.clock ?? realClock;
+  const pacer = options.pacer ?? createPacer({ clock });
+  const ledger = options.ledger ?? new Ledger();
+  const timeoutMs = options.timeoutMs ?? 90_000;
+  const maxWaitMs = options.maxWaitMs ?? 10 * 60_000;
+
+  /** One answered request: waits for room, retries "busy" and broken connections, records tokens. */
+  async function send(model: ModelId, label: string, request: object, estimate: number): Promise<{ status: number; body: Body }> {
+    let busy = 0;
+    let failures = 0;
+    for (;;) {
+      const release = options.budget?.reserve(estimate);
+      try {
+        const reservation = await pacer.acquire(model, estimate);
+        let response: Response;
+        let body: Body;
+        try {
+          response = await fetcher(GROQ_URL, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${options.apiKey}`, "Content-Type": "application/json", "User-Agent": USER_AGENT },
+            body: JSON.stringify(request),
+            signal: AbortSignal.timeout(timeoutMs),
+          });
+          body = (await response.json().catch(() => ({}))) as Body;
+        } catch (error) {
+          if (error instanceof Error && error.name === "TimeoutError") {
+            // The request reached Groq and may have been worked on: count the guess, so that caps stay on the safe side.
+            ledger.record(model, estimate, 0);
+            options.onUsage?.(model, estimate, 0);
+          }
+          if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${label}" failed: Groq could not be reached.`);
+          await clock.sleep(2_000 * failures);
+          continue;
+        }
+        pacer.observe(model, response.headers);
+
+        if (response.status === 429) {
+          reservation.settle(0);
+          const header = Number(response.headers.get("retry-after"));
+          const waitMs = Math.ceil((Number.isFinite(header) && header > 0 ? header : DEFAULT_RETRY_AFTER_S) * 1000);
+          if (waitMs > maxWaitMs || ++busy > MAX_BUSY) {
+            throw new AiError("capacity", `Groq's limit for ${model} is used up for now (it asks to wait ${Math.ceil(waitMs / 1000)} s). Stopped at "${label}". Try again later.`);
+          }
+          if (waitMs > 5_000) options.onWait?.(`Groq is busy for ${model}: waiting ${Math.ceil(waitMs / 1000)} s.`);
+          pacer.block(model, waitMs);
+          continue;
+        }
+        if (response.status >= 500) {
+          if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${label}" failed: Groq answered ${response.status}.`);
+          await clock.sleep(2_000 * failures);
+          continue;
+        }
+
+        const prompt = body.usage?.prompt_tokens;
+        const completion = body.usage?.completion_tokens;
+        if (typeof prompt === "number" && typeof completion === "number") {
+          ledger.record(model, prompt, completion);
+          reservation.settle(prompt + completion);
+          options.onUsage?.(model, prompt, completion);
+        } else if (response.status === 200 || isFailedJson(response.status, body)) {
+          // Something was generated but not counted for us: count the guess, so that caps stay on the safe side.
+          ledger.record(model, estimate, 0);
+          options.onUsage?.(model, estimate, 0);
+        } else {
+          reservation.settle(0);
+        }
+        return { status: response.status, body };
+      } finally {
+        release?.();
+      }
+    }
+  }
+
+  async function chat<T>(request: ChatRequest<T>): Promise<ChatResult<T>> {
+    const model = MODEL_FOR_JOB[request.job];
+    let user = request.user;
+    let effort = request.reasoningEffort ?? "low";
+
+    for (let attempt = 1; ; attempt++) {
+      const payload = {
+        model,
+        messages: [
+          { role: "system", content: request.system },
+          { role: "user", content: user },
+        ],
+        temperature: 0.2,
+        max_completion_tokens: request.maxCompletionTokens,
+        response_format: { type: "json_object" },
+        ...reasoningSettings(model, effort),
+      };
+      const estimate = estimateTokens(request.system) + estimateTokens(user) + request.maxCompletionTokens;
+      const { status, body } = await send(model, request.label, payload, estimate);
+
+      let problem: string;
+      if (status === 200) {
+        const choice = body.choices?.[0];
+        const read = parseJson(choice?.message?.content ?? "");
+        const checked = read.ok ? request.schema.safeParse(read.value) : null;
+        if (checked?.success) return { data: checked.data, model, attempts: attempt };
+        if (choice?.finish_reason === "length") {
+          problem = "the answer was cut off before its end";
+          effort = "low";
+        } else if (!read.ok) {
+          problem = "the answer was not valid JSON";
+        } else {
+          const where = checked!.error!.issues.slice(0, 5).map((i) => `${i.path.join(".") || "(top)"}: ${i.message}`);
+          problem = `the JSON had the wrong shape (${where.join("; ")})`;
+        }
+      } else if (isFailedJson(status, body)) {
+        problem = "the answer was not valid JSON";
+      } else if (status === 401 || status === 403) {
+        throw new AiError("refused", `Groq refused the key (status ${status}). Check GROQ_API_KEY.`);
+      } else {
+        throw new AiError("refused", `The AI step "${request.label}" failed: Groq answered ${status}. ${why(body)}`.trim());
+      }
+
+      if (attempt >= 2) throw new AiError("invalid_answer", `The AI step "${request.label}" failed: ${problem}, also on the second try.`);
+      user = `${request.user}\n\nYour previous answer could not be used: ${problem}. Reply again with only one JSON object in the described shape. Keep it short.`;
+    }
+  }
+
+  return { chat, ledger };
+}
+
+export type GroqClient = ReturnType<typeof createGroqClient>;

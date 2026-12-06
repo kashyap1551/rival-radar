@@ -52,13 +52,18 @@ export function searchPlan(terms: readonly string[], countries: readonly Country
 /** "Vyapar: Invoice Maker & GST Billing" → "Vyapar". */
 export const appName = (app: Pick<AppInfo, "name">): string => app.name.split(/:|\||\(| [-–—] |[–—]/)[0].trim() || app.name.trim();
 
+/** The stores' own addresses: a seller who gives one has not given a website of their own. */
+const STORE_DOMAINS = new Set(["apps.apple.com", "itunes.apple.com"]);
+
 function domainOf(sellerUrl: string): { domain: string; page: string } | null {
   if (!sellerUrl.trim()) return null;
   const address = checkAddress(/^[a-z][a-z0-9+.-]*:\/\//i.test(sellerUrl.trim()) ? sellerUrl.trim() : `https://${sellerUrl.trim()}`);
   if (!address) return null;
   const domain = normalizeDomain(address.hostname);
-  if (!domain) return null;
+  if (!domain || STORE_DOMAINS.has(domain)) return null;
   address.hash = "";
+  // Sellers add campaign tags to the address they give the store; they say nothing about the page.
+  for (const key of [...address.searchParams.keys()]) if (key.toLowerCase().startsWith("utm_")) address.searchParams.delete(key);
   return { domain, page: address.toString() };
 }
 

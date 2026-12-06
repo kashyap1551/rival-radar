@@ -102,6 +102,12 @@ export function linksForProduct(home: Page, product: string, company: string): s
   return [...scored].sort((a, b) => b[1] - a[1]).map(([url]) => url);
 }
 
+/** A link that leads to a page in another language than the home page (a German version of an English site) is not the product page. Unknown languages pass. */
+export function sameLanguage(a: string, b: string): boolean {
+  const primary = (code: string) => code.trim().toLowerCase().split(/[-_]/)[0];
+  return !primary(a) || !primary(b) || primary(a) === primary(b);
+}
+
 /** How many links of the home page are tried as the product page. Each is one more request, so only the best few. */
 const LINKS_TRIED = 2;
 
@@ -141,7 +147,7 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader): P
       if (home.ok) {
         for (const address of linksForProduct(home.page, base.product, base.company).slice(0, LINKS_TRIED)) {
           const found = await web.read(address);
-          if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page)) {
+          if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page) && sameLanguage(home.page.lang, found.page.lang)) {
             fallback = "link";
             chosenPage = found.page.finalUrl;
             sources.push({ url: found.page.finalUrl, what: "product page" });

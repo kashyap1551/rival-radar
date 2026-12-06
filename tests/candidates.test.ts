@@ -75,6 +75,23 @@ describe("the apps found, as candidates", () => {
     expect(candidatesFrom(found).map((c) => c.name)).toEqual(["Fine"]);
   });
 
+  it("leave out a seller whose address is the store's own page (PROPOSE-2 first run: Sage Accounting gave apps.apple.com)", () => {
+    const found: Found[] = [
+      { country: "GB", app: app(1, "Sage Accounting", "https://apps.apple.com/gb/app/sage-accounting/id1341612411", 900) },
+      { country: "GB", app: app(2, "Old link", "https://itunes.apple.com/gb/app/id2", 800) },
+      { country: "GB", app: app(3, "Own site", "https://own.example.com/", 700) },
+    ];
+    expect(candidatesFrom(found).map((c) => c.name)).toEqual(["Own site"]);
+  });
+
+  it("take the campaign tags (utm_) off the seller's address and keep any other part of it", () => {
+    const got = candidatesFrom([
+      { country: "GB", app: app(1, "Tagged", "http://tagged.example.com/?utm_source=app%20store&utm_medium=organic&utm_campaign=App%20launch", 100) },
+      { country: "GB", app: app(2, "Kept", "https://kept.example.com/start?plan=free&UTM_term=x#top", 90) },
+    ]);
+    expect(got.map((c) => c.productPage)).toEqual(["http://tagged.example.com/", "https://kept.example.com/start?plan=free"]);
+  });
+
   it("are kept to the 15 with the most ratings", () => {
     const found: Found[] = Array.from({ length: 22 }, (_, i) => ({ country: "US" as const, app: app(i + 1, `App${i + 1}`, `https://app${i + 1}.example.com/`, (i + 1) * 10) }));
     const got = candidatesFrom(found);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACCESS_HEADER } from "@/lib/access/header";
 import { GROQ_URL } from "@/lib/ai/groq";
-import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_USED_NOTE, linksForProduct, productPageOf } from "@/lib/intake/check";
+import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_USED_NOTE, linksForProduct, productPageOf, sameLanguage } from "@/lib/intake/check";
 import { NO_TERMS_NOTE, NOT_ASKED_AGAIN_NOTE } from "@/lib/intake/propose";
 import type { AppInfo } from "@/lib/sources/appstore";
 import { readHtml } from "@/lib/sources/html";
@@ -674,6 +674,27 @@ describe("a product page that is not found (RR-02)", () => {
     });
     expect(proposal.check).toMatchObject({ ok: true, fallback: "home" });
     expect(proposal.productPage).toBe("https://alpha.example.com/");
+  });
+
+  it("does not take a link that leads to a page in another language than the home page (PROPOSE-2 first run: Zoho Books in German)", async () => {
+    const english = '<html lang="en"><head><title>Alpha</title></head><body><h1>Alpha</h1><a href="/de-de/alpha">Alpha</a><a href="/en/products/alpha">Alpha</a></body></html>';
+    const { proposal, calls } = await checkedWith({
+      "https://alpha.example.com/": () => htmlResponse(english),
+      "https://alpha.example.com/de-de/alpha": () => htmlResponse('<html lang="de-DE"><head><title>Alpha Bücher</title></head><body><h1>Alpha Bücher</h1></body></html>'),
+      "https://alpha.example.com/en/products/alpha": () => htmlResponse('<html lang="en-GB"><head><title>Alpha Books</title></head><body><h1>Alpha Books</h1></body></html>'),
+    });
+    // The German page is the better match and is read first, then set aside.
+    expect(calls.some((c) => c.url === "https://alpha.example.com/de-de/alpha")).toBe(true);
+    expect(proposal.productPage).toBe("https://alpha.example.com/en/products/alpha");
+    expect(proposal.check).toMatchObject({ ok: true, fallback: "link" });
+  });
+
+  it("knows when two language codes are the same language", () => {
+    expect(sameLanguage("en", "en-GB")).toBe(true);
+    expect(sameLanguage("de-DE", "de")).toBe(true);
+    expect(sameLanguage("en", "de")).toBe(false);
+    expect(sameLanguage("", "de")).toBe(true);
+    expect(sameLanguage("en", "")).toBe(true);
   });
 
   it("is not looked for in links to other sites, a blog, a sign-in page or the home page itself", async () => {

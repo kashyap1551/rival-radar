@@ -19,7 +19,7 @@ The Groq key is already in `.env.local` on this computer.
 
 Accepted by the reviewer on 2026-12-06 (RR-02, part A). Each stays until a round says otherwise.
 
-- Competitors are found twice only by domain: two products on one domain (for example two Google apps) collapse into one.
+- Competitors are matched only by domain: two products on one domain (for example two Google apps) collapse into one.
 - A competitor added by domain uses its home page as the product page, and its company name is guessed from the page title.
 - A page that answers 403 ("the site turned our reader away") passes the check, with a note that its archived copy will be tried. A robots.txt refusal and a page that is not a web page fail.
 - Two tabs on the same report can both run a step: the lock works inside one tab only.
@@ -30,3 +30,11 @@ Accepted by the reviewer on 2026-12-06 (RR-02, part A). Each stays until a round
 - A port in a typed domain is dropped, not refused (`example.com:8080` becomes `example.com`), because only ports 80 and 443 are used.
 - The free brief asks the AI for 5 competitors, so that 3 are likely to pass the checks.
 - "Based on third-party documentation" is not used by any code yet, because "Sources and limits" is not built.
+- RR-02: the facts route trusts the page text that the browser sends it. A user can only change their own report with it; the quotes in that report are checked against the text they sent.
+- RR-02: the pages route and the facts route are limited for each visitor (60 and 30 requests in 10 minutes), counted in each server's memory like the check route, so on Vercel the limit is not exact.
+- RR-02: when the free AI allowance runs out for a minute, the browser waits up to 90 seconds, at most 5 times for one competitor, and then stops the step as "Stopped for now"; "Try again" carries on from the competitors already done.
+- RR-02: the history step is still not built, so the facts are of today's pages only.
+- RR-02: App Store candidates are the 15 most rated, so large apps that are not competitors can appear after the AI's names (see question 1 of the RR-02 report).
+- RR-02: a plan claim is refused when the plan's name is not in its quote. That stopped prices put on the wrong plan (6 in the live facts check) but also lost at least 7 right ones, because a span of more than 300 characters is cut to the line that holds the numbers, which often lacks the plan's name (see question 2 of the RR-02 report). Until a round changes that, some real prices are missing from a report.
+- RR-02: pages are read from the competitor's own domain, whatever the user's country. In the facts check the UK idea read the US pages of QuickBooks and Xero (prices in dollars). Country pages come with a later round, if wanted.
+- RR-02: on the free Groq account the facts step took 66 to 193 seconds for 5 competitors, because Qwen's allowance for one minute is shared by every call. The step is estimated at 120 seconds for a full report.

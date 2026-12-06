@@ -59,3 +59,7 @@ export const REVIEWS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 export const TAGS_LIMIT = { limit: 120, windowMs: 10 * 60_000 } as const;
 /** Writing a report's lessons spends the free AI allowance: one request a report, and a few more for a tried-again step. Not set by the reviewer; see the RR-05 report. */
 export const LESSONS_LIMIT = { limit: 20, windowMs: 10 * 60_000 } as const;
+/** Finding the features of one competitor spends the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-06 report. */
+export const OFFER_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
+/** Reading the careers page of one competitor reads a website and may use the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-06 report. */
+export const SELLING_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;

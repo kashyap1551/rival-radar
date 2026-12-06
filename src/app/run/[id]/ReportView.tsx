@@ -273,13 +273,13 @@ export function ReportView({ report }: { report: Report }) {
                     })}
                   </List>
                 )}
-                {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i]] as const).map(([key, label, value, claim, find]) => (
+                {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i, row.olderFreeTier], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i, row.olderTrial]] as const).map(([key, label, value, claim, find, older]) => (
                   <div key={key} className="mt-3">
                     <h4 className="text-sm font-semibold">
                       {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
                     </h4>
                     {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} /></div> : null}
-                    {value !== "yes" ? <p className="mt-1 text-sm text-muted">{row.notFound.find((t) => find.test(t)) ?? ""}</p> : null}
+                    {value !== "yes" ? <p className="mt-1 text-sm text-muted">{row.notFound.find((t) => find.test(t)) ?? ""}{older ? ` ${REPORT_VIEW.olderCopy(dateInWords(older))}` : ""}</p> : null}
                   </div>
                 ))}
                 <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.movesTitle}</h4>
@@ -300,18 +300,140 @@ export function ReportView({ report }: { report: Report }) {
         </ul>
       </section>
 
-      {/* 4 and 5: built in parts F2 and F3 */}
+      {/* 4. Offer (RR-06, part C1) */}
       <section id="section-offer" aria-labelledby="h-offer" className="mt-10">
         <h2 id="h-offer" className="text-xl font-semibold">
           4. {REPORT_VIEW.sections.offer}
         </h2>
-        <p className="mt-2 text-sm">{report.offer.length === 0 ? REPORT_VIEW.notYet : REPORT_VIEW.offerNote}</p>
+        {report.offer.length === 0 ? (
+          <p className="mt-2 text-sm">{report.mode === "brief" ? REPORT_VIEW.briefOnly : report.offerRead ? REPORT_VIEW.offerNone : REPORT_VIEW.notYet}</p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-muted">{REPORT_VIEW.offerNote}</p>
+            {/* `relative` keeps the screen-reader-only words of an empty cell inside the box that scrolls, so that they cannot widen the page. */}
+            <div role="region" aria-label={REPORT_VIEW.offerGridLabel} tabIndex={0} className="relative mt-4 overflow-x-auto rounded-lg border border-line">
+              <table className="w-full min-w-max border-collapse text-left text-sm">
+                <caption className="sr-only">{REPORT_VIEW.offerGridLabel}</caption>
+                <thead>
+                  <tr className="border-b border-line">
+                    <th scope="col" className="px-3 py-2 font-semibold">
+                      {REPORT_VIEW.offerFeature}
+                    </th>
+                    {report.competitors.map((c) => (
+                      <th key={c.domain} scope="col" className="px-3 py-2 font-semibold">
+                        {c.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.offer.map((feature) => (
+                    <tr key={feature.name} className="border-b border-line align-top last:border-b-0">
+                      <th scope="row" className="px-3 py-2 font-medium">
+                        {feature.name}
+                        {feature.onlyOne ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.offerOnlyOne(feature.onlyOne)}</span> : null}
+                      </th>
+                      {report.competitors.map((c) => {
+                        const claim = claims.get(feature.claimIdByCompetitor[c.name] ?? "");
+                        return (
+                          <td key={c.domain} className="max-w-xs px-3 py-2">
+                            {claim ? (
+                              <details>
+                                <summary className="min-h-6 cursor-pointer">
+                                  {REPORT_VIEW.offerListed}
+                                  {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+                                </summary>
+                                <p className="mt-2 wrap-anywhere">{claim.text}</p>
+                                <blockquote className="mt-2 border-l-2 border-line pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
+                                <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
+                              </details>
+                            ) : (
+                              <>
+                                <span aria-hidden="true">-</span>
+                                <span className="sr-only">{REPORT_VIEW.offerNotListed}</span>
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {report.offer.some((f) => f.onlyOne) ? <p className="mt-2 text-sm text-muted">{REPORT_VIEW.offerOnlyOneHelp}</p> : null}
+          </>
+        )}
       </section>
+
+      {/* 5. How they sell (RR-06, part C2) */}
       <section id="section-selling" aria-labelledby="h-selling" className="mt-10">
         <h2 id="h-selling" className="text-xl font-semibold">
           5. {REPORT_VIEW.sections.selling}
         </h2>
-        <p className="mt-2 text-sm">{report.selling.length === 0 ? REPORT_VIEW.notYet : REPORT_VIEW.sellingNote}</p>
+        {report.selling.length === 0 ? (
+          <p className="mt-2 text-sm">{report.mode === "brief" ? REPORT_VIEW.briefOnly : REPORT_VIEW.notYet}</p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-muted">{REPORT_VIEW.sellingNote}</p>
+            <ul className="mt-4 space-y-4">
+              {report.selling.map((row) => {
+                const shown = (id: string | null | undefined) => (id ? claims.get(id) : undefined);
+                const count = row.rolesCountId ? counted.get(row.rolesCountId) : undefined;
+                return (
+                  <li key={row.competitor} className={card}>
+                    <h3 className="font-medium">{row.competitor}</h3>
+                    <h4 className="mt-3 text-sm font-semibold">
+                      {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[row.motion]}
+                    </h4>
+                    {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} /></div> : null}
+                    {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
+                      <div key={key} className="mt-3">
+                        <h4 className="text-sm font-semibold">
+                          {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
+                        </h4>
+                        {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} /></div> : null}
+                      </div>
+                    ))}
+                    <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.rolesTitle}</h4>
+                    {count ? (
+                      <>
+                        <p className="mt-1 wrap-anywhere">
+                          {count.text} <span className={badge}>{REPORT_VIEW.counted}</span>
+                        </p>
+                        {row.roles && row.roles.length > 0 ? (
+                          <details className="mt-1 text-sm">
+                            <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showRoles}</summary>
+                            <ul className="mt-2 space-y-3">
+                              {row.roles.map((role, i) => (
+                                <li key={`${i}-${role.title}`}>
+                                  <p className="font-medium wrap-anywhere">
+                                    {role.title} <span className="font-normal text-muted">({role.team})</span>
+                                  </p>
+                                  <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{role.quote}</blockquote>
+                                </li>
+                              ))}
+                            </ul>
+                            {row.careers ? <Source url={row.careers.url} capturedAt={row.careers.capturedAt} /> : null}
+                          </details>
+                        ) : null}
+                      </>
+                    ) : row.careers || !row.notes?.length ? (
+                      <p className="mt-1 text-sm">{row.careers ? REPORT_VIEW.noRoles : REPORT_VIEW.noCareers}</p>
+                    ) : null}
+                    {row.notes && row.notes.length > 0 ? (
+                      <ul className="mt-3 space-y-1 text-sm text-muted">
+                        {row.notes.map((note) => (
+                          <li key={note}>{note}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
       </section>
 
       {/* 6. Customer voice */}
@@ -349,8 +471,12 @@ export function ReportView({ report }: { report: Report }) {
                     <p className="text-sm font-medium text-muted">
                       {REPORT_VIEW.lessonKind[lesson.kind]}
                       {reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.restsOnReading}</span> : null}
+                      {lesson.reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.lessonReading}</span> : null}
+                      {lesson.ourSuggestion ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.ourSuggestion}</span> : null}
                     </p>
                     <p className="mt-1">{lesson.text}</p>
+                    {lesson.reading ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.lessonReadingHelp}</p> : null}
+                    {lesson.ourSuggestion ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.ourSuggestionHelp}</p> : null}
                     <details className="mt-2 text-sm">
                       <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.basedOn}</summary>
                       <Cites ids={lesson.claimIds} known={known} />

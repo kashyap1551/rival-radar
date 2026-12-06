@@ -1,67 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createApi } from "@/lib/run/api";
-import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { asBrief, needsCode } from "@/lib/run/mode";
 import { newRun } from "@/lib/run/runner";
 import { emptyStep } from "@/lib/run/steps";
 import { STEP_IDS, tokensOf, type RunRecord, type StepId, type StepStatus } from "@/lib/run/types";
 import type { Proposal } from "@/lib/intake/types";
 
-// RR-02, part A2: the access code lives in the tab, and a full report opened without it asks again. No browser: storage is invented.
-
-function fakeStorage(start: Record<string, string> = {}) {
-  const kept = new Map(Object.entries(start));
-  return {
-    getItem: (key: string) => kept.get(key) ?? null,
-    setItem: (key: string, value: string) => void kept.set(key, value),
-    removeItem: (key: string) => void kept.delete(key),
-    kept,
-  };
-}
-
-afterEach(() => vi.unstubAllGlobals());
-
-describe("where the access code is kept", () => {
-  it("in the tab (sessionStorage), never in localStorage", () => {
-    const session = fakeStorage();
-    const local = fakeStorage();
-    vi.stubGlobal("sessionStorage", session);
-    vi.stubGlobal("localStorage", local);
-    storeAccessCode("  the-code  ");
-    expect(storedAccessCode()).toBe("the-code");
-    expect(session.kept.get("rival-radar-access-code")).toBe("the-code");
-    expect(local.kept.size).toBe(0);
-    storeAccessCode("");
-    expect(storedAccessCode()).toBe("");
-  });
-
-  it("removes a code that RR-01 left in localStorage, and does not use it", () => {
-    const session = fakeStorage();
-    const local = fakeStorage({ "rival-radar-access-code": "left-by-rr-01" });
-    vi.stubGlobal("sessionStorage", session);
-    vi.stubGlobal("localStorage", local);
-    expect(storedAccessCode()).toBe("");
-    expect(local.kept.size).toBe(0);
-  });
-
-  it("works when the browser refuses storage: no code is kept and nothing breaks", () => {
-    const refusing = {
-      getItem: () => {
-        throw new Error("denied");
-      },
-      setItem: () => {
-        throw new Error("denied");
-      },
-      removeItem: () => {
-        throw new Error("denied");
-      },
-    };
-    vi.stubGlobal("sessionStorage", refusing);
-    vi.stubGlobal("localStorage", refusing);
-    expect(() => storeAccessCode("x")).not.toThrow();
-    expect(storedAccessCode()).toBe("");
-  });
-});
+// RR-02, part A2: a full report opened without the access code asks again. Where the code is held (the page's memory only, RR-06) is tested in accessMemory.test.ts.
 
 const proposal = (n: number, ticked = true): Proposal => ({
   company: `Company ${n}`,

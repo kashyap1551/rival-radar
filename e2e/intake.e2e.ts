@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import type { Confirmed, Proposal } from "../src/lib/intake/types";
+import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
 import { accessible, watch } from "./helpers";
@@ -43,7 +43,7 @@ const PROPOSALS: Proposal[] = [
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
 
-type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; lessons: number; lessonsBody: { names: string[]; items: { id: string }[]; usedTokens: number }[]; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
+type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; offer: number; selling: number; lessons: number; lessonsBody: { names: string[]; items: { id: string }[]; usedTokens: number }[]; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
 
 const AT = "2026-12-06T10:00:00.000Z";
 
@@ -69,6 +69,45 @@ const outcomeOf = (product: string, domain: string) => ({
   counts: { aiClaims: 5, refusedByCode: 1, movedToNotFound: 0, support: { yes: 1, partly: 1, no: 1, unanswered: 0 }, kept: 2 },
   notes: [],
 });
+
+/**
+ * What the invented server says the features are: every competitor lists "split bills" (on its home page); Splitly alone lists "flatmate setup" (a reading) and Billmate alone
+ * lists "monthly plans" (on its pricing page). The quotes stand in the pages that `pagesOf` gives.
+ */
+const offerOf = (product: string, domain: string) => {
+  const claim = (name: string, text: string, quote: string, where: "home" | "pricing", kind: "fact" | "reading" = "fact") => ({
+    name,
+    text,
+    quote,
+    sourceUrl: where === "home" ? `https://${domain}/` : `https://${domain}/pricing`,
+    capturedAt: AT,
+    page: where,
+    fromArchive: where === "pricing",
+    lines: [1, 1],
+    kind,
+  });
+  const claims = [
+    claim("split bills", "It splits every bill between flatmates.", "Split every bill", "home"),
+    ...(product === "Splitly" ? [claim("flatmate setup", "It is set up for flatmates.", "Built for flatmates", "home", "reading")] : []),
+    ...(product === "Billmate" ? [claim("monthly plans", "It has a plan that is paid by the month.", "$5 per month", "pricing")] : []),
+  ];
+  return { competitor: product, domain, claims, dropped: [], counts: { aiClaims: claims.length, refusedByCode: 0, movedToNotFound: 0, support: { yes: claims.filter((c) => c.kind === "fact").length, partly: claims.filter((c) => c.kind === "reading").length, no: 0, unanswered: 0 }, kept: claims.length }, notes: [] };
+};
+
+/** What the invented server says about how they sell: Splitly has a careers page with two roles, Billmate one with one role, and the others have none. */
+const sellingOf = (product: string, domain: string) => {
+  const base = { competitor: product, domain, dropped: [], counts: { aiRoles: 0, refusedByCode: 0, kept: 0 } };
+  const careers = (text: string, roles: { title: string; team: string }[]) => ({
+    ...base,
+    page: { url: `https://${domain}/careers`, capturedAt: AT, text },
+    roles: roles.map((r) => ({ ...r, quote: r.title })),
+    counts: { aiRoles: roles.length, refusedByCode: 0, kept: roles.length },
+    notes: [],
+  });
+  if (product === "Splitly") return careers("Careers\nEngineering\nBackend Engineer\nSales\nAccount Executive", [{ title: "Backend Engineer", team: "Engineering" }, { title: "Account Executive", team: "Sales" }]);
+  if (product === "Billmate") return careers("Careers\nSupport\nSupport Agent", [{ title: "Support Agent", team: "Support" }]);
+  return { ...base, page: null, roles: [], notes: ["No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried."] };
+};
 
 const COPIES = (domain: string) => [
   { page: "pricing", capturedAt: "2026-03-10T10:00:00Z", url: `https://web.archive.org/web/20260310100000/https://${domain}/pricing`, fromArchive: true },
@@ -220,6 +259,17 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     const body = route.request().postDataJSON() as { texts: Text[] };
     await route.fulfill({ json: { ok: true, mode: "full", tags: body.texts.flatMap((t) => tagOf(t) ?? []), failed: null, tokens: 600, usage: {} } });
   });
+  await page.route("**/api/run/offer", async (route) => {
+    calls.offer++;
+    const body = route.request().postDataJSON() as { competitor: string; domain: string };
+    await route.fulfill({ json: { ok: true, mode: "full", outcome: offerOf(body.competitor, body.domain), tokens: 1500, usage: {} } });
+  });
+  await page.route("**/api/run/selling", async (route) => {
+    calls.selling++;
+    const body = route.request().postDataJSON() as { competitor: string; domain: string };
+    const outcome = sellingOf(body.competitor, body.domain);
+    await route.fulfill({ json: { ok: true, mode: "full", outcome, sources: outcome.page ? [{ url: outcome.page.url, what: "careers page" }] : [], tokens: outcome.page ? 800 : 0, usage: {} } });
+  });
   await page.route("**/api/run/lessons", async (route) => {
     calls.lessons++;
     const body = route.request().postDataJSON() as { names: string[]; items: PostedItem[]; usedTokens: number };
@@ -233,7 +283,7 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
   });
 }
 
-const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, lessons: 0, lessonsBody: [], factsBody: [], confirmBody: null, code: null });
+const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, offer: 0, selling: 0, lessons: 0, lessonsBody: [], factsBody: [], confirmBody: null, code: null });
 
 async function startReport(page: Page) {
   await page.goto("/start", { waitUntil: "networkidle" });
@@ -360,8 +410,14 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(CONFIRM.chosen(5, null))).toBeVisible();
       await expect(page.getByRole("button", { name: CONFIRM.submit })).toBeEnabled();
 
-      // A reload: the step is not asked again, and the user's changes are still there.
+      // A reload: the access code is held in the page's memory only (RR-06), so the page asks for it again and sends nothing until it is typed.
       await page.reload({ waitUntil: "networkidle" });
+      await expect(page.getByText(RUN.codeNeeded)).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toHaveCount(0);
+      expect(await page.evaluate(() => JSON.stringify([...Object.entries(localStorage), ...Object.entries(sessionStorage)]))).not.toContain("invented-code-for-the-fixture-00");
+      await page.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await page.getByRole("button", { name: RUN.carryOn }).click();
+      // The step is not asked again, and the user's changes are still there.
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await expect(page.getByRole("checkbox")).toHaveCount(8);
       await expect(page.getByRole("checkbox", { name: /Housepot/ })).not.toBeChecked();
@@ -392,6 +448,10 @@ for (const theme of ["light", "dark"] as const) {
       await expect(reopened.getByText(RUN.status.needs_you)).toBeVisible();
       await accessible(reopened);
       await reopened.getByRole("link", { name: IDEA }).click();
+      // The page was loaded again, so the code (held in memory only) is gone: the report asks for it again.
+      await expect(reopened.getByText(RUN.codeNeeded)).toBeVisible();
+      await reopened.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await reopened.getByRole("button", { name: RUN.carryOn }).click();
       await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
 
       // Confirming: the server is sent the chosen competitors, the pages are read and the facts found, and the steps that are not built say so.
@@ -418,8 +478,14 @@ for (const theme of ["light", "dark"] as const) {
       await expect(stepRow(reopened, "Tag reviews and comments").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Tag reviews and comments").getByText("Tagged 10 of 11 texts for 4 competitors with counts. 1 text could not be tagged.")).toBeVisible();
       await expect(stepRow(reopened, "Tag reviews and comments").getByText(RUN.stepTokens(3000))).toBeVisible();
+      await expect(stepRow(reopened, "Find their offer").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Find their offer").getByText("Found 7 features for 5 competitors.")).toBeVisible();
+      await expect(stepRow(reopened, "Find their offer").getByText(RUN.stepTokens(7500))).toBeVisible();
+      await expect(stepRow(reopened, "Find how they sell").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Find how they sell").getByText("Read the careers page of 2 competitors of 5 and counted 3 open roles.")).toBeVisible();
+      await expect(stepRow(reopened, "Find how they sell").getByText(RUN.sources(2))).toBeVisible();
       await expect(stepRow(reopened, "Check the evidence").getByText(RUN.status.done)).toBeVisible();
-      await expect(stepRow(reopened, "Check the evidence").getByText(/^Checked 12 claims against the saved pages and copies, and counted \d+ numbers\./)).toBeVisible();
+      await expect(stepRow(reopened, "Check the evidence").getByText(/^Checked 19 claims against the saved pages and copies, and counted \d+ numbers\./)).toBeVisible();
       await expect(stepRow(reopened, "Write the lessons").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Write the lessons").getByText("3 lessons kept. 1 lesson dropped by the checks. Fewer than 5 passed the checks, so only those are shown.")).toBeVisible();
       await expect(stepRow(reopened, "Write the lessons").getByText(RUN.stepTokens(4000))).toBeVisible();
@@ -431,14 +497,16 @@ for (const theme of ["light", "dark"] as const) {
       expect(calls.reviews).toBe(5);
       // Splitly 2 groups (reviews, comments), Roomfund 1, Billmate none, Chorepay 1, Paypool 1.
       expect(calls.tags).toBe(5);
+      expect(calls.offer).toBe(5);
+      expect(calls.selling).toBe(5);
       // One request for the lessons, with every claim and counted number the page lists, and the tokens used so far.
       expect(calls.lessons).toBe(1);
       expect(calls.lessonsBody[0].names).toEqual(["Splitly", "Billmate", "Roomfund", "Chorepay", "Paypool"]);
-      expect(calls.lessonsBody[0].items.filter((i) => i.id.startsWith("c"))).toHaveLength(12);
-      expect(calls.lessonsBody[0].usedTokens).toBe(2480 + 1000 + 5 * 3100 + 3000);
+      expect(calls.lessonsBody[0].items.filter((i) => i.id.startsWith("c"))).toHaveLength(19);
+      expect(calls.lessonsBody[0].usedTokens).toBe(2480 + 1000 + 5 * 3100 + 3000 + 5 * 1500 + 2 * 800);
       // Each request counts what the report had used before it: 2,480 for the proposals, then 3,100 more for each competitor.
       expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([3480, 6580, 9680, 12780, 15880]);
-      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000 + 4000, 150000))).toBeVisible();
+      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000 + 5 * 1500 + 2 * 800 + 4000, 150000))).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
 
       // What changed over time: a dated list with both quotes, a price held back, a change set aside, "no change", and a reason when none could be read.
@@ -601,17 +669,61 @@ for (const theme of ["light", "dark"] as const) {
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-01/run-refused-${info.project.name}-${theme}.png`, fullPage: true });
 
-      // A reload shows the same, and does not try by itself.
+      // The step offers to be tried again.
+      await expect(row.getByRole("button", { name: RUN.retry })).toBeVisible();
+
+      // A reload shows the same, does not try by itself, and asks for the code (held in memory only) before it offers anything: the button under the code tries the step again.
       await page.reload({ waitUntil: "networkidle" });
       await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(page.getByText(RUN.codeNeeded)).toBeVisible();
+      await expect(row.getByRole("button", { name: RUN.retry })).toHaveCount(0);
       expect(calls.propose).toBe(1);
 
-      await row.getByRole("button", { name: RUN.retry }).click();
+      await page.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await page.getByRole("button", { name: RUN.carryOn }).click();
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await expect(row.getByText(RUN.status.done)).toBeVisible();
       await expect(row.getByText("The AI named 8 competitors.")).toBeVisible();
       await expect(row.getByText(RUN.stepTokens(2120))).toBeVisible();
       expect(calls.propose).toBe(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      // The refusal itself is a 429 answer, which the browser reports as a console message.
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("a free brief that meets the day's used-up capacity says so, points to the sample reports, and goes on when it is tried again", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      let tries = 0;
+      const usedUp = { ok: false, kind: "capacity", message: FREE_CAPACITY_USED_UP, tokens: 0 };
+      await fakeSteps(page, calls, () => (++tries === 1 ? usedUp : { ok: true, mode: "brief", proposals: PROPOSALS, sources: [], notes: [], tokens: 2000, usage: {} }));
+
+      // No access code: a free brief.
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await page.getByLabel(START.ideaLabel).fill(IDEA);
+      await page.getByLabel("United States").check();
+      await page.getByRole("button", { name: START.submit }).click();
+      await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+      await expect(page.getByText("Free brief · United States")).toBeVisible();
+      expect(calls.code, "a free brief sends no access code").toBeNull();
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(row.getByText(FREE_CAPACITY_USED_UP, { exact: true })).toBeVisible();
+      await expect(row.getByRole("link", { name: RUN.readSample })).toHaveAttribute("href", "/samples");
+      // A free brief is never asked for a code.
+      await expect(page.getByText(RUN.codeNeeded)).toHaveCount(0);
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-06/run-capacity-${info.project.name}-${theme}.png`, fullPage: true });
+
+      // Trying again works once there is capacity, and the link goes away with the message.
+      await row.getByRole("button", { name: RUN.retry }).click();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(page.getByText(FREE_CAPACITY_USED_UP)).toHaveCount(0);
+      expect(calls.propose).toBe(2);
+
+      // Another report would meet the same message: the link opens the list of samples.
       expect(seen.outside, "requests to other hosts").toEqual([]);
       // The refusal itself is a 429 answer, which the browser reports as a console message.
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
@@ -685,9 +797,40 @@ for (const theme of ["light", "dark"] as const) {
       await expect(opened.getByText(REPORT_VIEW.archiveCopy)).toHaveCount(2);
       await expect(section("pricing").getByText(REPORT_VIEW.ownCurrency)).toBeVisible();
 
-      // 4 and 5 are not built in this round: they say so, and nothing is made up.
-      await expect(section("offer").getByText(REPORT_VIEW.notYet, { exact: true })).toBeVisible();
-      await expect(section("selling").getByText(REPORT_VIEW.notYet, { exact: true })).toBeVisible();
+      // 4. Offer: a grid with a row for each feature and a column for each competitor; a dash is "not listed on the pages read", and a feature that only one lists is marked.
+      const grid = section("offer").getByRole("table", { name: REPORT_VIEW.offerGridLabel });
+      await expect(section("offer").getByText(REPORT_VIEW.offerNote, { exact: true })).toBeVisible();
+      await expect(grid.getByRole("columnheader")).toHaveText([REPORT_VIEW.offerFeature, "Splitly", "Billmate", "Roomfund", "Chorepay", "Paypool"]);
+      await expect(grid.getByRole("row")).toHaveCount(4);
+      const row = (name: string) => grid.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${name}`) }) });
+      await expect(row("split bills").getByText(REPORT_VIEW.offerListed, { exact: true })).toHaveCount(5);
+      await expect(row("split bills").getByText(REPORT_VIEW.offerOnlyOne("Splitly"))).toHaveCount(0);
+      await expect(row("flatmate setup").getByText(REPORT_VIEW.offerOnlyOne("Splitly"))).toBeVisible();
+      await expect(row("monthly plans").getByText(REPORT_VIEW.offerOnlyOne("Billmate"))).toBeVisible();
+      await expect(row("flatmate setup").getByText(REPORT_VIEW.reading, { exact: true })).toBeVisible();
+      await expect(row("flatmate setup").getByText(REPORT_VIEW.offerNotListed)).toHaveCount(4);
+      await expect(section("offer").getByText(REPORT_VIEW.offerOnlyOneHelp)).toBeVisible();
+      // A cell opens to the sentence, the words it rests on and the page.
+      const cell = row("monthly plans").locator("details");
+      await expect(cell).toHaveCount(1);
+      await cell.getByText(REPORT_VIEW.offerListed, { exact: true }).click();
+      await expect(cell.locator("blockquote")).toHaveText("$5 per month");
+      await expect(cell.getByText("Lists monthly plans: It has a plan that is paid by the month.")).toBeVisible();
+      await expect(cell.getByRole("link", { name: "https://billmate.example.com/pricing" })).toHaveAttribute("href", "https://billmate.example.com/pricing");
+
+      // 5. How they sell: the roles counted by code, each with the line it was listed on; no careers page says why, and nothing is made up.
+      const selling = card("selling", "Splitly");
+      await expect(selling.getByRole("heading", { level: 4, name: `${REPORT_VIEW.motionTitle}: ${REPORT_VIEW.motion.unknown}` })).toBeVisible();
+      await expect(selling.getByText("Splitly lists 2 open roles on its careers page (read on 6 December 2026): Engineering 1, Sales 1.")).toBeVisible();
+      await expect(selling.getByText(REPORT_VIEW.counted, { exact: true })).toBeVisible();
+      await selling.getByText(REPORT_VIEW.showRoles).click();
+      await expect(selling.locator("blockquote")).toHaveText(["Backend Engineer", "Account Executive"]);
+      await expect(selling.getByRole("link", { name: "https://splitly.example.com/careers" })).toBeVisible();
+      await expect(card("selling", "Roomfund").getByText("No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.")).toBeVisible();
+      await expect(card("selling", "Roomfund").getByText(REPORT_VIEW.noRoles)).toHaveCount(0);
+      await expect(section("selling").getByText(REPORT_VIEW.notYet, { exact: true })).toHaveCount(0);
+      await section("offer").screenshot({ path: `screenshots/rr-06/offer-${info.project.name}-${theme}.png` });
+      await section("selling").screenshot({ path: `screenshots/rr-06/selling-${info.project.name}-${theme}.png` });
 
       // 6. Customer voice: the counts of RR-04, by code.
       const voice = card("voice", "Splitly");
@@ -760,7 +903,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(file.version).toBe(1);
       expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
       expect(file.report.idea).toBe(IDEA);
-      expect(file.report.claims).toHaveLength(12);
+      expect(file.report.claims).toHaveLength(19);
       expect(file.report.lessons).toHaveLength(3);
       expect(parseReportFile(jsonText).ok).toBe(true);
 
@@ -775,7 +918,9 @@ for (const theme of ["light", "dark"] as const) {
       expect(text).toContain("> Built for flatmates");
       expect(text).toContain("(https://splitly.example.com/");
       expect(text).toContain("1. **Gap to take.** Most of them show no free plan");
-      expect(text.match(new RegExp(REPORT_VIEW.notYet.replace(/\./g, "\\."), "g"))).toHaveLength(2);
+      expect(text).toContain("> Split every bill");
+      expect(text).toContain("Splitly lists 2 open roles on its careers page");
+      expect(text).not.toContain(REPORT_VIEW.notYet);
       expect(text).not.toMatch(/<[a-z]/i);
 
       // The JSON file opens again on the start page as a finished report: nothing is read or asked for again.

@@ -2,7 +2,7 @@ import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
 import type { Country, Report } from "../report/types";
 import { mergeUsage, type LedgerData } from "../ai/ledger";
 import type { RunStore } from "./store";
-import { emptySteps, isSettled, NOT_BUILT, NOT_IN_BRIEF, STEPS } from "./steps";
+import { emptySteps, isSettled, NOT_BUILT, NOT_IN_BRIEF, STEPS, withAllSteps } from "./steps";
 import type { Evidence, RunRecord, StepId, StepState } from "./types";
 
 // The pipeline runner (RR-01, part E). It goes through the steps in order, saves the report after every change, and stops at a step
@@ -64,6 +64,8 @@ const withEvidence = (run: RunRecord, found: Partial<Evidence> | undefined): Run
           historyWork: { ...run.evidence?.historyWork, ...found.historyWork },
           reviews: { ...run.evidence?.reviews, ...found.reviews },
           voice: { ...run.evidence?.voice, ...found.voice },
+          offer: { ...run.evidence?.offer, ...found.offer },
+          selling: { ...run.evidence?.selling, ...found.selling },
           lessons: found.lessons ?? run.evidence?.lessons,
         },
       }
@@ -90,7 +92,7 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
     if (going.has(start.id)) return start;
     going.add(start.id);
     try {
-      let run = start;
+      let run = withAllSteps(start);
       // A step still "running" in a saved report was cut off by a reload or a closed tab: its answer is lost, so it starts again.
       for (const def of STEPS) if (run.steps[def.id].status === "running") run = with_(run, def.id, { status: "waiting" });
 

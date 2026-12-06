@@ -11,6 +11,9 @@ import type { SavedText } from "../day0/types";
 import { batchKey, chooseToTag, voiceBatches } from "../voice/tag";
 import type { VoiceRead, VoiceTagged } from "../voice/types";
 import { COUNTRY_NAMES, type Confirmed } from "../intake/types";
+import { emptyOffer } from "../offer/find";
+import type { OfferOutcome } from "../offer/types";
+import type { SellingOutcome } from "../selling/types";
 import type { Api } from "./api";
 import { StepError, type Executors, type StepTools } from "./runner";
 import { tokensOf, type RunRecord } from "./types";
@@ -41,6 +44,11 @@ export const SUMMARY = {
   reviewsWorking: (name: string, at: number, total: number) => `Reading reviews and comments: ${name} (${at} of ${total}).`,
   tagsWorking: (name: string, at: number, total: number, group: number, groups: number) => `Tagging reviews and comments: ${name} (${at} of ${total}), group ${group} of ${groups}.`,
   tagsWaiting: "Tagging reviews and comments",
+  offerWorking: (name: string, at: number, total: number) => `Finding the offer: ${name} (${at} of ${total}).`,
+  offerWaiting: "Finding the offer",
+  noPagesForOffer: "No page was read for this competitor, so there is no offer to read.",
+  sellingWorking: (name: string, at: number, total: number) => `Finding how they sell: ${name} (${at} of ${total}).`,
+  sellingWaiting: "Finding how they sell",
   verified: (claims: number, counted: number, setAside: number) =>
     `Checked ${claims} ${claims === 1 ? "claim" : "claims"} against the saved pages and copies, and counted ${counted} ${counted === 1 ? "number" : "numbers"}.${setAside > 0 ? ` ${setAside} could not be found again and ${setAside === 1 ? "was" : "were"} set aside.` : ""}`,
   lessonsDoing: "Writing the lessons",
@@ -226,6 +234,43 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       return { message: tagsSummary(confirmed.flatMap((c) => tools.current().evidence?.voice?.[c.domain] ?? [])) };
     },
 
+    // RR-06, part C1: one request for each competitor, one after another: the features its product and pricing pages list, each with its words and a support check.
+    async offer(run, tools) {
+      const confirmed = confirmedOf(run);
+      for (const [i, c] of confirmed.entries()) {
+        const now = tools.current();
+        if (now.evidence?.offer?.[c.domain]) continue;
+        const pages = now.evidence?.pages[c.domain]?.pages ?? [];
+        if (!pages.some((page) => page.text.trim())) {
+          await tools.commit({ evidence: { offer: { [c.domain]: emptyOffer(c.product, c.domain, SUMMARY.noPagesForOffer) } } });
+          continue;
+        }
+        await tools.commit({ message: SUMMARY.offerWorking(c.product, i + 1, confirmed.length) });
+        const answer = await withWaits(
+          () => api.offer({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }),
+          tools,
+          c.product,
+          SUMMARY.offerWaiting,
+        );
+        if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+        await tools.commit({ evidence: { offer: { [c.domain]: answer.outcome } }, tokens: answer.tokens, usage: answer.usage });
+      }
+      return { message: offerSummary(confirmed.flatMap((c) => tools.current().evidence?.offer?.[c.domain] ?? [])) };
+    },
+
+    // RR-06, part C2: one request for each competitor, one after another: its careers page is read (the same rules as the other pages) and its open roles are grouped by team.
+    async selling(run, tools) {
+      const confirmed = confirmedOf(run);
+      for (const [i, c] of confirmed.entries()) {
+        if (tools.current().evidence?.selling?.[c.domain]) continue;
+        await tools.commit({ message: SUMMARY.sellingWorking(c.product, i + 1, confirmed.length) });
+        const answer = await withWaits(() => api.selling({ competitor: c.product, domain: c.domain, usedTokens: tokensOf(tools.current()) }), tools, c.product, SUMMARY.sellingWaiting);
+        if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+        await tools.commit({ evidence: { selling: { [c.domain]: answer.outcome } }, sources: answer.sources, tokens: answer.tokens, usage: answer.usage });
+      }
+      return { message: sellingSummary(confirmed.flatMap((c) => tools.current().evidence?.selling?.[c.domain] ?? [])) };
+    },
+
     // Part C2 to C4: one request for each competitor, one after another (the free AI allowance is small).
     async facts(run, tools) {
       const confirmed = confirmedOf(run);
@@ -250,7 +295,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
     // No AI, so no tokens. The same code runs again for the lessons and for the report, so the ids agree.
     async verify(run) {
       const built = evidenceOf(run);
-      return { message: SUMMARY.verified(built.facts.length + built.changes.length, built.counts.length, built.setAside.length) };
+      return { message: SUMMARY.verified(built.facts.length + built.changes.length + built.features.length, built.counts.length, built.setAside.length) };
     },
 
     // One request: the lessons, the market's players and what is changing, on Qwen (a free brief on gpt-oss-120b). The server checks every lesson (rule 7 and the rest).
@@ -273,7 +318,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
   };
 }
 
-/** The line under the lessons step (DRAFT). */
+/** The line under the lessons step (approved by the reviewer, 2026-12-06). */
 export function lessonsSummary(result: LessonsResult): string {
   const shown = result.lessons.length;
   const dropped = result.rejected.length;
@@ -296,6 +341,21 @@ export function historySummary(outcomes: readonly HistoryOutcome[]): string {
     held > 0 ? `${plural(held, "price change", "price changes")} held back until a second copy shows the new price.` : "",
   ];
   return parts.filter(Boolean).join(" ");
+}
+
+/** The line under the offer step (DRAFT). */
+export function offerSummary(outcomes: readonly OfferOutcome[]): string {
+  const features = outcomes.reduce((total, o) => total + o.claims.length, 0);
+  const withFeatures = outcomes.filter((o) => o.claims.length > 0).length;
+  const dropped = outcomes.reduce((total, o) => total + o.counts.refusedByCode + o.counts.support.no, 0);
+  return `Found ${plural(features, "feature", "features")} for ${plural(withFeatures, "competitor", "competitors")}.${dropped > 0 ? ` ${dropped} could not be kept and ${dropped === 1 ? "was" : "were"} set aside.` : ""}`;
+}
+
+/** The line under the how-they-sell step (DRAFT). */
+export function sellingSummary(outcomes: readonly SellingOutcome[]): string {
+  const roles = outcomes.reduce((total, o) => total + o.roles.length, 0);
+  const withPage = outcomes.filter((o) => o.page).length;
+  return `Read the careers page of ${plural(withPage, "competitor", "competitors")} of ${outcomes.length} and counted ${plural(roles, "open role", "open roles")}.`;
 }
 
 /** The line under the step when the facts are found. */

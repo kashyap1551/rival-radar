@@ -116,6 +116,8 @@ export function readRun(mode: "full" | "brief" = "full"): RunRecord {
       history: done(1_000, { "openai/gpt-oss-120b": { calls: 2, promptTokens: 700, completionTokens: 300 } }),
       facts: done(3_000, { "qwen/qwen3.8-27b": { calls: 2, promptTokens: 2_000, completionTokens: 500 }, "openai/gpt-oss-20b": { calls: 2, promptTokens: 400, completionTokens: 100 } }),
       reviews: done(),
+      offer: done(),
+      selling: done(),
       tags: done(1_000, { "openai/gpt-oss-20b": { calls: 3, promptTokens: 700, completionTokens: 300 } }),
     },
     confirmed: [
@@ -136,6 +138,88 @@ export function readRun(mode: "full" | "brief" = "full"): RunRecord {
       history: { [acme]: historyOf("Acme", acme, [change(acme)]), [bolt]: historyOf("Bolt", bolt, []) },
       reviews: { [acme]: readOf("Acme", acme, true), [bolt]: readOf("Bolt", bolt, false) },
       voice: { [acme]: voice },
+    },
+  };
+}
+
+// ── The offer and how they sell (RR-06, part C): the same invented world, with the two steps done ──────────────────────────────────────────────────────────
+
+const productText = (lines: string[]) => ["Features", ...lines].join("\n");
+const ACME_PRODUCT = productText(["Call recording for every call", "Team folders to share calls", "Invoice reminders by email", "Sign up and pay online or talk to sales", "Book a demo with our team"]);
+const BOLT_PRODUCT = productText(["Call recording on every plan", "Payment links for customers"]);
+export const ACME_CAREERS = "Careers at Acme\nEngineering\nSenior Backend Engineer\nFrontend Engineer\nSales\nAccount Executive";
+
+const feature = (domain: string, name: string, text: string, quote: string, line: number, kind: "fact" | "reading" = "fact") => ({
+  name,
+  text,
+  quote,
+  sourceUrl: `https://${domain}/product`,
+  capturedAt: "2026-12-06T10:00:00.000Z",
+  page: "product" as const,
+  fromArchive: false,
+  lines: [line, line] as [number, number],
+  kind,
+});
+
+const offerOf = (competitor: string, domain: string, claims: ReturnType<typeof feature>[], dropped = 0) => ({
+  competitor,
+  domain,
+  claims,
+  dropped: [],
+  counts: { aiClaims: claims.length + dropped, refusedByCode: dropped > 0 ? 1 : 0, movedToNotFound: 0, support: { yes: claims.length, partly: 0, no: Math.max(dropped - 1, 0), unanswered: 0 }, kept: claims.length },
+  notes: [],
+});
+
+/** The report in progress with the offer and how they sell found: Acme lists 3 features and has a careers page with 3 roles; Bolt lists 2 and has no careers page. */
+export function readRunWithOfferAndSelling(): RunRecord {
+  const run = readRun();
+  const acme = "acme.example.com";
+  const bolt = "bolt.example.com";
+  const evidence = run.evidence!;
+  const acmeFacts = evidence.facts[acme];
+  return {
+    ...run,
+    evidence: {
+      ...evidence,
+      pages: {
+        [acme]: { ...evidence.pages[acme], pages: [...evidence.pages[acme].pages, page(acme, { kind: "product", url: `https://${acme}/product`, text: ACME_PRODUCT })] },
+        [bolt]: { ...evidence.pages[bolt], pages: [...evidence.pages[bolt].pages, page(bolt, { kind: "product", url: `https://${bolt}/product`, text: BOLT_PRODUCT })] },
+      },
+      facts: {
+        ...evidence.facts,
+        [acme]: {
+          ...acmeFacts,
+          claims: [
+            ...acmeFacts.claims,
+            fact(acme, { field: "sales_motion", text: "Anyone can sign up and pay online, or talk to sales.", plan: undefined, quote: "Sign up and pay online or talk to sales", sourceUrl: `https://${acme}/product`, page: "product", lines: [5, 5] }),
+            fact(acme, { field: "sales_motion", text: "Customers can book a demo.", plan: undefined, quote: "Book a demo with our team", sourceUrl: `https://${acme}/product`, page: "product", lines: [6, 6] }),
+          ],
+        },
+      },
+      offer: {
+        [acme]: offerOf("Acme", acme, [
+          feature(acme, "call recording", "It records every call.", "Call recording for every call", 2),
+          feature(acme, "team folders", "It lets a team share calls.", "Team folders to share calls", 3, "reading"),
+          feature(acme, "invoice reminders", "It sends invoice reminders by email.", "Invoice reminders by email", 4),
+        ], 2),
+        [bolt]: offerOf("Bolt", bolt, [feature(bolt, "call recording", "It records calls on every plan.", "Call recording on every plan", 2), feature(bolt, "payment links", "It makes payment links for customers.", "Payment links for customers", 3)]),
+      },
+      selling: {
+        [acme]: {
+          competitor: "Acme",
+          domain: acme,
+          page: { url: `https://${acme}/careers`, capturedAt: "2026-12-06T10:30:00.000Z", text: ACME_CAREERS },
+          roles: [
+            { title: "Senior Backend Engineer", team: "Engineering", quote: "Senior Backend Engineer" },
+            { title: "Frontend Engineer", team: "Engineering", quote: "Frontend Engineer" },
+            { title: "Account Executive", team: "Sales", quote: "Account Executive" },
+          ],
+          dropped: [{ title: "Chief Executive", reason: "the title is not in the line it names" }],
+          counts: { aiRoles: 4, refusedByCode: 1, kept: 3 },
+          notes: [],
+        },
+        [bolt]: { competitor: "Bolt", domain: bolt, page: null, roles: [], dropped: [], counts: { aiRoles: 0, refusedByCode: 0, kept: 0 }, notes: ["No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried."] },
+      },
     },
   };
 }

@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import { assembleReport } from "@/lib/report/assemble";
+import type { RunRecord } from "@/lib/run/types";
+import { renderSamplesResults } from "@/lib/samples/results";
+import { BARS, sampleTags, statsOf } from "@/lib/samples/stats";
+import { LESSONS, readRunWithOfferAndSelling } from "./helpers/reportRun";
+import type { VoiceText } from "@/lib/voice/types";
+
+// RR-06, part E: the numbers of a sample run are counted by code from the saved run. Nothing here calls the network or the AI.
+
+const withLessons = (over: Partial<NonNullable<NonNullable<RunRecord["evidence"]>["lessons"]>> = {}): RunRecord => {
+  const run = readRunWithOfferAndSelling();
+  const lessons = { ...LESSONS, checked: { yes: 1, partly: 1, no: 0, unanswered: 0 }, checkNote: null, ...over };
+  const made = { ...run, evidence: { ...run.evidence!, lessons } };
+  return { ...made, report: assembleReport(made) };
+};
+
+const text = (id: string, body: string, n: number): VoiceText => ({ id, url: `https://apps.apple.com/us/app/id1?see-all=reviews#review-${id}`, text: body, body, rating: 1 + (n % 5), date: `2026-11-${10 + (n % 10)}T10:00:00-07:00`, source: "appstore", country: "US", signature: "invented" } as VoiceText);
+
+describe("the numbers of a sample run", () => {
+  it("adds the tokens of every step, by model, and the seconds that were measured", () => {
+    const stats = statsOf(withLessons(), { propose: 12, facts: 100.5 });
+    expect(stats.tokens).toBe(7_000);
+    expect(stats.byModel.map((m) => m.model)).toEqual(["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]);
+    expect(stats.byModel.find((m) => m.model === "openai/gpt-oss-120b")).toEqual({ model: "openai/gpt-oss-120b", calls: 3, tokens: 3_000 });
+    expect(stats.seconds).toBe(112.5);
+    expect(stats.steps.find((s) => s.id === "facts")).toMatchObject({ tokens: 3_000, seconds: 100.5, status: "done" });
+    expect(stats.bars.tokens).toBe(true);
+    expect(stats.bars.time).toBe(true);
+  });
+
+  it("fails the token bar over the cap of the mode, and the time bar over its minutes", () => {
+    const run = withLessons();
+    const over = { ...run, steps: { ...run.steps, facts: { ...run.steps.facts, tokens: 150_001 } } };
+    expect(statsOf(over).bars.tokens).toBe(false);
+    expect(statsOf({ ...over, mode: "brief" }).bars.tokens).toBe(false);
+    expect(statsOf(run, { facts: BARS.seconds.full + 1 }).bars.time).toBe(false);
+    expect(statsOf({ ...run, mode: "brief" }, { facts: BARS.seconds.brief }).bars.time).toBe(true);
+    expect(statsOf({ ...run, mode: "brief" }, { facts: BARS.seconds.brief + 1 }).bars.time).toBe(false);
+  });
+
+  it("finds each shown quote again in the page the run kept, and says which it could not", () => {
+    const run = withLessons();
+    const stats = statsOf(run);
+    expect(stats.quotes.shown).toBe(run.report!.claims.length);
+    expect(stats.quotes.checkable + stats.quotes.onArchiveCopies).toBe(stats.quotes.shown);
+    expect(stats.quotes.found).toBe(stats.quotes.checkable);
+    expect(stats.bars.quotes).toBe(true);
+
+    // A quote that is not in its page is not found: the bar fails and the claim is named.
+    const changed: RunRecord = { ...run, report: { ...run.report!, claims: run.report!.claims.map((c, i) => (i === 0 ? { ...c, quote: "Words that no page holds" } : c)) } };
+    const bad = statsOf(changed);
+    expect(bad.quotes.found).toBe(bad.quotes.checkable - 1);
+    expect(bad.quotes.notFound).toEqual([`${run.report!.claims[0].id}: ${run.report!.claims[0].competitor}`]);
+    expect(bad.bars.quotes).toBe(false);
+  });
+
+  it("counts what the checks took out of what the AI wrote, and passes at 10% and fails above it", () => {
+    const run = withLessons();
+    const stats = statsOf(run);
+    // The invented run: facts 0 refused, features 2 refused by code (Acme had 2 more written than kept), 1 role refused, and nothing set aside.
+    expect(stats.dropped.byStep.map((t) => t.source)).toEqual(["Facts", "Changes over time", "Features", "Open roles"]);
+    expect(stats.dropped.dropped).toBe(stats.dropped.byStep.reduce((s, t) => s + t.refusedByCode + t.supportNo, 0) + stats.dropped.setAside);
+    expect(stats.dropped.share).toBeCloseTo(stats.dropped.dropped / stats.dropped.written, 10);
+    expect(stats.bars.dropped).toBe(stats.dropped.share! <= BARS.maxDropped);
+
+    const acme = "acme.example.com";
+    const facts = run.evidence!.facts[acme];
+    const bolt = run.evidence!.facts["bolt.example.com"];
+    const clean: RunRecord = { ...run, evidence: { ...run.evidence!, facts: { ...run.evidence!.facts, "bolt.example.com": { ...bolt, counts: { ...bolt.counts, aiClaims: 0, refusedByCode: 0, support: { ...bolt.counts.support, no: 0 } } }, [acme]: { ...facts, counts: { ...facts.counts, aiClaims: 100, refusedByCode: 10, support: { ...facts.counts.support, no: 0 } } } }, offer: {}, selling: {}, history: {} } };
+    expect(statsOf(clean).dropped).toMatchObject({ written: 100, dropped: 10, share: 0.1 });
+    expect(statsOf(clean).bars.dropped).toBe(true);
+    const worse: RunRecord = { ...clean, evidence: { ...clean.evidence!, facts: { ...clean.evidence!.facts, [acme]: { ...facts, counts: { ...facts.counts, aiClaims: 100, refusedByCode: 10, support: { ...facts.counts.support, no: 1 } } } } } };
+    expect(statsOf(worse).bars.dropped).toBe(false);
+    // Nothing written by the AI: the bar cannot be shown.
+    expect(statsOf({ ...run, confirmed: [] }).bars.dropped).toBeNull();
+  });
+
+  it("says the lessons check ran only when its counts are kept and it left no note", () => {
+    expect(statsOf(withLessons()).bars.lessonsCheck).toBe(true);
+    expect(statsOf(withLessons({ checked: undefined })).bars.lessonsCheck).toBe(false);
+    expect(statsOf(withLessons({ checkNote: "The check was not made: there was no time left." })).bars.lessonsCheck).toBe(false);
+    const none = readRunWithOfferAndSelling();
+    expect(statsOf(none).bars.lessonsCheck).toBeNull();
+  });
+});
+
+describe("the 30 tags the reviewer judges", () => {
+  const run = (count: number): RunRecord => {
+    const base = withLessons();
+    const texts = Array.from({ length: count }, (_, i) => text(`t${i}`, `Review number ${i}. ${"The app is slow and the price is high. ".repeat(12)}`, i));
+    const domain = "acme.example.com";
+    return {
+      ...base,
+      evidence: {
+        ...base.evidence!,
+        reviews: { ...base.evidence!.reviews, [domain]: { ...base.evidence!.reviews![domain], texts } },
+        voice: { ...base.evidence!.voice, [domain]: { ...base.evidence!.voice![domain], tags: texts.filter((_, i) => i % 3 !== 0).map((t) => ({ textId: t.id, topics: ["price"], sentiment: "negative", about: true })) as never } },
+      },
+    };
+  };
+
+  it("draws the same 30 for the same runs, only from texts that got a tag, cut at a word", () => {
+    const a = sampleTags([run(120)]);
+    const b = sampleTags([run(120)]);
+    expect(a).toHaveLength(30);
+    expect(a).toEqual(b);
+    expect(new Set(a.map((t) => t.url)).size).toBe(30);
+    for (const t of a) {
+      expect(Number(/Review number (\d+)/.exec(t.text)![1]) % 3).not.toBe(0);
+      expect(t.text.length).toBeLessThanOrEqual(301);
+    }
+    expect(sampleTags([run(9)])).toHaveLength(6);
+  });
+});
+
+describe("the results file", () => {
+  it("shows the steps, the five bars, the lessons and the tags, with columns for the reviewer, and keeps no page text", () => {
+    const run = withLessons();
+    const file = renderSamplesResults([{ key: "us-meeting-notes", title: "Meeting notes", run, seconds: { facts: 90 } }], new Date("2026-12-07T00:00:00Z"), ["India GST billing"]);
+    expect(file).toContain("# Sample reports and the free brief: results");
+    expect(file).toContain("Not run yet: India GST billing.");
+    expect(file).toContain("| Find the facts | done | 3,000 | 90 |");
+    expect(file).toContain("| 1. Every shown claim has a found quote |");
+    expect(file).toContain("| 5. The lessons check ran | yes 1, partly 1, no 0, not answered 0 | pass |");
+    expect(file).toContain("Specific? (reviewer: yes or no)");
+    expect(file).toContain("Acme's Pro plan is $19");
+    expect(file).toContain("| Reviewer |");
+    expect(file).not.toContain("Call recording for every call\nTeam folders");
+  });
+
+  it("shows the earlier attempts that stopped before the report, with their tokens", () => {
+    const run = withLessons();
+    const file = renderSamplesResults([{ key: "us", title: "US", run, seconds: {}, attempts: [{ tokens: 792, seconds: 42, competitors: 0, note: '"Confirm competitors" needs_you: The App Store search took too long.' }] }], new Date("2026-12-07T00:00:00Z"));
+    expect(file).toContain("Earlier attempts, stopped before the report was made and started again: 1 (792 tokens in all, which are not in the table below).");
+    expect(file).toContain("- Attempt 1: 792 tokens, 42 s, 0 proposals passed the checks. Stopped at");
+    expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"))).not.toContain("Earlier attempts");
+  });
+
+  it("checks that a free brief used one model only", () => {
+    const run = withLessons();
+    const brief = (usage: Record<string, { calls: number; promptTokens: number; completionTokens: number }>): RunRecord => ({ ...run, mode: "brief", steps: { ...run.steps, propose: { ...run.steps.propose, usage }, history: { ...run.steps.history, usage: undefined }, facts: { ...run.steps.facts, usage: undefined }, tags: { ...run.steps.tags, usage: undefined } } });
+    const one = { "openai/gpt-oss-120b": { calls: 1, promptTokens: 100, completionTokens: 50 } };
+    const two = { ...one, "openai/gpt-oss-20b": { calls: 1, promptTokens: 10, completionTokens: 5 } };
+    const at = new Date("2026-12-07T00:00:00Z");
+    expect(renderSamplesResults([{ key: "brief", title: "Brief", run: brief(one), seconds: {} }], at)).toContain("Only `openai/gpt-oss-120b` may appear for the free brief: pass.");
+    expect(renderSamplesResults([{ key: "brief", title: "Brief", run: brief(two), seconds: {} }], at)).toContain("for the free brief: FAIL (also openai/gpt-oss-20b).");
+    // A full report has no such line.
+    expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], at)).not.toContain("may appear for the free brief");
+  });
+
+  it("says plainly that a run is not finished, and names the step that stopped", () => {
+    const run = withLessons();
+    const stopped: RunRecord = { ...run, report: undefined, steps: { ...run.steps, lessons: { ...run.steps.lessons, status: "refused", message: "Groq's limit for qwen is used up for now." } } };
+    const file = renderSamplesResults([{ key: "x", title: "Stopped one", run: stopped, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
+    expect(file).toContain('**Not finished.** "Write the lessons" is refused: Groq\'s limit for qwen is used up for now.');
+    expect(file).toContain("| not finished |");
+  });
+});

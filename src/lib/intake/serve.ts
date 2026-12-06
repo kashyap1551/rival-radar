@@ -18,6 +18,7 @@ import {
   CONFIRM_RANGE,
   confirmProblem,
   countriesProblem,
+  FREE_CAPACITY_USED_UP,
   ideaProblem,
   isCountry,
   TOKEN_CAP,
@@ -58,6 +59,10 @@ export type ServeDeps = {
   tagsLimiter?: RateLimiter;
   /** The same for the route that writes a report's lessons, which uses the free AI allowance. */
   lessonsLimiter?: RateLimiter;
+  /** The same for the route that finds one competitor's features, which uses the free AI allowance (RR-06). */
+  offerLimiter?: RateLimiter;
+  /** The same for the route that reads one competitor's careers page, which reads a website and uses the free AI allowance (RR-06). */
+  sellingLimiter?: RateLimiter;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
@@ -66,13 +71,15 @@ export type ServeDeps = {
   pagesBudgetMs?: number;
   /** The most the history route may spend reading the web archive. Left out: 150 seconds. */
   historyReadBudgetMs?: number;
+  /** The most the selling route may spend reading the careers page. Left out: 55 seconds. */
+  sellingReadBudgetMs?: number;
 };
 
 /** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */
 export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const;
 export const CHECK_BUDGET_MS = 40_000;
 
-export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
+export { FREE_CAPACITY_USED_UP };
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
 export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";

@@ -31,9 +31,11 @@ describe("the models", () => {
     expect(MODEL_FOR_JOB).toEqual({
       page_facts: "qwen/qwen3.8-27b",
       lessons: "qwen/qwen3.8-27b",
+      offer_features: "qwen/qwen3.8-27b",
       market_summary: "qwen/qwen3.8-27b",
       competitor_proposals: "openai/gpt-oss-120b",
       history_changes: "openai/gpt-oss-120b",
+      open_roles: "openai/gpt-oss-120b",
       free_brief: "openai/gpt-oss-120b",
       tagging: "openai/gpt-oss-20b",
       fact_support: "openai/gpt-oss-20b",

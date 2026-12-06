@@ -63,9 +63,12 @@ export const reportSchema = z.object({
       trialClaimId: text.nullable(),
       priceMoves: z.array(change),
       notFound: z.array(text),
+      olderFreeTier: text.nullable().optional(),
+      olderTrial: text.nullable().optional(),
     }),
   ),
   offer: z.array(z.object({ name: text, claimIdByCompetitor: z.record(text, text), onlyOne: text.nullable() })),
+  offerRead: z.boolean().optional(),
   selling: z.array(
     z.object({
       competitor: text,
@@ -73,6 +76,13 @@ export const reportSchema = z.object({
       freeTrial: yesNoUnknown,
       demoCall: yesNoUnknown,
       openRoles: z.array(z.object({ team: text, count, claimIds: z.array(text) })),
+      motionClaimId: text.nullable().optional(),
+      trialClaimId: text.nullable().optional(),
+      demoClaimId: text.nullable().optional(),
+      rolesCountId: text.nullable().optional(),
+      careers: z.object({ url: text, capturedAt: text }).nullable().optional(),
+      roles: z.array(z.object({ title: text, team: text, quote: text })).optional(),
+      notes: z.array(text).optional(),
     }),
   ),
   voice: z.array(
@@ -86,7 +96,7 @@ export const reportSchema = z.object({
       notes: z.array(text),
     }),
   ),
-  lessons: z.array(z.object({ id: text, kind: z.enum(LESSON_KINDS), text: text.min(1), claimIds: z.array(text) })),
+  lessons: z.array(z.object({ id: text, kind: z.enum(LESSON_KINDS), text: text.min(1), claimIds: z.array(text), reading: z.boolean().optional(), ourSuggestion: z.boolean().optional() })),
   sources: z.object({
     used: z.array(z.object({ url: text, what: text, capturedAt: text, readFromArchive: z.boolean() })),
     couldNotRead: z.array(z.object({ what: text, reason: text })),

@@ -31,6 +31,8 @@ const text = (id: string, source: "appstore" | "hn", n: number, body = `Body ${i
 describe("the tagging instructions (answer 2)", () => {
   it("say that a text that names no topic is other", () => {
     expect(TAGGING.system).toContain('A text that names no topic is "other"');
+    // RR-06, part B8: the common fault of VOICE-2 was an extra topic that the text does not name.
+    expect(TAGGING.system).toContain("Give only the topics the text itself names; most texts have one.");
   });
 });
 
@@ -97,6 +99,8 @@ describe("which texts are tagged (answer 3)", () => {
     historyPair: unused,
       confirm: unused,
       lessons: unused,
+      offer: unused,
+      selling: unused,
       reviews: unused,
       tags: async (body) => {
         sent.push(body.texts.map((t) => t.id));

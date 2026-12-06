@@ -1,0 +1,226 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the saved file and the Markdown with the offer and how they sell > has the grid with each feature's words and the roles with their lines, and matches its snapshot 1`] = `
+"# Rival Radar: An invoicing app for small shops that sell on credit.
+
+Full report · United States · Report made on 6 December 2026.
+
+A reading is a fact whose words only partly state it: read it with care.
+
+## Contents
+
+1. Market on one page
+2. Positioning
+3. Pricing ladder
+4. Offer
+5. How they sell
+6. Customer voice
+7. Lessons for you
+8. Sources and limits
+
+## 1. Market on one page
+
+### The players
+
+- **Acme:** Not enough evidence
+- **Bolt:** Not enough evidence
+
+### What is changing
+
+Nothing could be said about what is changing from the evidence read.
+
+## 2. Positioning
+
+### Acme
+
+**Audience.**
+
+- It is built for small shops. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  > Built for small shops
+
+**Promise.**
+
+- Not found on the pages read.
+
+**Changes over time.**
+
+- No change was found.
+
+### Bolt
+
+**Audience.**
+
+- Not found on the pages read.
+
+**Promise.**
+
+- Not found on the pages read.
+
+**Changes over time.**
+
+- No change was found.
+
+## 3. Pricing ladder
+
+Prices are shown in the currency the page uses. Nothing is converted.
+
+### Acme
+
+**Plans and prices, as published.**
+
+- The Pro plan costs $19 a user a month. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  > Pro $19 per user per month
+
+- **Free plan:** Shown on the pages read.
+  - There is a free plan for one user. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+    > Free plan for one user
+- **Free trial:** Shown on the pages read.
+  - A free trial is offered. **Reading.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+    > Start a free trial
+
+**Price and plan changes, with dates.**
+
+- Pro went from $15 to $19 a user a month. Seen on 1 June 2025, then on 6 December 2026. ([https://acme.example.com/pricing](https://acme.example.com/pricing))
+  > Before: Pro $15 per user per month
+  > After: Pro $19 per user per month
+
+### Bolt
+
+**Plans and prices, as published.**
+
+- Bolt's plan costs $9 a month. ([https://bolt.example.com/pricing](https://bolt.example.com/pricing), read on 6 December 2026)
+  > Bolt $9 per month
+
+- **Free plan:** Not found on the pages read.
+- **Free trial:** Not found on the pages read.
+- Not found on the pages read: a free plan (pricing page, read on 6 December 2026).
+- Not found on the pages read: a free trial (pricing page and product page, read on 6 December 2026).
+
+**Price and plan changes, with dates.**
+
+- No change was found.
+
+## 4. Offer
+
+The features that each competitor's own product and pricing pages list. A dash means that the pages read do not list it. It does not mean that the product lacks it.
+
+### call recording
+
+- **Acme:** Listed
+  - Lists call recording: It records every call. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
+    > Call recording for every call
+- **Bolt:** Listed
+  - Lists call recording: It records calls on every plan. ([https://bolt.example.com/product](https://bolt.example.com/product), read on 6 December 2026)
+    > Call recording on every plan
+
+### invoice reminders (Only Acme's pages list it)
+
+- **Acme:** Listed
+  - Lists invoice reminders: It sends invoice reminders by email. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
+    > Invoice reminders by email
+- **Bolt:** Not listed on the pages read
+
+### payment links (Only Bolt's pages list it)
+
+- **Acme:** Not listed on the pages read
+- **Bolt:** Listed
+  - Lists payment links: It makes payment links for customers. ([https://bolt.example.com/product](https://bolt.example.com/product), read on 6 December 2026)
+    > Payment links for customers
+
+### team folders (Only Acme's pages list it)
+
+- **Acme:** Listed **Reading.**
+  - Lists team folders: It lets a team share calls. **Reading.** ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
+    > Team folders to share calls
+- **Bolt:** Not listed on the pages read
+
+Marked only when at least 2 competitors had features to compare. The same feature may be named differently on another site.
+
+## 5. How they sell
+
+How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page. The roles are counted by code.
+
+### Acme
+
+- **How customers buy:** Both self-serve and talk to sales
+  - Anyone can sign up and pay online, or talk to sales. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
+    > Sign up and pay online or talk to sales
+- **Free trial:** Shown on the pages read.
+  - A free trial is offered. **Reading.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+    > Start a free trial
+- **Demo:** Shown on the pages read.
+  - Customers can book a demo. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
+    > Book a demo with our team
+
+**Open roles by team.**
+
+- Acme lists 3 open roles on its careers page (read on 6 December 2026): Engineering 2, Sales 1. (counted by code)
+  - Senior Backend Engineer (Engineering)
+    > Senior Backend Engineer
+  - Frontend Engineer (Engineering)
+    > Frontend Engineer
+  - Account Executive (Sales)
+    > Account Executive
+  - Careers page: [https://acme.example.com/careers](https://acme.example.com/careers), read on 6 December 2026
+
+### Bolt
+
+- **How customers buy:** Not found on the pages read.
+- **Free trial:** Not found on the pages read.
+- **Demo:** Not found on the pages read.
+
+**Open roles by team.**
+
+- No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.
+
+## 6. Customer voice
+
+### Acme
+
+- US App Store: Acme: Invoices, sold by Acme Inc.. Its seller's web address is the competitor's own. [https://apps.apple.com/us/app/id1?see-all=reviews](https://apps.apple.com/us/app/id1?see-all=reviews)
+- **App Store reviews.** 100 read. 50 about the product. 0 about something else. 0 could not be tagged.
+  The newest 50 of 100 reviews were tagged.
+  Tone: 20 positive, 5 mixed, 25 negative.
+  - Bugs: 16 of 50, 15 of 16 at 1 or 2 stars (94%)
+    - "It keeps crashing on my phone." ([https://apps.apple.com/us/app/id1?see-all=reviews\\#review-1](https://apps.apple.com/us/app/id1?see-all=reviews#review-1))
+  - Ease of use: 21 of 50, 6 of 21 at 1 or 2 stars (29%)
+
+### Bolt
+
+- US App Store: no app that is clearly theirs was found, so no reviews were read there.
+
+## 7. Lessons for you
+
+No lessons were written: there was not enough evidence.
+
+## 8. Sources and limits
+
+### Pages, copies and reviews read
+
+- Acme: pricing page: [https://acme.example.com/pricing](https://acme.example.com/pricing), 6 December 2026
+- Acme: product page: [https://acme.example.com/product](https://acme.example.com/product), 6 December 2026
+- Acme: pricing page, an earlier copy: [https://web.archive.org/web/20250601000000/https://acme.example.com/pricing](https://web.archive.org/web/20250601000000/https://acme.example.com/pricing), 1 June 2025 (web archive copy)
+- Acme: careers page: [https://acme.example.com/careers](https://acme.example.com/careers), 6 December 2026
+- Acme: App Store reviews in US (Acme: Invoices): [https://apps.apple.com/us/app/id1?see-all=reviews](https://apps.apple.com/us/app/id1?see-all=reviews), 6 December 2026
+- Bolt: pricing page: [https://bolt.example.com/pricing](https://bolt.example.com/pricing), 6 December 2026
+- Bolt: product page: [https://bolt.example.com/product](https://bolt.example.com/product), 6 December 2026
+- Bolt: pricing page, an earlier copy: [https://web.archive.org/web/20250601000000/https://bolt.example.com/pricing](https://web.archive.org/web/20250601000000/https://bolt.example.com/pricing), 1 June 2025 (web archive copy)
+
+### What could not be read
+
+- Pages of Bolt: Bolt: its robots.txt asks us not to read the product page.
+- Bolt: App Store reviews in US: no app that is clearly theirs was found
+- Careers page of Bolt: No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.
+
+### What the checks set aside
+
+- 5 claims were set aside by the checks.
+- 0 lessons were dropped by the checks.
+
+### Tokens used by each model
+
+- openai/gpt-oss-120b: 3 calls, 3,000 tokens (2,200 in, 800 out)
+- qwen/qwen3.8-27b: 2 calls, 2,500 tokens (2,000 in, 500 out)
+- openai/gpt-oss-20b: 5 calls, 1,500 tokens (1,100 in, 400 out)
+"
+`;

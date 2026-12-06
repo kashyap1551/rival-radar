@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
+import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
@@ -239,10 +239,18 @@ export function RunView({ id }: { id: string }) {
                     </ul>
                   </details>
                 ) : null}
-                {stopped ? (
-                  <button type="button" onClick={() => void runner.current?.retry(run, def.id)} className={`${button} mt-3`}>
-                    {RUN.retry}
-                  </button>
+                {/* While the page asks for the code, the button under it carries on (and tries a stopped step again), so that nothing is sent without the code. */}
+                {stopped && !askForCode ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <button type="button" onClick={() => void runner.current?.retry(run, def.id)} className={button}>
+                      {RUN.retry}
+                    </button>
+                    {state.message === FREE_CAPACITY_USED_UP ? (
+                      <Link href="/samples" className={link}>
+                        {RUN.readSample}
+                      </Link>
+                    ) : null}
+                  </div>
                 ) : null}
               </li>
             );

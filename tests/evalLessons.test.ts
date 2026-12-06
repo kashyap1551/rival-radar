@@ -83,7 +83,13 @@ const market: LessonsEvalMarket = {
 function fakeAi(answers: (unknown | Error)[]) {
   const ledger = new Ledger();
   const ai = {
-    chat: async (request: { schema: { parse: (v: unknown) => unknown } }) => {
+    chat: async (request: { label: string; user: string; schema: { parse: (v: unknown) => unknown } }) => {
+      // The second check of each lesson (RR-06): an invented model says "yes" to every lesson.
+      if (request.label === "lessons check") {
+        ledger.record(MODELS.gptOss20b, 500, 50);
+        const n = request.user.match(/^\d+\. LESSON:/gm)?.length ?? 0;
+        return { data: request.schema.parse({ checks: Array.from({ length: n }, (_, i) => ({ n: i + 1, answer: "yes" })) }), model: MODELS.gptOss20b, attempts: 1 };
+      }
       const next = answers.shift();
       if (next instanceof Error) throw next;
       ledger.record(MODELS.qwen, 3_000, 500);
@@ -100,7 +106,7 @@ describe("the run", () => {
     const lines: string[] = [];
     const run = await runLessonsEval({ ai: w.ai, ledger: w.ledger, now: () => (time += 1_000) }, [market], (line) => lines.push(line));
     expect(run.stopped).toBeNull();
-    expect(run.markets[0]).toMatchObject({ tokens: 3_500, calls: 1, seconds: 1 });
+    expect(run.markets[0]).toMatchObject({ tokens: 4_050, calls: 2, seconds: 1 });
     expect(run.markets[0].result?.lessons).toHaveLength(1);
     expect(lines[0]).toContain("2 claims, 0 changes");
     const text = renderLessonsResults(run);
@@ -108,7 +114,7 @@ describe("the run", () => {
     expect(text).toContain("Reviewer: specific, generic or wrong");
     expect(text).toContain("c001: A free plan is offered.");
     expect(text).toContain("The builder has not rated them");
-    expect(text).toContain(`In all: 3500 of ${LESSONS_CHECK.cap} allowed.`);
+    expect(text).toContain(`In all: 4050 of ${LESSONS_CHECK.cap} allowed.`);
   });
 
   it("waits out a short wait that Groq asks for, as the browser does, and asks again; a long wait is the day's allowance and stops it", async () => {

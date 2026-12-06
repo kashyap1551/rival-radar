@@ -1,4 +1,5 @@
 import { createMemoryStore, type RunStore } from "./store";
+import { withAllSteps } from "./steps";
 import type { RunRecord } from "./types";
 
 // The reports in progress, kept in the browser's IndexedDB so that a reload or a closed tab loses nothing. Browser only.
@@ -32,7 +33,11 @@ export async function openRunStore(): Promise<OpenedStore> {
     const database = await open();
     const inStore = <T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>) => asPromise(work(database.transaction(STORE, mode).objectStore(STORE)));
     const store: RunStore = {
-      get: async (id) => (await inStore("readonly", (s) => s.get(id))) as RunRecord | undefined,
+      // A report saved before a step existed is given that step (steps.ts), so that opening it neither crashes nor starts the step on a finished report.
+      get: async (id) => {
+        const run = (await inStore("readonly", (s) => s.get(id))) as RunRecord | undefined;
+        return run ? withAllSteps(run) : undefined;
+      },
       // A write is finished when its transaction is, not when the request is: only then is it safe to close the tab.
       put: (run) =>
         new Promise<void>((resolve, reject) => {
@@ -42,7 +47,7 @@ export async function openRunStore(): Promise<OpenedStore> {
           transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB could not save the report."));
           transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB could not save the report."));
         }),
-      list: async () => ((await inStore("readonly", (s) => s.getAll())) as RunRecord[]).sort((a, b) => b.createdAt - a.createdAt),
+      list: async () => ((await inStore("readonly", (s) => s.getAll())) as RunRecord[]).map(withAllSteps).sort((a, b) => b.createdAt - a.createdAt),
     };
     return { store, saved: true };
   } catch {

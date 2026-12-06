@@ -1,4 +1,4 @@
-// Every sentence a user sees on a page. All of it is DRAFT until the owner approves it (listed in the round reports).
+// Every sentence a user sees on a page. A sentence is DRAFT until it is approved (listed in the round reports); the comment above a block says who approved it and when.
 // Plain English, sentence case, no emoji.
 
 export const UI = {
@@ -6,6 +6,49 @@ export const UI = {
   subheading:
     "Describe your startup idea. Get a market report built on evidence: who your competitors are, how they price, what they promise, how they sell, and what their customers love and hate. Every line shows the quote it comes from.",
   startLink: "Start a report",
+} as const;
+
+// DRAFT (RR-06, part D): the home page, the plans page and the sample reports. The two sentences under the name are the new wording of the home page.
+export const HOME = {
+  headline: "Know who you are up against before you build.",
+  lead: "Describe your idea, and Rival Radar reads your competitors' websites, how their prices have moved and what their customers say, then shows the words behind every claim.",
+  freeBrief: "Start a free brief",
+  freeBriefHelp: "Three competitors, their websites and how those changed. No code needed.",
+  sample: "Read a sample report",
+  sampleHelp: "Three finished reports on real markets. Opening one uses no AI and starts no work.",
+  fullTitle: "Have an access code?",
+  fullHelp: "With the owner's access code you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
+  codeLabel: "Access code",
+  fullSubmit: "Start a full report",
+  codeMissing: "Enter your access code, or start a free brief.",
+  plans: "See the planned plans",
+} as const;
+
+export const PLANS = {
+  title: "Plans",
+  intro: "These are planned plans and planned prices. Nothing can be bought yet, and no payment is taken.",
+  planned: "Planned",
+  plans: [
+    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over two years", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
+    { id: "full", name: "Full report", price: "$29 once", points: ["5 to 8 competitors", "Everything in the free brief", "App Store reviews and Hacker News comments, counted by code", "Their offer, how they sell and who they are hiring", "Lessons for you, each with the evidence it rests on"] },
+    { id: "radar", name: "Radar", price: "$49 a month", points: ["Everything in the full report", "A weekly re-check of the same competitors", "What changed this week, with the words before and after"] },
+  ],
+  note: "Planned prices may change before anything is sold.",
+  start: "Start a free brief",
+  samples: "Read a sample report",
+} as const;
+
+export const SAMPLES_VIEW = {
+  title: "Sample reports",
+  intro: "Three finished reports on real markets. They are read-only: opening one uses no AI and starts no work on the server.",
+  read: "Read this sample",
+  countries: (names: string) => `Countries: ${names}`,
+  loading: "Opening the sample",
+  notPublished: "This sample is not published yet.",
+  broken: "This sample could not be opened.",
+  banner: (date: string) => `This is a sample report, made on ${date}. It is not updated.`,
+  all: "All sample reports",
+  start: "Start your own free brief",
 } as const;
 
 export const START = {
@@ -41,7 +84,7 @@ export const RUN = {
   stepTokens: (n: number) => `Tokens used: ${n.toLocaleString("en-US")}`,
   showSources: "Show the sources",
   nothingMoreBuilt: "The steps that are built are done. The rest is not built yet.",
-  // DRAFT (RR-05)
+  // Approved by the reviewer, 2026-12-06 (RR-05, approved in RR-06)
   ready: "Your report is ready.",
   openedFromFile: "This report was opened from a saved file. Nothing in it was read or asked again.",
   progressNote: "How the report was made",
@@ -49,6 +92,7 @@ export const RUN = {
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
   retry: "Try again",
+  readSample: "Read a sample report",
   codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
   codeLabel: "Access code",
   carryOn: "Carry on",
@@ -139,14 +183,14 @@ export const VOICE_VIEW = {
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
   noTopics: "No text could be counted by topic.",
-  // DRAFT (RR-05, answer 3): only the newest texts of a competitor are tagged.
+  // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${source === "appstore" ? "reviews" : "comments"} were tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
   topicLine: (topic: string, count: number, tagged: number) => `${topic[0].toUpperCase()}${topic.slice(1)}: ${count} of ${tagged}`,
   notesTitle: "Notes",
 } as const;
 
-// DRAFT (RR-05, parts C to E): the report page, the lessons and the exports.
+// Approved by the reviewer, 2026-12-06 (RR-05, parts C to E): the report page, the lessons and the exports.
 export const REPORT_VIEW = {
   contents: "Contents",
   sections: {
@@ -192,13 +236,37 @@ export const REPORT_VIEW = {
   trial: "Free trial",
   shown: "Shown on the pages read.",
   movesTitle: "Price and plan changes, with dates",
-  // 4 and 5
-  offerNote: "A grid of the features each competitor's own pages list.",
-  sellingNote: "How each competitor sells, and which roles it is hiring for.",
+  // RR-06 (DRAFT): an older copy showed a free plan or a trial that the pages read today do not.
+  olderCopy: (date: string) => `An older copy showed one (${date}).`,
+  // 4 and 5 (DRAFT, RR-06, part C)
+  briefOnly: "Part of the full report only.",
+  offerNote: "The features that each competitor's own product and pricing pages list. A dash means that the pages read do not list it. It does not mean that the product lacks it.",
+  offerNone: "No feature could be kept from the pages read.",
+  offerFeature: "Feature",
+  offerListed: "Listed",
+  offerNotListed: "Not listed on the pages read",
+  offerOnlyOne: (name: string) => `Only ${name}'s pages list it`,
+  offerOnlyOneHelp: "Marked only when at least 2 competitors had features to compare. The same feature may be named differently on another site.",
+  offerGridLabel: "Features that each competitor's pages list",
+  sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page. The roles are counted by code.",
+  sellingNone: "How they sell could not be read for any competitor.",
+  motionTitle: "How customers buy",
+  motion: { "self-serve": "Self-serve", "talk to sales": "Talk to sales", both: "Both self-serve and talk to sales", unknown: "Not found on the pages read." },
+  demoCall: "Demo",
+  rolesTitle: "Open roles by team",
+  noCareers: "No careers page was read.",
+  noRoles: "No open role was found on its careers page.",
+  showRoles: "Show the roles and the words they rest on",
+  careersPage: "Careers page",
   // 7. Lessons
   lessonKind: { gap: "Gap to take", copy: "Worth copying", avoid: "Avoid", pitch: "Suggested pitch", price: "Suggested price" },
   lessonsIntro: "Each lesson cites at least 2 claims or counted numbers, and every number in it is written in one of them. Open one to see what it rests on.",
   basedOn: "Based on",
+  // RR-06 (DRAFT): the second check of each lesson, and the one price that may be a lesson's own.
+  lessonReading: "Reading",
+  lessonReadingHelp: "A second check found that the entries it cites only partly state it, or could not be made: read it with care.",
+  ourSuggestion: "Our suggestion",
+  ourSuggestionHelp: "The price is our suggestion, between two prices that the lesson cites.",
   restsOnReading: "Rests on a reading",
   noLessons: "No lessons were written: there was not enough evidence.",
   fewLessons: (n: number) => `Only ${n} ${n === 1 ? "lesson" : "lessons"} passed the checks, so only ${n === 1 ? "it is" : "those are"} shown. Nothing was added to fill the list.`,

@@ -218,7 +218,7 @@ export function readRunWithOfferAndSelling(): RunRecord {
           counts: { aiRoles: 4, refusedByCode: 1, kept: 3 },
           notes: [],
         },
-        [bolt]: { competitor: "Bolt", domain: bolt, page: null, roles: [], dropped: [], counts: { aiRoles: 0, refusedByCode: 0, kept: 0 }, notes: ["No careers page was found. The links of the home page, /careers and /jobs were tried."] },
+        [bolt]: { competitor: "Bolt", domain: bolt, page: null, roles: [], dropped: [], counts: { aiRoles: 0, refusedByCode: 0, kept: 0 }, notes: ["No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried."] },
       },
     },
   };

@@ -5,7 +5,9 @@ import { BARS, sampleTags, statsOf, TAGS_LISTED, TAGS_SEED, type RunStats } from
 // The results file of docs/evals/SAMPLES-1.md (RR-06, part E): per-step tokens and seconds for each report, the five bars, the lessons for the reviewer to rate and 30 random
 // tagged texts for the reviewer to judge. Counts, names and the report's own words only: no page text, no keys, no raw run data. Pure.
 
-export type ResultRun = { key: string; title: string; run: RunRecord; seconds: Partial<Record<StepId, number>> };
+export type Attempt = { tokens: number; seconds: number; note: string; competitors: number };
+/** `attempts`: runs of the same report that stopped before it was made and were started again (`npm run sample -- <id> --again`). Their tokens were spent, so they are shown. */
+export type ResultRun = { key: string; title: string; run: RunRecord; seconds: Partial<Record<StepId, number>>; attempts?: Attempt[] };
 
 const cell = (value: string) => value.replace(/\s+/g, " ").replace(/\|/g, "/").trim();
 const pct = (value: number | null) => (value === null ? "not tested" : `${(value * 100).toFixed(1)}%`);
@@ -18,6 +20,12 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
   const cap = TOKEN_CAP[run.mode];
   const lines: string[] = [`## ${entry.title}`, "", `Idea: ${run.idea}`, "", `Mode: ${run.mode === "full" ? "full report" : "free brief"}. Countries: ${run.countries.join(", ")}. Competitors confirmed: ${(run.confirmed ?? []).map((c) => c.product).join(", ") || "none yet"}.`, ""];
 
+  if (entry.attempts?.length) {
+    const spent = entry.attempts.reduce((sum, a) => sum + a.tokens, 0);
+    lines.push(`Earlier attempts, stopped before the report was made and started again: ${entry.attempts.length} (${n(spent)} tokens in all, which are not in the table below).`, "");
+    for (const [i, a] of entry.attempts.entries()) lines.push(`- Attempt ${i + 1}: ${n(a.tokens)} tokens, ${a.seconds.toFixed(0)} s, ${a.competitors} proposals passed the checks. Stopped at ${cell(a.note)}`);
+    lines.push("");
+  }
   const stopped = stats.steps.find((s) => s.status === "failed" || s.status === "refused" || s.status === "needs_you");
   const unfinished = stats.steps.filter((s) => s.status === "waiting" || s.status === "running");
   if (stopped || unfinished.length > 0) {

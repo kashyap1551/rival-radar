@@ -16,7 +16,7 @@ export { countByTeam, rolesCountText };
 // Reading a competitor's careers page and its open roles (RR-06, part C2). The page is read with the same robots.txt and address rules as every page (the website reader); the AI
 // groups the roles by team; code counts them. No role is shown without the line of the page that lists it.
 
-export const NO_CAREERS_NOTE = "No careers page was found. The links of the home page, /careers and /jobs were tried.";
+export const NO_CAREERS_NOTE = "No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.";
 export const NO_HOME_NOTE = (why: string) => `The careers page was not looked for, because the home page could not be read (${why}).`;
 export const CAREERS_CUT_NOTE = "The careers page is long, so only its first part is kept.";
 export const NO_ROLES_NOTE = "The careers page was read, and the AI found no open role on it.";

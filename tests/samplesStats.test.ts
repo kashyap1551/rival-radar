@@ -129,6 +129,14 @@ describe("the results file", () => {
     expect(file).not.toContain("Call recording for every call\nTeam folders");
   });
 
+  it("shows the earlier attempts that stopped before the report, with their tokens", () => {
+    const run = withLessons();
+    const file = renderSamplesResults([{ key: "us", title: "US", run, seconds: {}, attempts: [{ tokens: 792, seconds: 42, competitors: 0, note: '"Confirm competitors" needs_you: The App Store search took too long.' }] }], new Date("2026-12-07T00:00:00Z"));
+    expect(file).toContain("Earlier attempts, stopped before the report was made and started again: 1 (792 tokens in all, which are not in the table below).");
+    expect(file).toContain("- Attempt 1: 792 tokens, 42 s, 0 proposals passed the checks. Stopped at");
+    expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"))).not.toContain("Earlier attempts");
+  });
+
   it("checks that a free brief used one model only", () => {
     const run = withLessons();
     const brief = (usage: Record<string, { calls: number; promptTokens: number; completionTokens: number }>): RunRecord => ({ ...run, mode: "brief", steps: { ...run.steps, propose: { ...run.steps.propose, usage }, history: { ...run.steps.history, usage: undefined }, facts: { ...run.steps.facts, usage: undefined }, tags: { ...run.steps.tags, usage: undefined } } });

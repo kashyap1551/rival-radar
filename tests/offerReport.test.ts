@@ -145,9 +145,9 @@ describe("how they sell", () => {
 
   it("says why there is no careers page, and lists the page that was read among the sources", () => {
     const bolt = report.selling[1];
-    expect(bolt).toMatchObject({ careers: null, rolesCountId: null, roles: [], notes: ["No careers page was found. The links of the home page, /careers and /jobs were tried."] });
+    expect(bolt).toMatchObject({ careers: null, rolesCountId: null, roles: [], notes: ["No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried."] });
     expect(report.sources.used.find((s) => s.url === "https://acme.example.com/careers")).toEqual({ url: "https://acme.example.com/careers", what: "Acme: careers page", capturedAt: "2026-12-06T10:30:00.000Z", readFromArchive: false });
-    expect(report.sources.couldNotRead).toContainEqual({ what: "Careers page of Bolt", reason: "No careers page was found. The links of the home page, /careers and /jobs were tried." });
+    expect(report.sources.couldNotRead).toContainEqual({ what: "Careers page of Bolt", reason: "No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried." });
   });
 
   it("counts what the offer and selling checks set aside with the claims that were dropped", () => {

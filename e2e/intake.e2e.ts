@@ -106,7 +106,7 @@ const sellingOf = (product: string, domain: string) => {
   });
   if (product === "Splitly") return careers("Careers\nEngineering\nBackend Engineer\nSales\nAccount Executive", [{ title: "Backend Engineer", team: "Engineering" }, { title: "Account Executive", team: "Sales" }]);
   if (product === "Billmate") return careers("Careers\nSupport\nSupport Agent", [{ title: "Support Agent", team: "Support" }]);
-  return { ...base, page: null, roles: [], notes: ["No careers page was found. The links of the home page, /careers and /jobs were tried."] };
+  return { ...base, page: null, roles: [], notes: ["No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried."] };
 };
 
 const COPIES = (domain: string) => [
@@ -826,7 +826,7 @@ for (const theme of ["light", "dark"] as const) {
       await selling.getByText(REPORT_VIEW.showRoles).click();
       await expect(selling.locator("blockquote")).toHaveText(["Backend Engineer", "Account Executive"]);
       await expect(selling.getByRole("link", { name: "https://splitly.example.com/careers" })).toBeVisible();
-      await expect(card("selling", "Roomfund").getByText("No careers page was found. The links of the home page, /careers and /jobs were tried.")).toBeVisible();
+      await expect(card("selling", "Roomfund").getByText("No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.")).toBeVisible();
       await expect(card("selling", "Roomfund").getByText(REPORT_VIEW.noRoles)).toHaveCount(0);
       await expect(section("selling").getByText(REPORT_VIEW.notYet, { exact: true })).toHaveCount(0);
       await section("offer").screenshot({ path: `screenshots/rr-06/offer-${info.project.name}-${theme}.png` });

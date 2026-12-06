@@ -6,11 +6,13 @@ import type { Country, Report } from "../report/types";
 import type { VoiceRead, VoiceTagged } from "../voice/types";
 import type { LedgerData } from "../ai/ledger";
 import type { LessonsResult } from "../report/lessons";
+import type { OfferOutcome } from "../offer/types";
+import type { SellingOutcome } from "../selling/types";
 
 // A report in progress, as the browser keeps it (IndexedDB). Plain data, so that it can be saved, reloaded and continued.
 
 /** The steps, in the order of docs/PRD.md section 8. */
-export const STEP_IDS = ["propose", "confirm", "pages", "history", "facts", "reviews", "tags", "verify", "lessons", "assemble"] as const;
+export const STEP_IDS = ["propose", "confirm", "pages", "history", "facts", "reviews", "tags", "offer", "selling", "verify", "lessons", "assemble"] as const;
 export type StepId = (typeof STEP_IDS)[number];
 
 export type StepStatus =
@@ -50,6 +52,10 @@ export type Evidence = {
   reviews?: Record<string, VoiceRead>;
   /** What the tags step did for each competitor, and the counts. Left out in a report started before that step was built (RR-04). */
   voice?: Record<string, VoiceTagged>;
+  /** The features each competitor's pages list, by domain (RR-06). Left out in a report started before that step was built. */
+  offer?: Record<string, OfferOutcome>;
+  /** The careers page and the open roles of each competitor, by domain (RR-06). Left out in a report started before that step was built. */
+  selling?: Record<string, SellingOutcome>;
   /** What the lessons step wrote: the lessons the checks kept, the ones they dropped, the players and what is changing (RR-05). */
   lessons?: LessonsResult;
 };

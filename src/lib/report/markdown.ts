@@ -102,8 +102,41 @@ export function reportToMarkdown(report: Report): string {
     out.push(...under(REPORT_VIEW.movesTitle, row.priceMoves.length ? row.priceMoves.flatMap((c) => changeLines(c)) : [`- ${REPORT_VIEW.noChanges}`]));
   }
 
-  out.push("", `## 4. ${SECTION.offer}`, "", report.offer.length ? report.offer.map((f) => `- ${escape(f.name)}${f.onlyOne ? ` (${escape(f.onlyOne)} only)` : ""}`).join("\n") : REPORT_VIEW.notYet);
-  out.push("", `## 5. ${SECTION.selling}`, "", report.selling.length ? report.selling.map((s) => `- ${escape(s.competitor)}: ${s.motion}`).join("\n") : REPORT_VIEW.notYet);
+  out.push("", `## 4. ${SECTION.offer}`, "");
+  if (report.offer.length === 0) out.push(report.mode === "brief" ? REPORT_VIEW.briefOnly : report.offerRead ? REPORT_VIEW.offerNone : REPORT_VIEW.notYet);
+  else {
+    out.push(REPORT_VIEW.offerNote);
+    for (const feature of report.offer) {
+      out.push("", `### ${escape(feature.name)}${feature.onlyOne ? ` (${REPORT_VIEW.offerOnlyOne(escape(feature.onlyOne))})` : ""}`, "");
+      for (const c of report.competitors) {
+        const claim = report.claims.find((x) => x.id === feature.claimIdByCompetitor[c.name]);
+        if (claim) out.push(`- **${escape(c.name)}:** ${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` **${REPORT_VIEW.reading}.**` : ""}`, ...claimLines(claim, "  "));
+        else out.push(`- **${escape(c.name)}:** ${REPORT_VIEW.offerNotListed}`);
+      }
+    }
+    if (report.offer.some((f) => f.onlyOne)) out.push("", REPORT_VIEW.offerOnlyOneHelp);
+  }
+
+  out.push("", `## 5. ${SECTION.selling}`);
+  if (report.selling.length === 0) out.push("", report.mode === "brief" ? REPORT_VIEW.briefOnly : REPORT_VIEW.notYet);
+  else {
+    out.push("", REPORT_VIEW.sellingNote);
+    for (const row of report.selling) {
+      out.push("", `### ${escape(row.competitor)}`, "", `- **${REPORT_VIEW.motionTitle}:** ${REPORT_VIEW.motion[row.motion]}`);
+      const motion = row.motionClaimId ? report.claims.find((c) => c.id === row.motionClaimId) : undefined;
+      if (motion) out.push(...claimLines(motion, "  "));
+      for (const [label, value, id] of [[REPORT_VIEW.trial, row.freeTrial, row.trialClaimId], [REPORT_VIEW.demoCall, row.demoCall, row.demoClaimId]] as const) {
+        out.push(`- **${label}:** ${value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}`);
+        const claim = id ? report.claims.find((c) => c.id === id) : undefined;
+        if (value === "yes" && claim) out.push(...claimLines(claim, "  "));
+      }
+      const count = row.rolesCountId ? report.counted.find((n) => n.id === row.rolesCountId) : undefined;
+      out.push(...under(REPORT_VIEW.rolesTitle, count ? [`- ${escape(count.text)} (${REPORT_VIEW.counted.toLowerCase()})`] : row.careers || !row.notes?.length ? [`- ${row.careers ? REPORT_VIEW.noRoles : REPORT_VIEW.noCareers}`] : []));
+      for (const role of row.roles ?? []) out.push(`  - ${escape(role.title)} (${escape(role.team)})`, quote(role.quote, "    "));
+      if (row.careers) out.push(`  - ${REPORT_VIEW.careersPage}: ${link(row.careers.url, row.careers.url)}, ${readOn(row.careers.capturedAt)}`);
+      for (const note of row.notes ?? []) out.push(`- ${escape(note)}`);
+    }
+  }
 
   out.push("", `## 6. ${SECTION.voice}`);
   for (const row of report.voice) {

@@ -26,7 +26,7 @@ const unused = async (): Promise<never> => {
   throw new Error("unused");
 };
 /** An api whose calls fail unless a test gives them an answer. */
-const apiWith = (over: Partial<Api>): Api => ({ propose: unused, check: unused, pages: unused, facts: unused, history: unused, historyPair: unused, reviews: unused, tags: unused, confirm: unused, lessons: unused, ...over });
+const apiWith = (over: Partial<Api>): Api => ({ propose: unused, check: unused, pages: unused, facts: unused, history: unused, historyPair: unused, reviews: unused, tags: unused, offer: unused, selling: unused, confirm: unused, lessons: unused, ...over });
 /** For a step that does not save anything while it runs. */
 const noTools: StepTools = { current: () => { throw new Error("unused"); }, commit: async () => undefined };
 
@@ -56,7 +56,7 @@ describe("a new report", () => {
   it("starts with every step waiting, and keeps the idea tidy", () => {
     const { run } = setUp();
     expect(run.idea).toBe("An idea of more than twenty characters.");
-    expect(STEP_IDS.map((id) => run.steps[id].status)).toEqual(Array(10).fill("waiting"));
+    expect(STEP_IDS.map((id) => run.steps[id].status)).toEqual(Array(12).fill("waiting"));
     expect(STEPS.map((s) => s.id)).toEqual([...STEP_IDS]);
     expect(run.confirmed).toBeNull();
   });
@@ -84,7 +84,7 @@ describe("the runner", () => {
     const end = await runner.complete(waiting, "confirm", { patch: { confirmed } });
 
     expect(end.confirmed).toEqual(confirmed);
-    expect(statuses(end)).toEqual({ propose: "done", confirm: "done", pages: "not_built", history: "not_built", facts: "not_built", reviews: "not_built", tags: "not_built", verify: "not_built", lessons: "not_built", assemble: "not_built" });
+    expect(statuses(end)).toEqual({ propose: "done", confirm: "done", pages: "not_built", history: "not_built", facts: "not_built", reviews: "not_built", tags: "not_built", offer: "not_built", selling: "not_built", verify: "not_built", lessons: "not_built", assemble: "not_built" });
     for (const id of STEP_IDS.slice(2)) expect(end.steps[id]).toMatchObject({ message: NOT_BUILT, tokens: 0, sources: [] });
     expect(NOT_BUILT).toBe("Not built yet.");
     expect(calls).toEqual(["propose", "confirm"]); // nothing else ran
@@ -215,22 +215,22 @@ describe("the runner", () => {
 });
 
 describe("the time left", () => {
-  it("adds up to about 15 minutes for a full report and under 5 for a free brief", () => {
+  it("adds up to about 16 minutes for a full report and under 5 for a free brief", () => {
     const full = newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
     const brief = newRun({ id: "b", idea: "x".repeat(30), countries: ["US"], mode: "brief", now: 0 });
-    expect(secondsLeft(full, 0)).toBe(850);
+    expect(secondsLeft(full, 0)).toBe(950);
     expect(secondsLeft(brief, 0)).toBe(235);
-    expect(timeLeftText(850)).toBe("About 14 minutes left");
+    expect(timeLeftText(950)).toBe("About 16 minutes left");
     expect(timeLeftText(235)).toBe("About 4 minutes left");
   });
 
   it("counts down as steps finish, and shows what is left of a running step", () => {
     const run = newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
     const running: RunRecord = { ...run, steps: { ...run.steps, propose: { ...run.steps.propose, status: "running", startedAt: 10_000 } } };
-    expect(secondsLeft(running, 20_000)).toBe(850 - 10);
-    expect(secondsLeft(running, 10_000 + 500_000)).toBe(850 - 40 + 5); // never less than 5 seconds for a running step
+    expect(secondsLeft(running, 20_000)).toBe(950 - 10);
+    expect(secondsLeft(running, 10_000 + 500_000)).toBe(950 - 40 + 5); // never less than 5 seconds for a running step
     const done: RunRecord = { ...run, steps: { ...run.steps, propose: { ...run.steps.propose, status: "done" }, confirm: { ...run.steps.confirm, status: "done" } } };
-    expect(secondsLeft(done, 0)).toBe(850 - 85);
+    expect(secondsLeft(done, 0)).toBe(950 - 85);
     const all: RunRecord = { ...run, steps: Object.fromEntries(STEP_IDS.map((id) => [id, { ...run.steps[id], status: "not_built" }])) as RunRecord["steps"] };
     expect(secondsLeft(all, 0)).toBe(0);
   });

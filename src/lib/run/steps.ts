@@ -9,7 +9,7 @@ export type StepDef = {
   built: boolean;
   /** Not part of the free brief (no reviews, docs/PRD.md section 4). */
   skippedInBrief: boolean;
-  /** About how long it takes, in seconds. The sum is the 15 minutes of a full report and the 5 minutes of a free brief (PRD section 7). */
+  /** About how long it takes, in seconds. The sum is the 16 minutes or so of a full report and the 4 minutes of a free brief (PRD section 7). */
   seconds: Record<Mode, number>;
 };
 
@@ -21,6 +21,8 @@ export const STEPS: readonly StepDef[] = [
   { id: "facts", label: "Find the facts", built: true, skippedInBrief: false, seconds: { full: 120, brief: 40 } },
   { id: "reviews", label: "Read reviews and comments", built: true, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
   { id: "tags", label: "Tag reviews and comments", built: true, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
+  { id: "offer", label: "Find their offer", built: true, skippedInBrief: true, seconds: { full: 60, brief: 0 } },
+  { id: "selling", label: "Find how they sell", built: true, skippedInBrief: true, seconds: { full: 40, brief: 0 } },
   { id: "verify", label: "Check the evidence", built: true, skippedInBrief: false, seconds: { full: 10, brief: 5 } },
   { id: "lessons", label: "Write the lessons", built: true, skippedInBrief: false, seconds: { full: 90, brief: 30 } },
   { id: "assemble", label: "Put the report together", built: true, skippedInBrief: false, seconds: { full: 5, brief: 5 } },
@@ -31,6 +33,23 @@ export const stepDef = (id: StepId): StepDef => STEPS.find((s) => s.id === id)!;
 export const emptyStep = (): StepState => ({ status: "waiting", startedAt: null, finishedAt: null, message: "", sources: [], tokens: 0 });
 
 export const emptySteps = (): RunRecord["steps"] => Object.fromEntries(STEP_IDS.map((id) => [id, emptyStep()])) as RunRecord["steps"];
+
+/**
+ * A report saved by an earlier round lacks the steps built since (RR-06: the offer and how they sell). A missing step is "waiting" when every step after it is still waiting (a
+ * report that is part way through goes on and runs it), and "not built" otherwise, which counts as settled: a finished report is not changed by a step that did not exist
+ * when it was made. Pure; the same report comes back when nothing is missing.
+ */
+export function withAllSteps(run: RunRecord): RunRecord {
+  if (STEP_IDS.every((id) => run.steps[id])) return run;
+  const steps = { ...run.steps };
+  const order = STEPS.map((def) => def.id);
+  for (const id of STEP_IDS) {
+    if (steps[id]) continue;
+    const later = order.slice(order.indexOf(id) + 1);
+    steps[id] = later.every((next) => !run.steps[next] || run.steps[next].status === "waiting") ? emptyStep() : { ...emptyStep(), status: "not_built", message: NOT_BUILT };
+  }
+  return { ...run, steps };
+}
 
 export const NOT_BUILT = "Not built yet.";
 export const NOT_IN_BRIEF = "Not part of the free brief.";

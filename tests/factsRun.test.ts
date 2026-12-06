@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyOutcome } from "@/lib/facts/find";
+import { emptyOffer } from "@/lib/offer/find";
+import { emptySelling } from "@/lib/selling/find";
 import type { FactsOutcome, PageRecord } from "@/lib/facts/types";
 import type { Confirmed } from "@/lib/intake/types";
 import type { Api } from "@/lib/run/api";
@@ -49,6 +51,8 @@ const apiWith = (over: Partial<Api>): Api => ({
   facts: unused,
   reviews: unused,
   tags: unused,
+  offer: unused,
+  selling: unused,
   history: async (body) => ({ ok: true, mode: "full", plan: finalPlan(historyOutcome(Number(/p(\d)/.exec(body.domain)![1]))), sources: [], tokens: 0 }),
   historyPair: async () => {
     throw new Error("unused");
@@ -273,6 +277,8 @@ describe("a report from pages to facts", () => {
         pages: async (body) => ({ ok: true, mode: "full", domain: body.domain, pages: [page(Number(/p(\d)/.exec(body.domain)![1]))], notes: [], sources: [] }),
         facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 500 }),
         reviews: async (body) => ({ ok: true, mode: "full", voice: { competitor: body.product, domain: body.domain, apps: [], noApp: [{ country: "US", reason: "no app that is clearly theirs was found" }], texts: [], notes: [] }, sources: [], tokens: 0 }),
+        offer: async (body) => ({ ok: true, mode: "full", outcome: emptyOffer(body.competitor, body.domain), tokens: 300 }),
+        selling: async (body) => ({ ok: true, mode: "full", outcome: emptySelling(body.competitor, body.domain, ["careers page: not found."]), sources: [], tokens: 0 }),
         lessons: async () => ({ ok: true, mode: "full", result: { lessons: [], rejected: [], written: 0, rewritten: false, rewriteNote: null, players: [], summary: [], summaryDropped: 0, shownIds: [] }, tokens: 0 }),
       }),
     );
@@ -283,6 +289,8 @@ describe("a report from pages to facts", () => {
     expect(ended.steps.facts.status).toBe("done");
     expect(ended.steps.reviews.status).toBe("done");
     expect(ended.steps.tags.status).toBe("done");
+    expect(ended.steps.offer).toMatchObject({ status: "done", tokens: 600, message: "Found 0 features for 0 competitors." });
+    expect(ended.steps.selling).toMatchObject({ status: "done", tokens: 0, message: "Read the careers page of 0 competitors of 2 and counted 0 open roles." });
     expect(ended.steps.verify.status).toBe("done");
     expect(ended.steps.lessons.status).toBe("done");
     expect(ended.steps.assemble.status).toBe("done");
@@ -290,6 +298,8 @@ describe("a report from pages to facts", () => {
     const reopened = (await store.get("r"))!;
     expect(Object.keys(reopened.evidence!.facts)).toEqual(["p1.example.com", "p2.example.com"]);
     expect(Object.keys(reopened.evidence!.history!)).toEqual(["p1.example.com", "p2.example.com"]);
+    expect(Object.keys(reopened.evidence!.offer!)).toEqual(["p1.example.com", "p2.example.com"]);
+    expect(Object.keys(reopened.evidence!.selling!)).toEqual(["p1.example.com", "p2.example.com"]);
     expect(reopened.steps.facts.tokens).toBe(1_000);
   });
 

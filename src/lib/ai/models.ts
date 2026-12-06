@@ -21,6 +21,10 @@ export const MODEL_FOR_JOB = {
   tagging: MODELS.gptOss20b,
   /** "Does this quote state this claim?" (RR-02, part C4): a small, cheap check. */
   fact_support: MODELS.gptOss20b,
+  /** The features a competitor's pages list (RR-06, part C1). */
+  offer_features: MODELS.qwen,
+  /** The open roles on a competitor's careers page, grouped by team (RR-06, part C2). */
+  open_roles: MODELS.gptOss120b,
 } as const satisfies Record<string, ModelId>;
 
 export type Job = keyof typeof MODEL_FOR_JOB;

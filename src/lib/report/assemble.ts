@@ -5,7 +5,8 @@ import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
 import { buildEvidence, claimsOf, type BuiltEvidence, type CompetitorInput } from "./evidence";
 import type { LessonsResult } from "./lessons";
-import type { CustomerVoice, Player, PricingRow, Positioning, Report, YesNoUnknown } from "./types";
+import { countByTeam } from "../selling/count";
+import type { CustomerVoice, Feature, Player, PricingRow, Positioning, Report, SalesMotion, Selling, YesNoUnknown } from "./types";
 
 // The last step (RR-05, part D): the report is put together from what the steps kept. Pure and without the AI: every number, address and date here comes from
 // code or from a quote. The same function builds the evidence that the lessons were written from, so the ids in a lesson are the ids of the claims listed.
@@ -20,6 +21,8 @@ export function competitorsOf(run: RunRecord): CompetitorInput[] {
     facts: found?.facts[c.domain],
     history: found?.history?.[c.domain],
     voice: found?.voice?.[c.domain]?.counts,
+    offer: found?.offer?.[c.domain],
+    selling: found?.selling?.[c.domain],
   }));
 }
 
@@ -32,7 +35,7 @@ const FREE_OR_TRIAL_OR_PLAN = /free|trial|plan|price|pricing|tier|\bcost/i;
 const yes = (found: boolean): YesNoUnknown => (found ? "yes" : "unknown");
 
 function usageOf(run: RunRecord): LedgerData {
-  return STEP_IDS.reduce<LedgerData>((total, id) => mergeUsage(total, run.steps[id].usage), {});
+  return STEP_IDS.reduce<LedgerData>((total, id) => mergeUsage(total, run.steps[id]?.usage), {});
 }
 
 function sourcesOf(run: RunRecord): Report["sources"]["used"] {
@@ -47,6 +50,8 @@ function sourcesOf(run: RunRecord): Report["sources"]["used"] {
   for (const c of run.confirmed ?? []) {
     for (const page of run.evidence?.pages[c.domain]?.pages ?? []) add(page.url, `${c.product}: ${PAGE_NAME[page.kind]}`, page.capturedAt, page.fromArchive);
     for (const copy of run.evidence?.history?.[c.domain]?.copies ?? []) add(copy.url, `${c.product}: ${PAGE_NAME[copy.page]}, an earlier copy`, copy.capturedAt, copy.fromArchive);
+    const careers = run.evidence?.selling?.[c.domain]?.page;
+    if (careers) add(careers.url, `${c.product}: careers page`, careers.capturedAt, false);
     const read = run.evidence?.reviews?.[c.domain];
     for (const app of read?.apps ?? []) add(app.reviewsUrl, `${c.product}: App Store reviews in ${app.country} (${app.name})`, readAt, false);
     if (read?.texts.some((t) => t.source === "hn")) add(`https://hn.algolia.com/api#${c.domain}`, `${c.product}: Hacker News comments`, readAt, false);
@@ -67,9 +72,42 @@ function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Repor
     for (const note of read?.notes ?? []) out.push({ what: `Reviews and comments of ${c.product}`, reason: note });
     for (const note of run.evidence?.voice?.[c.domain]?.notes ?? []) out.push({ what: `Tags of ${c.product}`, reason: note });
     for (const note of run.evidence?.facts[c.domain]?.notes ?? []) out.push({ what: `Facts of ${c.product}`, reason: note });
+    for (const note of run.evidence?.offer?.[c.domain]?.notes ?? []) out.push({ what: `Offer of ${c.product}`, reason: note });
+    for (const note of run.evidence?.selling?.[c.domain]?.notes ?? []) out.push({ what: `Careers page of ${c.product}`, reason: note });
   }
   if (lessons?.rewriteNote) out.push({ what: "Lessons", reason: lessons.rewriteNote });
   return out;
+}
+
+/** The sales motion a fact's sentence states, read by code. Anything it does not say plainly is "unknown", which the report shows as "not found on the pages read". */
+export function motionOf(text: string): SalesMotion {
+  const selfServe = /self[- ]?serv|sign up (and|&|or) (pay|buy|start)|sign up online|buy online/i.test(text);
+  const talk = /talk to (our )?sales|contact (our )?sales|speak (to|with) (our |a )?sales|sales team|book a call|request a (quote|demo)/i.test(text);
+  if (/\bboth\b/i.test(text) || (selfServe && talk)) return "both";
+  if (selfServe) return "self-serve";
+  if (talk) return "talk to sales";
+  return "unknown";
+}
+
+/** A demo is offered when a kept fact's own words say that one can be booked or asked for. */
+const DEMO_WORDS = /\b(book|request|schedule|get|watch)\s+(a\s+|an?\s+|the\s+|your\s+)?(live\s+|free\s+|personal\s+)?demo\b|\bdemo (call|request)\b/i;
+
+/** The feature grid: one row for each feature (the same name, written one way), the ones on most competitors' pages first. */
+export function offerGrid(built: BuiltEvidence): Feature[] {
+  const withFeatures = new Set(built.features.map((f) => f.claim.competitor));
+  const rows = new Map<string, { name: string; ids: Record<string, string> }>();
+  for (const f of built.features) {
+    const row = rows.get(f.key) ?? { name: f.name, ids: {} };
+    row.ids[f.claim.competitor] ??= f.claim.id;
+    rows.set(f.key, row);
+  }
+  return [...rows.values()]
+    .map((row): Feature => {
+      const who = Object.keys(row.ids);
+      // "Only one" means something only when at least 2 competitors had features to compare.
+      return { name: row.name, claimIdByCompetitor: row.ids, onlyOne: withFeatures.size >= 2 && who.length === 1 ? who[0] : null };
+    })
+    .sort((a, b) => Object.keys(b.claimIdByCompetitor).length - Object.keys(a.claimIdByCompetitor).length || a.name.localeCompare(b.name));
 }
 
 /** The report, from the steps' work. `lessons` may be missing (a free brief whose lessons step could not run): the lessons and the players then say so. */
@@ -128,7 +166,41 @@ export function assembleReport(run: RunRecord): Report {
 
   const facts = confirmed.flatMap((c) => run.evidence?.facts[c.domain] ?? []);
   const history = confirmed.flatMap((c) => run.evidence?.history?.[c.domain] ?? []);
-  const claimsDropped = built.setAside.length + facts.reduce((n, o) => n + o.counts.refusedByCode + o.counts.support.no, 0) + history.reduce((n, o) => n + o.counts.refusedByCode, 0);
+  const offers = confirmed.flatMap((c) => run.evidence?.offer?.[c.domain] ?? []);
+  const sellings = confirmed.flatMap((c) => run.evidence?.selling?.[c.domain] ?? []);
+  const claimsDropped =
+    built.setAside.length +
+    facts.reduce((n, o) => n + o.counts.refusedByCode + o.counts.support.no, 0) +
+    history.reduce((n, o) => n + o.counts.refusedByCode, 0) +
+    offers.reduce((n, o) => n + o.counts.refusedByCode + o.counts.support.no, 0) +
+    sellings.reduce((n, o) => n + o.counts.refusedByCode, 0);
+
+  // How they sell: only when the step ran for this report (a free brief and a report made before RR-06 have no such rows).
+  const selling: Selling[] = confirmed.flatMap((c): Selling[] => {
+    const outcome = run.evidence?.selling?.[c.domain];
+    if (!outcome) return [];
+    const facts = built.facts.filter((f) => f.domain === c.domain);
+    const motion = facts.find((f) => f.field === "sales_motion");
+    const trial = facts.find((f) => f.field === "trial");
+    const demo = facts.find((f) => DEMO_WORDS.test(f.claim.quote));
+    const found = built.roles.find((r) => r.domain === c.domain);
+    return [
+      {
+        competitor: c.product,
+        motion: motion ? motionOf(motion.claim.text) : "unknown",
+        freeTrial: yes(!!trial),
+        demoCall: yes(!!demo),
+        openRoles: found ? countByTeam(found.roles).map((t) => ({ team: t.team, count: t.count, claimIds: [found.countId] })) : [],
+        motionClaimId: motion?.claim.id ?? null,
+        trialClaimId: trial?.claim.id ?? null,
+        demoClaimId: demo?.claim.id ?? null,
+        rolesCountId: found?.countId ?? null,
+        careers: outcome.page ? { url: outcome.page.url, capturedAt: outcome.page.capturedAt } : null,
+        roles: found?.roles ?? [],
+        notes: outcome.notes,
+      },
+    ];
+  });
 
   return {
     mode: run.mode,
@@ -141,8 +213,9 @@ export function assembleReport(run: RunRecord): Report {
     market: { players, summary: lessons?.summary ?? [] },
     positioning,
     pricing,
-    offer: [],
-    selling: [],
+    offer: offerGrid(built),
+    ...(offers.length > 0 ? { offerRead: true } : {}),
+    selling,
     voice,
     lessons: lessons?.lessons ?? [],
     sources: {

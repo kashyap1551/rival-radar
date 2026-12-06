@@ -78,14 +78,33 @@ export type PricingRow = {
   olderTrial?: string | null;
 };
 
+/**
+ * One row of the feature grid (RR-06, part C1). `claimIdByCompetitor` has a competitor's name only when its pages list the feature: a missing name means "not listed on the pages
+ * read", never "does not have it". `onlyOne`: the one competitor whose pages list it, set only when at least 2 competitors had features to compare.
+ */
 export type Feature = { name: string; claimIdByCompetitor: Record<string, string>; onlyOne: string | null };
 
+/** A role listed on a careers page, with the line it stands in (the words that were found again in the saved page). */
+export type OpenRoleShown = { title: string; team: string; quote: string };
+
+/**
+ * How one competitor sells (RR-06, part C2). `motion`, `freeTrial` and `demoCall` come from facts found on the pages (their claim ids say which); "unknown" is "not found on the pages
+ * read". `openRoles` counts the roles by team, each count citing the one counted number (`rolesCountId`) that the roles were counted into.
+ */
 export type Selling = {
   competitor: string;
   motion: SalesMotion;
   freeTrial: YesNoUnknown;
   demoCall: YesNoUnknown;
   openRoles: { team: string; count: number; claimIds: string[] }[];
+  motionClaimId?: string | null;
+  trialClaimId?: string | null;
+  demoClaimId?: string | null;
+  rolesCountId?: string | null;
+  /** The careers page that was read; null when none was found (the notes say why). */
+  careers?: { url: string; capturedAt: string } | null;
+  roles?: OpenRoleShown[];
+  notes?: string[];
 };
 
 export type VoiceSource = "appstore" | "hn";
@@ -148,6 +167,8 @@ export type Report = {
   positioning: Positioning[];
   pricing: PricingRow[];
   offer: Feature[];
+  /** True when the offer step ran, so that an empty grid says "no features could be kept" and not "not in this report yet" (RR-06). */
+  offerRead?: boolean;
   selling: Selling[];
   voice: CustomerVoice[];
   lessons: Lesson[];

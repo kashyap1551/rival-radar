@@ -13,7 +13,7 @@ const unused = async (): Promise<never> => {
 };
 
 function apiWith(lessons: Api["lessons"]): Api {
-  return { propose: unused, check: unused, pages: unused, facts: unused, history: unused, historyPair: unused, reviews: unused, tags: unused, confirm: unused, lessons };
+  return { propose: unused, check: unused, pages: unused, facts: unused, history: unused, historyPair: unused, reviews: unused, tags: unused, offer: unused, selling: unused, confirm: unused, lessons };
 }
 
 function runnerFor(api: Api) {

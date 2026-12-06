@@ -8,6 +8,8 @@ import type { LedgerData } from "../ai/ledger";
 import type { EvidenceItem } from "../report/evidence";
 import type { LessonsResult } from "../report/lessons";
 import type { VoiceRead, VoiceText } from "../voice/types";
+import type { OfferOutcome } from "../offer/types";
+import type { SellingOutcome } from "../selling/types";
 import { StepError } from "./runner";
 
 // The requests the browser makes for the steps (src/app/api/run/*). Each answer is `{ ok: true, ... }` or `{ ok: false, kind, message, tokens }`.
@@ -24,6 +26,8 @@ export type HistoryPairAnswer = { mode: Mode; result: PairResult | null; stale: 
 
 export type ReviewsAnswer = { mode: Mode; voice: VoiceRead; sources: SourceNote[]; tokens: number };
 export type TagsAnswer = { mode: Mode; tags: Tag[]; failed: string | null; tokens: number; usage?: LedgerData };
+export type OfferAnswer = { mode: Mode; outcome: OfferOutcome; tokens: number; usage?: LedgerData };
+export type SellingAnswer = { mode: Mode; outcome: SellingOutcome; sources: SourceNote[]; tokens: number; usage?: LedgerData };
 export type LessonsAnswer = { mode: Mode; result: LessonsResult; tokens: number; usage?: LedgerData };
 
 export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number; usage?: LedgerData };
@@ -59,6 +63,8 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     historyPair: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number; ask: string; asOf: string }) => call<HistoryPairAnswer & { ok: true }>("/api/run/history", body),
     reviews: (body: { reportId: string; product: string; company: string; domain: string; countries: Country[] }) => call<ReviewsAnswer & { ok: true }>("/api/run/reviews", body),
     tags: (body: { reportId: string; competitor: string; source: VoiceText["source"]; texts: VoiceText[]; usedTokens: number }) => call<TagsAnswer & { ok: true }>("/api/run/tags", body),
+    offer: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<OfferAnswer & { ok: true }>("/api/run/offer", body),
+    selling: (body: { competitor: string; domain: string; usedTokens: number }) => call<SellingAnswer & { ok: true }>("/api/run/selling", body),
     lessons: (body: { idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; usedTokens: number }) => call<LessonsAnswer & { ok: true }>("/api/run/lessons", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };

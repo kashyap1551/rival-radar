@@ -68,6 +68,7 @@ export const reportSchema = z.object({
     }),
   ),
   offer: z.array(z.object({ name: text, claimIdByCompetitor: z.record(text, text), onlyOne: text.nullable() })),
+  offerRead: z.boolean().optional(),
   selling: z.array(
     z.object({
       competitor: text,
@@ -75,6 +76,13 @@ export const reportSchema = z.object({
       freeTrial: yesNoUnknown,
       demoCall: yesNoUnknown,
       openRoles: z.array(z.object({ team: text, count, claimIds: z.array(text) })),
+      motionClaimId: text.nullable().optional(),
+      trialClaimId: text.nullable().optional(),
+      demoClaimId: text.nullable().optional(),
+      rolesCountId: text.nullable().optional(),
+      careers: z.object({ url: text, capturedAt: text }).nullable().optional(),
+      roles: z.array(z.object({ title: text, team: text, quote: text })).optional(),
+      notes: z.array(text).optional(),
     }),
   ),
   voice: z.array(

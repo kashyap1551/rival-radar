@@ -36,6 +36,10 @@ export type ServeDeps = {
   checkBudgetMs?: number;
 };
 
+/** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */
+export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const;
+export const CHECK_BUDGET_MS = 40_000;
+
 export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
@@ -90,13 +94,12 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
     clock: deps.clock ?? realClock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
-    timeoutMs: 30_000,
-    maxWaitMs: 20_000,
+    ...ROUTE_AI_LIMITS,
   });
   const tavily = deps.tavilyKey ? createTavilyClient({ apiKey: deps.tavilyKey, fetcher: deps.fetcher }) : null;
 
   try {
-    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, checkBudgetMs: deps.checkBudgetMs ?? 40_000 });
+    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS });
     return send(200, { ok: true, mode, ...result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
     const tokens = tokensOf(ledger.total());

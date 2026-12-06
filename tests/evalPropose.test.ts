@@ -118,10 +118,17 @@ describe("propose check 1", () => {
     expect(text).toContain("openai/gpt-oss-120b: 3 calls, 1800 prompt + 4200 completion = 6000 tokens.");
     expect(text).toContain("Are at least 4 of these 5 ones you would name? [ ] yes  [ ] no");
     expect(text).toContain("1. **Product idea1p1** by Company idea1p1, idea1p1.example.com. Product page: https://idea1p1.example.com/product.");
-    expect(text).toContain("| Product idea3p6 | Company idea3p6 | idea3p6.example.com | product page: the page was not found |");
+    expect(text).toContain("| Product idea3p6 | Company idea3p6 | idea3p6.example.com | https://idea3p6.example.com/product | product page: the page was not found |");
     expect(text).toContain("Search candidates (Tavily): not used");
     expect(text).not.toContain(KEY);
     expect(text).not.toContain("<h1>");
+  });
+
+  it("says so when fewer than 5 passed, instead of asking about 5", async () => {
+    const { deps } = setUp({ broken: ["idea1p1", "idea1p2", "idea1p3", "idea1p4", "idea1p5", "idea1p6"] });
+    const text = renderResults(await runProposeEval(deps));
+    expect(text).toContain("Only 2 passed, so there are not 5 to judge. Would you name these 2? [ ] yes  [ ] no");
+    expect(text).toContain("Are at least 4 of these 5 ones you would name? [ ] yes  [ ] no"); // ideas 2 and 3 had 8 passing
   });
 
   it("says when the search was used", async () => {

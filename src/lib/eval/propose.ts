@@ -119,16 +119,17 @@ export function renderResults(run: ProposeEval): string {
       continue;
     }
     for (const note of r.output.notes) lines.push("", `Note: ${clean(note)}`);
-    lines.push("", "### Top 5 for the owner to judge", "", "Are at least 4 of these 5 ones you would name? [ ] yes  [ ] no", "");
     const top = topFive(r);
+    lines.push("", "### Top 5 for the owner to judge", "");
     if (top.length === 0) lines.push("None passed.");
+    else lines.push(top.length < 5 ? `Only ${top.length} passed, so there are not 5 to judge. Would you name these ${top.length}? [ ] yes  [ ] no` : "Are at least 4 of these 5 ones you would name? [ ] yes  [ ] no", "");
     top.forEach((p, i) => lines.push(`${i + 1}. **${clean(p.product)}** by ${clean(p.company)}, ${p.domain}. Product page: ${p.productPage}. ${clean(p.reason)}${p.check.ok && p.check.note ? ` (${clean(p.check.note)})` : ""}`));
     const rest = r.output.proposals.filter((p) => !top.includes(p));
     if (rest.length > 0) {
-      lines.push("", "### The other proposals", "", "| Product | Company | Domain | Result |", "|---|---|---|---|");
+      lines.push("", "### The other proposals", "", "| Product | Company | Domain | Product page tried | Result |", "|---|---|---|---|---|");
       for (const p of rest) {
         const result = p.check.ok ? `passed${p.check.note ? ` (${clean(p.check.note)})` : ""}` : `${p.check.where}: ${clean(p.check.reason)}`;
-        lines.push(`| ${clean(p.product)} | ${clean(p.company)} | ${p.domain} | ${result} |`);
+        lines.push(`| ${clean(p.product)} | ${clean(p.company)} | ${p.domain} | ${clean(p.productPage)} | ${result} |`);
       }
     }
   }

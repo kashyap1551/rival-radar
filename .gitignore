@@ -19,6 +19,9 @@ next-env.d.ts
 /day0/raw/
 .cache/
 
+# documents for the owner to approve: they stay on this computer until the owner approves them (CLAUDE.md)
+/private/
+
 # env files: never committed. .env.local.example (names only, no values) is the one exception.
 .env*
 !.env.local.example

@@ -13,7 +13,7 @@ const schema = z.object({ colour: z.string() });
 const reply = (content: string, usage = { prompt_tokens: 100, completion_tokens: 20 }, finish = "stop") =>
   jsonResponse({ choices: [{ message: { content }, finish_reason: finish }], usage });
 
-const ask = { job: "page_facts", label: "facts", system: "Reply in JSON.", user: "What colour?", schema, maxCompletionTokens: 200 } as const;
+const ask = { job: "history_changes", label: "facts", system: "Reply in JSON.", user: "What colour?", schema, maxCompletionTokens: 200 } as const;
 
 /** A client whose answers come from a list, one for each request. */
 function setUp(answers: (() => Response | Promise<Response>)[], extra: Partial<Parameters<typeof createGroqClient>[0]> = {}) {
@@ -29,13 +29,13 @@ function setUp(answers: (() => Response | Promise<Response>)[], extra: Partial<P
 describe("the models", () => {
   it("do the jobs of docs/PRD.md section 7", () => {
     expect(MODEL_FOR_JOB).toEqual({
+      page_facts: "qwen/qwen3.8-27b",
+      lessons: "qwen/qwen3.8-27b",
+      market_summary: "qwen/qwen3.8-27b",
       competitor_proposals: "openai/gpt-oss-120b",
-      lessons: "openai/gpt-oss-120b",
-      market_summary: "openai/gpt-oss-120b",
-      page_facts: "openai/gpt-oss-20b",
-      history_changes: "openai/gpt-oss-20b",
-      tagging: "qwen/qwen3.8-27b",
-      free_brief: "qwen/qwen3.8-27b",
+      history_changes: "openai/gpt-oss-120b",
+      free_brief: "openai/gpt-oss-120b",
+      tagging: "openai/gpt-oss-20b",
     });
     for (const model of Object.values(MODELS)) {
       expect(MODEL_LIMITS[model]).toEqual({ requestsPerMinute: 30, tokensPerMinute: 8000, requestsPerDay: 1000, tokensPerDay: 200000 });
@@ -48,25 +48,40 @@ describe("one chat request", () => {
     const { client, ledger, calls, sent } = setUp([() => reply('{"colour":"blue"}')]);
     const result = await client.chat(ask);
 
-    expect(result).toEqual({ data: { colour: "blue" }, model: MODELS.small, attempts: 1 });
+    expect(result).toEqual({ data: { colour: "blue" }, model: MODELS.gptOss120b, attempts: 1 });
     expect(calls[0].url).toBe(GROQ_URL);
     expect(calls[0].init?.method).toBe("POST");
     expect(new Headers(calls[0].init?.headers).get("authorization")).toBe(`Bearer ${KEY}`);
     expect(sent()[0]).toMatchObject({
-      model: "openai/gpt-oss-20b",
+      model: "openai/gpt-oss-120b",
       response_format: { type: "json_object" },
       max_completion_tokens: 200,
       reasoning_effort: "low",
       include_reasoning: false,
     });
-    expect(ledger.usage(MODELS.small)).toEqual({ calls: 1, promptTokens: 100, completionTokens: 20 });
+    expect(ledger.usage(MODELS.gptOss120b)).toEqual({ calls: 1, promptTokens: 100, completionTokens: 20 });
   });
 
-  it("switches thinking off for qwen", async () => {
+  it("switches thinking off for qwen unless a little is asked for", async () => {
     const { client, sent } = setUp([() => reply('{"colour":"red"}')]);
-    await client.chat({ ...ask, job: "tagging" });
+    await client.chat({ ...ask, job: "page_facts" });
+    await client.chat({ ...ask, job: "lessons", reasoningEffort: "low" });
     expect(sent()[0]).toMatchObject({ model: "qwen/qwen3.8-27b", reasoning_effort: "none", reasoning_format: "hidden" });
     expect(sent()[0]).not.toHaveProperty("include_reasoning");
+    expect(sent()[1]).toMatchObject({ reasoning_effort: "low", reasoning_format: "hidden" });
+  });
+
+  it("can ask another model than the job's own", async () => {
+    const { client, sent } = setUp([() => reply('{"colour":"red"}')]);
+    const result = await client.chat({ ...ask, job: "lessons", model: MODELS.gptOss120b });
+    expect(result.model).toBe("openai/gpt-oss-120b");
+    expect(sent()[0]).toMatchObject({ model: "openai/gpt-oss-120b", reasoning_effort: "low", include_reasoning: false });
+  });
+
+  it("counts thinking that only the total shows", async () => {
+    const { client, ledger } = setUp([() => jsonResponse({ choices: [{ message: { content: '{"colour":"red"}' } }], usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 420 } })]);
+    await client.chat(ask);
+    expect(ledger.total()).toEqual({ calls: 1, promptTokens: 100, completionTokens: 320 });
   });
 
   it("accepts an answer wrapped in a code fence", async () => {
@@ -79,7 +94,7 @@ describe("one chat request", () => {
     const result = await client.chat(ask);
     expect(result.attempts).toBe(2);
     expect(sent()[1].messages[1].content).toContain("could not be used: the answer was not valid JSON");
-    expect(ledger.usage(MODELS.small)).toEqual({ calls: 2, promptTokens: 200, completionTokens: 40 });
+    expect(ledger.usage(MODELS.gptOss120b)).toEqual({ calls: 2, promptTokens: 200, completionTokens: 40 });
   });
 
   it("treats a wrong shape and Groq's failed-JSON error the same way", async () => {
@@ -95,7 +110,7 @@ describe("one chat request", () => {
 
   it("fails with a clear message after the second bad answer", async () => {
     const { client, calls } = setUp([() => reply("no", undefined, "length")]);
-    await expect(client.chat({ ...ask, job: "lessons", reasoningEffort: "medium" })).rejects.toThrow(
+    await expect(client.chat({ ...ask, reasoningEffort: "medium" })).rejects.toThrow(
       'The AI step "facts" failed: the answer was cut off before its end, also on the second try.',
     );
     expect(calls).toHaveLength(2);
@@ -156,10 +171,10 @@ describe("one chat request", () => {
 describe("the ledger", () => {
   it("adds up calls and tokens per model and in total, and survives saving", () => {
     const ledger = new Ledger();
-    ledger.record(MODELS.large, 1000, 200);
-    ledger.record(MODELS.large, 500, 100);
+    ledger.record(MODELS.gptOss120b, 1000, 200);
+    ledger.record(MODELS.gptOss120b, 500, 100);
     ledger.record(MODELS.qwen, 10, 1);
-    expect(ledger.usage(MODELS.large)).toEqual({ calls: 2, promptTokens: 1500, completionTokens: 300 });
+    expect(ledger.usage(MODELS.gptOss120b)).toEqual({ calls: 2, promptTokens: 1500, completionTokens: 300 });
     expect(ledger.total()).toEqual({ calls: 3, promptTokens: 1510, completionTokens: 301 });
     expect(new Ledger(JSON.parse(JSON.stringify(ledger))).total()).toEqual(ledger.total());
     expect(ledger.lines()).toContain("total: 3 calls, 1510 prompt + 301 completion = 1811 tokens");
@@ -171,7 +186,7 @@ describe("the ledger", () => {
     await client.chat({ ...ask, job: "lessons" });
     await client.chat({ ...ask, job: "tagging" });
     expect(ledger.total()).toEqual({ calls: 3, promptTokens: 300, completionTokens: 60 });
-    expect(Object.keys(ledger.toJSON()).sort()).toEqual([MODELS.large, MODELS.small, MODELS.qwen].sort());
+    expect(Object.keys(ledger.toJSON()).sort()).toEqual(Object.values(MODELS).sort());
   });
 });
 
@@ -183,25 +198,25 @@ describe("pacing", () => {
 
   it("holds a request back until the minute has room for its tokens", async () => {
     const { time, pacer, t0 } = start();
-    await pacer.acquire(MODELS.small, 5000);
-    await pacer.acquire(MODELS.small, 3000);
+    await pacer.acquire(MODELS.gptOss120b, 5000);
+    await pacer.acquire(MODELS.gptOss120b, 3000);
     expect(time.clock.now()).toBe(t0);
-    await pacer.acquire(MODELS.small, 100);
+    await pacer.acquire(MODELS.gptOss120b, 100);
     expect(time.clock.now()).toBe(t0 + 60_000);
   });
 
   it("keeps each model's budget apart", async () => {
     const { time, pacer, t0 } = start();
-    await pacer.acquire(MODELS.small, 8000);
-    await pacer.acquire(MODELS.large, 8000);
+    await pacer.acquire(MODELS.gptOss120b, 8000);
+    await pacer.acquire(MODELS.gptOss20b, 8000);
     await pacer.acquire(MODELS.qwen, 8000);
     expect(time.clock.now()).toBe(t0);
   });
 
   it("counts the real size once it is known", async () => {
     const { time, pacer, t0 } = start();
-    (await pacer.acquire(MODELS.small, 8000)).settle(1000);
-    await pacer.acquire(MODELS.small, 7000);
+    (await pacer.acquire(MODELS.gptOss120b, 8000)).settle(1000);
+    await pacer.acquire(MODELS.gptOss120b, 7000);
     expect(time.clock.now()).toBe(t0);
   });
 
@@ -215,22 +230,22 @@ describe("pacing", () => {
 
   it("queues requests made at the same moment", async () => {
     const { time, pacer, t0 } = start();
-    await Promise.all([pacer.acquire(MODELS.small, 6000), pacer.acquire(MODELS.small, 6000), pacer.acquire(MODELS.small, 6000)]);
+    await Promise.all([pacer.acquire(MODELS.gptOss120b, 6000), pacer.acquire(MODELS.gptOss120b, 6000), pacer.acquire(MODELS.gptOss120b, 6000)]);
     expect(time.clock.now()).toBe(t0 + 120_000);
   });
 
   it("listens to Groq's own count and to a block", async () => {
     const { time, pacer, t0 } = start();
-    pacer.observe(MODELS.small, new Headers({ "x-ratelimit-remaining-tokens": "100", "x-ratelimit-reset-tokens": "7.66s" }));
-    await pacer.acquire(MODELS.small, 500);
+    pacer.observe(MODELS.gptOss120b, new Headers({ "x-ratelimit-remaining-tokens": "100", "x-ratelimit-reset-tokens": "7.66s" }));
+    await pacer.acquire(MODELS.gptOss120b, 500);
     expect(time.clock.now()).toBe(t0 + 7660);
-    pacer.block(MODELS.small, 3000);
-    await pacer.acquire(MODELS.small, 10);
+    pacer.block(MODELS.gptOss120b, 3000);
+    await pacer.acquire(MODELS.gptOss120b, 10);
     expect(time.clock.now()).toBe(t0 + 10660);
   });
 
   it("refuses a request that could never fit", async () => {
-    await expect(start().pacer.acquire(MODELS.small, 8001)).rejects.toBeInstanceOf(RequestTooLargeError);
+    await expect(start().pacer.acquire(MODELS.gptOss120b, 8001)).rejects.toBeInstanceOf(RequestTooLargeError);
   });
 
   it("reads Groq's durations", () => {

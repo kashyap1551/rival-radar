@@ -25,6 +25,8 @@ export class AiError extends Error {
 
 export type ChatRequest<T> = {
   job: Job;
+  /** Another model than the job's own, to compare the two (the Day 0 lessons). */
+  model?: ModelId;
   /** Names the step in messages. */
   label: string;
   /** Must ask for JSON and describe its shape. */
@@ -32,6 +34,7 @@ export type ChatRequest<T> = {
   user: string;
   schema: z.ZodType<T>;
   maxCompletionTokens: number;
+  /** Left out: as little thinking as the model allows. */
   reasoningEffort?: ReasoningEffort;
 };
 
@@ -46,7 +49,7 @@ const DEFAULT_RETRY_AFTER_S = 10;
 
 type Body = {
   choices?: { message?: { content?: string | null }; finish_reason?: string }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
   error?: { message?: string; code?: string; type?: string; failed_generation?: string };
 };
 
@@ -137,9 +140,11 @@ export function createGroqClient(options: {
         const prompt = body.usage?.prompt_tokens;
         const completion = body.usage?.completion_tokens;
         if (typeof prompt === "number" && typeof completion === "number") {
-          ledger.record(model, prompt, completion);
-          reservation.settle(prompt + completion);
-          options.onUsage?.(model, prompt, completion);
+          // Whatever the total holds beyond the prompt was generated, thinking included.
+          const generated = Math.max(completion, (body.usage?.total_tokens ?? 0) - prompt);
+          ledger.record(model, prompt, generated);
+          reservation.settle(prompt + generated);
+          options.onUsage?.(model, prompt, generated);
         } else if (response.status === 200 || isFailedJson(response.status, body)) {
           // Something was generated but not counted for us: count the guess, so that caps stay on the safe side.
           ledger.record(model, estimate, 0);
@@ -155,9 +160,9 @@ export function createGroqClient(options: {
   }
 
   async function chat<T>(request: ChatRequest<T>): Promise<ChatResult<T>> {
-    const model = MODEL_FOR_JOB[request.job];
+    const model = request.model ?? MODEL_FOR_JOB[request.job];
     let user = request.user;
-    let effort = request.reasoningEffort ?? "low";
+    let effort = request.reasoningEffort;
 
     for (let attempt = 1; ; attempt++) {
       const payload = {
@@ -182,7 +187,7 @@ export function createGroqClient(options: {
         if (checked?.success) return { data: checked.data, model, attempts: attempt };
         if (choice?.finish_reason === "length") {
           problem = "the answer was cut off before its end";
-          effort = "low";
+          effort = undefined;
         } else if (!read.ok) {
           problem = "the answer was not valid JSON";
         } else {

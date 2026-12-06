@@ -11,7 +11,7 @@ export type FactPage = PageRecord;
 /** What the AI gives for one claim. */
 export type DraftClaim = { field: FactField; text: string; first: number; last: number; plan?: string };
 
-/** The longest quote. A longer span of lines is cut down to the line that holds the claim's numbers. */
+/** The longest quote. A longer span of lines is cut down to the shortest run that holds the claim's numbers and plan name (RR-03). */
 export const MAX_QUOTE = 300;
 
 // ── Numbers ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -69,20 +69,52 @@ function pieceAround(line: string, at: number): string {
 
 /**
  * The quote for lines `first` to `last` of one page, copied from them: the lines joined with a space. When that is longer than 300
- * characters, the one line that holds most of the claim's numbers (the first line when it has none), and for a line that is itself longer,
- * the piece of it around the first of those numbers.
+ * characters (RR-03, part B2) it is cut to the shortest run of those lines, of at most 300 characters, that holds every number of the
+ * claim and, when the claim names a plan, the plan's name: so the name comes with the price. If no run holds both, the shortest run that
+ * holds the numbers (the plan rule then refuses the claim, with that quote to show). If none holds the numbers, the one line that holds
+ * most of them (the first line when the claim has none), and for a line that is itself longer, the piece of it around the first of
+ * those numbers.
  */
-export function copyQuote(lines: readonly string[], claimText: string): string {
+export function copyQuote(lines: readonly string[], claimText: string, plan?: string): string {
   const clean = lines.map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
   const joined = clean.join(" ");
   if (joined.length <= MAX_QUOTE) return joined;
 
-  const wanted = numbersIn(claimText);
+  const wanted = [...new Set(numbersIn(claimText))];
+  const named = plan?.trim() ? plan : "";
+  const inLine = clean.map((line) => new Set(numbersIn(line)));
+
+  /** The shortest run of lines, at most 300 characters, that holds all the numbers and (when asked) the plan's name, and ends on a number; the later of two equal ones. */
+  function shortestRun(withPlan: boolean): string | null {
+    let best: string | null = null;
+    for (let i = 0; i < clean.length; i++) {
+      const have = new Set<string>();
+      let text = "";
+      for (let j = i; j < clean.length; j++) {
+        text = j === i ? clean[j] : `${text} ${clean[j]}`;
+        if (text.length > MAX_QUOTE) break;
+        for (const n of inLine[j]) have.add(n);
+        if (!wanted.every((n) => have.has(n))) continue;
+        if (withPlan && !planInQuote(named, text)) continue;
+        // The run ends on a line that holds one of the numbers: a plan's name counts when it comes before the price, not after it,
+        // where it belongs to the next plan.
+        if (wanted.length > 0 && !wanted.some((n) => inLine[j].has(n))) continue;
+        if (!best || text.length <= best.length) best = text;
+        break;
+      }
+    }
+    return best;
+  }
+
+  if (named || wanted.length > 0) {
+    const run = (named ? shortestRun(true) : null) ?? (wanted.length > 0 ? shortestRun(false) : null);
+    if (run) return run;
+  }
+
   let best = -1;
   let bestCount = 0;
   clean.forEach((line, i) => {
-    const have = new Set(numbersIn(line));
-    const count = wanted.filter((n) => have.has(n)).length;
+    const count = wanted.filter((n) => inLine[i].has(n)).length;
     if (count > bestCount) [best, bestCount] = [i, count];
   });
   const line = best >= 0 ? clean[best] : (clean[0] ?? "");
@@ -108,7 +140,7 @@ export function judgeClaim(draft: DraftClaim, numbered: readonly NumberedPage[])
   const [lo, hi] = draft.first <= draft.last ? [draft.first, draft.last] : [draft.last, draft.first];
   const page = pageOfLine(numbered, lo);
   if (!page || pageOfLine(numbered, hi) !== page) return { kind: "refused", reason: "lines_not_found" };
-  const quote = copyQuote(page.lines.slice(lo - page.first, hi - page.first + 1), draft.text);
+  const quote = copyQuote(page.lines.slice(lo - page.first, hi - page.first + 1), draft.text, draft.plan);
 
   // 3. The quote must say something (the rule of RR-00: 8 characters, or 2 with a digit).
   if (!isLongEnough(quote)) return { kind: "refused", reason: "quote_too_short", quote };

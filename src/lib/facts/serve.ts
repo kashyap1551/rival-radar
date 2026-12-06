@@ -4,6 +4,7 @@ import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { bodyOf, fail, modeOf, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, tooMany, WRONG_CODE, NOT_SET_UP, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
+import { COUNTRIES } from "../report/types";
 import { within } from "../intake/within";
 import { normalizeDomain } from "../sources/address";
 import { realClock } from "../sources/http";
@@ -21,7 +22,7 @@ export const PAGES_TOO_SLOW_NOTE = "Reading the pages took too long, so only wha
 
 // ── 1. Read the pages ───────────────────────────────────────────────────────────────────────────────────────────────
 
-const pagesBody = z.object({ domain: z.string().max(300), productPage: z.string().max(2_000).default("") });
+const pagesBody = z.object({ domain: z.string().max(300), productPage: z.string().max(2_000).default(""), /** The report's country: the page meant for it is looked for first. */ country: z.enum(COUNTRIES).optional() });
 
 export async function handlePages(request: Request, deps: ServeDeps): Promise<Response> {
   // This route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
@@ -36,7 +37,7 @@ export async function handlePages(request: Request, deps: ServeDeps): Promise<Re
 
   const clock = deps.clock ?? realClock;
   const out: PagesOutput = { pages: [], notes: [], sources: [] };
-  const finished = await within(deps.pagesBudgetMs ?? PAGES_BUDGET_MS, readCompetitorPages({ domain, productPage: body.productPage, now: new Date(clock.now()) }, { web: deps.web, wayback: deps.wayback }, out).then(() => true), false);
+  const finished = await within(deps.pagesBudgetMs ?? PAGES_BUDGET_MS, readCompetitorPages({ domain, productPage: body.productPage, now: new Date(clock.now()), country: body.country }, { web: deps.web, wayback: deps.wayback }, out).then(() => true), false);
   // Whatever the slow work finds after this point is not part of the answer.
   const answer: PagesOutput = { pages: [...out.pages], notes: [...out.notes, ...(finished ? [] : [PAGES_TOO_SLOW_NOTE])], sources: [...out.sources] };
   return send(200, { ok: true, mode, domain, ...answer });

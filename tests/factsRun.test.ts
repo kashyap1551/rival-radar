@@ -105,6 +105,13 @@ describe("the step 'Read their pages'", () => {
     expect(ended.evidence!.pages["p2.example.com"].notes).toEqual(["Product 2: pricing page: not found."]);
   });
 
+  it("asks for the page meant for the report's first country (RR-03, answer 3)", async () => {
+    const countries: unknown[] = [];
+    const { runner } = runnerFor(createExecutors(apiWith({ pages: async (body) => (countries.push(body.country), answer(1)) })));
+    await runner.advance({ ...confirmedRun(1), countries: ["GB", "US"] });
+    expect(countries).toEqual(["GB"]);
+  });
+
   it("reads at most 3 competitors at the same time", async () => {
     let running = 0;
     let most = 0;

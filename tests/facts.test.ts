@@ -224,6 +224,77 @@ describe("the quote of a long span of lines", () => {
   });
 });
 
+describe("the quote window of a long span (RR-03, part B2)", () => {
+  const filler = (n: number) => Array.from({ length: n }, (_, i) => `A feature line number ${i + 1} that says little about the price`);
+
+  // The TallyPrime Silver block of RR-02's FACTS-1, as the saved page has it: the plan's name, then its prices, with selectors before.
+  const tally: PageRecord = {
+    kind: "pricing",
+    url: "https://tally.example.com/pricing",
+    capturedAt: AT,
+    fromArchive: false,
+    lang: "en",
+    text: [
+      "Select Licence Type", "Single User", "Multi User", "India Works only in India", "International", "All Countries except North America", "North America", "Works in all countries", // 1 to 8
+      "TallyPrime Silver - Suitable for businesses that need TallyPrime on a single PC", // 9
+      "1 Month", // 10
+      "₹ 750", // 11
+      "41628", "+18% GST", "Auto-renew until cancelled", "Auto-renew until cancelled", "Add to Cart", // 12 to 16
+    ].join("\n"),
+  };
+
+  it("keeps the plan's name with the price when the cited lines are longer than 300 characters (the TallyPrime Silver block)", () => {
+    const numbered = numberPages([tally]);
+    expect(tally.text.length).toBeGreaterThan(MAX_QUOTE);
+    const judged = judgeClaim({ field: "plan", text: "The TallyPrime Silver plan costs ₹750 for a 1-month subscription.", first: 1, last: 16, plan: "TallyPrime Silver" }, numbered);
+    expect(judged).toMatchObject({ kind: "kept", quote: "TallyPrime Silver - Suitable for businesses that need TallyPrime on a single PC 1 Month ₹ 750" });
+    if (judged.kind === "kept") {
+      expect(judged.quote.length).toBeLessThanOrEqual(MAX_QUOTE);
+      expect(containsQuote(tally.text, judged.quote) || containsQuote(tally.text.replace(/\n/g, " "), judged.quote)).toBe(true);
+    }
+  });
+
+  it("is the shortest run that holds the plan's name and all the numbers, when the numbers are on lines next to each other", () => {
+    const lines = [...filler(4), "Standard", "$5.40 per month for the first 3 months", "Then $54 per month", ...filler(2)];
+    const quote = copyQuote(lines, "The Standard plan costs $54 per month after $5.40 for the first 3 months.", "Standard");
+    expect(quote).toBe("Standard $5.40 per month for the first 3 months Then $54 per month");
+  });
+
+  it("does not use a plan's name that comes after the price: it belongs to the next plan", () => {
+    const lines = [...filler(5), "$19", "Per seat per month", ...filler(1), "Organization", "$29"];
+    const quote = copyQuote(lines, "The Organization plan costs $19 per seat per month.", "Organization");
+    expect(quote).not.toContain("Organization");
+    expect(quote).toContain("$19");
+    // So the plan rule refuses it, with that quote to show.
+    const numbered = numberPages([{ ...tally, text: lines.join("\n") }]);
+    expect(judgeClaim({ field: "plan", text: "The Organization plan costs $19 per seat per month.", first: 1, last: lines.length, plan: "Organization" }, numbered)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("still refuses a price that sits under the wrong plan (the Avoma block: Team costs $19, Organization $29)", () => {
+    const lines = [...filler(3), "Team", "$19", 'Per "recorder" seat per month, billed annually.', ...filler(3), "Organization", "$29", 'Per "recorder" seat per month, billed annually.'];
+    const numbered = numberPages([{ ...tally, text: lines.join("\n") }]);
+    const claim = (text: string, plan: string) => judgeClaim({ field: "plan", text, first: 1, last: lines.length, plan }, numbered);
+    expect(claim("The Organization plan costs $19 per recorder seat per month.", "Organization")).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // The right pairings stand, each with its own plan's name in the quote.
+    expect(claim("The Team plan costs $19 per recorder seat per month.", "Team")).toMatchObject({ kind: "kept", quote: "Team $19" });
+    expect(claim("The Organization plan costs $29 per recorder seat per month.", "Organization")).toMatchObject({ kind: "kept", quote: "Organization $29" });
+  });
+
+  it("takes the shortest run that holds the numbers, when the plan's name is too far away to come with them", () => {
+    const lines = ["Silver", ...filler(8), "$750 for one month"];
+    const quote = copyQuote(lines, "Silver costs $750 a month.", "Silver");
+    expect(quote).toBe("$750 for one month");
+  });
+
+  it("asks the AI for a plan's name on plan claims only, as the page writes it", () => {
+    const { ai, sent } = setUp([facts([]), supports()]);
+    return findFacts(input(), { ai }).then(() => {
+      expect(sent[0].system).toContain('Give "plan" only on a "plan" claim');
+      expect(sent[0].system).toContain("exactly as the page writes it");
+    });
+  });
+});
+
 describe("finding the facts (part C2 to C4)", () => {
   const claims = [
     { field: "audience", text: "It is for sales leaders and sales enablement teams.", first: 3 },

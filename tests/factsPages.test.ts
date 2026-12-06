@@ -138,6 +138,101 @@ function deps(world: ReturnType<typeof setUp>, over: Partial<ServeDeps> = {}): S
   return { accessCode: CODE, groqKey: "invented-groq-key", tavilyKey: undefined, web: world.web, wayback: world.wayback, clock: world.time.clock, fetcher: world.fetcher, ...over };
 }
 
+describe("the page meant for the report's country (RR-03, answer 3)", () => {
+  const ukHome = `<html lang="en-GB"><head><title>Acme UK</title></head><body><h1>Acme records sales calls</h1><p>Built for UK sales leaders.</p><a href="/uk/pricing">Pricing</a></body></html>`;
+  const ukPricing = `<html lang="en-GB"><head><title>Acme pricing</title></head><body><h1>Pricing</h1><h2>Starter</h2><p>£15.99 per user per month, billed annually</p></body></html>`;
+  const homeWith = (head: string, body = "") => `<html lang="en"><head><title>Acme</title>${head}</head><body><h1>Acme records sales calls</h1><p>Built for sales leaders.</p><a href="/pricing">Pricing</a>${body}</body></html>`;
+  const at = (path: string) => `https://${HOST}${path}`;
+  const reads = (calls: { url: string }[]) => calls.map((c) => c.url).filter((u) => !u.endsWith("robots.txt"));
+
+  it("uses the page its own hreflang entry points at, for the home page and then the pricing page found from it", async () => {
+    const { web, wayback, calls } = setUp({
+      ...robots(),
+      [at("/")]: () => htmlResponse(homeWith(`<link rel="alternate" hreflang="en-gb" href="/uk/"><link rel="alternate" hreflang="en-us" href="/">`)),
+      [at("/uk/")]: () => htmlResponse(ukHome),
+      [at("/uk/pricing")]: () => htmlResponse(ukPricing),
+    });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.pages.map((p) => [p.kind, p.url])).toEqual([["home", at("/uk/")], ["pricing", at("/uk/pricing")]]);
+    expect(out.pages[1].text).toContain("£15.99");
+    // No note: the pages are for the country and in its currency.
+    expect(out.notes).toEqual([]);
+    expect(reads(calls)).toEqual([at("/"), at("/uk/"), at("/uk/pricing")]);
+  });
+
+  it("tries the usual addresses when there is no hreflang entry: /uk/ first, then /en-gb/, on the same domain", async () => {
+    const { web, wayback, calls } = setUp({
+      ...robots(),
+      [at("/")]: () => htmlResponse(homeWith("")),
+      // The first usual address answers with the default page again: it is not a page for the country.
+      [at("/uk/")]: () => htmlResponse(homeWith("")),
+      [at("/en-gb/")]: () => htmlResponse(ukHome.replace("/uk/pricing", "/pricing")),
+      [at("/pricing")]: () => htmlResponse(pricing),
+      [at("/en-gb/pricing")]: () => htmlResponse(ukPricing),
+    });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.pages[0].url).toBe(at("/en-gb/"));
+    expect(reads(calls).slice(0, 3)).toEqual([at("/"), at("/uk/"), at("/en-gb/")]);
+    // The pricing page was found from the country's home page as /pricing, and its own country version was then looked for in turn.
+    expect(out.pages.find((p) => p.kind === "pricing")?.url).toBe(at("/en-gb/pricing"));
+    expect(out.notes).toEqual([]);
+  });
+
+  it("ignores an hreflang entry for another domain and a page in another language", async () => {
+    const german = `<html lang="de"><head><title>Acme DE</title></head><body><h1>Acme</h1><p>Preise ab 12 Euro</p></body></html>`;
+    const { web, wayback, calls } = setUp({
+      ...robots(),
+      [at("/")]: () => htmlResponse(homeWith(`<link rel="alternate" hreflang="en-gb" href="https://elsewhere.example.net/uk/">`)),
+      [at("/uk/")]: () => htmlResponse(german),
+      [at("/en-gb/")]: () => htmlResponse("gone", 404),
+      [at("/pricing")]: () => htmlResponse(pricing),
+    });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.pages[0].url).toBe(at("/"));
+    expect(reads(calls).some((u) => u.includes("elsewhere"))).toBe(false);
+    expect(out.notes).toContain("page for United Kingdom not found; prices may be for another country.");
+  });
+
+  it("keeps the default page and says so, and says when its prices are in another currency", async () => {
+    const { web, wayback } = setUp({ ...robots(), [at("/")]: () => htmlResponse(homeWith("")), [at("/pricing")]: () => htmlResponse(pricing), [at("/uk/")]: () => htmlResponse("gone", 404), [at("/en-gb/")]: () => htmlResponse("gone", 404), [at("/uk/pricing")]: () => htmlResponse("gone", 404), [at("/en-gb/pricing")]: () => htmlResponse("gone", 404) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.pages.map((p) => p.url)).toEqual([at("/"), at("/pricing")]);
+    expect(out.notes).toEqual(["page for United Kingdom not found; prices may be for another country.", "pricing page: its prices are in dollars, not pounds (the currency of United Kingdom)."]);
+  });
+
+  it("does not look again when the page already says it is for the country", async () => {
+    const { web, wayback, calls } = setUp({ ...robots(), [at("/")]: () => htmlResponse(ukHome.replace("/uk/pricing", "/pricing")), [at("/pricing")]: () => htmlResponse(ukPricing) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.notes).toEqual([]);
+    expect(reads(calls)).toEqual([at("/"), at("/pricing")]);
+  });
+
+  it("never reads a country address that robots.txt asks us not to read", async () => {
+    const { web, wayback, calls } = setUp({ ...robots("User-agent: *\nDisallow: /uk/\nDisallow: /en-gb/\n"), [at("/")]: () => htmlResponse(homeWith("")), [at("/uk/")]: () => htmlResponse(ukHome), [at("/en-gb/")]: () => htmlResponse(ukHome), [at("/pricing")]: () => htmlResponse(pricing) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.pages[0].url).toBe(at("/"));
+    expect(reads(calls).filter((u) => u.includes("/uk/") || u.includes("/en-gb/"))).toEqual([]);
+  });
+
+  it("reads the default pages, with no country note, when no country is given", async () => {
+    const { web, wayback, calls } = setUp({ ...robots(), [at("/")]: () => htmlResponse(homeWith("")), [at("/pricing")]: () => htmlResponse(pricing) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/") }, { web, wayback });
+    expect(out.notes).toEqual([]);
+    expect(reads(calls)).toEqual([at("/"), at("/pricing")]);
+  });
+
+  it("takes the country from the request of the pages route", async () => {
+    const world = setUp({ ...robots(), [at("/")]: () => htmlResponse(homeWith(`<link rel="alternate" hreflang="en-in" href="/in/">`)), [at("/in/")]: () => htmlResponse(homeWith("").replace("<h1>Acme records sales calls</h1>", "<h1>Acme India</h1>").replace("/pricing", "/in/pricing")), [at("/in/pricing")]: () => htmlResponse(pricing.replace("$19.99", "₹1,100")) });
+    const response = await handlePages(post({ domain: HOST, productPage: at("/"), country: "IN" }), deps(world));
+    const body = await response.json();
+    expect(body.pages.map((p: PageRecord) => p.url)).toEqual([at("/in/"), at("/in/pricing")]);
+    expect(body.notes).toEqual([]);
+    // A country that is not one of ours is refused.
+    expect((await handlePages(post({ domain: HOST, productPage: at("/"), country: "FR" }), deps(world))).status).toBe(400);
+  });
+});
+
+
 describe("the pages route", () => {
   const routes = (): Routes => ({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing) });
 

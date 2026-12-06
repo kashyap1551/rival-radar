@@ -1,0 +1,122 @@
+# Rival Radar — Product requirements (version 1)
+
+Owner: Chinmay Kashyap. Reviewer: Claude (chat). Builder: Claude Code. Written 2026-12-06. Read docs/PRFAQ.md first.
+
+## 1. Goal
+A founder describes an idea and gets an evidence-backed market report on 5 to 8 competitors, in about 15 minutes, for any country. Version 1 is a working portfolio product: real data, real AI, sample reports anyone can open, live reports behind the owner's access code, and a small free brief for the public.
+
+## 2. Users
+- **Primary:** a founder or product person about to enter a market (US, India, UK first; any country works).
+- **Secondary:** students and job-seekers studying a market; product marketers watching rivals (the radar).
+
+## 3. What the user can do (version 1)
+1. **Read a sample report** with no sign-up: 3 ready reports (US AI meeting note-takers; Indian GST billing and invoicing apps; AI lead-finding tools, which is Pipefinch's own market).
+2. **Start a report:** write the idea (20 to 600 characters), pick countries (US, India, UK; at least one).
+3. **Confirm competitors:** AI proposes up to 8 with domain and a one-line reason; the code checks each domain answers. The user ticks, removes or adds by domain. Full report: 5 to 8. Free brief: 3.
+4. **Watch progress:** each step shows status, sources read, tokens used and time left. Closing the tab and coming back resumes from the last finished step.
+5. **Read the report** (section 5), open any source quote, copy the report as Markdown, print it or save it as PDF from the browser, download the report JSON.
+6. **Re-check now:** reruns the website reading for the report's competitors and shows what changed since the report date.
+7. **See "What changed this week"** for the sample reports' competitors (updated by a weekly scheduled run).
+8. **Plans page** with planned prices, clearly marked as planned: Free brief; Full report $29 once; Radar $49 a month. No payments in version 1.
+
+## 4. Access and capacity
+- **Full reports** need the owner's access code (the same pattern as Pipefinch). They use the three Groq models below.
+- **Free brief** (3 competitors, website and history only, no reviews) is open to anyone and runs only on the third model, so the public can never use up the capacity of full reports. When that model's daily limit is reached, the page says: "Today's free capacity is used up. Read a sample report, or come back tomorrow." No database is needed for this.
+- No accounts and no login in version 1. Reports live in the user's browser (IndexedDB) and can be exported.
+
+## 5. The report
+Every claim is stored as `{id, text, competitor, sourceUrl, quote, capturedAt, kind: "fact" | "reading"}`.
+
+1. **Market on one page:** the players (leader, challenger, newcomer, by evidence such as plan breadth and hiring), and what is changing (from history).
+2. **Positioning:** for each competitor its stated audience, main promise (headline), and changes to these over two years.
+3. **Pricing ladder:** plans and prices as published, free tier yes or no, trial yes or no, and every price move found with dates. Prices are kept in their own currency; nothing is converted.
+4. **Offer:** a feature grid built from their own pages; features only one competitor has are marked.
+5. **How they sell:** self-serve or "talk to sales", free trial or demo call, and open roles by team from the careers page.
+6. **Customer voice:** App Store reviews (per chosen country) and Hacker News comments. The AI only tags each item; the code counts. The report shows counts by topic, the share of 1- and 2-star reviews per topic, and 2 linked example quotes per topic. "Why people pay" and "why people leave" are marked as readings.
+7. **Lessons for you:** 5 to 10 lessons tied to the user's idea: gaps to take, what to copy, what to avoid, a suggested one-line pitch and a price point. Each lesson cites at least 2 claim ids. A lesson without valid citations is dropped.
+8. **Sources and limits:** every page and snapshot used with dates, what could not be read and why, claims dropped by the verifier (count), and tokens used.
+
+## 6. Data sources (all free; checked 2026-12-06)
+| Source | Access | Limits and rules |
+|---|---|---|
+| Competitor websites | Plain HTTP fetch from the server | Respect robots.txt, 1 request a second per site, 10 s timeout, a user agent naming the project. If a site blocks us, use its latest Wayback snapshot and mark it "read from archive". |
+| Wayback Machine | CDX API and snapshot fetch, no key | One snapshot per quarter for 2 years, for the home and pricing pages. Be polite: at most 1 request a second. Cache everything. |
+| App Store | iTunes Search and Lookup to find the app; Apple's public customer-reviews feed (JSON) | Up to 500 newest reviews per app per country (Apple's cap: 10 pages of 50). Version 1 reads up to 100 per competitor in total. |
+| Hacker News | Algolia HN Search API, no key | Search the competitor's name and domain; up to 50 comments from the last 2 years. |
+| Tavily search (optional) | Owner's free key, 1,000 credits a month | Only to find extra competitor candidates. If no key is set, skip it. |
+| Not used in version 1 | Reddit, G2, Capterra, Trustpilot, Google Play, ad libraries, traffic data | No open access for this use, or their terms forbid it. The report may link to them. |
+
+## 7. AI models (Groq, owner's dedicated free account)
+Groq's base limits per model (the docs list them for the Developer plan; the new account's own Limits page is the truth): 30 requests a minute, 1,000 a day, 8,000 tokens a minute, 200,000 tokens a day. Limits apply per organisation and per model, so the three models below have separate budgets.
+
+| Model | Job |
+|---|---|
+| `openai/gpt-oss-120b` | Competitor proposals, lessons, the market summary |
+| `openai/gpt-oss-20b` | Page facts, history changes |
+| `qwen/qwen3.8-27b` | Review and comment tagging; all of the public free brief |
+
+Rules: JSON output validated with a schema, one retry on invalid JSON, then the step fails with a clear message. A client-side scheduler paces calls per model using Groq's rate-limit response headers and waits on 429 using `retry-after`. Every run records tokens per model.
+
+**Budget:** a full report should use at most 150,000 tokens in total and finish in at most 25 minutes. A free brief should use at most 30,000 tokens and finish in at most 5 minutes. On free limits that means about 2 full reports a day plus a few free briefs.
+
+## 8. How it is built
+- **Stack:** copy Pipefinch's setup (framework, TypeScript settings, lint, unit tests, Playwright end-to-end tests, GitHub Actions CI, `npm run verify` and `npm run e2e`, Vercel config, access-code gate). Do not copy Pipefinch's product code.
+- **Pipeline:** the browser runs the steps in order; each step is one server route that finishes within 60 seconds. Steps: propose competitors, confirm, read pages, read history, extract facts, read reviews and comments, tag them, verify evidence, write lessons, assemble. Progress is saved after each step in IndexedDB, so a reload resumes.
+- **Evidence verifier (code, not AI):** a quote is kept only if, after normalising case, whitespace and quote marks, it appears in the saved text of its source. Dropped claims are counted and listed in section 8 of the report.
+- **Counts in code:** every number in "Customer voice" comes from code counting tags, never from AI text.
+- **Generic-advice check:** a lesson containing a phrase from `src/lib/generic-phrases.ts` (for example "focus on user experience", "leverage social media", "build a strong brand") without a cited number or competitor name fails, and is rewritten once or dropped.
+- **Sample reports:** generated by `npm run sample -- <id>`, saved as JSON in `public/samples/`, committed. The weekly re-check is a scheduled GitHub Action that commits `public/samples/changes.json`. It uses only website fetches, no AI, so it needs no secret.
+- **Secrets:** `GROQ_API_KEY`, optional `TAVILY_API_KEY`, `ACCESS_CODE` in `.env.local` (never committed, never read by the builder) and in Vercel. `.env.local.example` lists the names only.
+
+## 9. Quality gates (every round)
+1. `npm run verify` green: lint, types, unit tests.
+2. `npm run e2e` green: Playwright on fixtures, light and dark, phone width 390 px.
+3. No test calls the network or the AI. Live calls happen only in `day0`, `sample` and `eval` scripts, which print tokens used.
+4. Accessibility: axe checks with no serious or critical issues on every page.
+5. Screenshots of changed pages (light, dark, phone) saved under `screenshots/` (not committed), listed in the round report.
+6. CI green on the pull request before the reviewer merges.
+
+## 10. Success measures for version 1
+- Day 0 pass bars met (docs/rounds/RR-00.md).
+- In the 3 sample reports: 100% of shown claims have a found quote; at most 10% of claims dropped; the owner rates at least 7 of every 10 lessons as specific.
+- Budgets in section 7 met.
+- All quality gates green at launch; the case study is written.
+
+## 11. Not in version 1
+Accounts, payments, email alerts, team sharing, reports in languages other than English (sources in any language are read), and the sources excluded in section 6.
+
+## 12. Plan (one round a day; the builder chains rounds when all gates are green)
+| Day | Round | Outcome |
+|---|---|---|
+| 0 (6 Dec) | RR-00 | Repo, source adapters, Groq client, verifier, Day 0 test on 2 markets |
+| 1 | RR-01 | Idea intake, competitor proposals and confirmation, pipeline runner with resume |
+| 2 | RR-02 | Page reading and fact extraction with evidence |
+| 3 | RR-03 | History from the Wayback Machine: price and promise changes |
+| 4 | RR-04 | Customer voice: App Store and Hacker News, tagging and counts |
+| 5 | RR-05 | Lessons, report page, exports |
+| 6 | RR-06 | Free brief, access code, home page, plans page, 3 sample reports |
+| 7 | RR-07 | Re-check now, weekly scheduled re-check, "What changed this week" |
+| 8 | RR-08 | Hardening, accessibility, phone, README, case study, launch |
+
+## 13. Cut order (first to cut at the top)
+1. The weekly scheduled re-check (keep "Re-check now")
+2. Hacker News as a source
+3. Tavily competitor discovery
+4. The UK as a third country
+5. PDF and JSON export (keep print and Markdown copy)
+6. The public free brief (owner's code only)
+
+Never cut: the evidence verifier, counted customer voice, history, the sample reports, the quality gates.
+
+## 14. Risks
+| Risk | Answer |
+|---|---|
+| Lessons come out generic | Day 0 test, at least 2 citations per lesson, the generic-phrase check |
+| Groq limits slow reports | Three models with separate budgets, pacing by headers, resumable steps, honest "capacity used" message |
+| Wayback is slow or limits us | Quarterly sampling, caching, timeouts, skip with a note in "Sources and limits" |
+| Sites block our reader | Fall back to the latest Wayback snapshot, marked as such |
+| Apple's review feed changes | One adapter with fixtures; the report says "reviews unavailable" instead of failing |
+| A wrong claim about a real company | Quote verification, dates on every claim, "reading" labels, a visible note that the report is generated from public pages |
+
+## 15. Owner's steps
+Create the Groq account and key and put the key in `.env.local` and Vercel; optional Tavily key; rate the Day 0 lessons; set the access code; approve the case study wording. Everything else is the builder's and the reviewer's job.

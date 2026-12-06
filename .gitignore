@@ -1,0 +1,35 @@
+# dependencies
+/node_modules
+
+# build output
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# test output
+/coverage
+/playwright-report/
+/test-results/
+/blob-report/
+/screenshots/
+
+# raw run data and caches: never committed
+/day0/raw/
+.cache/
+
+# env files: never committed. .env.local.example (names only, no values) is the one exception.
+.env*
+!.env.local.example
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# vercel
+.vercel
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*

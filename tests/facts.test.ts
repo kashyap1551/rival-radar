@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { AiError, createGroqClient, GROQ_URL } from "@/lib/ai/groq";
 import { Ledger } from "@/lib/ai/ledger";
 import { containsQuote } from "@/lib/evidence/verify";
-import { findFacts, MAX_CLAIMS, SUPPORT_UNUSABLE_NOTE } from "@/lib/facts/find";
+import { askSupport, findFacts, MAX_CLAIMS, SUPPORT_UNUSABLE_NOTE } from "@/lib/facts/find";
+import { SUPPORT } from "@/lib/facts/prompts";
 import { dateInWords, notFoundText, pagesInWords } from "@/lib/facts/words";
 import { numberPages, pageOfLine, showPages } from "@/lib/facts/lines";
 import { canonicalNumber, copyQuote, hasAmount, judgeClaim, MAX_QUOTE, numbersIn, planInQuote, statesAbsence } from "@/lib/facts/rules";
@@ -494,6 +495,27 @@ describe("finding the facts (part C2 to C4)", () => {
     const { ai } = setUp([facts([claims[3]], [{ what: "A free plan." }, { what: "a free plan" }]), supports()]);
     const outcome = await findFacts(input(), { ai });
     expect(outcome.notFound.map((n) => n.what)).toEqual(["a free plan"]);
+  });
+});
+
+describe("the support check's room and its whole answer (RR-04, part C)", () => {
+  it("gives the model room for its thinking as well as for an entry for each claim, and asks for a whole answer", async () => {
+    const seen: { max: number; whole: boolean | undefined }[] = [];
+    const ai = { chat: async (r: { maxCompletionTokens: number; requireComplete?: boolean; schema: { parse: (v: unknown) => unknown } }) => (seen.push({ max: r.maxCompletionTokens, whole: r.requireComplete }), { data: r.schema.parse({ checks: [{ n: 1, answer: "yes" }] }), model: "m", attempts: 1 }) };
+    const items = Array.from({ length: 8 }, (_, i) => ({ text: `Claim ${i}`, quote: `Quote ${i}` }));
+    const answers = await askSupport(ai as never, { competitor: "Acme", mode: "full", items });
+    expect(seen).toEqual([{ max: 800, whole: true }]);
+    // 370 was the allowance in FACTS-2 for 8 claims: the thinking used it up.
+    expect(SUPPORT.maxCompletionTokens(8)).toBeGreaterThan(370 * 2);
+    expect(SUPPORT.maxCompletionTokens(1)).toBe(625);
+    expect(SUPPORT.maxCompletionTokens(100)).toBe(1_500);
+    expect([...answers]).toEqual([[1, "yes"]]);
+  });
+
+  it("leaves no number out of the answer: an entry for an item that does not exist, or a second entry for one item, is not used", async () => {
+    const ai = { chat: async (r: { schema: { parse: (v: unknown) => unknown } }) => ({ data: r.schema.parse({ checks: [{ n: 1, answer: "yes" }, { n: 1, answer: "no" }, { n: 9, answer: "no" }, { n: 2, answer: "partly" }] }), model: "m", attempts: 1 }) };
+    const answers = await askSupport(ai as never, { competitor: "Acme", mode: "full", items: [{ text: "a", quote: "a" }, { text: "b", quote: "b" }] });
+    expect([...answers]).toEqual([[1, "yes"], [2, "partly"]]);
   });
 });
 

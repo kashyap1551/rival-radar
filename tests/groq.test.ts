@@ -229,6 +229,50 @@ describe("a record of each raw answer (RR-04, part C1)", () => {
   });
 });
 
+describe("an answer that was cut off but still reads (RR-04, part C)", () => {
+  const listSchema = z.object({ checks: z.array(z.object({ n: z.number(), answer: z.string() })) });
+  const cut = '{"checks":[{"n":1,"answer":"partly"},{"n":2,"answer":"yes"}]}';
+  const whole = '{"checks":[{"n":1,"answer":"partly"},{"n":2,"answer":"yes"},{"n":3,"answer":"no"}]}';
+  const askList = { ...ask, schema: listSchema };
+
+  it("is used as it is by default: the finish reason alone does not make a readable answer unusable", async () => {
+    const { client, calls } = setUp([() => reply(cut, undefined, "length")]);
+    const result = await client.chat(askList);
+    expect(result.data.checks).toHaveLength(2);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("is asked for again when the caller needs a whole answer, and the second answer is used", async () => {
+    const { out, onAnswer } = (() => {
+      const out: import("@/lib/ai/groq").AnswerRecord[] = [];
+      return { out, onAnswer: (a: import("@/lib/ai/groq").AnswerRecord) => void out.push(a) };
+    })();
+    const { client, sent } = setUp([() => reply(cut, undefined, "length"), () => reply(whole)], { onAnswer });
+    const result = await client.chat({ ...askList, requireComplete: true });
+    expect(result.data.checks).toHaveLength(3);
+    expect(result.attempts).toBe(2);
+    expect(sent()[1].messages[1].content).toContain("the answer was cut off before its end");
+    // The cut-off answer is recorded as readable, with its finish reason; it was not used.
+    expect(out.map((a) => [a.attempt, a.finishReason, a.usable])).toEqual([[1, "length", true], [2, "stop", true]]);
+  });
+
+  it("fails as a cut-off answer when it is cut off the second time too", async () => {
+    const { client } = setUp([() => reply(cut, undefined, "length")]);
+    const error = await client.chat({ ...askList, requireComplete: true }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AiError);
+    expect((error as AiError).kind).toBe("invalid_answer");
+    expect((error as AiError).message).toContain("cut off");
+  });
+
+  it("records what the model wrote when Groq refuses an answer it could not read as JSON", async () => {
+    const out: import("@/lib/ai/groq").AnswerRecord[] = [];
+    const { client } = setUp([() => jsonResponse({ error: { message: "Failed to generate JSON", code: "json_validate_failed", failed_generation: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans' } }, 400), () => reply(whole)], { onAnswer: (a) => void out.push(a) });
+    await client.chat(askList);
+    expect(out[0]).toEqual({ label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "json_validate_failed", usable: false, content: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans' });
+    expect(out[1].usable).toBe(true);
+  });
+});
+
 describe("a record of each call's time (RR-03, answer 6)", () => {
   const records = () => {
     const out: import("@/lib/ai/groq").CallRecord[] = [];

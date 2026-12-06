@@ -26,8 +26,11 @@ export const FACTS = {
 };
 
 export const SUPPORT = {
-  /** Room for the answers: about 12 tokens for each claim, and a little for thinking. */
-  maxCompletionTokens: (claims: number) => Math.min(900, 250 + 15 * claims),
+  /**
+   * Room for the answers: about 14 tokens for each claim, and room for the model's thinking, which counts too. In FACTS-2 an allowance of
+   * 250 + 15 for each claim (370 for 8 claims) was used up by the thinking, and the answer was cut off after 2 of 8 entries (RR-04, part C).
+   */
+  maxCompletionTokens: (claims: number) => Math.min(1_500, 600 + 25 * claims),
   system: [
     `You check quotes. Each numbered item has a CLAIM and a QUOTE taken from a web page. For each item decide whether the QUOTE states the CLAIM:`,
     `"yes": the quote says it. "partly": the quote says some of it, or only suggests it. "no": the quote does not say it, or says something different.`,

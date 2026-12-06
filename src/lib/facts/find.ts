@@ -50,6 +50,8 @@ export async function askSupport(ai: Pick<GroqClient, "chat">, input: { competit
     user: SUPPORT.user([...items]),
     schema: supportAnswerSchema,
     maxCompletionTokens: SUPPORT.maxCompletionTokens(items.length),
+    // A list that was cut off after its first entries must not be taken for the whole answer (RR-04, part C).
+    requireComplete: true,
     timeoutMs: limits.supportTimeoutMs,
     deadlineAt: limits.supportDeadlineAt,
   });

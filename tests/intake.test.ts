@@ -444,25 +444,28 @@ describe("the propose step with the App Store (RR-02)", () => {
     const { answer } = await ask(handlePropose, post(proposeBody()), deps);
 
     const list = answer.proposals!;
-    // The AI's, in its order, then the products only the App Store found, the most rated first.
+    // The AI's, in its order, then the products only the App Store found, in the store's own order (the first result of each search first).
     expect(list.map((p) => [p.product, p.origin])).toEqual([["Alpha", "ai"], ["Bravo", "ai"], ["Charlie", "ai"], ["Foxtrot", "app_store"], ["Delta", "app_store"], ["Echo", "app_store"]]);
     expect(list[0].appStore).toEqual({ name: "Alpha", ratingCount: 900, url: "https://apps.apple.com/us/app/id1" });
     expect(list[1].appStore).toBeUndefined();
     expect(list[3]).toMatchObject({ company: "Foxtrot Labs", domain: "foxtrot.example.com", reason: "Found in the App Store (5,000 ratings).", appStore: { ratingCount: 5_000 } });
     // They went through the same checks, and enough passed for the AI not to be asked again.
     expect(list.every((p) => p.check.ok)).toBe(true);
-    expect(list.filter((p) => p.ticked)).toHaveLength(6);
+    // Only the AI's are ticked: a product that only the App Store found is shown unticked, with its rating count.
+    expect(list.filter((p) => p.ticked).map((p) => p.product)).toEqual(["Alpha", "Bravo", "Charlie"]);
+    expect(list.filter((p) => p.origin === "app_store").every((p) => !p.ticked && p.appStore!.ratingCount > 0)).toBe(true);
     expect(answer.asked).toBe(1);
     expect(answer.appStoreCandidates).toBe(4);
     expect(sent(GROQ_URL)).toHaveLength(1);
     expect(sourcesOf(answer)).toContain("App Store listing: https://apps.apple.com/us/app/id4");
   });
 
-  it("puts the products in order of ratings when the App Store finds them in another order", async () => {
+  it("keeps the store's own order, not the order of ratings (RR-03 answer 1)", async () => {
     const store = fakeAppStore({ "split rent|US": [appInfo(5, "Golf", "golf.example.com", 10), appInfo(6, "Hotel", "hotel.example.com", 99_000), appInfo(7, "Echo", "echo.example.com", 400)] });
     const { deps } = setUp({ answer: { competitors: [competitor("Alpha")], searchTerms: TERMS }, deps: { appStore: store } });
     const { answer } = await ask(handlePropose, post(proposeBody()), deps);
-    expect(answer.proposals!.slice(1).map((p) => p.product)).toEqual(["Hotel", "Echo", "Golf"]);
+    expect(answer.proposals!.slice(1).map((p) => p.product)).toEqual(["Golf", "Hotel", "Echo"]);
+    expect(answer.proposals!.slice(1).every((p) => !p.ticked)).toBe(true);
   });
 
   it("shows at most 16 proposals for a full report and 10 for the free brief", async () => {
@@ -544,7 +547,8 @@ describe("the propose step with the App Store (RR-02)", () => {
       // 2 of the AI's, 2 only the App Store found (Hotel, Golf), then the 3 new names (Alpha is not taken twice).
       expect(answer.proposals!.map((p) => p.product)).toEqual(["Alpha", "Bravo", "Hotel", "Golf", "Charlie", "Delta", "Echo"]);
       expect(answer.notes).toContain("Fewer than 5 passed the checks, so the AI was asked once more for different names.");
-      expect(answer.proposals!.filter((p) => p.ticked)).toHaveLength(7);
+      // The two only the App Store found are not ticked; the AI's five are.
+      expect(answer.proposals!.filter((p) => p.ticked).map((p) => p.product)).toEqual(["Alpha", "Bravo", "Charlie", "Delta", "Echo"]);
     });
 
     it("lists the App Store products that did not fit in the list, with their ratings, for the AI to choose from", async () => {

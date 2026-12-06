@@ -142,7 +142,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
   const [aiChecked, found] = await Promise.all([checkAll(raws), searching]);
   notes.push(...found.problems);
 
-  // Products that only the App Store found join the list after the AI's, the most rated first, up to the most that is shown.
+  // Products that only the App Store found join the list after the AI's, in the store's own order, up to the most that is shown.
   const merged = mergeCandidates(raws, found.candidates, Math.max(0, MAX_PROPOSALS[input.mode] - raws.length));
   const added = merged.raws.slice(raws.length);
   for (const raw of added) tried.add(keyOf(raw.domain));
@@ -179,10 +179,11 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
 
   // The App Store's own note on every proposal it found, whoever named it first.
   const proposals0 = checked.map((p) => (merged.notes.get(p.domain) ? { ...p, appStore: merged.notes.get(p.domain) } : p));
-  // The ones that passed are ticked, from the top, up to the most the report may hold.
+  // The ones that passed are ticked, from the top, up to the most the report may hold. A product that only the App Store found is never
+  // ticked (RR-03 answer 1): it shows with its rating count, and the user chooses it.
   let ticks = 0;
   const proposals = proposals0.map((proposal) => {
-    const tick = proposal.check.ok && ticks < CONFIRM_RANGE[input.mode].max;
+    const tick = proposal.check.ok && proposal.origin !== "app_store" && ticks < CONFIRM_RANGE[input.mode].max;
     if (tick) ticks++;
     return { ...proposal, ticked: tick };
   });

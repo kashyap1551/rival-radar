@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appName, candidatesFrom, findCandidates, KEEP_CANDIDATES, MAX_SEARCHES, mergeCandidates, searchPlan, tidyTerms, type Found } from "@/lib/intake/candidates";
+import { appName, candidatesFrom, findCandidates, interleave, KEEP_CANDIDATES, MAX_SEARCHES, mergeCandidates, searchPlan, tidyTerms, type Found } from "@/lib/intake/candidates";
 import type { RawCompetitor } from "@/lib/intake/check";
 import type { AppInfo } from "@/lib/sources/appstore";
 
@@ -37,19 +37,20 @@ describe("the apps found, as candidates", () => {
     expect(appName({ name: "Splitwise" })).toBe("Splitwise");
   });
 
-  it("are ordered by the number of ratings, the most rated first", () => {
+  it("keep the store's own order (its relevance), not the number of ratings", () => {
     const found: Found[] = [
       { country: "US", app: app(1, "Small", "https://small.example.com/", 30) },
       { country: "US", app: app(2, "Big", "https://big.example.com/", 90_000) },
       { country: "IN", app: app(3, "Middle", "https://middle.example.com/", 4_000) },
     ];
-    expect(candidatesFrom(found).map((c) => [c.name, c.ratingCount])).toEqual([["Big", 90_000], ["Middle", 4_000], ["Small", 30]]);
+    // The rating count is carried, to be shown.
+    expect(candidatesFrom(found).map((c) => [c.name, c.ratingCount])).toEqual([["Small", 30], ["Big", 90_000], ["Middle", 4_000]]);
   });
 
-  it("are one for each domain: the app with the most ratings, whatever country or search found it", () => {
+  it("are one for each domain: the first app the store gave for it, whatever country or search found it", () => {
     const found: Found[] = [
-      { country: "US", app: app(1, "Splitwise", "https://www.splitwise.com/", 500) },
       { country: "IN", app: app(2, "Splitwise: Split Expenses", "https://splitwise.com/about", 2_500) },
+      { country: "US", app: app(1, "Splitwise", "https://www.splitwise.com/", 500) },
       { country: "US", app: app(3, "Splitwise Lite", "https://SPLITWISE.com", 10) },
     ];
     const got = candidatesFrom(found);
@@ -92,12 +93,20 @@ describe("the apps found, as candidates", () => {
     expect(got.map((c) => c.productPage)).toEqual(["http://tagged.example.com/", "https://kept.example.com/start?plan=free"]);
   });
 
-  it("are kept to the 15 with the most ratings", () => {
+  it("are kept to the first 15 the store gave", () => {
     const found: Found[] = Array.from({ length: 22 }, (_, i) => ({ country: "US" as const, app: app(i + 1, `App${i + 1}`, `https://app${i + 1}.example.com/`, (i + 1) * 10) }));
     const got = candidatesFrom(found);
     expect(got).toHaveLength(KEEP_CANDIDATES);
-    expect(got[0].name).toBe("App22");
-    expect(got[14].name).toBe("App8");
+    expect(got[0].name).toBe("App1");
+    expect(got[14].name).toBe("App15");
+  });
+});
+
+describe("several searches in one list", () => {
+  it("takes the first result of every search, then the second of every search, and so on", () => {
+    expect(interleave([["a1", "a2", "a3"], ["b1"], ["c1", "c2"]])).toEqual(["a1", "b1", "c1", "a2", "c2", "a3"]);
+    expect(interleave([])).toEqual([]);
+    expect(interleave([[], []])).toEqual([]);
   });
 });
 
@@ -115,7 +124,8 @@ describe("searching the App Store", () => {
     });
     const result = await findCandidates(store, ["split rent", "bills"], ["US", "IN"]);
     expect(store.asked).toEqual(["split rent|US", "split rent|IN", "bills|US", "bills|IN"]);
-    expect(result.candidates.map((c) => c.name)).toEqual(["Bravo", "Alpha", "Charlie"]);
+    // The first result of each search first (the store's own relevance), not the most rated first.
+    expect(result.candidates.map((c) => c.name)).toEqual(["Alpha", "Bravo", "Charlie"]);
     expect(result.problems).toEqual([]);
   });
 

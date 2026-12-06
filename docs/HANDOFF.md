@@ -1,14 +1,9 @@
 # Handoff: the owner's open steps
 
-As of 2026-12-06, RR-04 is built and pushed on `rr-04-voice`; the reviewer opens and merges its pull request. Pull requests #1 to #4 (RR-00 to RR-03) are merged.
+As of 2026-12-06, RR-05 is built on `rr-05-report`; the reviewer opens and merges its pull request. Pull requests #1 to #5 (RR-00 to RR-04) are merged; the merge commit of #5 is 01f4b9be99e3d031cc9990d62dfd6e27ea89a484.
 
-1. **Rate the Day 0 lessons before RR-05.** They are not needed before RR-02, RR-03 or RR-04. They are in [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
-   - Under each market, mark every lesson of Set A and Set B as specific or generic. The bar is at least 7 of 10 specific in the set we keep.
-   - Under each competitor list, answer: are at least 4 of the top 5 you would name here?
-   - Do not open the `day0/raw/` folder before you finish: it records which model wrote which set.
-   - A lesson can be specific and still wrong. Rate first, then read "Accuracy problems" in [the RR-00 report](rounds/RR-00-report.md).
-   - Tell the reviewer your ratings.
-2. **Judge the competitor lists of the RR-01 check.** [docs/evals/PROPOSE-1-results.md](evals/PROPOSE-1-results.md) lists the proposals that passed for each of the 3 ideas. Idea 3 has 5, idea 2 has 4 and idea 1 has 2, because the pass bar (at least 5) was missed for ideas 1 and 2. Say whether the names are ones you would expect. Then decide what to do about the missed bar: see question 1 in [the RR-01 report](rounds/RR-01-report.md).
+1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
+2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.
 3. **The RR-02 competitor lists are judged** (done by the reviewer for the owner, 2026-12-06; [docs/evals/PROPOSE-2-results-3.md](evals/PROPOSE-2-results-3.md)). Idea 1 (US): yes; Clearbit is now part of HubSpot, so an "acquired or renamed" note would help in a later round. Idea 2 (India): yes, but "Paytm Splitwise" looks like an invented product name, because Paytm's own feature is not called that. Idea 3 (UK): yes. Idea 4 (India GST): yes by the bar; the top 5 still lean to accounting software, and Vyapar and myBillBook passed lower down. The relevance order added in RR-03 should help, and the next propose check must look at it.
 4. **Vercel project and keys, with the reviewer, at RR-06.** Create the project from the repository and add `GROQ_API_KEY`, `ACCESS_CODE` (at least 24 characters) and, if wanted, `TAVILY_API_KEY`. The names are listed in `.env.local.example`.
 

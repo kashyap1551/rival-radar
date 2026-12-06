@@ -1,0 +1,2783 @@
+{
+  "market": "us",
+  "name": "US: AI note-takers for sales calls",
+  "idea": "An AI note-taker that joins sales calls and writes CRM-ready notes for small sales teams.",
+  "country": "US",
+  "asOf": "2026-12-06T02:38:14.194Z",
+  "complete": true,
+  "problems": [],
+  "competitors": [
+    {
+      "name": "Fireflies.ai",
+      "domain": "fireflies.ai",
+      "reason": "AI transcribes calls and generates structured CRM notes",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Otter.ai",
+      "domain": "otter.ai",
+      "reason": "Provides real‑time transcription and summary features for sales calls",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Gong",
+      "domain": "gong.io",
+      "reason": "Analyzes sales conversations and creates actionable insights and notes",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Chorus.ai",
+      "domain": "chorus.ai",
+      "reason": "Captures call recordings and produces CRM‑ready summaries",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Avoma",
+      "domain": "avoma.com",
+      "reason": "AI meeting assistant that records, transcribes, and drafts follow‑up notes",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "ExecVision",
+      "domain": "execvision.io",
+      "reason": "Transcribes calls and extracts key moments for sales enablement",
+      "answered": true,
+      "note": "",
+      "read": false
+    },
+    {
+      "name": "Tactiq.io",
+      "domain": "tactiq.io",
+      "reason": "Live captioning and note generation for video calls with CRM integration",
+      "answered": true,
+      "note": "",
+      "read": false
+    },
+    {
+      "name": "Rewatch",
+      "domain": "rewatch.com",
+      "reason": "Records sales calls and provides AI‑generated summaries for CRM entry",
+      "answered": false,
+      "note": "the site could not be reached",
+      "read": false
+    }
+  ],
+  "claims": [
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The product is for individuals, small teams, fast growing businesses, and large scale enterprises.",
+      "quote": "For individuals starting out",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "individuals, small teams, fast growing businesses, large scale enterprises",
+      "plan": "",
+      "price": "",
+      "id": "us-c001"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "Fireflies uses generative AI to bring ChatGPT to meetings by generating transcripts and smart summaries.",
+      "quote": "Fireflies uses generative AI to bring ChatGPT to meetings. Generate transcripts and smart summaries for Zoom, Google Meet, Microsoft Teams, Webex and several other platforms.",
+      "sourceUrl": "https://fireflies.ai/",
+      "capturedAt": "2026-12-06T02:38:16.941Z",
+      "value": "AI Teammate to transcribe, summarize, analyze meetings, Real time AI note taker",
+      "plan": "",
+      "price": "",
+      "id": "us-c002"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Free plan costs $0.",
+      "quote": "$0 $0 Free forever",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "Free",
+      "plan": "Free",
+      "price": "$0",
+      "id": "us-c003"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Pro plan costs $10 per seat per month when billed annually.",
+      "quote": "$18 $10 per seat / month, billed annually",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "Pro",
+      "plan": "Pro",
+      "price": "$10 per seat / month, billed annually",
+      "id": "us-c004"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Business plan costs $19 per seat per month when billed annually.",
+      "quote": "$29 $19 per seat / month, billed annually",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "Business",
+      "plan": "Business",
+      "price": "$19 per seat / month, billed annually",
+      "id": "us-c005"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Enterprise plan costs $39 per seat per month when billed annually.",
+      "quote": "$39 $39 ANNUAL ONLY per seat / month, billed annually",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "Enterprise",
+      "plan": "Enterprise",
+      "price": "$39 per seat / month, billed annually",
+      "id": "us-c006"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "free_tier",
+      "field": "free_tier",
+      "text": "There is a free plan available.",
+      "quote": "Free forever",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "us-c007"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "trial",
+      "field": "trial",
+      "text": "The pages do not explicitly mention a time-limited free trial, only a free plan.",
+      "quote": "Free forever",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "value": "no",
+      "plan": "",
+      "price": "",
+      "id": "us-c008"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "Users can sign up and pay themselves or request a demo.",
+      "quote": "Get Started Request Demo",
+      "sourceUrl": "https://fireflies.ai/",
+      "capturedAt": "2026-12-06T02:38:16.941Z",
+      "value": "both",
+      "plan": "",
+      "price": "",
+      "id": "us-c009"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "free_tier",
+      "text": "The free tier storage limit was reduced from 800 minutes per seat to 400 minutes per team and now includes 20 AI credits.",
+      "quote": "400 mins of storage/team\n20 AI credits",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "before": {
+        "quote": "800 mins of storage/seat",
+        "sourceUrl": "https://web.archive.org/web/20260603220111/https://fireflies.ai/pricing",
+        "capturedAt": "2026-06-03T22:01:11Z"
+      },
+      "id": "us-c010"
+    },
+    {
+      "competitor": "Fireflies.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The free plan now adds 20 AI credits and lists new features such as Email Assistant and Voice Agents.",
+      "quote": "Limited AI summaries\n400 mins of storage/team\n20 AI credits",
+      "sourceUrl": "https://fireflies.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.512Z",
+      "before": {
+        "quote": "Limited AI summaries\n800 mins of storage/seat",
+        "sourceUrl": "https://web.archive.org/web/20260603220111/https://fireflies.ai/pricing",
+        "capturedAt": "2026-06-03T22:01:11Z"
+      },
+      "id": "us-c011"
+    },
+    {
+      "text": "34 of 91 tagged App Store reviews of Fireflies.ai mention ease of use; 4 of those gave 1 or 2 stars.",
+      "competitor": "Fireflies.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-11730578626",
+      "quote": "I just didn’t find it that helpful and ended up getting charged for an entire year with monthly charges for an extra feature I didn’t sign up for.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c012"
+    },
+    {
+      "text": "27 of 91 tagged App Store reviews of Fireflies.ai mention bugs; 20 of those gave 1 or 2 stars.",
+      "competitor": "Fireflies.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14749725961",
+      "quote": "Doesn’t play nice with iPad Pro or Vision Pro . Keyboard is blank",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c013"
+    },
+    {
+      "text": "26 of 91 tagged App Store reviews of Fireflies.ai mention speed; 4 of those gave 1 or 2 stars.",
+      "competitor": "Fireflies.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14674768028",
+      "quote": "this app was presented to me as a competitor to Wisper Flow but it is nothing like Wispr Flow. I don’t need an app to record meetings. I wanted an accurate app.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c014"
+    },
+    {
+      "text": "4 of 10 tagged Hacker News comments about Fireflies.ai mention ease of use.",
+      "competitor": "Fireflies.ai",
+      "sourceUrl": "https://news.ycombinator.com/item?id=44731701",
+      "quote": "This is perfect timing! I just cancelled my fireflies.ai subscription yesterday because it just felt unnecessary. I prefer using less platforms and more tools, especially those that can work under the",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c015"
+    },
+    {
+      "text": "4 of 10 tagged Hacker News comments about Fireflies.ai mention speed.",
+      "competitor": "Fireflies.ai",
+      "sourceUrl": "https://news.ycombinator.com/item?id=42349096",
+      "quote": "How does this compare to fireflies.ai?",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c016"
+    },
+    {
+      "text": "2 of 10 tagged Hacker News comments about Fireflies.ai mention price.",
+      "competitor": "Fireflies.ai",
+      "sourceUrl": "https://news.ycombinator.com/item?id=44731701",
+      "quote": "This is perfect timing! I just cancelled my fireflies.ai subscription yesterday because it just felt unnecessary. I prefer using less platforms and more tools, especially those that can work under the",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c017"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The product is designed for individuals, teams, organizations, and enterprises.",
+      "quote": "Otter has pricing plans for individuals, teams, organizations, and enterprises.",
+      "sourceUrl": "https://otter.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.804Z",
+      "value": "individuals, teams, organizations, and enterprises",
+      "plan": "",
+      "price": "",
+      "id": "us-c018"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "The product supports real-time transcription, live chat, automated summaries, insights, and action items.",
+      "quote": "Otter AI Meeting Agent supports real-time transcription, live chat, automated summaries, insights, and action items.",
+      "sourceUrl": "https://otter.ai/",
+      "capturedAt": "2026-12-06T02:38:17.793Z",
+      "value": "real-time transcription, live chat, automated summaries, insights, and action items",
+      "plan": "",
+      "price": "",
+      "id": "us-c019"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "trial",
+      "field": "trial",
+      "text": "There is a free trial available.",
+      "quote": "7-day free trial included",
+      "sourceUrl": "https://otter.ai/",
+      "capturedAt": "2026-12-06T02:38:17.793Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "us-c020"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "The product offers both self-serve sign-up and a sales contact option.",
+      "quote": "Start for free Schedule demo",
+      "sourceUrl": "https://otter.ai/",
+      "capturedAt": "2026-12-06T02:38:17.793Z",
+      "value": "both",
+      "plan": "",
+      "price": "",
+      "id": "us-c021"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The plan name changed from OtterPilot to Otter for the concurrent meetings feature.",
+      "quote": "Otter: Number of Concurrent Meetings",
+      "sourceUrl": "https://web.archive.org/web/20250612083223/https://otter.ai/pricing",
+      "capturedAt": "2025-06-12T08:32:23Z",
+      "before": {
+        "quote": "OtterPilot: Number of Concurrent Meetings",
+        "sourceUrl": "https://web.archive.org/web/20241209232721/https://otter.ai/pricing",
+        "capturedAt": "2024-12-09T23:27:21Z"
+      },
+      "id": "us-c022"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "HIPAA compliance is now listed as an upcoming feature.",
+      "quote": "HIPAA compliance (coming soon)",
+      "sourceUrl": "https://web.archive.org/web/20250612083223/https://otter.ai/pricing",
+      "capturedAt": "2025-06-12T08:32:23Z",
+      "before": {
+        "quote": "2-factor authentication",
+        "sourceUrl": "https://web.archive.org/web/20241209232721/https://otter.ai/pricing",
+        "capturedAt": "2024-12-09T23:27:21Z"
+      },
+      "id": "us-c023"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "headline",
+      "text": "The headline changed from \"Plans & Pricing\" to \"Choose the plan that's right for you\".",
+      "quote": "Choose the plan that's right for you",
+      "sourceUrl": "https://web.archive.org/web/20251207002120/https://otter.ai/pricing",
+      "capturedAt": "2025-12-07T00:21:20Z",
+      "before": {
+        "quote": "Plans & Pricing",
+        "sourceUrl": "https://web.archive.org/web/20250612083223/https://otter.ai/pricing",
+        "capturedAt": "2025-06-12T08:32:23Z"
+      },
+      "id": "us-c024"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The Business plan monthly price dropped from $30 to $19.99 per user.",
+      "quote": "$19.99",
+      "sourceUrl": "https://web.archive.org/web/20251207002120/https://otter.ai/pricing",
+      "capturedAt": "2025-12-07T00:21:20Z",
+      "before": {
+        "quote": "$30",
+        "sourceUrl": "https://web.archive.org/web/20250612083223/https://otter.ai/pricing",
+        "capturedAt": "2025-06-12T08:32:23Z"
+      },
+      "id": "us-c025"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The discount changed from 20% off for 3 months to 20% off for 3 months+.",
+      "quote": "20% off for 3 months+",
+      "sourceUrl": "https://otter.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.804Z",
+      "before": {
+        "quote": "20% off for 3 months",
+        "sourceUrl": "https://web.archive.org/web/20260603220339/https://otter.ai/pricing",
+        "capturedAt": "2026-06-03T22:03:39Z"
+      },
+      "id": "us-c026"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The workspace member limits were clarified, changing from \"5 billed users, 25 billed users, Unlimited\" to \"Up to 5 members, Up to 25 members, Unlimited members\".",
+      "quote": "Up to 5 members\nUp to 25 members\nUnlimited members",
+      "sourceUrl": "https://otter.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.804Z",
+      "before": {
+        "quote": "5 billed users\n25 billed users\nUnlimited",
+        "sourceUrl": "https://web.archive.org/web/20260603220339/https://otter.ai/pricing",
+        "capturedAt": "2026-06-03T22:03:39Z"
+      },
+      "id": "us-c027"
+    },
+    {
+      "competitor": "Otter.ai",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "AI transcription language support expanded from a few languages to 17 languages.",
+      "quote": "AI transcription in 17 languages\nEnglish (US & UK), French, Spanish, Japanese, Mandarin Chinese (Simplified), German, Italian, Cantonese, Korean, Portuguese (Brazil), Russian, Indonesian, Malay,",
+      "sourceUrl": "https://otter.ai/pricing",
+      "capturedAt": "2026-12-06T02:38:20.804Z",
+      "before": {
+        "quote": "AI transcription in English, Spanish, French, German, Japanese, and Chinese",
+        "sourceUrl": "https://web.archive.org/web/20260603220339/https://otter.ai/pricing",
+        "capturedAt": "2026-06-03T22:03:39Z"
+      },
+      "id": "us-c028"
+    },
+    {
+      "text": "69 of 99 tagged App Store reviews of Otter.ai mention ease of use; 3 of those gave 1 or 2 stars.",
+      "competitor": "Otter.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14744321193",
+      "quote": "I’ve wasted hours of my life trying to get this to work and I’ve had more ease and success transcribing 30 minute conversations by hand than",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c029"
+    },
+    {
+      "text": "53 of 99 tagged App Store reviews of Otter.ai mention speed; 2 of those gave 1 or 2 stars.",
+      "competitor": "Otter.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14734147365",
+      "quote": "Taking too long to write transcript text.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c030"
+    },
+    {
+      "text": "18 of 99 tagged App Store reviews of Otter.ai mention price; 12 of those gave 1 or 2 stars.",
+      "competitor": "Otter.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14801846092",
+      "quote": "Add to billing email.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c031"
+    },
+    {
+      "text": "8 of 20 tagged Hacker News comments about Otter.ai mention privacy.",
+      "competitor": "Otter.ai",
+      "sourceUrl": "https://news.ycombinator.com/item?id=44975759",
+      "quote": "We tried Otter.ai, someone complained and asked: \"Could you f-ing not? I don't trust them\" and now Otter is accused of training their models on recorded meetings without permission. Yeah, I don't even",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c032"
+    },
+    {
+      "text": "6 of 20 tagged Hacker News comments about Otter.ai mention support.",
+      "competitor": "Otter.ai",
+      "sourceUrl": "https://news.ycombinator.com/item?id=44975759",
+      "quote": "We tried Otter.ai, someone complained and asked: \"Could you f-ing not? I don't trust them\" and now Otter is accused of training their models on recorded meetings without permission. Yeah, I don't even",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c033"
+    },
+    {
+      "text": "5 of 20 tagged Hacker News comments about Otter.ai mention ease of use.",
+      "competitor": "Otter.ai",
+      "sourceUrl": "https://news.ycombinator.com/item?id=43025518",
+      "quote": "unlike the end-to-end SaaS apps like Read.ai or Otter.ai. The only open-source one I could find is Amurex, which looks promising. But it only supports Google Meet for now, it does it a bit differently",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c034"
+    },
+    {
+      "competitor": "Gong",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The product is built for the entire go-to-market team, including executives, RevOps, and frontline reps.",
+      "quote": "Built for the whole go-to-market team",
+      "sourceUrl": "https://www.gong.io/",
+      "capturedAt": "2026-12-06T02:38:20.357Z",
+      "value": "go-to-market team",
+      "plan": "",
+      "price": "",
+      "id": "us-c035"
+    },
+    {
+      "competitor": "Gong",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "Gong Revenue AI helps the entire GTM organization win by driving growth with multimodal revenue signal processing and specialized AI agents.",
+      "quote": "Gong Revenue AI helps your entire GTM organization win. Drive growth with multimodal revenue signal processing, specialized AI agents, and purpose-built applications.",
+      "sourceUrl": "https://www.gong.io/",
+      "capturedAt": "2026-12-06T02:38:20.357Z",
+      "value": "helps your entire GTM organization win",
+      "plan": "",
+      "price": "",
+      "id": "us-c036"
+    },
+    {
+      "competitor": "Gong",
+      "kind": "fact",
+      "category": "free_tier",
+      "field": "free_tier",
+      "text": "There is no free plan mentioned on the pricing page.",
+      "quote": "Gong’s pricing model depends on a few factors specific to your team.",
+      "sourceUrl": "https://www.gong.io/pricing",
+      "capturedAt": "2026-12-06T02:38:21.417Z",
+      "value": "no",
+      "plan": "",
+      "price": "",
+      "id": "us-c037"
+    },
+    {
+      "competitor": "Gong",
+      "kind": "fact",
+      "category": "trial",
+      "field": "trial",
+      "text": "There is no free trial mentioned on the provided pages.",
+      "quote": "We’d love to prepare a customized proposal for you! Simply fill out the form to get started.",
+      "sourceUrl": "https://www.gong.io/pricing",
+      "capturedAt": "2026-12-06T02:38:21.417Z",
+      "value": "no",
+      "plan": "",
+      "price": "",
+      "id": "us-c038"
+    },
+    {
+      "competitor": "Gong",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "The sales motion is talk to sales, as users must fill out a form to get a customized proposal.",
+      "quote": "We’d love to prepare a customized proposal for you! Simply fill out the form to get started.",
+      "sourceUrl": "https://www.gong.io/pricing",
+      "capturedAt": "2026-12-06T02:38:21.417Z",
+      "value": "talk to sales",
+      "plan": "",
+      "price": "",
+      "id": "us-c039"
+    },
+    {
+      "text": "53 of 57 tagged App Store reviews of Gong mention ease of use; 10 of those gave 1 or 2 stars.",
+      "competitor": "Gong",
+      "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14615692621",
+      "quote": "Desktop is great the app not so much! How do you manage to screw up simple searching??? Keep it simple or mirror the desktop!",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c040"
+    },
+    {
+      "text": "38 of 57 tagged App Store reviews of Gong mention speed; 1 of those gave 1 or 2 stars.",
+      "competitor": "Gong",
+      "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-3252824917",
+      "quote": "I used to use he gong app everyday on my way to work and now the app doesn’t work at all!!! It shuts down when I open it and if I do get in it freeezes on my calls.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c041"
+    },
+    {
+      "text": "10 of 57 tagged App Store reviews of Gong mention missing features; 4 of those gave 1 or 2 stars.",
+      "competitor": "Gong",
+      "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14282625534",
+      "quote": "Didn’t see anywhere to report mobile bugs, so I’m leaving a review.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c042"
+    },
+    {
+      "text": "3 of 5 tagged Hacker News comments about Gong mention integrations.",
+      "competitor": "Gong",
+      "sourceUrl": "https://news.ycombinator.com/item?id=48672075",
+      "quote": "our go-to-market teams, which integrates with our Salesforce and Gong systems,” The specific dependency that gets companies infected, and the optics that result, are so important. There have been",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c043"
+    },
+    {
+      "text": "15 of 19 tagged App Store reviews of Chorus.ai mention ease of use; 11 of those gave 1 or 2 stars.",
+      "competitor": "Chorus.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+      "quote": "My company creda require an up to date and secure browser for login. Since the iframe goes to a WebView from iOS 13 I'm blocked from completing authentication...",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c044"
+    },
+    {
+      "text": "8 of 19 tagged App Store reviews of Chorus.ai mention bugs; 7 of those gave 1 or 2 stars.",
+      "competitor": "Chorus.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+      "quote": "When using the app to simply play videos it gets stuck 99% of the time. It freezes or crashes completely. It makes you wonder if they test this or based on the other comments even care at all.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c045"
+    },
+    {
+      "text": "5 of 19 tagged App Store reviews of Chorus.ai mention support; 5 of those gave 1 or 2 stars.",
+      "competitor": "Chorus.ai",
+      "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+      "quote": "My company creda require an up to date and secure browser for login. Since the iframe goes to a WebView from iOS 13 I'm blocked from completing authentication...",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c046"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The product is designed for sales leaders and sales enablement teams.",
+      "quote": "For Sales Leaders For Sales Enablement",
+      "sourceUrl": "https://www.avoma.com/",
+      "capturedAt": "2026-12-06T02:38:20.185Z",
+      "value": "sales leaders and sales enablement teams",
+      "plan": "",
+      "price": "",
+      "id": "us-c047"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "Avoma promises to accelerate growth with an all-in-one AI platform that automates note-taking, scheduling, and call coaching.",
+      "quote": "Accelerate your growth with Avoma’s all-in-one AI platform: Automate note-taking, scheduling, call coaching, CRM updates, and more.",
+      "sourceUrl": "https://www.avoma.com/",
+      "capturedAt": "2026-12-06T02:38:20.185Z",
+      "value": "Accelerate your growth with Avoma’s all-in-one AI platform: Automate note-taking, scheduling, call coaching, CRM updates, and more.",
+      "plan": "",
+      "price": "",
+      "id": "us-c048"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Organization plan costs $19 per recorder seat per month when billed annually.",
+      "quote": "$19 Per \"recorder\" seat per month. Billed annually. Viewers are free.",
+      "sourceUrl": "https://www.avoma.com/pricing",
+      "capturedAt": "2026-12-06T02:38:21.252Z",
+      "value": "",
+      "plan": "Organization",
+      "price": "$19/user/month",
+      "id": "us-c049"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Team plan costs $29 per recorder seat per month when billed annually.",
+      "quote": "$29 Per \"recorder\" seat per month. Billed annually. Viewers are free.",
+      "sourceUrl": "https://www.avoma.com/pricing",
+      "capturedAt": "2026-12-06T02:38:21.252Z",
+      "value": "",
+      "plan": "Team",
+      "price": "$29/user/month",
+      "id": "us-c050"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Enterprise plan costs $39 per recorder seat per month and is billed annually only.",
+      "quote": "$39 Per \"recorder\" seat per month. Billed annually only. Viewers are free.",
+      "sourceUrl": "https://www.avoma.com/pricing",
+      "capturedAt": "2026-12-06T02:38:21.252Z",
+      "value": "",
+      "plan": "Enterprise",
+      "price": "$39/user/month",
+      "id": "us-c051"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "free_tier",
+      "field": "free_tier",
+      "text": "There is a free tier for view-only seats.",
+      "quote": "Always free $0 /user/month",
+      "sourceUrl": "https://www.avoma.com/",
+      "capturedAt": "2026-12-06T02:38:20.185Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "us-c052"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "trial",
+      "field": "trial",
+      "text": "There is a 14-day free trial that does not require a credit card.",
+      "quote": "Try all features of Avoma for free for 14 days. Credit card is not required.",
+      "sourceUrl": "https://www.avoma.com/",
+      "capturedAt": "2026-12-06T02:38:20.185Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "us-c053"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "The product offers both self-service sign-up and the option to talk to sales.",
+      "quote": "Per your preference - Self-service or Sales-assisted",
+      "sourceUrl": "https://www.avoma.com/",
+      "capturedAt": "2026-12-06T02:38:20.185Z",
+      "value": "both",
+      "plan": "",
+      "price": "",
+      "id": "us-c054"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "change",
+      "field": "headline",
+      "text": "The headline changed from mentioning advanced functionalities to advanced value.",
+      "quote": "Fair, flexible, and affordable pricing without compromising advanced value",
+      "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+      "capturedAt": "2025-05-30T06:07:07Z",
+      "before": {
+        "quote": "Fair, flexible, and affordable pricing without compromising advanced functionalities",
+        "sourceUrl": "https://web.archive.org/web/20241212074320/https://www.avoma.com/pricing",
+        "capturedAt": "2024-12-12T07:43:20Z"
+      },
+      "id": "us-c055"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The mid‑tier plan price dropped from $49 per user per month to $24‑$29 per recorder seat per month.",
+      "quote": "$24 $29 Per \"recorder\" seat per month.",
+      "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+      "capturedAt": "2025-05-30T06:07:07Z",
+      "before": {
+        "quote": "Avoma's Starter plan costs $19/user/mo, the Plus plan costs $49/user/mo, and the Business plan costs $79/user/mo.",
+        "sourceUrl": "https://web.archive.org/web/20241212074320/https://www.avoma.com/pricing",
+        "capturedAt": "2024-12-12T07:43:20Z"
+      },
+      "id": "us-c056"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The Unlimited AI Meeting Assistant plan increased its paid seat limit from 20 to 25.",
+      "quote": "Up to 25 Paid Seats",
+      "sourceUrl": "https://web.archive.org/web/20251128103244/https://www.avoma.com/pricing",
+      "capturedAt": "2025-11-28T10:32:44Z",
+      "before": {
+        "quote": "Up to 20 Paid Seats",
+        "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+        "capturedAt": "2025-05-30T06:07:07Z"
+      },
+      "id": "us-c057"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The Startup plan increased its paid seat limit from 75 to 100.",
+      "quote": "Up to 100 Paid Seats",
+      "sourceUrl": "https://web.archive.org/web/20251128103244/https://www.avoma.com/pricing",
+      "capturedAt": "2025-11-28T10:32:44Z",
+      "before": {
+        "quote": "Up to 75 Paid Seats",
+        "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+        "capturedAt": "2025-05-30T06:07:07Z"
+      },
+      "id": "us-c058"
+    },
+    {
+      "competitor": "Avoma",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The Organization plan lowered its minimum paid seat requirement from 20 to 10.",
+      "quote": "Minimum 10 Paid Seats",
+      "sourceUrl": "https://web.archive.org/web/20251128103244/https://www.avoma.com/pricing",
+      "capturedAt": "2025-11-28T10:32:44Z",
+      "before": {
+        "quote": "Minimum 20 Paid Seats",
+        "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+        "capturedAt": "2025-05-30T06:07:07Z"
+      },
+      "id": "us-c059"
+    },
+    {
+      "text": "3 of 5 tagged App Store reviews of Avoma mention ease of use; 1 of those gave 1 or 2 stars.",
+      "competitor": "Avoma",
+      "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-8442075831",
+      "quote": "iPad, it just shows up as a cell phone sized user interface. There’s no way to expand to take advantage of the full screen of the iPad.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c060"
+    },
+    {
+      "text": "2 of 5 tagged App Store reviews of Avoma mention bugs; 2 of those gave 1 or 2 stars.",
+      "competitor": "Avoma",
+      "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-11666194706",
+      "quote": "I thought Avoma had some benefits over some of the competition, but after the first day I have not been able to log in on my iPhone or iPad. I keep getting an error message “oops, something is wrong”.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c061"
+    },
+    {
+      "text": "2 of 5 tagged App Store reviews of Avoma mention speed; 1 of those gave 1 or 2 stars.",
+      "competitor": "Avoma",
+      "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-8442075831",
+      "quote": "iPad, it just shows up as a cell phone sized user interface. There’s no way to expand to take advantage of the full screen of the iPad.",
+      "capturedAt": "2026-12-06T02:38:14.194Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "us-c062"
+    }
+  ],
+  "dropped": [
+    {
+      "competitor": "Fireflies.ai",
+      "text": "The Business plan now shows a price of $19, whereas before it had no price listed.",
+      "reason": "old_quote_not_found"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "The Basic plan is free.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "The Pro plan costs $16.99 per user per month.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "The Business plan costs $30 per user per month.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "The Enterprise plan has custom pricing.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "There is a free plan available.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "The Basic plan now includes Basic AI Meeting Templates with transcription and summaries in multiple languages.",
+      "reason": "quote_too_short"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "An Advanced plan now includes Advanced AI Meeting Templates with shared custom vocabulary and speaker tagging.",
+      "reason": "quote_too_short"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "The offer note changed from \"*Offer valid only with an India-issued credit card.\" to \"+ Offer valid for first-time subscribers only.\"",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Avoma",
+      "text": "The top‑tier Business plan price fell from $79 per user per month to $39 per recorder seat per month.",
+      "reason": "quote_not_found"
+    }
+  ],
+  "setAside": [
+    {
+      "competitor": "Otter.ai",
+      "text": "A minimum 100‑user license requirement was added to the pricing details.",
+      "reason": "both quotes stand in both copies"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "Pro plan price reduced from $16.99 per user per month to $8.33 per user per month.",
+      "reason": "both quotes stand in both copies"
+    },
+    {
+      "competitor": "Otter.ai",
+      "text": "Business plan price reduced from $30 per user per month to $19.99 per user per month.",
+      "reason": "both quotes stand in both copies"
+    },
+    {
+      "competitor": "Avoma",
+      "text": "The free tier changed from a sign‑up‑for‑free offer to a 14‑day free trial with no credit card required.",
+      "reason": "both quotes stand in both copies"
+    }
+  ],
+  "history": [
+    {
+      "competitor": "Fireflies.ai",
+      "status": "changed",
+      "versions": [
+        "2024-12-08",
+        "2025-05-11",
+        "2026-01-01",
+        "2026-06-03",
+        "2026-12-06"
+      ],
+      "changeIds": [
+        "us-c010",
+        "us-c011"
+      ]
+    },
+    {
+      "competitor": "Otter.ai",
+      "status": "changed",
+      "versions": [
+        "2024-12-09",
+        "2025-06-12",
+        "2025-12-07",
+        "2026-06-03",
+        "2026-12-06"
+      ],
+      "changeIds": [
+        "us-c022",
+        "us-c023",
+        "us-c024",
+        "us-c025",
+        "us-c026",
+        "us-c027",
+        "us-c028"
+      ]
+    },
+    {
+      "competitor": "Gong",
+      "status": "no meaningful change found",
+      "versions": [
+        "2024-12-08",
+        "2025-06-16",
+        "2025-12-20",
+        "2026-06-03",
+        "2026-12-06"
+      ],
+      "changeIds": []
+    },
+    {
+      "competitor": "Chorus.ai",
+      "status": "pages did not change",
+      "versions": [
+        "2026-03-12",
+        "2026-12-06"
+      ],
+      "changeIds": []
+    },
+    {
+      "competitor": "Avoma",
+      "status": "changed",
+      "versions": [
+        "2024-12-12",
+        "2025-05-30",
+        "2025-11-28",
+        "2026-06-12",
+        "2026-12-06"
+      ],
+      "changeIds": [
+        "us-c055",
+        "us-c056",
+        "us-c057",
+        "us-c058",
+        "us-c059"
+      ]
+    }
+  ],
+  "voice": [
+    {
+      "competitor": "Fireflies.ai",
+      "app": {
+        "name": "Fireflies: AI Note Taker",
+        "seller": "FIREFLIES.AI CORP.",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 92,
+          "tagged": 91,
+          "sentiments": {
+            "positive": 44,
+            "mixed": 9,
+            "negative": 38
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 34,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-11730578626/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-11730578626",
+                  "quote": "I just didn’t find it that helpful and ended up getting charged for an entire year with monthly charges for an extra feature I didn’t sign up for.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-10635543373/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-10635543373",
+                  "quote": "I simply tried to cancel make it really hard and hide everything. Don’t ever start. I do not want a company like this to have any of my info.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 27,
+              "lowStar": 20,
+              "examples": [
+                {
+                  "id": "review-14749725961/bugs",
+                  "text": "A 2-star App Store review that mentions bugs.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14749725961",
+                  "quote": "Doesn’t play nice with iPad Pro or Vision Pro . Keyboard is blank",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14702233403/bugs",
+                  "text": "A 3-star App Store review that mentions bugs.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14702233403",
+                  "quote": "When using fireflies talk, even when I am not dictating, the mic is always on. Privacy concerns and annoying",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 26,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-14674768028/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14674768028",
+                  "quote": "this app was presented to me as a competitor to Wisper Flow but it is nothing like Wispr Flow. I don’t need an app to record meetings. I wanted an accurate app.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14620435188/speed",
+                  "text": "A 2-star App Store review that mentions speed.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14620435188",
+                  "quote": "Fireflies is a great note taker in general. I’m just having issues with the mobile app. When I record meetings on my phone, the transcripts fail to distinguish the different speakers.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 19,
+              "lowStar": 5,
+              "examples": [
+                {
+                  "id": "review-14746808179/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14746808179",
+                  "quote": "For the last 5 months I’ve been trying to cancel and they keep charging me. Customer support will say it’s complete then you get another charge",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14565238151/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14565238151",
+                  "quote": "DO NOT UPLOAD YOUR CARD THEY WILL CHARGE YOU FOR RANDOM THINGS AND HIDE IT. THERE IS NO CUSTOMER SUPPORT NUMBER AND THEIR CONTACT AND SUPPORT IS AWFUL.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 10,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-14702233403/privacy",
+                  "text": "A 3-star App Store review that mentions privacy.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14702233403",
+                  "quote": "When using fireflies talk, even when I am not dictating, the mic is always on. Privacy concerns and annoying",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14392171074/privacy",
+                  "text": "A 2-star App Store review that mentions privacy.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14392171074",
+                  "quote": "Interface is confusing. Personal details shared with team members without my knowledge.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 10,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-14749725961/other",
+                  "text": "A 2-star App Store review that mentions other.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14749725961",
+                  "quote": "Doesn’t play nice with iPad Pro or Vision Pro . Keyboard is blank",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12729490140/other",
+                  "text": "A 5-star App Store review that mentions other.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-12729490140",
+                  "quote": "Use it for all my meetings and voice memos to self and team.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 8,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-14674768028/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14674768028",
+                  "quote": "this app was presented to me as a competitor to Wisper Flow but it is nothing like Wispr Flow. I don’t need an app to record meetings. I wanted an accurate app.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14480202289/missing features",
+                  "text": "A 2-star App Store review that mentions missing features.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14480202289",
+                  "quote": "Export transcript from app not available and editing is very limited. Other competitors have this as a basic function.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 7,
+              "lowStar": 6,
+              "examples": [
+                {
+                  "id": "review-14746808179/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14746808179",
+                  "quote": "For the last 5 months I’ve been trying to cancel and they keep charging me. Customer support will say it’s complete then you get another charge",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14565238151/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14565238151",
+                  "quote": "DO NOT UPLOAD YOUR CARD THEY WILL CHARGE YOU FOR RANDOM THINGS AND HIDE IT. THERE IS NO CUSTOMER SUPPORT NUMBER AND THEIR CONTACT AND SUPPORT IS AWFUL.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 1,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-13039603206/integrations",
+                  "text": "A 5-star App Store review that mentions integrations.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13039603206",
+                  "quote": "I have tested multiple AI note taking platforms in the past 6 months and this is hands down the BEST \bone I have found.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 11,
+          "tagged": 10,
+          "sentiments": {
+            "positive": 3,
+            "mixed": 3,
+            "negative": 4
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 4,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-44731701/ease of use",
+                  "text": "A Hacker News comment that mentions ease of use.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44731701",
+                  "quote": "This is perfect timing! I just cancelled my fireflies.ai subscription yesterday because it just felt unnecessary. I prefer using less platforms and more tools, especially those that can work under the",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-45947600/ease of use",
+                  "text": "A Hacker News comment that mentions ease of use.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45947600",
+                  "quote": "call a \"chatbot product\" rather than a summarization product. fireflies.ai is interesting though, that's more what i was looking for. i've used the meeting summary tool in google meet before and it",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 4,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-42349096/speed",
+                  "text": "A Hacker News comment that mentions speed.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=42349096",
+                  "quote": "How does this compare to fireflies.ai?",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-45947600/speed",
+                  "text": "A Hacker News comment that mentions speed.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45947600",
+                  "quote": "call a \"chatbot product\" rather than a summarization product. fireflies.ai is interesting though, that's more what i was looking for. i've used the meeting summary tool in google meet before and it",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 2,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-44731701/price",
+                  "text": "A Hacker News comment that mentions price.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44731701",
+                  "quote": "This is perfect timing! I just cancelled my fireflies.ai subscription yesterday because it just felt unnecessary. I prefer using less platforms and more tools, especially those that can work under the",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-44644817/price",
+                  "text": "A Hacker News comment that mentions price.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44644817",
+                  "quote": "and Azure AI Foundry, plus a bunch of startups like Groq and fireflies.ai. I’m just not seeing what makes Cerebrium stand out from the crowd.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 2,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-44644817/missing features",
+                  "text": "A Hacker News comment that mentions missing features.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44644817",
+                  "quote": "and Azure AI Foundry, plus a bunch of startups like Groq and fireflies.ai. I’m just not seeing what makes Cerebrium stand out from the crowd.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-42349096/missing features",
+                  "text": "A Hacker News comment that mentions missing features.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=42349096",
+                  "quote": "How does this compare to fireflies.ai?",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 2,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-46586531/privacy",
+                  "text": "A Hacker News comment that mentions privacy.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=46586531",
+                  "quote": "The recent Illinois Biometric Information Privacy Act case against Fireflies.AI Corp has largely been framed as a biometric privacy dispute. That framing is legally correct but analytically",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-46574709/privacy",
+                  "text": "A Hacker News comment that mentions privacy.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=46574709",
+                  "quote": "The recent Illinois Biometric Information Privacy Act case against Fireflies.AI Corp has largely been framed as a biometric privacy dispute. That framing is legally correct but analytically",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 2,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-45927935/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45927935",
+                  "quote": "Fireflies.ai co-founder and CTO writes a LinkedIn post about how their 'AI that joins meetings and takes notes' was him and the CEO joining the meetings and taking notes manually.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-42727525/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=42727525",
+                  "quote": "[link removed] for meeting notes [link removed] for documentation, coding, debugging, devops issues [link removed] for coding",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-45927935/support",
+                  "text": "A Hacker News comment that mentions support.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45927935",
+                  "quote": "Fireflies.ai co-founder and CTO writes a LinkedIn post about how their 'AI that joins meetings and takes notes' was him and the CEO joining the meetings and taking notes manually.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-42727525/integrations",
+                  "text": "A Hacker News comment that mentions integrations.",
+                  "competitor": "Fireflies.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=42727525",
+                  "quote": "[link removed] for meeting notes [link removed] for documentation, coding, debugging, devops issues [link removed] for coding",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "competitor": "Otter.ai",
+      "app": {
+        "name": "Otter Transcribe Voice Notes",
+        "seller": "Otter.ai, Inc.",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 100,
+          "tagged": 99,
+          "sentiments": {
+            "positive": 72,
+            "mixed": 6,
+            "negative": 21
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 69,
+              "lowStar": 3,
+              "examples": [
+                {
+                  "id": "review-14744321193/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14744321193",
+                  "quote": "I’ve wasted hours of my life trying to get this to work and I’ve had more ease and success transcribing 30 minute conversations by hand than",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14646257913/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14646257913",
+                  "quote": "Unable to upload screenshots or allow easy deletion of notes . Not very intuitive. Again over developed and not well thought out",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 53,
+              "lowStar": 2,
+              "examples": [
+                {
+                  "id": "review-14734147365/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14734147365",
+                  "quote": "Taking too long to write transcript text.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14724304843/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14724304843",
+                  "quote": "I recorded just two of us in a head-to—head discussion.  Over 45 minutes many things were discussed in depth as the other participant was really showing me.  The AI understanding was not good.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 21,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-14654284850/other",
+                  "text": "A 2-star App Store review that mentions other.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14654284850",
+                  "quote": "Billed as “FREE,” it only works for free for a few transcriptions, then they want money or you have to wait until next month to begin again!",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14646257913/other",
+                  "text": "A 1-star App Store review that mentions other.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14646257913",
+                  "quote": "Unable to upload screenshots or allow easy deletion of notes . Not very intuitive. Again over developed and not well thought out",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 18,
+              "lowStar": 12,
+              "examples": [
+                {
+                  "id": "review-14801846092/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14801846092",
+                  "quote": "Add to billing email.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14774159294/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14774159294",
+                  "quote": "They will charge you even after you delete your account. Will make it impossible to CANCLE a free trial so you are charged once it’s over. They don’t give refunds on charges after free trial!!",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 10,
+              "lowStar": 9,
+              "examples": [
+                {
+                  "id": "review-14801846092/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14801846092",
+                  "quote": "Add to billing email.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14774159294/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14774159294",
+                  "quote": "They will charge you even after you delete your account. Will make it impossible to CANCLE a free trial so you are charged once it’s over. They don’t give refunds on charges after free trial!!",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 7,
+              "lowStar": 2,
+              "examples": [
+                {
+                  "id": "review-14533683825/missing features",
+                  "text": "A 2-star App Store review that mentions missing features.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14533683825",
+                  "quote": "Low rating-transcription limit on free sub, so can’t test features. App DELETED",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14551572169/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14551572169",
+                  "quote": "Hi. I was anticipating a great way to create a transfer from importing a .vtt file, and then extracting a transcript.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 4,
+              "lowStar": 3,
+              "examples": [
+                {
+                  "id": "review-14744321193/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14744321193",
+                  "quote": "I’ve wasted hours of my life trying to get this to work and I’ve had more ease and success transcribing 30 minute conversations by hand than",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14734147365/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14734147365",
+                  "quote": "Taking too long to write transcript text.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 2,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14859573392/integrations",
+                  "text": "A 5-star App Store review that mentions integrations.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14859573392",
+                  "quote": "I love how I can integrate with my meetings that are already on my calendar and automatically take notes for me. Great app.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14727257543/integrations",
+                  "text": "A 5-star App Store review that mentions integrations.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14727257543",
+                  "quote": "This app is an amazing solution for note taking map making, outlines,records; Integrating well into other major ai platforms.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-14562894980/privacy",
+                  "text": "A 1-star App Store review that mentions privacy.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1276437113?see-all=reviews#review-14562894980",
+                  "quote": "Paid for the app for year stopped went to pull a file",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 21,
+          "tagged": 20,
+          "sentiments": {
+            "positive": 7,
+            "mixed": 3,
+            "negative": 10
+          },
+          "topics": [
+            {
+              "topic": "privacy",
+              "count": 8,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-44975759/privacy",
+                  "text": "A Hacker News comment that mentions privacy.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44975759",
+                  "quote": "We tried Otter.ai, someone complained and asked: \"Could you f-ing not? I don't trust them\" and now Otter is accused of training their models on recorded meetings without permission. Yeah, I don't even",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-44946245/privacy",
+                  "text": "A Hacker News comment that mentions privacy.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44946245",
+                  "quote": "to punish this company. A coworker at a prior company used Otter.ai once or twice, and from then on we all called it the Otter Infection until IT was able to purge it from our systems somehow. It kept",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 6,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-44975759/support",
+                  "text": "A Hacker News comment that mentions support.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44975759",
+                  "quote": "We tried Otter.ai, someone complained and asked: \"Could you f-ing not? I don't trust them\" and now Otter is accused of training their models on recorded meetings without permission. Yeah, I don't even",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-44946245/support",
+                  "text": "A Hacker News comment that mentions support.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44946245",
+                  "quote": "to punish this company. A coworker at a prior company used Otter.ai once or twice, and from then on we all called it the Otter Infection until IT was able to purge it from our systems somehow. It kept",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "ease of use",
+              "count": 5,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-43025518/ease of use",
+                  "text": "A Hacker News comment that mentions ease of use.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=43025518",
+                  "quote": "unlike the end-to-end SaaS apps like Read.ai or Otter.ai. The only open-source one I could find is Amurex, which looks promising. But it only supports Google Meet for now, it does it a bit differently",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-42432212/ease of use",
+                  "text": "A Hacker News comment that mentions ease of use.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=42432212",
+                  "quote": "We use LLM agents to do proofreading and editing of transcripts after they are edited by people. They are good at applying our customer's specific requirements (e.g. capitalization, formatting, etc.)",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 5,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-50317105/speed",
+                  "text": "A Hacker News comment that mentions speed.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=50317105",
+                  "quote": "Miro Interact with Miro boards, spaces, sections, and items. Otter.ai Provides comprehensive, read-only search and retrieval across Otter.ai meeting knowledge bases captured from platforms like Zoom,",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-45664510/speed",
+                  "text": "A Hacker News comment that mentions speed.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45664510",
+                  "quote": "And unlike older pay-per-minute models (e.g., Rev.com or Otter.ai), new entrants such as NeverCap are shifting toward unlimited transcription — subscription by feature, not by usage. This shift is",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 3,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-45664510/price",
+                  "text": "A Hacker News comment that mentions price.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45664510",
+                  "quote": "And unlike older pay-per-minute models (e.g., Rev.com or Otter.ai), new entrants such as NeverCap are shifting toward unlimited transcription — subscription by feature, not by usage. This shift is",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-45653891/price",
+                  "text": "A Hacker News comment that mentions price.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=45653891",
+                  "quote": "And unlike older pay-per-minute models (e.g., Rev.com or Otter.ai), new entrants such as NeverCap are shifting toward unlimited transcription — subscription by feature, not by usage. This shift is",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 3,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-47517161/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=47517161",
+                  "quote": "Somewhat related, nature photographer/youtuber Danni Connor had her recording of a red squirrel used in the movie Dune (Part 1) for the sound of the desert mouse (muad'dib). Her interviewing with",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-44944012/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=44944012",
+                  "quote": "You aren't talking about the standard experience product experience with Otter.ai, are you? Hard to tell. That's the crux of the article.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-47263165/missing features",
+                  "text": "A Hacker News comment that mentions missing features.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=47263165",
+                  "quote": "I was building agentic workflows for my CRM — Otter.ai recordings → Clay enrichment → CRM updates — and got tired of LLM-generated pipelines silently doing the wrong thing. A pipeline that \"worked\"",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-47263165/bugs",
+                  "text": "A Hacker News comment that mentions bugs.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=47263165",
+                  "quote": "I was building agentic workflows for my CRM — Otter.ai recordings → Clay enrichment → CRM updates — and got tired of LLM-generated pipelines silently doing the wrong thing. A pipeline that \"worked\"",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-50317105/integrations",
+                  "text": "A Hacker News comment that mentions integrations.",
+                  "competitor": "Otter.ai",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=50317105",
+                  "quote": "Miro Interact with Miro boards, spaces, sections, and items. Otter.ai Provides comprehensive, read-only search and retrieval across Otter.ai meeting knowledge bases captured from platforms like Zoom,",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "competitor": "Gong",
+      "app": {
+        "name": "Gong.io",
+        "seller": "Gong.io Ltd.",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 57,
+          "tagged": 57,
+          "sentiments": {
+            "positive": 36,
+            "mixed": 4,
+            "negative": 17
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 53,
+              "lowStar": 10,
+              "examples": [
+                {
+                  "id": "review-14615692621/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14615692621",
+                  "quote": "Desktop is great the app not so much! How do you manage to screw up simple searching??? Keep it simple or mirror the desktop!",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14282625534/ease of use",
+                  "text": "A 3-star App Store review that mentions ease of use.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14282625534",
+                  "quote": "Didn’t see anywhere to report mobile bugs, so I’m leaving a review.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 38,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-3252824917/speed",
+                  "text": "A 2-star App Store review that mentions speed.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-3252824917",
+                  "quote": "I used to use he gong app everyday on my way to work and now the app doesn’t work at all!!! It shuts down when I open it and if I do get in it freeezes on my calls.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12196565259/speed",
+                  "text": "A 3-star App Store review that mentions speed.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12196565259",
+                  "quote": "Gong is an awesome tool which I’m sure you already know if you’re trying to download the app.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 10,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-14282625534/missing features",
+                  "text": "A 3-star App Store review that mentions missing features.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14282625534",
+                  "quote": "Didn’t see anywhere to report mobile bugs, so I’m leaving a review.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-13397986385/missing features",
+                  "text": "A 2-star App Store review that mentions missing features.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-13397986385",
+                  "quote": "I love the Gong service but it seems like they only allow you to do copy and paste on the website because the app doesn’t allow the functionality on iOS a bit disappointing to not be able to update",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 6,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-14615692621/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14615692621",
+                  "quote": "Desktop is great the app not so much! How do you manage to screw up simple searching??? Keep it simple or mirror the desktop!",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12057100705/bugs",
+                  "text": "A 2-star App Store review that mentions bugs.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12057100705",
+                  "quote": "This app is a stain on Gong’s otherwise good reputation. The UX is trajically bad.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 5,
+              "lowStar": 5,
+              "examples": [
+                {
+                  "id": "review-9033908592/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-9033908592",
+                  "quote": "Was provided a playlist via email to listen to some calls. When I click from gmail the link takes me to my mobile browser, not the gong app.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-8848036189/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-8848036189",
+                  "quote": "Please match the search interface on iOS to that of macOS please!!!",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-12819818938/privacy",
+                  "text": "A 1-star App Store review that mentions privacy.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12819818938",
+                  "quote": "when you delete the app on your phone, and then re-download it, it still has your old email saved in there. even if you're not logged in or have never logged in.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-4730571709/other",
+                  "text": "A 2-star App Store review that mentions other.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-4730571709",
+                  "quote": "There is 1 App notification badge that won’t go away, can’t find where it is in the app, had to turn off in settings, please be more mindful of badges.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 30,
+          "tagged": 5,
+          "sentiments": {
+            "positive": 2,
+            "mixed": 0,
+            "negative": 3
+          },
+          "topics": [
+            {
+              "topic": "integrations",
+              "count": 3,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-48672075/integrations",
+                  "text": "A Hacker News comment that mentions integrations.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=48672075",
+                  "quote": "our go-to-market teams, which integrates with our Salesforce and Gong systems,” The specific dependency that gets companies infected, and the optics that result, are so important. There have been",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-48675282/integrations",
+                  "text": "A Hacker News comment that mentions integrations.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=48675282",
+                  "quote": "our go-to-market teams, which integrates with our Salesforce and Gong systems,” LastPass says. \"We immediately launched an investigation and learned that, as part of this incident, an unauthorized",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 3,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-48672326/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=48672326",
+                  "quote": "to confirm they had data stolen during the attack, including Gong, Jamf, HackerOne, Insurity, OneTrust, Recorded Future, Snyk, Sprout Social, and Tanium.\" >Cybercrime group Icarus took credit for the",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-48672075/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=48672075",
+                  "quote": "our go-to-market teams, which integrates with our Salesforce and Gong systems,” The specific dependency that gets companies infected, and the optics that result, are so important. There have been",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-50578472/support",
+                  "text": "A Hacker News comment that mentions support.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=50578472",
+                  "quote": "I have a counterexample, from a small company, Gong galaxy. The support is genuinely helpful, have more knowledge than anybody should expect, and is fast to respond. Even when the mistake was clearly",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-48051610/speed",
+                  "text": "A Hacker News comment that mentions speed.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=48051610",
+                  "quote": "- adding new sources to their warehouses - like Google Drive, Gong, and a ton of sources that weren't as interesting previously for data analytics. But this creates a ton of work for the data",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-48672326/privacy",
+                  "text": "A Hacker News comment that mentions privacy.",
+                  "competitor": "Gong",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=48672326",
+                  "quote": "to confirm they had data stolen during the attack, including Gong, Jamf, HackerOne, Insurity, OneTrust, Recorded Future, Snyk, Sprout Social, and Tanium.\" >Cybercrime group Icarus took credit for the",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "competitor": "Chorus.ai",
+      "app": {
+        "name": "Chorus by ZoomInfo",
+        "seller": "Zoom Information, Inc.",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 19,
+          "tagged": 19,
+          "sentiments": {
+            "positive": 3,
+            "mixed": 1,
+            "negative": 15
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 15,
+              "lowStar": 11,
+              "examples": [
+                {
+                  "id": "review-12973518996/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+                  "quote": "My company creda require an up to date and secure browser for login. Since the iframe goes to a WebView from iOS 13 I'm blocked from completing authentication...",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-11288024593/ease of use",
+                  "text": "A 1-star App Store review that mentions ease of use.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11288024593",
+                  "quote": "Cannot add to live call using app, can’t access desktop version on my phone",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 8,
+              "lowStar": 7,
+              "examples": [
+                {
+                  "id": "review-13173244495/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+                  "quote": "When using the app to simply play videos it gets stuck 99% of the time. It freezes or crashes completely. It makes you wonder if they test this or based on the other comments even care at all.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12689388019/bugs",
+                  "text": "A 2-star App Store review that mentions bugs.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12689388019",
+                  "quote": "Login loops always throwing errors. Go to website on mobile and it forces you into a broken app with a bad SSO login experience.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 5,
+              "lowStar": 5,
+              "examples": [
+                {
+                  "id": "review-12973518996/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+                  "quote": "My company creda require an up to date and secure browser for login. Since the iframe goes to a WebView from iOS 13 I'm blocked from completing authentication...",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12689388019/support",
+                  "text": "A 2-star App Store review that mentions support.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12689388019",
+                  "quote": "Login loops always throwing errors. Go to website on mobile and it forces you into a broken app with a bad SSO login experience.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 4,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-11288024593/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11288024593",
+                  "quote": "Cannot add to live call using app, can’t access desktop version on my phone",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-9204863879/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9204863879",
+                  "quote": "Mobile application is useless. No access to bookmarks, no ability to download to listen later (like on a plane, areas of the country with poor cell reception, or locations with no Wi-Fi.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 2,
+              "lowStar": 2,
+              "examples": [
+                {
+                  "id": "review-13173244495/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+                  "quote": "When using the app to simply play videos it gets stuck 99% of the time. It freezes or crashes completely. It makes you wonder if they test this or based on the other comments even care at all.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-11896292055/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11896292055",
+                  "quote": "This app has crashed over and over, it’s not usable at all.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-10292174791/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Chorus.ai",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-10292174791",
+                  "quote": "Paying loads for my Chorus and ZoomInfo seat on desktop, and they still charge a dollar for the app",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 1,
+          "tagged": 0,
+          "sentiments": {
+            "positive": 0,
+            "mixed": 0,
+            "negative": 0
+          },
+          "topics": []
+        }
+      ]
+    },
+    {
+      "competitor": "Avoma",
+      "app": {
+        "name": "Avoma",
+        "seller": "Avoma Inc",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 5,
+          "tagged": 5,
+          "sentiments": {
+            "positive": 2,
+            "mixed": 0,
+            "negative": 3
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 3,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-8442075831/ease of use",
+                  "text": "A 2-star App Store review that mentions ease of use.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-8442075831",
+                  "quote": "iPad, it just shows up as a cell phone sized user interface. There’s no way to expand to take advantage of the full screen of the iPad.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14613749024/ease of use",
+                  "text": "A 5-star App Store review that mentions ease of use.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-14613749024",
+                  "quote": "Been a user for 4+ years now and cannot imagine working without it. It’s literally our company’s second brain.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 2,
+              "lowStar": 2,
+              "examples": [
+                {
+                  "id": "review-11666194706/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-11666194706",
+                  "quote": "I thought Avoma had some benefits over some of the competition, but after the first day I have not been able to log in on my iPhone or iPad. I keep getting an error message “oops, something is wrong”.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-9108864180/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9108864180",
+                  "quote": "One of the most intuitive features of avoma is the smart playlist function, but when I pull it up it always gives me an error, so I don’t have a use for the app anymore :(",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 2,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-8442075831/speed",
+                  "text": "A 2-star App Store review that mentions speed.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-8442075831",
+                  "quote": "iPad, it just shows up as a cell phone sized user interface. There’s no way to expand to take advantage of the full screen of the iPad.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-9184318044/speed",
+                  "text": "A 5-star App Store review that mentions speed.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9184318044",
+                  "quote": "I’m a walker and love the productivity of reviewing team, prospect, and customer calls while I exercise.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-9108864180/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9108864180",
+                  "quote": "One of the most intuitive features of avoma is the smart playlist function, but when I pull it up it always gives me an error, so I don’t have a use for the app anymore :(",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-11666194706/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-11666194706",
+                  "quote": "I thought Avoma had some benefits over some of the competition, but after the first day I have not been able to log in on my iPhone or iPad. I keep getting an error message “oops, something is wrong”.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 1,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14613749024/other",
+                  "text": "A 5-star App Store review that mentions other.",
+                  "competitor": "Avoma",
+                  "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-14613749024",
+                  "quote": "Been a user for 4+ years now and cannot imagine working without it. It’s literally our company’s second brain.",
+                  "capturedAt": "2026-12-06T02:38:14.194Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lessonSets": {
+    "A": [
+      {
+        "n": 1,
+        "kind": "gap",
+        "text": "Gong has no free plan, no free trial, and requires users to fill out a form for a customized proposal, making it inaccessible to small sales teams who want to self-serve. Positioning as the self-serve CRM note-taker for teams under 20 reps fills a clear gap Gong leaves open.",
+        "claimIds": [
+          "us-c037",
+          "us-c038",
+          "us-c039"
+        ]
+      },
+      {
+        "n": 2,
+        "kind": "gap",
+        "text": "Chorus.ai has 11 of 15 ease-of-use App Store reviews rated 1–2 stars and 7 of 8 bug reviews rated 1–2 stars, meaning small teams using it are frustrated with both usability and reliability. A product that is simple to set up and produces clean CRM-ready output without manual cleanup would directly address these complaints.",
+        "claimIds": [
+          "us-c044",
+          "us-c045"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "gap",
+        "text": "Fireflies.ai has 20 of 27 bug-related App Store reviews rated 1–2 stars, indicating a reliability problem that erodes trust. For a CRM note-taker, accuracy and consistency of output are the core value; marketing reliability as a first-class feature differentiates from Fireflies.",
+        "claimIds": [
+          "us-c013",
+          "us-c002"
+        ]
+      },
+      {
+        "n": 4,
+        "kind": "gap",
+        "text": "Avoma recently lowered its Organization plan minimum from 20 to 10 paid seats, signaling that the market is shifting toward smaller team sizes. A product designed from the start for 3–15 person sales teams avoids the awkwardness of enterprise vendors retrofitting for small accounts.",
+        "claimIds": [
+          "us-c059",
+          "us-c047"
+        ]
+      },
+      {
+        "n": 5,
+        "kind": "copy",
+        "text": "Avoma offers a 14-day free trial that does not require a credit card and also allows self-service sign-up alongside a sales contact option. Replicating this low-friction onboarding path is a proven pattern in this category for converting small teams.",
+        "claimIds": [
+          "us-c053",
+          "us-c054"
+        ]
+      },
+      {
+        "n": 6,
+        "kind": "copy",
+        "text": "Otter.ai has 69 of 99 App Store reviews mentioning ease of use, with only 3 of those giving 1–2 stars, showing that a simple, fast-to-learn interface is a major driver of positive sentiment. Designing the CRM note-taker for a 5-minute setup with zero configuration would match this bar.",
+        "claimIds": [
+          "us-c029",
+          "us-c019"
+        ]
+      },
+      {
+        "n": 7,
+        "kind": "avoid",
+        "text": "Do not adopt Gong's 'talk to sales' motion, which forces users to fill out a form for a customized proposal. Small sales teams expect instant access; requiring a sales call will lose them to Fireflies or Otter before a conversation happens.",
+        "claimIds": [
+          "us-c039",
+          "us-c035"
+        ]
+      },
+      {
+        "n": 8,
+        "kind": "avoid",
+        "text": "Do not replicate Chorus.ai's support experience, where all 5 support-related App Store reviews gave 1–2 stars. For a small-team product, slow or unhelpful support is a churn accelerator because there is no internal IT team to work around it.",
+        "claimIds": [
+          "us-c046",
+          "us-c044"
+        ]
+      },
+      {
+        "n": 9,
+        "kind": "pitch",
+        "text": "Suggested pitch: 'The AI note-taker that joins your sales calls and writes CRM-ready notes in seconds—no setup, no sales call, built for teams of 3 to 15.' This differentiates from Gong (enterprise, talk-to-sales) and Fireflies (general-purpose, bug-prone) by naming the output (CRM-ready) and the buyer (small teams).",
+        "claimIds": [
+          "us-c039",
+          "us-c013",
+          "us-c001"
+        ]
+      },
+      {
+        "n": 10,
+        "kind": "price",
+        "text": "Suggested price: $19 per seat per month billed annually. This sits at Fireflies Business ($19) and Otter Business ($19.99) while being below Avoma Team ($29), and the CRM-ready output justifies matching the $19 tier rather than undercutting it. A free tier with limited minutes (like Fireflies' 400-minute free plan) can drive trial-to-paid conversion.",
+        "claimIds": [
+          "us-c005",
+          "us-c025",
+          "us-c050",
+          "us-c003"
+        ]
+      }
+    ],
+    "B": [
+      {
+        "n": 1,
+        "kind": "gap",
+        "text": "Competitors have cut free tier storage to 400 minutes per team, which may deter small sales teams; offer a higher-volume free tier (e.g., 600 minutes) to stand out.",
+        "claimIds": [
+          "us-c010",
+          "us-c007"
+        ]
+      },
+      {
+        "n": 2,
+        "kind": "gap",
+        "text": "Gong lacks a free trial, creating a barrier for new users; introduce a 14-day free trial without a credit card to capture early adopters.",
+        "claimIds": [
+          "us-c037",
+          "us-c038"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "copy",
+        "text": "Provide a free plan that includes AI credits and features like email assistance, mirroring Fireflies' free tier with 20 AI credits.",
+        "claimIds": [
+          "us-c011",
+          "us-c003"
+        ]
+      },
+      {
+        "n": 4,
+        "kind": "copy",
+        "text": "Enable self-serve sign-up with an optional demo request, as both Fireflies and Otter allow users to sign up and pay themselves or request a demo.",
+        "claimIds": [
+          "us-c009",
+          "us-c020"
+        ]
+      },
+      {
+        "n": 5,
+        "kind": "copy",
+        "text": "Adopt a mid-tier pricing around $24-$29 per seat, similar to Avoma's recent price drop, to appeal to cost-conscious small teams.",
+        "claimIds": [
+          "us-c056",
+          "us-c025"
+        ]
+      },
+      {
+        "n": 6,
+        "kind": "avoid",
+        "text": "Many users criticize ease-of-use issues in Gong and Chorus (over 80% of negative reviews mention it); prioritize a frictionless UI to avoid similar backlash.",
+        "claimIds": [
+          "us-c040",
+          "us-c044"
+        ]
+      },
+      {
+        "n": 7,
+        "kind": "avoid",
+        "text": "Bug reports dominate negative feedback for Fireflies and Chorus; ensure rigorous QA to prevent bug-related complaints.",
+        "claimIds": [
+          "us-c013",
+          "us-c045"
+        ]
+      },
+      {
+        "n": 8,
+        "kind": "avoid",
+        "text": "Speed complaints appear in Fireflies and Otter reviews; optimize transcription latency to prevent performance-related churn.",
+        "claimIds": [
+          "us-c014",
+          "us-c030"
+        ]
+      },
+      {
+        "n": 9,
+        "kind": "pitch",
+        "text": "Suggested pitch: \"AI-powered note-taking that joins every sales call and delivers ready-to-use CRM notes for small teams.\"",
+        "claimIds": [
+          "us-c001",
+          "us-c002"
+        ]
+      },
+      {
+        "n": 10,
+        "kind": "price",
+        "text": "Suggested price: $19 per user per month (annual billing), aligning with Fireflies' Business plan and offering competitive value.",
+        "claimIds": [
+          "us-c004",
+          "us-c005"
+        ]
+      }
+    ]
+  },
+  "limits": [
+    {
+      "what": "Chorus.ai",
+      "reason": "the home page holds little text without JavaScript"
+    }
+  ],
+  "tokens": {
+    "openai/gpt-oss-120b": {
+      "calls": 37,
+      "promptTokens": 37831,
+      "completionTokens": 10254
+    },
+    "qwen/qwen3.8-27b": {
+      "calls": 12,
+      "promptTokens": 25906,
+      "completionTokens": 10603
+    },
+    "openai/gpt-oss-20b": {
+      "calls": 19,
+      "promptTokens": 18370,
+      "completionTokens": 8914
+    }
+  },
+  "minutes": 9.2,
+  "passBars": [
+    {
+      "n": 1,
+      "bar": "At least 5 competitors whose domains answered",
+      "result": "PASS",
+      "detail": "7 of 8 proposed domains answered"
+    },
+    {
+      "n": 2,
+      "bar": "At most 10% of claims dropped by the verifier; every kept claim's quote found",
+      "result": "FAIL",
+      "detail": "10 of 50 AI claims dropped (20.0%); 62 of 62 kept quotes found"
+    },
+    {
+      "n": 3,
+      "bar": "History: dated changes with both quotes for at least 2 competitors, or a clear note that the pages did not change",
+      "result": "PASS",
+      "detail": "3 with dated changes, 2 with a note of no change"
+    },
+    {
+      "n": 4,
+      "bar": "Customer voice: topic counts for at least 3 competitors",
+      "result": "PASS",
+      "detail": "5 competitors with counts, 5 of them with App Store reviews"
+    },
+    {
+      "n": 5,
+      "bar": "At most 150,000 tokens and 25 minutes",
+      "result": "PASS",
+      "detail": "111,878 tokens, 9.2 minutes"
+    },
+    {
+      "n": 6,
+      "bar": "Both sets have 10 lessons, each with at least 2 found citations, all passing the generic-phrase check",
+      "result": "PASS",
+      "detail": "Set A: 10 of 10 lessons pass; Set B: 10 of 10 lessons pass"
+    },
+    {
+      "n": 7,
+      "bar": "OWNER: rate both lesson sets and the competitor list",
+      "result": "OWNER",
+      "detail": "See the lists below. At least 7 of 10 specific in the set we keep."
+    }
+  ]
+}

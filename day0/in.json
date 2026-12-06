@@ -1,0 +1,1966 @@
+{
+  "market": "in",
+  "name": "India: GST billing and invoicing apps",
+  "idea": "A GST billing and invoicing app for small shops and traders in India.",
+  "country": "IN",
+  "asOf": "2026-12-06T02:43:12.053Z",
+  "complete": true,
+  "problems": [],
+  "competitors": [
+    {
+      "name": "ClearTax GST",
+      "domain": "cleartax.in",
+      "reason": "Provides GST-compliant invoicing for Indian small businesses",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Zoho Invoice",
+      "domain": "zoho.com",
+      "reason": "Offers cloud invoicing with GST support for Indian traders",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Marg ERP",
+      "domain": "margerp.com",
+      "reason": "ERP with GST billing tailored for retail shops",
+      "answered": false,
+      "note": "no answer within 10 seconds",
+      "read": false
+    },
+    {
+      "name": "Tally.ERP 9",
+      "domain": "tallysolutions.com",
+      "reason": "Widely used accounting software with GST invoicing features",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "ProfitBooks",
+      "domain": "profitbooks.com",
+      "reason": "Online accounting and GST invoicing for small Indian enterprises",
+      "answered": true,
+      "note": "its robots.txt asks us not to read it",
+      "read": true
+    },
+    {
+      "name": "Busy Accounting Software",
+      "domain": "busy.in",
+      "reason": "Cloud accounting with GST-compliant billing for merchants",
+      "answered": true,
+      "note": "",
+      "read": true
+    },
+    {
+      "name": "Khatabook",
+      "domain": "khatabook.com",
+      "reason": "Mobile app for invoicing and GST compliance for micro merchants",
+      "answered": true,
+      "note": "",
+      "read": false
+    },
+    {
+      "name": "Instamojo Invoicing",
+      "domain": "instamojo.com",
+      "reason": "Simple GST invoicing integrated with payment collection",
+      "answered": true,
+      "note": "",
+      "read": false
+    }
+  ],
+  "claims": [
+    {
+      "competitor": "ClearTax GST",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "ClearTax is fast, safe and easy for ITR E-Filing.",
+      "quote": "ClearTax is fast, safe and easy for ITR E-Filing.",
+      "sourceUrl": "https://cleartax.in/",
+      "capturedAt": "2026-12-06T02:43:14.186Z",
+      "value": "ClearTax is fast, safe and easy for ITR E-Filing.",
+      "plan": "",
+      "price": "",
+      "id": "in-c001"
+    },
+    {
+      "competitor": "ClearTax GST",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Basic plan costs ₹2,499.",
+      "quote": "Basic\n₹5,000 ₹2,499",
+      "sourceUrl": "https://cleartax.in/",
+      "capturedAt": "2026-12-06T02:43:14.186Z",
+      "value": "₹2,499",
+      "plan": "Basic",
+      "price": "₹2,499",
+      "id": "in-c002"
+    },
+    {
+      "competitor": "ClearTax GST",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Premium plan costs ₹3,799.",
+      "quote": "Premium\n₹7,598 ₹3,799",
+      "sourceUrl": "https://cleartax.in/",
+      "capturedAt": "2026-12-06T02:43:14.186Z",
+      "value": "₹3,799",
+      "plan": "Premium",
+      "price": "₹3,799",
+      "id": "in-c003"
+    },
+    {
+      "competitor": "ClearTax GST",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The plan for Business Income > 50 L costs ₹5,999.",
+      "quote": "₹11,998 ₹5,999",
+      "sourceUrl": "https://cleartax.in/",
+      "capturedAt": "2026-12-06T02:43:14.186Z",
+      "value": "₹5,999",
+      "plan": "Business Income > 50 L",
+      "price": "₹5,999",
+      "id": "in-c004"
+    },
+    {
+      "competitor": "ClearTax GST",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "Users can sign up and pay for services online.",
+      "quote": "Login to File Income Tax Returns (ITR) for FY 2025-26 (AY 2026-27) online.",
+      "sourceUrl": "https://cleartax.in/",
+      "capturedAt": "2026-12-06T02:43:14.186Z",
+      "value": "self-serve",
+      "plan": "",
+      "price": "",
+      "id": "in-c005"
+    },
+    {
+      "text": "6 of 11 tagged App Store reviews of ClearTax GST mention bugs; 5 of those gave 1 or 2 stars.",
+      "competitor": "ClearTax GST",
+      "sourceUrl": "https://apps.apple.com/in/app/id1615718511?see-all=reviews#review-14357924872",
+      "quote": "Tried multiple times, however app keep saying account lock reset password, whereas same password is work on ClearTax website.",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c006"
+    },
+    {
+      "text": "5 of 11 tagged App Store reviews of ClearTax GST mention ease of use; 0 of those gave 1 or 2 stars.",
+      "competitor": "ClearTax GST",
+      "sourceUrl": "https://apps.apple.com/in/app/id1615718511?see-all=reviews#review-9267524194",
+      "quote": "Very useful and easy to track all your client gst return monthly. UI is also cool",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c007"
+    },
+    {
+      "competitor": "Zoho Invoice",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The software suite is designed for businesses of all sizes.",
+      "quote": "Entwickelt für Unternehmen jeder Größe; von einem Unternehmen gebaut, das Ihre Privatsphäre schätzt.",
+      "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
+      "capturedAt": "2026-12-06T02:43:19.268Z",
+      "value": "businesses of all sizes",
+      "plan": "",
+      "price": "",
+      "id": "in-c008"
+    },
+    {
+      "competitor": "Zoho Invoice",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "It is a unique and powerful software suite that changes the way you work.",
+      "quote": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert.",
+      "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
+      "capturedAt": "2026-12-06T02:43:19.268Z",
+      "value": "unique and powerful software suite",
+      "plan": "",
+      "price": "",
+      "id": "in-c009"
+    },
+    {
+      "competitor": "Zoho Invoice",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "Users can sign up for free on the platform.",
+      "quote": "Kostenlos Anmelden",
+      "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
+      "capturedAt": "2026-12-06T02:43:19.268Z",
+      "value": "self-serve",
+      "plan": "",
+      "price": "",
+      "id": "in-c010"
+    },
+    {
+      "text": "55 of 100 tagged App Store reviews of Zoho Invoice mention ease of use; 1 of those gave 1 or 2 stars.",
+      "competitor": "Zoho Invoice",
+      "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-10565717178",
+      "quote": "Not useful at all as I do not have the same experience as Quickbooks and the functionality  and use is very complex and not suitable to single use owner. Regret taking this product.",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c011"
+    },
+    {
+      "text": "15 of 100 tagged App Store reviews of Zoho Invoice mention missing features; 5 of those gave 1 or 2 stars.",
+      "competitor": "Zoho Invoice",
+      "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14784175456",
+      "quote": "Second language translation not available",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c012"
+    },
+    {
+      "text": "15 of 100 tagged App Store reviews of Zoho Invoice mention speed; 1 of those gave 1 or 2 stars.",
+      "competitor": "Zoho Invoice",
+      "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14267890714",
+      "quote": "Reports in the Zoho books are too slow to load",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c013"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The product is designed for small and medium-sized businesses in India.",
+      "quote": "Best Business Software for SMBs in India",
+      "sourceUrl": "https://tallysolutions.com/",
+      "capturedAt": "2026-12-06T02:43:14.748Z",
+      "value": "SMBs in India",
+      "plan": "",
+      "price": "",
+      "id": "in-c014"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "The software promises to streamline operations, manage finances, and boost productivity.",
+      "quote": "Streamline operations, manage finances and boost productivity.",
+      "sourceUrl": "https://tallysolutions.com/",
+      "capturedAt": "2026-12-06T02:43:14.748Z",
+      "value": "Streamline operations, manage finances and boost productivity.",
+      "plan": "",
+      "price": "",
+      "id": "in-c015"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The TallyPrime Silver Single User plan costs 750 INR per month.",
+      "quote": "1 Month\n₹ 750",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "TallyPrime Silver Single User",
+      "plan": "TallyPrime Silver Single User",
+      "price": "₹ 750",
+      "id": "in-c016"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The TallyPrime Silver Single User plan costs 2,250 INR for three months.",
+      "quote": "3 Month\n₹ 2,250",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "TallyPrime Silver Single User",
+      "plan": "TallyPrime Silver Single User",
+      "price": "₹ 2,250",
+      "id": "in-c017"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The TallyPrime Silver Single User plan costs 9,000 INR for twelve months.",
+      "quote": "12 Month\n₹ 9,000",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "TallyPrime Silver Single User",
+      "plan": "TallyPrime Silver Single User",
+      "price": "₹ 9,000",
+      "id": "in-c018"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The TallyPrime Gold Multi User plan costs 2,250 INR per month.",
+      "quote": "1 Month\n₹ 2,250",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "TallyPrime Gold Multi User",
+      "plan": "TallyPrime Gold Multi User",
+      "price": "₹ 2,250",
+      "id": "in-c019"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The TallyPrime Gold Multi User plan costs 6,750 INR for three months.",
+      "quote": "3 Month\n₹ 6,750",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "TallyPrime Gold Multi User",
+      "plan": "TallyPrime Gold Multi User",
+      "price": "₹ 6,750",
+      "id": "in-c020"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The TallyPrime Gold Multi User plan costs 27,000 INR for twelve months.",
+      "quote": "12 Month\n₹ 27,000",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "TallyPrime Gold Multi User",
+      "plan": "TallyPrime Gold Multi User",
+      "price": "₹ 27,000",
+      "id": "in-c021"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "free_tier",
+      "field": "free_tier",
+      "text": "There is no free plan available.",
+      "quote": "No. All plans come with a complete range of features.",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "value": "no",
+      "plan": "",
+      "price": "",
+      "id": "in-c022"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "trial",
+      "field": "trial",
+      "text": "A free trial is available for the software.",
+      "quote": "Take a Free Trial",
+      "sourceUrl": "https://tallysolutions.com/",
+      "capturedAt": "2026-12-06T02:43:14.748Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "in-c023"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "The product offers both self-service purchase options and the option to talk to sales.",
+      "quote": "Take a Free Trial Buy Now",
+      "sourceUrl": "https://tallysolutions.com/",
+      "capturedAt": "2026-12-06T02:43:14.748Z",
+      "value": "both",
+      "plan": "",
+      "price": "",
+      "id": "in-c024"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The yearly price for the single‑user edition changed from INR 9,000 / year (+18% GST) to a monthly price of ₹285 (+18% GST) with an effective price of ₹1,000 / month.",
+      "quote": "1 Month\n₹ 285\n+18% GST\nEffective Price ₹1000/Month",
+      "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-06-10T19:11:34Z",
+      "before": {
+        "quote": "INR 9,000/year\n(Per Year)\n+18% GST (INR 1620)",
+        "sourceUrl": "https://web.archive.org/web/20241210014946/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2024-12-10T01:49:46Z"
+      },
+      "id": "in-c025"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "A multi‑user plan was introduced, adding a \"Multi User\" option alongside the existing \"Single User\" plan.",
+      "quote": "Single User\nMulti User",
+      "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-06-10T19:11:34Z",
+      "before": {
+        "quote": "Single user edition",
+        "sourceUrl": "https://web.archive.org/web/20241210014946/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2024-12-10T01:49:46Z"
+      },
+      "id": "in-c026"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "free_tier",
+      "text": "The free one‑year Tally license for startups was removed from the pricing page.",
+      "quote": "Start small or go big with flexible plans starting at ₹750",
+      "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-06-10T19:11:34Z",
+      "before": {
+        "quote": "Get a free one-year Tally license for your startup",
+        "sourceUrl": "https://web.archive.org/web/20241210014946/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2024-12-10T01:49:46Z"
+      },
+      "id": "in-c027"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The 12‑month price changed from INR 27,000 / year (+18% GST) to a monthly price of ₹300 (+18% GST) with an effective price of ₹800 / month.",
+      "quote": "12 Month\n₹ 300 ₹ 285\n+18% GST\nEffective Price ₹800/Month",
+      "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-06-10T19:11:34Z",
+      "before": {
+        "quote": "INR 27,000/year\n(Per Year)\n+18% GST (INR 1620)",
+        "sourceUrl": "https://web.archive.org/web/20241210014946/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2024-12-10T01:49:46Z"
+      },
+      "id": "in-c028"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The 1‑month plan price increased from ₹285 to ₹750.",
+      "quote": "1 Month\n₹ 750",
+      "sourceUrl": "https://web.archive.org/web/20251207094135/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-12-07T09:41:35Z",
+      "before": {
+        "quote": "1 Month\n₹ 285",
+        "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2025-06-10T19:11:34Z"
+      },
+      "id": "in-c029"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The 3‑month plan price increased from ₹300 (₹285 discounted) to ₹2,250 (₹2,138 discounted).",
+      "quote": "3 Month\n₹ 2,250 ₹ 2,138",
+      "sourceUrl": "https://web.archive.org/web/20251207094135/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-12-07T09:41:35Z",
+      "before": {
+        "quote": "3 Month\n₹ 300 ₹ 285",
+        "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2025-06-10T19:11:34Z"
+      },
+      "id": "in-c030"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The 12‑month plan price increased from ₹300 (₹285 discounted) to ₹9,000 (₹8,100 discounted).",
+      "quote": "12 Month\n₹ 9,000 ₹ 8,100",
+      "sourceUrl": "https://web.archive.org/web/20251207094135/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-12-07T09:41:35Z",
+      "before": {
+        "quote": "12 Month\n₹ 300 ₹ 285",
+        "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2025-06-10T19:11:34Z"
+      },
+      "id": "in-c031"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The one‑time purchase price increased from ₹285 to ₹22,500.",
+      "quote": "₹ 22,500",
+      "sourceUrl": "https://web.archive.org/web/20251207094135/https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2025-12-07T09:41:35Z",
+      "before": {
+        "quote": "₹ 285",
+        "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2025-06-10T19:11:34Z"
+      },
+      "id": "in-c032"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "The discount on the Affordable Plan changed from a flat 10% off to a flat 5% off.",
+      "quote": "Affordable Plan - Flat 5% off",
+      "sourceUrl": "https://tallysolutions.com/buy-tally/",
+      "capturedAt": "2026-12-06T02:43:35.178Z",
+      "before": {
+        "quote": "Popular plan - Flat 10% off",
+        "sourceUrl": "https://web.archive.org/web/20260623053311/https://tallysolutions.com/buy-tally/",
+        "capturedAt": "2026-06-23T05:33:11Z"
+      },
+      "id": "in-c033"
+    },
+    {
+      "text": "2 of 5 tagged App Store reviews of Tally.ERP 9 mention ease of use; 0 of those gave 1 or 2 stars.",
+      "competitor": "Tally.ERP 9",
+      "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14674628329",
+      "quote": "Till now such a great application",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c034"
+    },
+    {
+      "text": "2 of 5 tagged App Store reviews of Tally.ERP 9 mention speed; 0 of those gave 1 or 2 stars.",
+      "competitor": "Tally.ERP 9",
+      "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14586794020",
+      "quote": "From this software we can scan and record real time sync all the stock",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c035"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "audience",
+      "field": "audience",
+      "text": "The software is designed for MSMEs and small to medium-sized businesses in India.",
+      "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs.",
+      "sourceUrl": "https://busy.in/",
+      "capturedAt": "2026-12-06T02:43:14.154Z",
+      "value": "MSMEs in India",
+      "plan": "",
+      "price": "",
+      "id": "in-c036"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "promise",
+      "field": "promise",
+      "text": "The product promises to manage accounting, GST, inventory, e-invoices, and e-way bills on a single platform.",
+      "quote": "Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+      "sourceUrl": "https://busy.in/",
+      "capturedAt": "2026-12-06T02:43:14.154Z",
+      "value": "Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform",
+      "plan": "",
+      "price": "",
+      "id": "in-c037"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Free plan costs nothing and includes basic billing and accounting features.",
+      "quote": "100% Free Billing & Accounting Free",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "value": "Free",
+      "plan": "Free",
+      "price": "Free",
+      "id": "in-c038"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Basic plan costs 11,000 Indian Rupees and is for non-GST businesses.",
+      "quote": "Billing, Accounting for Non-GST Business ₹11,000",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "value": "₹11,000",
+      "plan": "Basic",
+      "price": "₹11,000",
+      "id": "in-c039"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Smart plan costs 16,500 Indian Rupees and includes complete GST features.",
+      "quote": "Billing, Accounting & Complete GST ₹16,500",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "value": "₹16,500",
+      "plan": "Smart",
+      "price": "₹16,500",
+      "id": "in-c040"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Mobile Accounting plan for non-GST businesses costs 5,000 Indian Rupees per 360 days.",
+      "quote": "Billing, Accounting for Non-GST Business ₹5,000/360 days",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "value": "₹5,000/360 days",
+      "plan": "Mobile Accounting",
+      "price": "₹5,000/360 days",
+      "id": "in-c041"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "plan",
+      "field": "plan",
+      "text": "The Mobile Accounting plan with complete GST costs 8,000 Indian Rupees per 360 days.",
+      "quote": "Billing, Accounting & Complete GST ₹8,000/360 days",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "value": "₹8,000/360 days",
+      "plan": "Mobile Accounting",
+      "price": "₹8,000/360 days",
+      "id": "in-c042"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "free_tier",
+      "field": "free_tier",
+      "text": "There is a free plan available.",
+      "quote": "100% Free Billing & Accounting Free",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "in-c043"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "trial",
+      "field": "trial",
+      "text": "A free trial is available for 15 days.",
+      "quote": "Try BUSY free for 15 days.",
+      "sourceUrl": "https://busy.in/",
+      "capturedAt": "2026-12-06T02:43:14.154Z",
+      "value": "yes",
+      "plan": "",
+      "price": "",
+      "id": "in-c044"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "sales_motion",
+      "field": "sales_motion",
+      "text": "The product offers both self-serve sign-up and the option to talk to sales for a demo.",
+      "quote": "Start Free Trial arrow_forward",
+      "sourceUrl": "https://busy.in/",
+      "capturedAt": "2026-12-06T02:43:14.154Z",
+      "value": "both",
+      "plan": "",
+      "price": "",
+      "id": "in-c045"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "change",
+      "field": "headline",
+      "text": "The headline changed from \"BUSY Desktop Plans & Pricing\" to \"BUSY Plans & Pricing\".",
+      "quote": "BUSY Plans & Pricing",
+      "sourceUrl": "https://web.archive.org/web/20250514174106/https://busy.in/pricing/",
+      "capturedAt": "2025-05-14T17:41:06Z",
+      "before": {
+        "quote": "BUSY Desktop Plans & Pricing",
+        "sourceUrl": "https://web.archive.org/web/20241203083441/https://busy.in/pricing/",
+        "capturedAt": "2024-12-03T08:34:41Z"
+      },
+      "id": "in-c046"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "change",
+      "field": "price",
+      "text": "The price of the Basic plan increased from ₹9,999 to ₹11,000.",
+      "quote": "₹11,000",
+      "sourceUrl": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
+      "capturedAt": "2026-06-08T10:11:01Z",
+      "before": {
+        "quote": "₹9,999",
+        "sourceUrl": "https://web.archive.org/web/20251218013127/https://busy.in/pricing/",
+        "capturedAt": "2025-12-18T01:31:27Z"
+      },
+      "id": "in-c047"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "change",
+      "field": "free_tier",
+      "text": "The free offering changed from a permanently free version to a 15‑day free trial.",
+      "quote": "Try BUSY free for 15 days.",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "before": {
+        "quote": "100% free accounting software with essential features for small shops.",
+        "sourceUrl": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
+        "capturedAt": "2026-06-08T10:11:01Z"
+      },
+      "id": "in-c048"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "A new non‑GST business plan was added at ₹5,000 per 360 days.",
+      "quote": "Billing, Accounting for Non-GST Business ₹5,000/360 days",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "before": {
+        "quote": "The cost of BUSY Blue Edition for a single user is ₹5,000 in New Delhi.",
+        "sourceUrl": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
+        "capturedAt": "2026-06-08T10:11:01Z"
+      },
+      "id": "in-c049"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "kind": "fact",
+      "category": "change",
+      "field": "plans",
+      "text": "An additional plan priced at ₹12,000 per 360 days was added.",
+      "quote": "₹12,000/360 days",
+      "sourceUrl": "https://busy.in/pricing/",
+      "capturedAt": "2026-12-06T02:43:34.628Z",
+      "before": {
+        "quote": "Enterprise",
+        "sourceUrl": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
+        "capturedAt": "2026-06-08T10:11:01Z"
+      },
+      "id": "in-c050"
+    },
+    {
+      "text": "37 of 97 tagged App Store reviews of Busy Accounting Software mention missing features; 17 of those gave 1 or 2 stars.",
+      "competitor": "Busy Accounting Software",
+      "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14815588653",
+      "quote": "There is no way to enter journal voucher.",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c051"
+    },
+    {
+      "text": "28 of 97 tagged App Store reviews of Busy Accounting Software mention support; 13 of those gave 1 or 2 stars.",
+      "competitor": "Busy Accounting Software",
+      "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14861109191",
+      "quote": "There are lots of bugs and unresolved problem.. if you send your problem to the assigned rm they will call you after 24hr and many issues are still unsolved… total waste of money",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c052"
+    },
+    {
+      "text": "23 of 97 tagged App Store reviews of Busy Accounting Software mention bugs; 18 of those gave 1 or 2 stars.",
+      "competitor": "Busy Accounting Software",
+      "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14861109191",
+      "quote": "There are lots of bugs and unresolved problem.. if you send your problem to the assigned rm they will call you after 24hr and many issues are still unsolved… total waste of money",
+      "capturedAt": "2026-12-06T02:43:12.053Z",
+      "kind": "fact",
+      "category": "voice",
+      "id": "in-c053"
+    }
+  ],
+  "dropped": [
+    {
+      "competitor": "ClearTax GST",
+      "text": "The Year-Round Peace of mind plan costs ₹14,999.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "text": "The Power plan costs 22,000 Indian Rupees and is tailored for large enterprises.",
+      "reason": "quote_not_found"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "text": "The BASIC plan description was updated, replacing \"Effortlessly manages large data volumes\" with \"Easily manage multiple branches/ offices online and offline\" in the STANDARD plan.",
+      "reason": "old_quote_not_found"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "text": "A free tier was added, offering Express as 100% free accounting software for small businesses.",
+      "reason": "quote_too_short"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "text": "Two new paid plans, Blue and Saffron, were introduced with basic and GST‑specific features respectively.",
+      "reason": "quote_too_short"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "text": "The Saffron plan was added, providing GST specific features along with accounting, invoicing and inventory.",
+      "reason": "quote_too_short"
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "text": "A new complete GST plan was introduced at ₹8,000 per 360 days.",
+      "reason": "quote_not_found"
+    }
+  ],
+  "setAside": [
+    {
+      "competitor": "Tally.ERP 9",
+      "text": "The headline changed from a generic visitor count to a description of flexible plans starting at ₹750.",
+      "reason": "both quotes stand in both copies"
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "text": "The Budget friendly plan price was reduced from 2025 per month to 675 per month.",
+      "reason": "both quotes stand in both copies"
+    }
+  ],
+  "history": [
+    {
+      "competitor": "ClearTax GST",
+      "status": "no pricing page found",
+      "versions": [],
+      "changeIds": []
+    },
+    {
+      "competitor": "Zoho Invoice",
+      "status": "no pricing page found",
+      "versions": [],
+      "changeIds": []
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "status": "changed",
+      "versions": [
+        "2024-12-10",
+        "2025-06-10",
+        "2025-12-07",
+        "2026-06-23",
+        "2026-12-06"
+      ],
+      "changeIds": [
+        "in-c025",
+        "in-c026",
+        "in-c027",
+        "in-c028",
+        "in-c029",
+        "in-c030",
+        "in-c031",
+        "in-c032",
+        "in-c033"
+      ]
+    },
+    {
+      "competitor": "ProfitBooks",
+      "status": "no pricing page found",
+      "versions": [],
+      "changeIds": []
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "status": "changed",
+      "versions": [
+        "2024-12-03",
+        "2025-05-14",
+        "2025-12-18",
+        "2026-06-08",
+        "2026-12-06"
+      ],
+      "changeIds": [
+        "in-c046",
+        "in-c047",
+        "in-c048",
+        "in-c049",
+        "in-c050"
+      ]
+    }
+  ],
+  "voice": [
+    {
+      "competitor": "ClearTax GST",
+      "app": {
+        "name": "ClearPro",
+        "seller": "Defmacro Software Private Limited",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 11,
+          "tagged": 11,
+          "sentiments": {
+            "positive": 5,
+            "mixed": 0,
+            "negative": 6
+          },
+          "topics": [
+            {
+              "topic": "bugs",
+              "count": 6,
+              "lowStar": 5,
+              "examples": [
+                {
+                  "id": "review-14357924872/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "ClearTax GST",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1615718511?see-all=reviews#review-14357924872",
+                  "quote": "Tried multiple times, however app keep saying account lock reset password, whereas same password is work on ClearTax website.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-8756565371/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "ClearTax GST",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1615718511?see-all=reviews#review-8756565371",
+                  "quote": "Where we click to view filling tracker automatically logout",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "ease of use",
+              "count": 5,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-9267524194/ease of use",
+                  "text": "A 5-star App Store review that mentions ease of use.",
+                  "competitor": "ClearTax GST",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1615718511?see-all=reviews#review-9267524194",
+                  "quote": "Very useful and easy to track all your client gst return monthly. UI is also cool",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-9177037568/ease of use",
+                  "text": "A 5-star App Store review that mentions ease of use.",
+                  "competitor": "ClearTax GST",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1615718511?see-all=reviews#review-9177037568",
+                  "quote": "The app is so easy and more and more help to GST filing",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 3,
+          "tagged": 0,
+          "sentiments": {
+            "positive": 0,
+            "mixed": 0,
+            "negative": 0
+          },
+          "topics": []
+        }
+      ]
+    },
+    {
+      "competitor": "Zoho Invoice",
+      "app": {
+        "name": "Accounting App - Zoho Books",
+        "seller": "Zoho Corporation",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 100,
+          "tagged": 100,
+          "sentiments": {
+            "positive": 74,
+            "mixed": 5,
+            "negative": 21
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 55,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-10565717178/ease of use",
+                  "text": "A 2-star App Store review that mentions ease of use.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-10565717178",
+                  "quote": "Not useful at all as I do not have the same experience as Quickbooks and the functionality  and use is very complex and not suitable to single use owner. Regret taking this product.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14772150624/ease of use",
+                  "text": "A 5-star App Store review that mentions ease of use.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14772150624",
+                  "quote": "It is working very well. Our company has used this software for five years.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 15,
+              "lowStar": 5,
+              "examples": [
+                {
+                  "id": "review-14784175456/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14784175456",
+                  "quote": "Second language translation not available",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14607106622/missing features",
+                  "text": "A 4-star App Store review that mentions missing features.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14607106622",
+                  "quote": "I’ve been using Zoho books on the web for a long time and recently started using the iOS app. However, I couldn’t find an option to create or post a manual journal entry in the app.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 15,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-14267890714/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14267890714",
+                  "quote": "Reports in the Zoho books are too slow to load",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14615048331/speed",
+                  "text": "A 5-star App Store review that mentions speed.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14615048331",
+                  "quote": "Been using Zoho Books for a while now. What I like most is the UI. It’s clean, simple and easy to navigate without feeling cluttered.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 15,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14690201734/other",
+                  "text": "A 5-star App Store review that mentions other.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14690201734",
+                  "quote": "Need some demo videos to completely utilising this app",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12923506119/other",
+                  "text": "A 5-star App Store review that mentions other.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-12923506119",
+                  "quote": "Zoho is user friendly and a versatile app that has several features",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 14,
+              "lowStar": 9,
+              "examples": [
+                {
+                  "id": "review-14508905978/bugs",
+                  "text": "A 3-star App Store review that mentions bugs.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14508905978",
+                  "quote": "1 cash  receipt and bank receipt should be separate",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14267890714/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14267890714",
+                  "quote": "Reports in the Zoho books are too slow to load",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 11,
+              "lowStar": 6,
+              "examples": [
+                {
+                  "id": "review-13119052280/support",
+                  "text": "A 2-star App Store review that mentions support.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13119052280",
+                  "quote": "I have been asking for help for 8 months now still they fix it for 2 days and again the problem beginsi.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12619590916/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-12619590916",
+                  "quote": "No support is provided everyone is asking for money but not even a si gle person it saying how to implement in our organisation",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 8,
+              "lowStar": 2,
+              "examples": [
+                {
+                  "id": "review-10518044800/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-10518044800",
+                  "quote": "One fine day Zoho decides itself that the product price is tax exclusive! All my invoices and Eway bills start to generate at 18% higher price!! No live support, no help in resolving the issue..",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-10917843502/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-10917843502",
+                  "quote": "When you purchase any Zoho application software they ask for full payment upfront but when you become a vendor to them, they will pay you some advance take the material and when the balance amount is",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 2,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14780460789/integrations",
+                  "text": "A 5-star App Store review that mentions integrations.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14780460789",
+                  "quote": "Issue Fixed!",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14869834181/integrations",
+                  "text": "A 5-star App Store review that mentions integrations.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14869834181",
+                  "quote": "Zoho Books truly an accounting and compliance cloud software, which has edge over it’s competition.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 1,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14312973742/privacy",
+                  "text": "A 5-star App Store review that mentions privacy.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14312973742",
+                  "quote": "Well there is nothing better than Zoho Books when it comes to billing software. Super fast operations, amazing UI & Very reliable in terms of service & data protection.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 20,
+          "tagged": 3,
+          "sentiments": {
+            "positive": 2,
+            "mixed": 0,
+            "negative": 1
+          },
+          "topics": [
+            {
+              "topic": "price",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-46124907/price",
+                  "text": "A Hacker News comment that mentions price.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=46124907",
+                  "quote": "+ subscriptions, mobile-optimized checkout) - Automatic Zoho Invoice integration (PDF invoices sent on payment) - 5 languages out of the box (EN, DE, ES, FR, PT) - Cookie-free GDPR analytics with",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "ease of use",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-50422722/ease of use",
+                  "text": "A Hacker News comment that mentions ease of use.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=50422722",
+                  "quote": "A scummy dark pattern. I abandoned the upgrade and migrated to Zoho invoice instead.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "missing features",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-50422722/missing features",
+                  "text": "A Hacker News comment that mentions missing features.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=50422722",
+                  "quote": "A scummy dark pattern. I abandoned the upgrade and migrated to Zoho invoice instead.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-46124907/integrations",
+                  "text": "A Hacker News comment that mentions integrations.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=46124907",
+                  "quote": "+ subscriptions, mobile-optimized checkout) - Automatic Zoho Invoice integration (PDF invoices sent on payment) - 5 languages out of the box (EN, DE, ES, FR, PT) - Cookie-free GDPR analytics with",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 1,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-42609386/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Zoho Invoice",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=42609386",
+                  "quote": "Zoho invoice is a good one: [link removed]",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "competitor": "Tally.ERP 9",
+      "app": {
+        "name": "TallyIra",
+        "seller": "Tally Solutions Private Limited",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 5,
+          "tagged": 5,
+          "sentiments": {
+            "positive": 4,
+            "mixed": 0,
+            "negative": 1
+          },
+          "topics": [
+            {
+              "topic": "ease of use",
+              "count": 2,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14674628329/ease of use",
+                  "text": "A 5-star App Store review that mentions ease of use.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14674628329",
+                  "quote": "Till now such a great application",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14587024653/ease of use",
+                  "text": "A 5-star App Store review that mentions ease of use.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14587024653",
+                  "quote": "TallyIra is making invoice management much easier. The AI functionality is a nice step towards simplifying accounting",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 2,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14586794020/speed",
+                  "text": "A 5-star App Store review that mentions speed.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14586794020",
+                  "quote": "From this software we can scan and record real time sync all the stock",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14196691049/speed",
+                  "text": "A 5-star App Store review that mentions speed.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14196691049",
+                  "quote": "Managing month end crunch and GST deadlines used to be a headache, until we found this tool.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 1,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-14606951348/bugs",
+                  "text": "A 3-star App Store review that mentions bugs.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://apps.apple.com/in/app/id6740851785?see-all=reviews#review-14606951348",
+                  "quote": "Otp not received",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": "hn",
+          "read": 2,
+          "tagged": 2,
+          "sentiments": {
+            "positive": 0,
+            "mixed": 2,
+            "negative": 0
+          },
+          "topics": [
+            {
+              "topic": "other",
+              "count": 2,
+              "lowStar": null,
+              "examples": [
+                {
+                  "id": "hn-46476713/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=46476713",
+                  "quote": "The original namesake Tally[0] is a very long-running ERP and accounting software (started in 1986!) used by thousands of businesses around the world. [0] [link removed]",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "hn-46475706/other",
+                  "text": "A Hacker News comment that mentions other.",
+                  "competitor": "Tally.ERP 9",
+                  "sourceUrl": "https://news.ycombinator.com/item?id=46475706",
+                  "quote": "Still exists, 40+ years: [link removed]",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "competitor": "ProfitBooks",
+      "app": {
+        "name": "ProfitBooks Accounting App",
+        "seller": "PROFITBOOKS SOLUTIONS PRIVATE LIMITED",
+        "matchedBy": "domain"
+      },
+      "counts": []
+    },
+    {
+      "competitor": "Busy Accounting Software",
+      "app": {
+        "name": "Busy: GST Billing & Accounting",
+        "seller": "BUSY INFOTECH PRIVATE LIMITED",
+        "matchedBy": "domain"
+      },
+      "counts": [
+        {
+          "source": "appstore",
+          "read": 97,
+          "tagged": 97,
+          "sentiments": {
+            "positive": 29,
+            "mixed": 19,
+            "negative": 49
+          },
+          "topics": [
+            {
+              "topic": "missing features",
+              "count": 37,
+              "lowStar": 17,
+              "examples": [
+                {
+                  "id": "review-14815588653/missing features",
+                  "text": "A 3-star App Store review that mentions missing features.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14815588653",
+                  "quote": "There is no way to enter journal voucher.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14734559562/missing features",
+                  "text": "A 1-star App Store review that mentions missing features.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14734559562",
+                  "quote": "In Mobile app invoice editing option not available need that option..",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "support",
+              "count": 28,
+              "lowStar": 13,
+              "examples": [
+                {
+                  "id": "review-14861109191/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14861109191",
+                  "quote": "There are lots of bugs and unresolved problem.. if you send your problem to the assigned rm they will call you after 24hr and many issues are still unsolved… total waste of money",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14249222008/support",
+                  "text": "A 1-star App Store review that mentions support.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14249222008",
+                  "quote": "The worst software provider ever in industries. I had purchased software by spending almost ₹10000. But after 20 days of service experience I found it is totally useless.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "bugs",
+              "count": 23,
+              "lowStar": 18,
+              "examples": [
+                {
+                  "id": "review-14861109191/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14861109191",
+                  "quote": "There are lots of bugs and unresolved problem.. if you send your problem to the assigned rm they will call you after 24hr and many issues are still unsolved… total waste of money",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-14249222008/bugs",
+                  "text": "A 1-star App Store review that mentions bugs.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14249222008",
+                  "quote": "The worst software provider ever in industries. I had purchased software by spending almost ₹10000. But after 20 days of service experience I found it is totally useless.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "ease of use",
+              "count": 17,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-11091765017/ease of use",
+                  "text": "A 3-star App Store review that mentions ease of use.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-11091765017",
+                  "quote": "The app is good. Easy to understand but few things need to change…",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-10406377035/ease of use",
+                  "text": "A 3-star App Store review that mentions ease of use.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-10406377035",
+                  "quote": "1.Enable default date auto selection on opening of the app",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "other",
+              "count": 15,
+              "lowStar": 4,
+              "examples": [
+                {
+                  "id": "review-12929211166/other",
+                  "text": "A 5-star App Store review that mentions other.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-12929211166",
+                  "quote": "The old app is asking me to update to a new version whereas there is no update on the App Store…whenever I try to login it says update…it’s difficult to understand what’s going on",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12437400374/other",
+                  "text": "A 1-star App Store review that mentions other.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-12437400374",
+                  "quote": "the older version was far better…Its getting worse with every update",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "speed",
+              "count": 11,
+              "lowStar": 6,
+              "examples": [
+                {
+                  "id": "review-14800782685/speed",
+                  "text": "A 1-star App Store review that mentions speed.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14800782685",
+                  "quote": "West of Money offers free mobile apps, whereas BUSY software is very expensive.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-12879320196/speed",
+                  "text": "A 2-star App Store review that mentions speed.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-12879320196",
+                  "quote": "And improve the smoothness",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "price",
+              "count": 2,
+              "lowStar": 2,
+              "examples": [
+                {
+                  "id": "review-14800782685/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14800782685",
+                  "quote": "West of Money offers free mobile apps, whereas BUSY software is very expensive.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                },
+                {
+                  "id": "review-11395937546/price",
+                  "text": "A 1-star App Store review that mentions price.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-11395937546",
+                  "quote": "I have categories in my price list . Busy app only picks rate from sale price, which is not at all useful to me , pls update this issue….",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "integrations",
+              "count": 1,
+              "lowStar": 0,
+              "examples": [
+                {
+                  "id": "review-10120173524/integrations",
+                  "text": "A 3-star App Store review that mentions integrations.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-10120173524",
+                  "quote": "Develop an app for Mac Devices.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            },
+            {
+              "topic": "privacy",
+              "count": 1,
+              "lowStar": 1,
+              "examples": [
+                {
+                  "id": "review-14819759199/privacy",
+                  "text": "A 1-star App Store review that mentions privacy.",
+                  "competitor": "Busy Accounting Software",
+                  "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14819759199",
+                  "quote": "I never showed interest I only spoke with someone who used your stupid software.",
+                  "capturedAt": "2026-12-06T02:43:12.053Z",
+                  "kind": "fact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lessonSets": {
+    "A": [
+      {
+        "n": 1,
+        "kind": "gap",
+        "text": "Busy Accounting has 37 of 97 reviews citing missing features and 28 of 97 citing poor support, with 17 and 13 of those giving 1–2 stars respectively. A GST billing app that nails core invoicing and return filing without feature bloat would directly address the top complaints in this segment.",
+        "claimIds": [
+          "in-c051",
+          "in-c052"
+        ]
+      },
+      {
+        "n": 2,
+        "kind": "gap",
+        "text": "Tally.ERP 9 has no free plan and removed its free one-year startup license from its pricing page. Offering a genuinely free tier for small shops doing under a certain invoice volume would be a clear differentiator against Tally in the low end.",
+        "claimIds": [
+          "in-c022",
+          "in-c027"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "gap",
+        "text": "ClearTax GST's Basic plan at ₹2,499 and Premium at ₹3,799 are priced around ITR filing, not day-to-day shop billing. There is an open slot for a product focused purely on daily GST invoicing and return filing at a lower price point aimed at small traders.",
+        "claimIds": [
+          "in-c002",
+          "in-c003"
+        ]
+      },
+      {
+        "n": 4,
+        "kind": "gap",
+        "text": "Busy Accounting's Mobile Accounting plan with complete GST costs ₹8,000 per 360 days while its non-GST version is ₹5,000, a ₹3,000 premium for GST features. The willingness to pay for GST compliance is proven, but the high absolute price leaves room for a cheaper mobile-first GST billing option for the smallest shops.",
+        "claimIds": [
+          "in-c042",
+          "in-c041"
+        ]
+      },
+      {
+        "n": 5,
+        "kind": "copy",
+        "text": "Zoho Invoice lets users sign up for free and 55 of 100 App Store reviews praise ease of use with only 1 giving 1–2 stars. A free entry point paired with a simple, guided GST invoicing flow is a proven pattern in this market.",
+        "claimIds": [
+          "in-c010",
+          "in-c011"
+        ]
+      },
+      {
+        "n": 6,
+        "kind": "copy",
+        "text": "Both Tally.ERP 9 and Busy Accounting offer self-serve purchase alongside a 'talk to sales' option for a demo. Small shops in India often prefer guided onboarding, so providing both a self-serve path and a human-assisted path is a smart acquisition strategy.",
+        "claimIds": [
+          "in-c024",
+          "in-c045"
+        ]
+      },
+      {
+        "n": 7,
+        "kind": "avoid",
+        "text": "Busy Accounting has 23 of 97 reviews mentioning bugs (18 gave 1–2 stars) and 28 of 97 mentioning poor support (13 gave 1–2 stars). Shipping a buggy product with weak support will quickly lose small-shop users who have low tolerance for friction and no IT staff to troubleshoot.",
+        "claimIds": [
+          "in-c053",
+          "in-c052"
+        ]
+      },
+      {
+        "n": 8,
+        "kind": "avoid",
+        "text": "Tally.ERP 9 raised its 1-month plan from ₹285 to ₹750 and its 12-month plan from an effective ₹300/month to ₹9,000/year within a single year. Aggressive price hikes on existing users create churn and negative word-of-mouth in a market where small shops switch tools easily.",
+        "claimIds": [
+          "in-c029",
+          "in-c031"
+        ]
+      },
+      {
+        "n": 9,
+        "kind": "pitch",
+        "text": "Suggested pitch: 'Free GST billing for your shop — create invoices, file returns, and track sales in minutes, no accountant needed.'",
+        "claimIds": [
+          "in-c010",
+          "in-c036"
+        ]
+      },
+      {
+        "n": 10,
+        "kind": "price",
+        "text": "Suggested price: a free tier for up to 10 invoices per month, then ₹499/month (₹4,999/year) for unlimited GST invoicing. This sits below ClearTax's ₹2,499 entry, below Busy's ₹8,000/360-day GST plan, and below Tally's ₹750/month, targeting the small-shop segment that finds current options too expensive.",
+        "claimIds": [
+          "in-c002",
+          "in-c042",
+          "in-c016"
+        ]
+      }
+    ],
+    "B": [
+      {
+        "n": 1,
+        "kind": "gap",
+        "text": "Many small shops lack a truly free, forever-available tier; TallyERP 9 has no free plan and only a limited trial, while Busy offers a free plan but charges for basic GST features.",
+        "claimIds": [
+          "in-c022",
+          "in-c023",
+          "in-c043"
+        ]
+      },
+      {
+        "n": 2,
+        "kind": "gap",
+        "text": "Current competitors charge high entry prices for GST-enabled plans (Busy Basic ₹11,000, ClearTax Basic ₹2,499), leaving a price-sensitive segment underserved.",
+        "claimIds": [
+          "in-c039",
+          "in-c002"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "gap",
+        "text": "Provide a dedicated GST-only plan at a lower price point, unlike Busy's non-GST plan at ₹5,000 which separates GST users from the main offering.",
+        "claimIds": [
+          "in-c049",
+          "in-c040"
+        ]
+      },
+      {
+        "n": 4,
+        "kind": "copy",
+        "text": "Adopt a simple monthly pricing model like TallyPrime Silver Single User at ₹750 per month to attract price-conscious users.",
+        "claimIds": [
+          "in-c016",
+          "in-c018"
+        ]
+      },
+      {
+        "n": 5,
+        "kind": "copy",
+        "text": "Offer a 15-day free trial similar to Busy Accounting's trial to lower friction for first-time adopters.",
+        "claimIds": [
+          "in-c044",
+          "in-c023"
+        ]
+      },
+      {
+        "n": 6,
+        "kind": "copy",
+        "text": "Include self-serve sign-up like ClearTax and Busy to streamline onboarding.",
+        "claimIds": [
+          "in-c005",
+          "in-c045"
+        ]
+      },
+      {
+        "n": 7,
+        "kind": "avoid",
+        "text": "Steer clear of steep multi-user pricing such as TallyPrime Gold Multi User at ₹27,000 per year which may deter small traders.",
+        "claimIds": [
+          "in-c021",
+          "in-c019"
+        ]
+      },
+      {
+        "n": 8,
+        "kind": "avoid",
+        "text": "Do not replicate the confusing discount reductions seen in Tally's Affordable Plan (discount cut from 10% to 5%), which can erode trust.",
+        "claimIds": [
+          "in-c033",
+          "in-c032"
+        ]
+      },
+      {
+        "n": 9,
+        "kind": "pitch",
+        "text": "A suggestion: \"Simple GST billing for India's small shops – affordable, fast, and free to start.\"",
+        "claimIds": [
+          "in-c001",
+          "in-c010"
+        ]
+      },
+      {
+        "n": 10,
+        "kind": "price",
+        "text": "Suggested price: ₹799 per month (a modest premium over Tally's ₹750 plan, positioned below Busy's ₹1,100 monthly equivalent).",
+        "claimIds": [
+          "in-c016",
+          "in-c039"
+        ]
+      }
+    ]
+  },
+  "limits": [
+    {
+      "what": "ClearTax GST",
+      "reason": "no pricing page found"
+    },
+    {
+      "what": "Zoho Invoice",
+      "reason": "no pricing page found"
+    },
+    {
+      "what": "ProfitBooks",
+      "reason": "home page read from the web archive: its robots.txt asks us not to read it"
+    },
+    {
+      "what": "ProfitBooks",
+      "reason": "no pricing page found"
+    },
+    {
+      "what": "ProfitBooks: App Store reviews",
+      "reason": "the app has no reviews in the IN store"
+    }
+  ],
+  "tokens": {
+    "openai/gpt-oss-120b": {
+      "calls": 21,
+      "promptTokens": 26566,
+      "completionTokens": 8572
+    },
+    "qwen/qwen3.8-27b": {
+      "calls": 12,
+      "promptTokens": 22041,
+      "completionTokens": 11169
+    },
+    "openai/gpt-oss-20b": {
+      "calls": 14,
+      "promptTokens": 10806,
+      "completionTokens": 6662
+    }
+  },
+  "minutes": 9,
+  "passBars": [
+    {
+      "n": 1,
+      "bar": "At least 5 competitors whose domains answered",
+      "result": "PASS",
+      "detail": "7 of 8 proposed domains answered"
+    },
+    {
+      "n": 2,
+      "bar": "At most 10% of claims dropped by the verifier; every kept claim's quote found",
+      "result": "FAIL",
+      "detail": "7 of 50 AI claims dropped (14.0%); 53 of 53 kept quotes found"
+    },
+    {
+      "n": 3,
+      "bar": "History: dated changes with both quotes for at least 2 competitors, or a clear note that the pages did not change",
+      "result": "PASS",
+      "detail": "2 with dated changes, 0 with a note of no change"
+    },
+    {
+      "n": 4,
+      "bar": "Customer voice: topic counts for at least 2 competitors",
+      "result": "PASS",
+      "detail": "4 competitors with counts, 4 of them with App Store reviews"
+    },
+    {
+      "n": 5,
+      "bar": "At most 150,000 tokens and 25 minutes",
+      "result": "PASS",
+      "detail": "85,816 tokens, 9.0 minutes"
+    },
+    {
+      "n": 6,
+      "bar": "Both sets have 10 lessons, each with at least 2 found citations, all passing the generic-phrase check",
+      "result": "PASS",
+      "detail": "Set A: 10 of 10 lessons pass; Set B: 10 of 10 lessons pass"
+    },
+    {
+      "n": 7,
+      "bar": "OWNER: rate both lesson sets and the competitor list",
+      "result": "OWNER",
+      "detail": "See the lists below. At least 7 of 10 specific in the set we keep."
+    }
+  ]
+}

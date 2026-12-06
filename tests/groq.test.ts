@@ -1,0 +1,260 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { createBudget, TokenCapError } from "@/lib/ai/budget";
+import { AiError, createGroqClient, estimateTokens, GROQ_URL } from "@/lib/ai/groq";
+import { Ledger, tokensOf } from "@/lib/ai/ledger";
+import { MODEL_FOR_JOB, MODEL_LIMITS, MODELS } from "@/lib/ai/models";
+import { createPacer, parseDuration, RequestTooLargeError } from "@/lib/ai/pacer";
+import { fakeClock, fakeFetch, jsonResponse, timeoutError } from "./helpers/fakeNet";
+
+const KEY = "invented-key-never-real";
+const schema = z.object({ colour: z.string() });
+
+const reply = (content: string, usage = { prompt_tokens: 100, completion_tokens: 20 }, finish = "stop") =>
+  jsonResponse({ choices: [{ message: { content }, finish_reason: finish }], usage });
+
+const ask = { job: "history_changes", label: "facts", system: "Reply in JSON.", user: "What colour?", schema, maxCompletionTokens: 200 } as const;
+
+/** A client whose answers come from a list, one for each request. */
+function setUp(answers: (() => Response | Promise<Response>)[], extra: Partial<Parameters<typeof createGroqClient>[0]> = {}) {
+  const time = fakeClock();
+  let next = 0;
+  const net = fakeFetch(() => answers[Math.min(next++, answers.length - 1)](), time.clock.now);
+  const ledger = new Ledger();
+  const client = createGroqClient({ apiKey: KEY, fetcher: net.fetcher, clock: time.clock, ledger, ...extra });
+  const sent = () => net.calls.map((c) => JSON.parse(String(c.init?.body)));
+  return { client, ledger, calls: net.calls, sent, time };
+}
+
+describe("the models", () => {
+  it("do the jobs of docs/PRD.md section 7", () => {
+    expect(MODEL_FOR_JOB).toEqual({
+      page_facts: "qwen/qwen3.8-27b",
+      lessons: "qwen/qwen3.8-27b",
+      market_summary: "qwen/qwen3.8-27b",
+      competitor_proposals: "openai/gpt-oss-120b",
+      history_changes: "openai/gpt-oss-120b",
+      free_brief: "openai/gpt-oss-120b",
+      tagging: "openai/gpt-oss-20b",
+    });
+    for (const model of Object.values(MODELS)) {
+      expect(MODEL_LIMITS[model]).toEqual({ requestsPerMinute: 30, tokensPerMinute: 8000, requestsPerDay: 1000, tokensPerDay: 200000 });
+    }
+  });
+});
+
+describe("one chat request", () => {
+  it("sends the job's model, asks for JSON, checks the answer and writes down the tokens", async () => {
+    const { client, ledger, calls, sent } = setUp([() => reply('{"colour":"blue"}')]);
+    const result = await client.chat(ask);
+
+    expect(result).toEqual({ data: { colour: "blue" }, model: MODELS.gptOss120b, attempts: 1 });
+    expect(calls[0].url).toBe(GROQ_URL);
+    expect(calls[0].init?.method).toBe("POST");
+    expect(new Headers(calls[0].init?.headers).get("authorization")).toBe(`Bearer ${KEY}`);
+    expect(sent()[0]).toMatchObject({
+      model: "openai/gpt-oss-120b",
+      response_format: { type: "json_object" },
+      max_completion_tokens: 200,
+      reasoning_effort: "low",
+      include_reasoning: false,
+    });
+    expect(ledger.usage(MODELS.gptOss120b)).toEqual({ calls: 1, promptTokens: 100, completionTokens: 20 });
+  });
+
+  it("switches thinking off for qwen unless a little is asked for", async () => {
+    const { client, sent } = setUp([() => reply('{"colour":"red"}')]);
+    await client.chat({ ...ask, job: "page_facts" });
+    await client.chat({ ...ask, job: "lessons", reasoningEffort: "low" });
+    expect(sent()[0]).toMatchObject({ model: "qwen/qwen3.8-27b", reasoning_effort: "none", reasoning_format: "hidden" });
+    expect(sent()[0]).not.toHaveProperty("include_reasoning");
+    expect(sent()[1]).toMatchObject({ reasoning_effort: "low", reasoning_format: "hidden" });
+  });
+
+  it("can ask another model than the job's own", async () => {
+    const { client, sent } = setUp([() => reply('{"colour":"red"}')]);
+    const result = await client.chat({ ...ask, job: "lessons", model: MODELS.gptOss120b });
+    expect(result.model).toBe("openai/gpt-oss-120b");
+    expect(sent()[0]).toMatchObject({ model: "openai/gpt-oss-120b", reasoning_effort: "low", include_reasoning: false });
+  });
+
+  it("counts thinking that only the total shows", async () => {
+    const { client, ledger } = setUp([() => jsonResponse({ choices: [{ message: { content: '{"colour":"red"}' } }], usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 420 } })]);
+    await client.chat(ask);
+    expect(ledger.total()).toEqual({ calls: 1, promptTokens: 100, completionTokens: 320 });
+  });
+
+  it("accepts an answer wrapped in a code fence", async () => {
+    const { client } = setUp([() => reply('```json\n{"colour":"green"}\n```')]);
+    expect((await client.chat(ask)).data.colour).toBe("green");
+  });
+
+  it("tries once more after an answer that is not JSON, and counts both", async () => {
+    const { client, ledger, sent } = setUp([() => reply("sure! here it is"), () => reply('{"colour":"blue"}')]);
+    const result = await client.chat(ask);
+    expect(result.attempts).toBe(2);
+    expect(sent()[1].messages[1].content).toContain("could not be used: the answer was not valid JSON");
+    expect(ledger.usage(MODELS.gptOss120b)).toEqual({ calls: 2, promptTokens: 200, completionTokens: 40 });
+  });
+
+  it("treats a wrong shape and Groq's failed-JSON error the same way", async () => {
+    const wrong = setUp([() => reply('{"color":"blue"}'), () => reply('{"colour":"blue"}')]);
+    expect((await wrong.client.chat(ask)).attempts).toBe(2);
+    expect(wrong.sent()[1].messages[1].content).toContain("colour");
+
+    const refused = setUp([() => jsonResponse({ error: { code: "json_validate_failed", message: "Failed to generate JSON." } }, 400), () => reply('{"colour":"blue"}')]);
+    expect((await refused.client.chat(ask)).attempts).toBe(2);
+    // No count came with the failure, so the guess is written down.
+    expect(tokensOf(refused.ledger.total())).toBeGreaterThan(120);
+  });
+
+  it("fails with a clear message after the second bad answer", async () => {
+    const { client, calls } = setUp([() => reply("no", undefined, "length")]);
+    await expect(client.chat({ ...ask, reasoningEffort: "medium" })).rejects.toThrow(
+      'The AI step "facts" failed: the answer was cut off before its end, also on the second try.',
+    );
+    expect(calls).toHaveLength(2);
+    expect(JSON.parse(String(calls[0].init?.body)).reasoning_effort).toBe("medium");
+    // A cut-off answer is asked for again with less thinking.
+    expect(JSON.parse(String(calls[1].init?.body)).reasoning_effort).toBe("low");
+  });
+
+  it("waits as long as a 429 asks and then succeeds", async () => {
+    const { client, ledger, calls } = setUp([() => jsonResponse({ error: { message: "slow down" } }, 429, { "retry-after": "12" }), () => reply('{"colour":"blue"}')]);
+    expect((await client.chat(ask)).attempts).toBe(1);
+    expect(calls).toHaveLength(2);
+    expect(calls[1].at - calls[0].at).toBeGreaterThanOrEqual(12_000);
+    expect(ledger.total().calls).toBe(1);
+  });
+
+  it("stops instead of waiting for hours when the day's allowance is gone", async () => {
+    const { client, calls, time } = setUp([() => jsonResponse({}, 429, { "retry-after": "7200" })]);
+    const error = await client.chat(ask).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AiError);
+    expect((error as AiError).kind).toBe("capacity");
+    expect((error as Error).message).toContain("7200 s");
+    expect(calls).toHaveLength(1);
+    expect(time.sleeps).toEqual([]);
+  });
+
+  it("gives up after a server error or a timeout that repeats, counting what may have been worked on", async () => {
+    const broken = setUp([() => jsonResponse({}, 503)]);
+    await expect(broken.client.chat(ask)).rejects.toThrow("Groq answered 503");
+    expect(broken.calls).toHaveLength(3);
+
+    const slow = setUp([() => timeoutError()]);
+    await expect(slow.client.chat(ask)).rejects.toThrow("Groq could not be reached");
+    expect(slow.ledger.total().calls).toBe(3);
+  });
+
+  it("never puts the key or an account id into a message", async () => {
+    const denied = setUp([() => jsonResponse({ error: { message: `bad key ${KEY}` } }, 401)]);
+    const first = (await denied.client.chat(ask).catch((e: unknown) => e)) as Error;
+    expect(first.message).toBe("Groq refused the key (status 401). Check GROQ_API_KEY.");
+    const other = setUp([() => jsonResponse({ error: { message: "problem for org_ABC123xyz here" } }, 413)]);
+    const second = (await other.client.chat(ask).catch((e: unknown) => e)) as Error;
+    expect(second.message).toContain("org_[hidden]");
+    expect(second.message).not.toContain("ABC123xyz");
+  });
+
+  it("sends nothing when a request would pass the token cap", async () => {
+    const ledger = new Ledger();
+    const budget = createBudget([{ label: "this market", limit: 500, used: () => tokensOf(ledger.total()) }]);
+    const { client, calls } = setUp([() => reply('{"colour":"blue"}', { prompt_tokens: 250, completion_tokens: 60 })], { ledger, budget });
+    await client.chat(ask);
+    const error = await client.chat(ask).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(TokenCapError);
+    expect(calls).toHaveLength(1);
+  });
+});
+
+describe("the ledger", () => {
+  it("adds up calls and tokens per model and in total, and survives saving", () => {
+    const ledger = new Ledger();
+    ledger.record(MODELS.gptOss120b, 1000, 200);
+    ledger.record(MODELS.gptOss120b, 500, 100);
+    ledger.record(MODELS.qwen, 10, 1);
+    expect(ledger.usage(MODELS.gptOss120b)).toEqual({ calls: 2, promptTokens: 1500, completionTokens: 300 });
+    expect(ledger.total()).toEqual({ calls: 3, promptTokens: 1510, completionTokens: 301 });
+    expect(new Ledger(JSON.parse(JSON.stringify(ledger))).total()).toEqual(ledger.total());
+    expect(ledger.lines()).toContain("total: 3 calls, 1510 prompt + 301 completion = 1811 tokens");
+  });
+
+  it("collects what several requests used", async () => {
+    const { client, ledger } = setUp([() => reply('{"colour":"blue"}')]);
+    await client.chat(ask);
+    await client.chat({ ...ask, job: "lessons" });
+    await client.chat({ ...ask, job: "tagging" });
+    expect(ledger.total()).toEqual({ calls: 3, promptTokens: 300, completionTokens: 60 });
+    expect(Object.keys(ledger.toJSON()).sort()).toEqual(Object.values(MODELS).sort());
+  });
+});
+
+describe("pacing", () => {
+  const start = () => {
+    const time = fakeClock();
+    return { time, pacer: createPacer({ clock: time.clock }), t0: time.clock.now() };
+  };
+
+  it("holds a request back until the minute has room for its tokens", async () => {
+    const { time, pacer, t0 } = start();
+    await pacer.acquire(MODELS.gptOss120b, 5000);
+    await pacer.acquire(MODELS.gptOss120b, 3000);
+    expect(time.clock.now()).toBe(t0);
+    await pacer.acquire(MODELS.gptOss120b, 100);
+    expect(time.clock.now()).toBe(t0 + 60_000);
+  });
+
+  it("keeps each model's budget apart", async () => {
+    const { time, pacer, t0 } = start();
+    await pacer.acquire(MODELS.gptOss120b, 8000);
+    await pacer.acquire(MODELS.gptOss20b, 8000);
+    await pacer.acquire(MODELS.qwen, 8000);
+    expect(time.clock.now()).toBe(t0);
+  });
+
+  it("counts the real size once it is known", async () => {
+    const { time, pacer, t0 } = start();
+    (await pacer.acquire(MODELS.gptOss120b, 8000)).settle(1000);
+    await pacer.acquire(MODELS.gptOss120b, 7000);
+    expect(time.clock.now()).toBe(t0);
+  });
+
+  it("allows thirty requests a minute", async () => {
+    const { time, pacer, t0 } = start();
+    for (let i = 0; i < 30; i++) await pacer.acquire(MODELS.qwen, 10);
+    expect(time.clock.now()).toBe(t0);
+    await pacer.acquire(MODELS.qwen, 10);
+    expect(time.clock.now()).toBe(t0 + 60_000);
+  });
+
+  it("queues requests made at the same moment", async () => {
+    const { time, pacer, t0 } = start();
+    await Promise.all([pacer.acquire(MODELS.gptOss120b, 6000), pacer.acquire(MODELS.gptOss120b, 6000), pacer.acquire(MODELS.gptOss120b, 6000)]);
+    expect(time.clock.now()).toBe(t0 + 120_000);
+  });
+
+  it("listens to Groq's own count and to a block", async () => {
+    const { time, pacer, t0 } = start();
+    pacer.observe(MODELS.gptOss120b, new Headers({ "x-ratelimit-remaining-tokens": "100", "x-ratelimit-reset-tokens": "7.66s" }));
+    await pacer.acquire(MODELS.gptOss120b, 500);
+    expect(time.clock.now()).toBe(t0 + 7660);
+    pacer.block(MODELS.gptOss120b, 3000);
+    await pacer.acquire(MODELS.gptOss120b, 10);
+    expect(time.clock.now()).toBe(t0 + 10660);
+  });
+
+  it("refuses a request that could never fit", async () => {
+    await expect(start().pacer.acquire(MODELS.gptOss120b, 8001)).rejects.toBeInstanceOf(RequestTooLargeError);
+  });
+
+  it("reads Groq's durations", () => {
+    expect(parseDuration("2m59.56s")).toBe(179_560);
+    expect(parseDuration("7.66s")).toBe(7660);
+    expect(parseDuration("120ms")).toBe(120);
+    expect(parseDuration("1h2m3s")).toBe(3_723_000);
+    expect(parseDuration("soon")).toBeNull();
+    expect(parseDuration(null)).toBeNull();
+    expect(estimateTokens("x".repeat(350))).toBe(120);
+  });
+});

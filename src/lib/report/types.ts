@@ -1,0 +1,214 @@
+import { z } from "zod";
+import type { LedgerData } from "../ai/ledger";
+
+// The report (docs/PRD.md section 5): the claim every line rests on, the eight sections, and a schema for everything the AI returns.
+// Addresses, dates and counts are never taken from the AI: code adds them.
+
+export const TOPICS = ["price", "ease of use", "missing features", "bugs", "support", "speed", "integrations", "privacy", "other"] as const;
+export const SENTIMENTS = ["positive", "mixed", "negative"] as const;
+export const FACT_FIELDS = ["audience", "promise", "plan", "free_tier", "trial", "sales_motion"] as const;
+export const CHANGE_FIELDS = ["price", "plans", "free_tier", "headline"] as const;
+export const LESSON_KINDS = ["gap", "copy", "avoid", "pitch", "price"] as const;
+export const PLAYER_ROLES = ["leader", "challenger", "newcomer"] as const;
+export const SALES_MOTIONS = ["self-serve", "talk to sales", "both", "unknown"] as const;
+export const COUNTRIES = ["US", "IN", "GB"] as const;
+
+export type Topic = (typeof TOPICS)[number];
+export type Sentiment = (typeof SENTIMENTS)[number];
+export type FactField = (typeof FACT_FIELDS)[number];
+export type ChangeField = (typeof CHANGE_FIELDS)[number];
+export type LessonKind = (typeof LESSON_KINDS)[number];
+export type PlayerRole = (typeof PLAYER_ROLES)[number];
+export type SalesMotion = (typeof SALES_MOTIONS)[number];
+export type Country = (typeof COUNTRIES)[number];
+export type YesNoUnknown = "yes" | "no" | "unknown";
+
+// ── The claim ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export const claimSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  competitor: z.string().min(1),
+  sourceUrl: z.url(),
+  quote: z.string().min(1),
+  capturedAt: z.string().min(1),
+  /** "fact": the source says it. "reading": our interpretation of sources, and labelled so. */
+  kind: z.enum(["fact", "reading"]),
+});
+
+export type Claim = z.infer<typeof claimSchema>;
+
+export type Evidence = Pick<Claim, "sourceUrl" | "quote" | "capturedAt">;
+
+/** Something that changed: the claim shows the newer quote, `before` the older one. */
+export type Change = Claim & { field: ChangeField; before: Evidence };
+
+// ── The eight sections ──────────────────────────────────────────────────────────────────────────────────────────────
+
+export type Competitor = { name: string; domain: string; reason: string };
+
+export type MarketPage = {
+  players: { competitor: string; role: PlayerRole; claimIds: string[] }[];
+  summary: { text: string; claimIds: string[] }[];
+};
+
+export type Positioning = { competitor: string; audience: Claim | null; promise: Claim | null; changes: Change[] };
+
+export type PricingRow = {
+  competitor: string;
+  /** Prices stay in their own currency; nothing is converted. */
+  plans: { name: string; price: string; claimId: string }[];
+  freeTier: YesNoUnknown;
+  trial: YesNoUnknown;
+  priceMoves: Change[];
+};
+
+export type Feature = { name: string; claimIdByCompetitor: Record<string, string>; onlyOne: string | null };
+
+export type Selling = {
+  competitor: string;
+  motion: SalesMotion;
+  freeTrial: YesNoUnknown;
+  demoCall: YesNoUnknown;
+  openRoles: { team: string; count: number; claimIds: string[] }[];
+};
+
+export type VoiceSource = "appstore" | "hn";
+
+export type TopicCount = {
+  topic: Topic;
+  count: number;
+  /** App Store only: how many of those reviews gave 1 or 2 stars. Null for a source without stars. */
+  lowStar: number | null;
+  examples: Claim[];
+};
+
+/** Every number here is counted by code from the AI's tags. */
+export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
+
+export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[] };
+
+export type Lesson = { id: string; kind: LessonKind; text: string; claimIds: string[] };
+
+export type SourcesAndLimits = {
+  used: { url: string; capturedAt: string; readFromArchive: boolean }[];
+  couldNotRead: { what: string; reason: string }[];
+  claimsDropped: number;
+  tokens: LedgerData;
+};
+
+export type Report = {
+  idea: string;
+  countries: Country[];
+  createdAt: string;
+  competitors: Competitor[];
+  claims: Claim[];
+  market: MarketPage;
+  positioning: Positioning[];
+  pricing: PricingRow[];
+  offer: Feature[];
+  selling: Selling[];
+  voice: CustomerVoice[];
+  lessons: Lesson[];
+  sources: SourcesAndLimits;
+};
+
+// ── What the AI returns ─────────────────────────────────────────────────────────────────────────────────────────────
+
+const words = z.string().trim().min(1);
+
+/** "Ease_of_use" and " ease of use " are the same answer. */
+const oneOf = <const T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess((raw) => {
+    if (typeof raw !== "string") return raw;
+    const given = raw.trim().toLowerCase();
+    return values.find((v) => v === given || v.replace(/[ _-]/g, "") === given.replace(/[ _-]/g, "")) ?? given;
+  }, z.enum(values));
+
+/**
+ * A list in which one badly shaped entry is left out rather than the whole answer thrown away. A list in which NO entry has the
+ * shape is a wrong answer.
+ */
+function listOf<T>(entry: z.ZodType<T>) {
+  return z.array(z.unknown()).transform((raw, context): T[] => {
+    const read = raw.map((item) => entry.safeParse(item));
+    const good = read.flatMap((r) => (r.success ? [r.data] : []));
+    if (raw.length > 0 && good.length === 0) {
+      const issue = read[0].error?.issues[0];
+      context.addIssue({ code: "custom", message: `no entry has the described shape (${issue?.path.join(".") ?? ""}: ${issue?.message ?? ""})` });
+      return z.NEVER;
+    }
+    return good;
+  });
+}
+
+const nonEmpty = <T>(list: z.ZodType<T[]>) => list.refine((entries) => entries.length > 0, "the list is empty");
+
+const claimIds = z.array(z.string().trim()).default([]);
+
+export const proposalsAnswerSchema = z.object({
+  competitors: nonEmpty(listOf(z.object({ name: words, domain: words, reason: words }))),
+});
+
+export const pageFactsAnswerSchema = z.object({
+  facts: listOf(
+    z.object({
+      field: oneOf(FACT_FIELDS),
+      text: words,
+      quote: words,
+      page: oneOf(["home", "pricing"]),
+      /** free_tier and trial: yes or no. sales_motion: self-serve, talk to sales or both. */
+      value: z.string().trim().optional().catch(undefined),
+      plan: z.string().trim().optional().catch(undefined),
+      price: z.coerce.string().trim().optional().catch(undefined),
+    }),
+  ),
+});
+
+export const historyAnswerSchema = z.object({
+  changes: listOf(z.object({ field: oneOf(CHANGE_FIELDS), text: words, before_quote: words, after_quote: words })),
+});
+
+export const taggingAnswerSchema = z.object({
+  items: nonEmpty(
+    listOf(
+      z.object({
+        n: z.coerce.number().int().positive(),
+        // A topic that is not on the list counts as "other"; the same topic twice counts once.
+        topics: z.array(oneOf(TOPICS).catch("other")).transform((topics) => [...new Set(topics)]),
+        sentiment: oneOf(SENTIMENTS),
+        /** False when the text is not about the product asked about. */
+        about: z.boolean().default(true).catch(true),
+      }),
+    ),
+  ),
+});
+
+export const lessonsAnswerSchema = z.object({
+  lessons: nonEmpty(listOf(z.object({ kind: oneOf(LESSON_KINDS).catch("gap"), text: words, claim_ids: claimIds }))),
+});
+
+export const marketSummaryAnswerSchema = z.object({
+  summary: listOf(z.object({ text: words, claim_ids: claimIds })),
+  players: listOf(z.object({ competitor: words, role: oneOf(PLAYER_ROLES), claim_ids: claimIds })),
+});
+
+export const reasonsAnswerSchema = z.object({
+  why_pay: listOf(z.object({ text: words, claim_ids: claimIds })),
+  why_leave: listOf(z.object({ text: words, claim_ids: claimIds })),
+});
+
+export const featuresAnswerSchema = z.object({
+  features: listOf(z.object({ name: words, quote: words, page: words })),
+});
+
+export const openRolesAnswerSchema = z.object({
+  roles: listOf(z.object({ title: words, team: words, quote: words })),
+});
+
+export type ProposalsAnswer = z.infer<typeof proposalsAnswerSchema>;
+export type PageFactsAnswer = z.infer<typeof pageFactsAnswerSchema>;
+export type HistoryAnswer = z.infer<typeof historyAnswerSchema>;
+export type TaggingAnswer = z.infer<typeof taggingAnswerSchema>;
+export type LessonsAnswer = z.infer<typeof lessonsAnswerSchema>;
+export type MarketSummaryAnswer = z.infer<typeof marketSummaryAnswerSchema>;

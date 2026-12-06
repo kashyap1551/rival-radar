@@ -1,0 +1,24 @@
+{
+  "resultCount": 3,
+  "results": [
+    {
+      "wrapperType": "software",
+      "trackId": 900000001,
+      "trackName": "Notewell - Daily Journal",
+      "sellerName": "Quiet Pages Studio",
+      "sellerUrl": "https://quietpages.example.net",
+      "bundleId": "net.example.quietpages.journal",
+      "userRatingCount": 5200
+    },
+    {
+      "wrapperType": "software",
+      "trackId": 900000002,
+      "trackName": "Notewell: Call Notes",
+      "sellerName": "Notewell Inc.",
+      "sellerUrl": "https://www.notewell.example.com/app",
+      "bundleId": "com.example.notewell.calls",
+      "userRatingCount": 310
+    },
+    { "wrapperType": "software", "trackName": "an entry without an id" }
+  ]
+}

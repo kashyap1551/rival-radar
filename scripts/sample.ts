@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { optionalSetting } from "../src/lib/config";
 import { handleFacts, handlePages } from "../src/lib/facts/serve";
 import { handleHistory } from "../src/lib/history/serve";
@@ -23,6 +23,7 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 
 // npm run sample -- <id>      makes one sample report (docs/evals/SAMPLES-1.md) and writes it to public/samples/<id>.json: us-meeting-notes | in-gst-billing | uk-mtd-bookkeeping
 // npm run sample -- brief     makes the free brief on the US idea (3 competitors, no reviews, openai/gpt-oss-120b only). It is not published; its numbers go in the results.
+// npm run sample -- <id> --again   keeps the saved run as an earlier attempt (its tokens stay in the results) and starts the report again from the proposals
 // npm run sample -- results   writes docs/evals/SAMPLES-1-results.md from the runs saved so far (calls nothing)
 // LIVE (all but "results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
@@ -43,6 +44,9 @@ const save = (key: string, saved: Saved) => {
   mkdirSync(DIR, { recursive: true });
   writeFileSync(fileOf(key), `${JSON.stringify(saved)}\n`);
 };
+
+/** Earlier attempts of a run, kept by `--again`: .cache/samples/<key>.attempt-1.json, ... */
+const attemptsOf = (key: string) => (existsSync(DIR) ? readdirSync(DIR).filter((f) => f.startsWith(`${key}.attempt-`) && f.endsWith(".json")).sort() : []);
 
 const n = (value: number) => value.toLocaleString("en-US");
 const clock = (seconds: number) => `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`;
@@ -66,7 +70,7 @@ function titleOf(key: string): string {
   return key === BRIEF ? `Free brief: ${sampleById(BRIEF_IDEA)!.title}` : sampleById(key)!.title;
 }
 
-async function make(key: string): Promise<number> {
+async function make(key: string, again: boolean): Promise<number> {
   const info = sampleById(key === BRIEF ? BRIEF_IDEA : key)!;
   const mode: Mode = key === BRIEF ? "brief" : "full";
   if (!optionalSetting("GROQ_API_KEY")) {
@@ -74,6 +78,11 @@ async function make(key: string): Promise<number> {
     return 1;
   }
   // A full run sends a code that only this process knows, and the same process checks it. No real access code is read.
+  if (again && existsSync(fileOf(key))) {
+    const kept = `${key}.attempt-${attemptsOf(key).length + 1}.json`;
+    renameSync(fileOf(key), `${DIR}/${kept}`);
+    console.log(`The saved run is kept as ${DIR}/${kept}; starting again from the proposals.`);
+  }
   const code = mode === "full" ? randomBytes(12).toString("hex") : "";
   const deps = (): ServeDeps => ({
     ...realServeDeps(),
@@ -144,7 +153,7 @@ async function make(key: string): Promise<number> {
     const passed = run.proposals.filter((p) => p.check.ok && !ticked.includes(p));
     const chosen = [...ticked, ...passed].slice(0, want);
     if (chosen.length < CONFIRM_RANGE[mode].min) {
-      console.log(`STOPPED: only ${chosen.length} competitors passed the checks; ${CONFIRM_RANGE[mode].min} are needed. The saved run is in ${fileOf(key)}.`);
+      console.log(`STOPPED: only ${chosen.length} competitors passed the checks; ${CONFIRM_RANGE[mode].min} are needed. The saved run is in ${fileOf(key)}. To ask for the proposals again (the saved run stays as an earlier attempt): npm run sample -- ${key} --again`);
       return 2;
     }
     run = { ...run, proposals: run.proposals.map((p) => ({ ...p, ticked: chosen.includes(p) })) };
@@ -183,7 +192,18 @@ function writeResults(): number {
   const notRun: string[] = [];
   for (const key of keys) {
     const saved = load(key);
-    if (saved) entries.push({ key, title: titleOf(key), run: saved.run, seconds: saved.seconds });
+    const attempts = attemptsOf(key).map((f) => {
+      const earlier = JSON.parse(readFileSync(`${DIR}/${f}`, "utf8")) as Saved;
+      const stats = statsOf(earlier.run, earlier.seconds);
+      const stopped = STEPS.find((def) => ["failed", "refused", "needs_you"].includes(earlier.run.steps[def.id].status));
+      // A run that waits at "Confirm competitors" with too few proposals left: say why each proposal did not pass.
+      const why = new Map<string, number>();
+      for (const p of earlier.run.proposals) if (!p.check.ok) why.set(p.check.reason, (why.get(p.check.reason) ?? 0) + 1);
+      const reasons = [...why].map(([reason, count]) => `${reason} (${count})`).join(", ");
+      const message = earlier.run.steps[stopped?.id ?? "propose"].message;
+      return { tokens: stats.tokens, seconds: stats.seconds, note: stopped ? `"${stopped.label}" ${earlier.run.steps[stopped.id].status}: ${message || "too few proposals passed the checks"}${reasons ? `. Why the others did not pass: ${reasons}.` : ""}` : "not finished", competitors: earlier.run.proposals.filter((p) => p.check.ok).length };
+    });
+    if (saved) entries.push({ key, title: titleOf(key), run: saved.run, seconds: saved.seconds, attempts });
     else notRun.push(titleOf(key));
   }
   if (entries.length === 0) {
@@ -196,13 +216,15 @@ function writeResults(): number {
 }
 
 async function main(): Promise<number> {
-  const key = process.argv[2];
+  const args = process.argv.slice(2);
+  const again = args.includes("--again");
+  const key = args.find((a) => !a.startsWith("--"));
   if (!key) {
     console.error(USAGE);
     return 1;
   }
   if (key === "results") return writeResults();
-  if (key === BRIEF || sampleById(key)) return make(key);
+  if (key === BRIEF || sampleById(key)) return make(key, again);
   console.error(USAGE);
   return 1;
 }

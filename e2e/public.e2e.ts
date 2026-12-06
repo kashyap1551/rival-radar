@@ -1,7 +1,11 @@
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME, PLANS, REPORT_VIEW, SAMPLES_VIEW, START, UI } from "../src/app/wording";
 import { SAMPLES } from "../src/lib/samples/list";
 import { accessible, watch } from "./helpers";
+import { parseReportFile } from "../src/lib/report/file";
+import { dateInWords } from "../src/lib/facts/words";
+import { sampleFile } from "../src/lib/samples/list";
 import { sampleFileText } from "./sampleFixture";
 
 // RR-06, part D: the home page, the plans page and the sample reports, in a real browser. A sample is a saved file that the site serves; here the test answers its address (page.route),
@@ -163,6 +167,36 @@ for (const theme of ["light", "dark"] as const) {
       expect(seen.outside, "requests to other hosts").toEqual([]);
       expect(seen.problems, "console errors and page errors").toEqual([]);
     });
+
+    // The published files, as the site serves them (no interception): each opens with its banner and its report, accessible and without a sideways scroll, and calls no step route.
+    for (const sample of SAMPLES) {
+      test(`the published sample ${sample.id} opens as it is served`, async ({ page, baseURL }, info) => {
+        const path = `public${sampleFile(sample.id)}`;
+        test.skip(!existsSync(path), "this sample is not published yet");
+        const opened = parseReportFile(readFileSync(path, "utf8"));
+        if (!opened.ok) throw new Error(`${path}: ${opened.message}`);
+        const report = opened.report;
+        const seen = watch(page, baseURL!);
+        await seen.start();
+        const api = apiCalls(page);
+
+        await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
+        await expect(page.getByRole("heading", { level: 1, name: sample.title })).toBeVisible();
+        await expect(page.getByRole("status").filter({ hasText: SAMPLES_VIEW.banner(dateInWords(report.createdAt)) })).toBeVisible();
+        await expect(page.getByText(sample.idea, { exact: true })).toBeVisible();
+        for (const [i, name] of Object.values(REPORT_VIEW.sections).entries()) await expect(page.getByRole("heading", { level: 2, name: `${i + 1}. ${name}` })).toBeVisible();
+        // Every claim of the file is on the page, each with its words one click away.
+        await expect(page.locator("article details").first()).toBeAttached();
+        await accessible(page);
+        await page.screenshot({ path: `screenshots/rr-06/published-${sample.id}-${info.project.name}-${theme}.png`, fullPage: true });
+        await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+        await accessible(page);
+
+        expect(api, "requests to the step routes").toEqual([]);
+        expect(seen.outside, "requests to other hosts").toEqual([]);
+        expect(seen.problems, "console errors and page errors").toEqual([]);
+      });
+    }
 
     test("a sample that is not published yet says so, a broken file is refused with a sentence, and an unknown sample is not found", async ({ page, baseURL }, info) => {
       const seen = watch(page, baseURL!);

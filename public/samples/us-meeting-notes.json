@@ -1,0 +1,2602 @@
+{
+  "app": "rival-radar",
+  "version": 1,
+  "exportedAt": "2026-12-06T21:52:42.125Z",
+  "report": {
+    "mode": "full",
+    "idea": "An app that records sales calls and meetings, writes the notes and action items, and sends them to the CRM, for small sales teams in the United States.",
+    "countries": [
+      "US"
+    ],
+    "createdAt": "2026-12-06T21:42:21.421Z",
+    "competitors": [
+      {
+        "name": "Chorus",
+        "domain": "chorus.ai",
+        "reason": "Records sales calls, generates notes and syncs insights to CRMs."
+      },
+      {
+        "name": "Fireflies AI",
+        "domain": "fireflies.ai",
+        "reason": "Automates meeting transcription, note‑taking and pushes action items to CRM platforms."
+      },
+      {
+        "name": "Otter Business",
+        "domain": "otter.ai",
+        "reason": "Offers meeting transcription with integrations to sales tools and CRM systems."
+      },
+      {
+        "name": "Avoma",
+        "domain": "avoma.com",
+        "reason": "AI meeting assistant that records calls, creates notes and syncs with CRMs."
+      },
+      {
+        "name": "Loop Notes+",
+        "domain": "loopcrm.com",
+        "reason": "Found in the App Store (3 ratings)."
+      }
+    ],
+    "claims": [
+      {
+        "id": "c001",
+        "text": "The product is designed for teams of all sizes, including individuals, small teams, fast-growing businesses, and large-scale enterprises.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/pricing",
+        "quote": "Flexible plans for teams of all sizes. Upgrade to get unlimited transcripts, summaries, and video recordings.",
+        "capturedAt": "2026-12-06T21:43:30.169Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c002",
+        "text": "Fireflies uses generative AI to bring ChatGPT to meetings by generating transcripts and smart summaries for various video platforms.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/",
+        "quote": "Fireflies uses generative AI to bring ChatGPT to meetings. Generate transcripts and smart summaries for Zoom, Google Meet, Microsoft Teams, Webex and several other platforms.",
+        "capturedAt": "2026-12-06T21:43:16.001Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c003",
+        "text": "The Free plan costs $0 and is described as free forever.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/pricing",
+        "quote": "Free For individuals starting out $0 $0 Free forever",
+        "capturedAt": "2026-12-06T21:43:30.169Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c004",
+        "text": "The Pro plan costs $10 per seat per month when billed annually.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/pricing",
+        "quote": "Pro For professional individuals and small teams $18 $10 per seat / month, billed annually",
+        "capturedAt": "2026-12-06T21:43:30.169Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c005",
+        "text": "The Business plan costs $19 per seat per month when billed annually.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/pricing",
+        "quote": "Business For fast growing businesses $29 $19 per seat / month, billed annually",
+        "capturedAt": "2026-12-06T21:43:30.169Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c006",
+        "text": "The Enterprise plan costs $39 per seat per month and is available on an annual billing basis only.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/pricing",
+        "quote": "Enterprise For large scale enterprises $39 $39 ANNUAL ONLY per seat / month, billed annually",
+        "capturedAt": "2026-12-06T21:43:30.169Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c007",
+        "text": "There is a Free plan that is free forever.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/pricing",
+        "quote": "Free For individuals starting out $0 $0 Free forever",
+        "capturedAt": "2026-12-06T21:43:30.169Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c008",
+        "text": "The main headline changed from “Flexible plans for all teams.” to “Flexible plans for teams of all sizes. Upgrade to get unlimited transcripts, summaries, and video recordings.” Seen on 11 May 2025, then on 4 September 2025.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://web.archive.org/web/20250904135142/https://fireflies.ai/pricing",
+        "quote": "Flexible plans for teams of all sizes. Upgrade to get unlimited transcripts, summaries, and video recordings.",
+        "capturedAt": "2025-09-04T13:51:42Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c009",
+        "text": "Lists ai summaries: The platform generates smart summaries for meetings across major video platforms.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Fireflies uses generative AI to bring ChatGPT to meetings. Generate transcripts and smart summaries for Zoom, Google Meet, Microsoft Teams, Webex and several other platforms.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c010",
+        "text": "Lists action items: Fireflies extracts action items and follow-ups from conversations to help get work done.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Turn hours of conversation into answers, follow-ups, and get work done.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c011",
+        "text": "Lists real-time notes: Users can get live transcripts, instant notes, and action items as meetings happen in real-time.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Get live transcripts, instant notes, and action items as your meetings happen.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c012",
+        "text": "Lists meeting search: Users can ask questions about meetings, extract key details, or generate content instantly.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Ask questions about your meeting, extract key details, or generate content like follow-ups, tweets, or summaries instantly.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c013",
+        "text": "Lists ai teammates: AI SDRs and recruiters can attend and speak in meetings on behalf of users.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Automate meetings with AI SDRs and recruiters that attend and speak on your behalf.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c014",
+        "text": "Lists advanced analytics: Admins can analyze talk time, sentiment, and trends with speaker insights and team-level metrics.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Analyze talk time, sentiment, and trends with speaker insights and team-level metrics.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c015",
+        "text": "Lists crm integration: The system auto-fills out CRM tools with notes and call logs.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Auto-fill out your CRM with notes and call logs.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c016",
+        "text": "Lists project management integration: Tasks are created automatically in project management tools after every meeting.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Create tasks automatically after every meeting.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c017",
+        "text": "Lists private storage: Enterprise plans offer dedicated cloud storage for an organization's data.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Dedicated cloud storage for your organization’s data.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c018",
+        "text": "Lists soundbites: Users can create short audio clips from recorded meetings and turn them into shareable snippets.",
+        "competitor": "Fireflies AI",
+        "sourceUrl": "https://fireflies.ai/features",
+        "quote": "Create short audio clips from your recorded meetings and turn them into shareable snippets.",
+        "capturedAt": "2026-12-06T21:43:25.613Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c019",
+        "text": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/us",
+        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "capturedAt": "2026-12-06T21:43:19.474Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c020",
+        "text": "Lists real-time transcription: The product uses artificial intelligence to provide real-time transcription of meetings.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/us/business",
+        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "capturedAt": "2026-12-06T21:43:22.156Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c021",
+        "text": "Lists shareable notes: The meeting notes generated by the system are shareable.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/us/business",
+        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "capturedAt": "2026-12-06T21:43:22.156Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c022",
+        "text": "Lists searchable notes: The meeting notes generated by the system are searchable.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/us/business",
+        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "capturedAt": "2026-12-06T21:43:22.156Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c023",
+        "text": "Lists secure notes: The meeting notes generated by the system are secure.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/us/business",
+        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "capturedAt": "2026-12-06T21:43:22.156Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c024",
+        "text": "The platform is designed for sales leaders and sales enablement teams.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/",
+        "quote": "Sales Leaders Drive revenue with full pipeline visibility Sales Enablement",
+        "capturedAt": "2026-12-06T21:43:26.142Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c025",
+        "text": "Avoma accelerates growth with an all-in-one AI platform that automates note-taking, scheduling, call coaching, and CRM updates.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/",
+        "quote": "Accelerate your growth with Avoma’s all-in-one AI platform: Automate note-taking, scheduling, call coaching, CRM updates, and more. Pay only for what you need.",
+        "capturedAt": "2026-12-06T21:43:26.142Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c026",
+        "text": "The Enterprise plan is priced at $39 per recorder seat per month with annual billing.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/pricing",
+        "quote": "Enterprise $39 $39 Per \"recorder\" seat per month. Billed annually only. Viewers are free.",
+        "capturedAt": "2026-12-06T21:43:35.675Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c027",
+        "text": "View-only seats are always free at $0 per user per month.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/",
+        "quote": "Always free $0 /user/month",
+        "capturedAt": "2026-12-06T21:43:26.142Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c028",
+        "text": "There is a free 14-day trial of the Organization plan that does not require a credit card.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/pricing",
+        "quote": "Free 14-day trial of the Organization plan Unrestricted trial with all Add-ons enabled",
+        "capturedAt": "2026-12-06T21:43:35.675Z",
+        "kind": "reading"
+      },
+      {
+        "id": "c029",
+        "text": "The product offers both self-service sign-up and the option to talk to sales.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/",
+        "quote": "Per your preference - Self-service or Sales-assisted Talk-to-Sales only",
+        "capturedAt": "2026-12-06T21:43:26.142Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c030",
+        "text": "The free trial description changed from a generic 14‑day free trial to a 14‑day free trial specific to the Organization plan. Seen on 23 March 2025, then on 30 May 2025.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+        "quote": "Free 14-day trial of the Organization plan",
+        "capturedAt": "2025-05-30T06:07:07Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c031",
+        "text": "The terminology for the always‑free users changed from \"Collaborators and listeners\" to \"Viewers and Collaborators\". Seen on 23 March 2025, then on 30 May 2025.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+        "quote": "Viewers and Collaborators are always free",
+        "capturedAt": "2025-05-30T06:07:07Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c032",
+        "text": "The free trial length changed from unspecified to 14 days. Seen on 15 March 2025, then on 24 June 2025.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://web.archive.org/web/20250624005927/https://www.avoma.com/",
+        "quote": "Try all features of Avoma for free for 14 days. Credit card is not required.",
+        "capturedAt": "2025-06-24T00:59:27Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c033",
+        "text": "Lists meeting recording: The product automatically records video and audio across all conferencing tools.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Auto-record video and audio across all conferencing tools",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c034",
+        "text": "Lists meeting transcription: It captures real-time, speaker-identified transcripts of meetings.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Capture real-time, speaker identified transcripts",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c035",
+        "text": "Lists meeting summaries: The system generates structured AI summaries of meetings instantly.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Generate structured AI summaries instantly",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c036",
+        "text": "Lists crm integration: Meeting data is pushed to your CRM without manual work.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Push meeting data to your CRM without manual work",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c037",
+        "text": "Lists ai sales coaching: The platform delivers personalized coaching at scale for your team.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Deliver personalized coaching at scale for your team",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c038",
+        "text": "Lists sales forecasting: The product includes sales forecasting capabilities.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Sales Forecasting",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c039",
+        "text": "Lists ai copilot: Ask Avoma searches transcripts, CRM data, and emails to answer questions about meetings, deals, and pipeline.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Ask anything about your meetings, deals, and pipeline. Ask Avoma searches transcripts, CRM data, and emails, cites every source, and automates reports.",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c040",
+        "text": "Lists prompt libraries: Administrators can build and share prompt collections by function so every team member asks the same tested questions.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Admins build and share prompt collections by function, so every rep, manager, and CS lead asks the same tested questions. Answers stay comparable across the team, whether it's a new hire or your top rep asking the question.",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c041",
+        "text": "Lists scheduled reports: Users can set a question or report query once and receive automated responses on a chosen cadence.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Scheduled prompts allow users to set a question or report query once and receive automated responses on a chosen cadence, such as daily or weekly. Reports are delivered to Slack, Microsoft Teams, or email. Common use cases include Monday pipeline briefings and weekly coaching summaries.",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c042",
+        "text": "Lists in-call access: Ask Avoma opens inside the recording overlay in the desktop app to check details without leaving the call.",
+        "competitor": "Avoma",
+        "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
+        "quote": "Open Ask Avoma inside the recording overlay in Avoma's desktop app. Check what the buyer said last month or pull up a pricing detail without leaving the call. When you share your screen, attendees don't see the panel unless you turn it on.",
+        "capturedAt": "2026-12-06T21:43:32.079Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c043",
+        "text": "The product is designed for builders, remodelers, and trades who run on JobTread.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c044",
+        "text": "Loop is the CRM for builders, remodelers, and trades who run on JobTread.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c045",
+        "text": "Plans start at $99 per month.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c046",
+        "text": "Lists lead capture: Loop allows users to capture leads as part of its CRM functionality.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c047",
+        "text": "Lists text follow up: The product enables users to follow up with leads by text.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c048",
+        "text": "Lists email follow up: Users can follow up with leads via email using the platform.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c049",
+        "text": "Lists phone follow up: The system supports following up with leads by phone.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c050",
+        "text": "Lists job sync: Loop syncs jobs with the JobTread platform.",
+        "competitor": "Loop Notes+",
+        "sourceUrl": "https://loopcrm.com/",
+        "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+        "capturedAt": "2026-12-06T21:43:25.899Z",
+        "kind": "fact"
+      }
+    ],
+    "counted": [
+      {
+        "id": "n001",
+        "competitor": "Chorus",
+        "text": "Chorus: 19 App Store reviews about the product were tagged. By topic: 7 about bugs, 6 about support, 5 about speed. By tone: 15 negative, 1 mixed and 3 positive."
+      },
+      {
+        "id": "n002",
+        "competitor": "Chorus",
+        "text": "Chorus: 6 of the 7 App Store reviews about bugs gave 1 or 2 stars (only 7 texts)."
+      },
+      {
+        "id": "n003",
+        "competitor": "Chorus",
+        "text": "Chorus: 3 Hacker News comments about the product were tagged (only 3 texts). By topic: 2 about integrations, 1 about price, 1 about speed. By tone: 0 negative, 1 mixed and 2 positive."
+      },
+      {
+        "id": "n004",
+        "competitor": "Fireflies AI",
+        "text": "Fireflies AI: 50 App Store reviews about the product were tagged (the newest 50 of 92 read). By topic: 12 about ease of use, 10 about bugs, 10 about accuracy. By tone: 18 negative, 6 mixed and 26 positive."
+      },
+      {
+        "id": "n005",
+        "competitor": "Fireflies AI",
+        "text": "Fireflies AI: 7 of the 10 App Store reviews about bugs gave 1 or 2 stars."
+      },
+      {
+        "id": "n006",
+        "competitor": "Fireflies AI",
+        "text": "Fireflies AI: 7 Hacker News comments about the product were tagged (only 7 texts). By topic: 7 about other. By tone: 4 negative, 2 mixed and 1 positive."
+      },
+      {
+        "id": "n007",
+        "competitor": "Otter Business",
+        "text": "Otter Business lists 1 open role on its careers page (read on 6 December 2026): Sales 1."
+      },
+      {
+        "id": "n008",
+        "competitor": "Otter Business",
+        "text": "Otter Business: 7 Hacker News comments about the product were tagged (only 7 texts). By topic: 6 about support, 4 about other, 3 about bugs. By tone: 7 negative, 0 mixed and 0 positive."
+      },
+      {
+        "id": "n009",
+        "competitor": "Avoma",
+        "text": "Avoma: 5 App Store reviews about the product were tagged (only 5 texts). By topic: 2 about bugs, 2 about other, 1 about ease of use. By tone: 3 negative, 0 mixed and 2 positive."
+      },
+      {
+        "id": "n010",
+        "competitor": "Avoma",
+        "text": "Avoma: 2 of the 2 App Store reviews about bugs gave 1 or 2 stars (only 2 texts)."
+      },
+      {
+        "id": "n011",
+        "competitor": "Loop Notes+",
+        "text": "Loop Notes+: 1 App Store reviews about the product were tagged (only 1 text). By topic: 1 about ease of use. By tone: 0 negative, 0 mixed and 1 positive."
+      },
+      {
+        "id": "n012",
+        "competitor": null,
+        "text": "Features listed on the most competitors' pages, among 4 competitors with features found: crm integration (2: Avoma, Fireflies AI)."
+      },
+      {
+        "id": "n013",
+        "competitor": null,
+        "text": "27 features are listed on the pages of one competitor only, among 4 competitors with features found. The first 6: ai copilot (Avoma); ai sales coaching (Avoma); in-call access (Avoma); meeting recording (Avoma); meeting summaries (Avoma); meeting transcription (Avoma)."
+      },
+      {
+        "id": "n014",
+        "competitor": null,
+        "text": "2 of 4 competitors show a free plan on the pages read: Fireflies AI, Avoma."
+      },
+      {
+        "id": "n015",
+        "competitor": null,
+        "text": "1 of 4 competitors show a free trial on the pages read: Avoma."
+      }
+    ],
+    "market": {
+      "players": [
+        {
+          "competitor": "Chorus",
+          "role": "challenger",
+          "claimIds": [
+            "n001",
+            "n002"
+          ]
+        },
+        {
+          "competitor": "Fireflies AI",
+          "role": "leader",
+          "claimIds": [
+            "c003",
+            "c004",
+            "c005",
+            "c006",
+            "n004",
+            "n012"
+          ]
+        },
+        {
+          "competitor": "Otter Business",
+          "role": "newcomer",
+          "claimIds": [
+            "n008",
+            "n007"
+          ]
+        },
+        {
+          "competitor": "Avoma",
+          "role": "challenger",
+          "claimIds": [
+            "c024",
+            "c026",
+            "c036",
+            "n012"
+          ]
+        },
+        {
+          "competitor": "Loop Notes+",
+          "role": null,
+          "claimIds": []
+        }
+      ],
+      "summary": [
+        {
+          "text": "Fireflies AI changed its headline to emphasize unlimited transcripts and recordings, signaling a shift toward usage-based value messaging.",
+          "claimIds": [
+            "c008"
+          ]
+        },
+        {
+          "text": "Avoma refined its free trial to be specific to the Organization plan and renamed its free-tier users, tightening its funnel.",
+          "claimIds": [
+            "c030",
+            "c031"
+          ]
+        },
+        {
+          "text": "Chorus's 19 App Store reviews show 15 negative, indicating a quality problem in an established player.",
+          "claimIds": [
+            "n001"
+          ]
+        }
+      ]
+    },
+    "positioning": [
+      {
+        "competitor": "Chorus",
+        "audience": null,
+        "promise": null,
+        "changes": [],
+        "notFound": [
+          "Not found on the pages read: audience (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: promise (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: sales motion (home page, product page and pricing page, read on 6 December 2026)."
+        ]
+      },
+      {
+        "competitor": "Fireflies AI",
+        "audience": {
+          "id": "c001",
+          "text": "The product is designed for teams of all sizes, including individuals, small teams, fast-growing businesses, and large-scale enterprises.",
+          "competitor": "Fireflies AI",
+          "sourceUrl": "https://fireflies.ai/pricing",
+          "quote": "Flexible plans for teams of all sizes. Upgrade to get unlimited transcripts, summaries, and video recordings.",
+          "capturedAt": "2026-12-06T21:43:30.169Z",
+          "kind": "fact"
+        },
+        "promise": {
+          "id": "c002",
+          "text": "Fireflies uses generative AI to bring ChatGPT to meetings by generating transcripts and smart summaries for various video platforms.",
+          "competitor": "Fireflies AI",
+          "sourceUrl": "https://fireflies.ai/",
+          "quote": "Fireflies uses generative AI to bring ChatGPT to meetings. Generate transcripts and smart summaries for Zoom, Google Meet, Microsoft Teams, Webex and several other platforms.",
+          "capturedAt": "2026-12-06T21:43:16.001Z",
+          "kind": "fact"
+        },
+        "changes": [
+          {
+            "id": "c008",
+            "text": "The main headline changed from “Flexible plans for all teams.” to “Flexible plans for teams of all sizes. Upgrade to get unlimited transcripts, summaries, and video recordings.” Seen on 11 May 2025, then on 4 September 2025.",
+            "competitor": "Fireflies AI",
+            "sourceUrl": "https://web.archive.org/web/20250904135142/https://fireflies.ai/pricing",
+            "quote": "Flexible plans for teams of all sizes. Upgrade to get unlimited transcripts, summaries, and video recordings.",
+            "capturedAt": "2025-09-04T13:51:42Z",
+            "kind": "fact",
+            "field": "headline",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20250511120034/https://fireflies.ai/pricing",
+              "quote": "Flexible plans for all teams.",
+              "capturedAt": "2025-05-11T12:00:34Z"
+            }
+          }
+        ],
+        "notFound": []
+      },
+      {
+        "competitor": "Otter Business",
+        "audience": null,
+        "promise": {
+          "id": "c019",
+          "text": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+          "competitor": "Otter Business",
+          "sourceUrl": "https://otter.ai/us",
+          "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+          "capturedAt": "2026-12-06T21:43:19.474Z",
+          "kind": "fact"
+        },
+        "changes": [],
+        "notFound": [
+          "Not found on the pages read: sales motion (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: audience (home page, product page and pricing page, read on 6 December 2026)."
+        ]
+      },
+      {
+        "competitor": "Avoma",
+        "audience": {
+          "id": "c024",
+          "text": "The platform is designed for sales leaders and sales enablement teams.",
+          "competitor": "Avoma",
+          "sourceUrl": "https://www.avoma.com/",
+          "quote": "Sales Leaders Drive revenue with full pipeline visibility Sales Enablement",
+          "capturedAt": "2026-12-06T21:43:26.142Z",
+          "kind": "fact"
+        },
+        "promise": {
+          "id": "c025",
+          "text": "Avoma accelerates growth with an all-in-one AI platform that automates note-taking, scheduling, call coaching, and CRM updates.",
+          "competitor": "Avoma",
+          "sourceUrl": "https://www.avoma.com/",
+          "quote": "Accelerate your growth with Avoma’s all-in-one AI platform: Automate note-taking, scheduling, call coaching, CRM updates, and more. Pay only for what you need.",
+          "capturedAt": "2026-12-06T21:43:26.142Z",
+          "kind": "fact"
+        },
+        "changes": [],
+        "notFound": []
+      },
+      {
+        "competitor": "Loop Notes+",
+        "audience": {
+          "id": "c043",
+          "text": "The product is designed for builders, remodelers, and trades who run on JobTread.",
+          "competitor": "Loop Notes+",
+          "sourceUrl": "https://loopcrm.com/",
+          "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+          "capturedAt": "2026-12-06T21:43:25.899Z",
+          "kind": "fact"
+        },
+        "promise": {
+          "id": "c044",
+          "text": "Loop is the CRM for builders, remodelers, and trades who run on JobTread.",
+          "competitor": "Loop Notes+",
+          "sourceUrl": "https://loopcrm.com/",
+          "quote": "Loop is the CRM for builders, remodelers, and trades who run on JobTread. Capture leads, follow up by text, email, and phone, and sync jobs. Plans from $99/mo.",
+          "capturedAt": "2026-12-06T21:43:25.899Z",
+          "kind": "fact"
+        },
+        "changes": [],
+        "notFound": []
+      }
+    ],
+    "pricing": [
+      {
+        "competitor": "Chorus",
+        "plans": [],
+        "freeTier": "unknown",
+        "freeTierClaimId": null,
+        "trial": "unknown",
+        "trialClaimId": null,
+        "priceMoves": [],
+        "notFound": [
+          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: a free trial (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: prices (home page, product page and pricing page, read on 6 December 2026)."
+        ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "Fireflies AI",
+        "plans": [
+          {
+            "name": "Free",
+            "claimId": "c003"
+          },
+          {
+            "name": "Pro",
+            "claimId": "c004"
+          },
+          {
+            "name": "Business",
+            "claimId": "c005"
+          },
+          {
+            "name": "Enterprise",
+            "claimId": "c006"
+          }
+        ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c007",
+        "trial": "unknown",
+        "trialClaimId": null,
+        "priceMoves": [],
+        "notFound": [
+          "Not found on the pages read: a free trial (home page, product page and pricing page, read on 6 December 2026)."
+        ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "Otter Business",
+        "plans": [],
+        "freeTier": "unknown",
+        "freeTierClaimId": null,
+        "trial": "unknown",
+        "trialClaimId": null,
+        "priceMoves": [],
+        "notFound": [
+          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: a free trial (home page, product page and pricing page, read on 6 December 2026).",
+          "Not found on the pages read: prices (home page, product page and pricing page, read on 6 December 2026)."
+        ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "Avoma",
+        "plans": [
+          {
+            "name": "Enterprise",
+            "claimId": "c026"
+          }
+        ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c027",
+        "trial": "yes",
+        "trialClaimId": "c028",
+        "priceMoves": [
+          {
+            "id": "c030",
+            "text": "The free trial description changed from a generic 14‑day free trial to a 14‑day free trial specific to the Organization plan. Seen on 23 March 2025, then on 30 May 2025.",
+            "competitor": "Avoma",
+            "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+            "quote": "Free 14-day trial of the Organization plan",
+            "capturedAt": "2025-05-30T06:07:07Z",
+            "kind": "fact",
+            "field": "trial",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20250323205908/https://www.avoma.com/pricing",
+              "quote": "No credit card required for 14 days free trial",
+              "capturedAt": "2025-03-23T20:59:08Z"
+            }
+          },
+          {
+            "id": "c031",
+            "text": "The terminology for the always‑free users changed from \"Collaborators and listeners\" to \"Viewers and Collaborators\". Seen on 23 March 2025, then on 30 May 2025.",
+            "competitor": "Avoma",
+            "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+            "quote": "Viewers and Collaborators are always free",
+            "capturedAt": "2025-05-30T06:07:07Z",
+            "kind": "fact",
+            "field": "free_tier",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20250323205908/https://www.avoma.com/pricing",
+              "quote": "Collaborators and listeners are always free",
+              "capturedAt": "2025-03-23T20:59:08Z"
+            }
+          },
+          {
+            "id": "c032",
+            "text": "The free trial length changed from unspecified to 14 days. Seen on 15 March 2025, then on 24 June 2025.",
+            "competitor": "Avoma",
+            "sourceUrl": "https://web.archive.org/web/20250624005927/https://www.avoma.com/",
+            "quote": "Try all features of Avoma for free for 14 days. Credit card is not required.",
+            "capturedAt": "2025-06-24T00:59:27Z",
+            "kind": "fact",
+            "field": "trial",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20250315024738/https://www.avoma.com/",
+              "quote": "Try all features of Avoma for free. Credit card is not required.",
+              "capturedAt": "2025-03-15T02:47:38Z"
+            }
+          }
+        ],
+        "notFound": [],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "Loop Notes+",
+        "plans": [
+          {
+            "name": "Plans",
+            "claimId": "c045"
+          }
+        ],
+        "freeTier": "unknown",
+        "freeTierClaimId": null,
+        "trial": "unknown",
+        "trialClaimId": null,
+        "priceMoves": [],
+        "notFound": [
+          "Not found on the pages read: a free plan (home page, read on 6 December 2026).",
+          "Not found on the pages read: a free trial (home page, read on 6 December 2026).",
+          "Not found on the pages read: specific plan names (home page, read on 6 December 2026)."
+        ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      }
+    ],
+    "offer": [
+      {
+        "name": "crm integration",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c015",
+          "Avoma": "c036"
+        },
+        "onlyOne": null
+      },
+      {
+        "name": "action items",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c010"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "advanced analytics",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c014"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "ai copilot",
+        "claimIdByCompetitor": {
+          "Avoma": "c039"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "ai sales coaching",
+        "claimIdByCompetitor": {
+          "Avoma": "c037"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "ai summaries",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c009"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "ai teammates",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c013"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "email follow up",
+        "claimIdByCompetitor": {
+          "Loop Notes+": "c048"
+        },
+        "onlyOne": "Loop Notes+"
+      },
+      {
+        "name": "in-call access",
+        "claimIdByCompetitor": {
+          "Avoma": "c042"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "job sync",
+        "claimIdByCompetitor": {
+          "Loop Notes+": "c050"
+        },
+        "onlyOne": "Loop Notes+"
+      },
+      {
+        "name": "lead capture",
+        "claimIdByCompetitor": {
+          "Loop Notes+": "c046"
+        },
+        "onlyOne": "Loop Notes+"
+      },
+      {
+        "name": "meeting recording",
+        "claimIdByCompetitor": {
+          "Avoma": "c033"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "meeting search",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c012"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "meeting summaries",
+        "claimIdByCompetitor": {
+          "Avoma": "c035"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "meeting transcription",
+        "claimIdByCompetitor": {
+          "Avoma": "c034"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "phone follow up",
+        "claimIdByCompetitor": {
+          "Loop Notes+": "c049"
+        },
+        "onlyOne": "Loop Notes+"
+      },
+      {
+        "name": "private storage",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c017"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "project management integration",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c016"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "prompt libraries",
+        "claimIdByCompetitor": {
+          "Avoma": "c040"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "real-time notes",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c011"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "real-time transcription",
+        "claimIdByCompetitor": {
+          "Otter Business": "c020"
+        },
+        "onlyOne": "Otter Business"
+      },
+      {
+        "name": "sales forecasting",
+        "claimIdByCompetitor": {
+          "Avoma": "c038"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "scheduled reports",
+        "claimIdByCompetitor": {
+          "Avoma": "c041"
+        },
+        "onlyOne": "Avoma"
+      },
+      {
+        "name": "searchable notes",
+        "claimIdByCompetitor": {
+          "Otter Business": "c022"
+        },
+        "onlyOne": "Otter Business"
+      },
+      {
+        "name": "secure notes",
+        "claimIdByCompetitor": {
+          "Otter Business": "c023"
+        },
+        "onlyOne": "Otter Business"
+      },
+      {
+        "name": "shareable notes",
+        "claimIdByCompetitor": {
+          "Otter Business": "c021"
+        },
+        "onlyOne": "Otter Business"
+      },
+      {
+        "name": "soundbites",
+        "claimIdByCompetitor": {
+          "Fireflies AI": "c018"
+        },
+        "onlyOne": "Fireflies AI"
+      },
+      {
+        "name": "text follow up",
+        "claimIdByCompetitor": {
+          "Loop Notes+": "c047"
+        },
+        "onlyOne": "Loop Notes+"
+      }
+    ],
+    "offerRead": true,
+    "selling": [
+      {
+        "competitor": "Chorus",
+        "motion": "unknown",
+        "freeTrial": "unknown",
+        "demoCall": "unknown",
+        "openRoles": [],
+        "motionClaimId": null,
+        "trialClaimId": null,
+        "demoClaimId": null,
+        "rolesCountId": null,
+        "careers": null,
+        "roles": [],
+        "notes": [
+          "No careers page was found. The links of the home page, /careers and /jobs were tried."
+        ]
+      },
+      {
+        "competitor": "Fireflies AI",
+        "motion": "unknown",
+        "freeTrial": "unknown",
+        "demoCall": "unknown",
+        "openRoles": [],
+        "motionClaimId": null,
+        "trialClaimId": null,
+        "demoClaimId": null,
+        "rolesCountId": null,
+        "careers": {
+          "url": "https://jobs.gem.com/fireflies",
+          "capturedAt": "2026-12-06T21:50:16.952Z"
+        },
+        "roles": [],
+        "notes": [
+          "The careers page was read, and the AI found no open role on it."
+        ]
+      },
+      {
+        "competitor": "Otter Business",
+        "motion": "unknown",
+        "freeTrial": "unknown",
+        "demoCall": "unknown",
+        "openRoles": [
+          {
+            "team": "Sales",
+            "count": 1,
+            "claimIds": [
+              "n007"
+            ]
+          }
+        ],
+        "motionClaimId": null,
+        "trialClaimId": null,
+        "demoClaimId": null,
+        "rolesCountId": "n007",
+        "careers": {
+          "url": "https://otter.ai/careers",
+          "capturedAt": "2026-12-06T21:50:20.943Z"
+        },
+        "roles": [
+          {
+            "title": "Account Executive",
+            "team": "Sales",
+            "quote": "Account Executive"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "competitor": "Avoma",
+        "motion": "both",
+        "freeTrial": "yes",
+        "demoCall": "unknown",
+        "openRoles": [],
+        "motionClaimId": "c029",
+        "trialClaimId": "c028",
+        "demoClaimId": null,
+        "rolesCountId": null,
+        "careers": {
+          "url": "https://www.avoma.com/careers",
+          "capturedAt": "2026-12-06T21:50:28.734Z"
+        },
+        "roles": [],
+        "notes": [
+          "The careers page was read, and the AI found no open role on it."
+        ]
+      },
+      {
+        "competitor": "Loop Notes+",
+        "motion": "unknown",
+        "freeTrial": "unknown",
+        "demoCall": "unknown",
+        "openRoles": [],
+        "motionClaimId": null,
+        "trialClaimId": null,
+        "demoClaimId": null,
+        "rolesCountId": null,
+        "careers": null,
+        "roles": [],
+        "notes": [
+          "No careers page was found. The links of the home page, /careers and /jobs were tried."
+        ]
+      }
+    ],
+    "voice": [
+      {
+        "competitor": "Chorus",
+        "counts": [
+          {
+            "source": "appstore",
+            "read": 19,
+            "tagged": 19,
+            "notAbout": 0,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 3,
+              "mixed": 1,
+              "negative": 15
+            },
+            "topics": [
+              {
+                "topic": "bugs",
+                "count": 7,
+                "lowStar": 6,
+                "examples": [
+                  {
+                    "id": "review-13173244495/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+                    "quote": "When using the app to simply play videos it gets stuck 99% of the time. It freezes or crashes completely. It makes you wonder if they test this or based on the other comments even care at all.",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-11896292055/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11896292055",
+                    "quote": "This app has crashed over and over, it’s not usable at all.",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "support",
+                "count": 6,
+                "lowStar": 5,
+                "examples": [
+                  {
+                    "id": "review-12973518996/support",
+                    "text": "A 1-star App Store review that mentions support.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+                    "quote": "My company creda require an up to date and secure browser for login. Since the iframe goes to a WebView from iOS 13 I'm blocked from completing authentication...",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-12689388019/support",
+                    "text": "A 2-star App Store review that mentions support.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12689388019",
+                    "quote": "Login loops always throwing errors. Go to website on mobile and it forces you into a broken app with a bad SSO login experience.",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "speed",
+                "count": 5,
+                "lowStar": 5,
+                "examples": [
+                  {
+                    "id": "review-13173244495/speed",
+                    "text": "A 1-star App Store review that mentions speed.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+                    "quote": "When using the app to simply play videos it gets stuck 99% of the time. It freezes or crashes completely. It makes you wonder if they test this or based on the other comments even care at all.",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-9671442147/speed",
+                    "text": "A 1-star App Store review that mentions speed.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9671442147",
+                    "quote": "Awful UX too many bugs and videos I need to load never do",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "missing features",
+                "count": 5,
+                "lowStar": 4,
+                "examples": [
+                  {
+                    "id": "review-11288024593/missing features",
+                    "text": "A 1-star App Store review that mentions missing features.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11288024593",
+                    "quote": "Cannot add to live call using app, can’t access desktop version on my phone",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-9204863879/missing features",
+                    "text": "A 1-star App Store review that mentions missing features.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9204863879",
+                    "quote": "Mobile application is useless. No access to bookmarks, no ability to download to listen later (like on a plane, areas of the country with poor cell reception, or locations with no Wi-Fi.",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "other",
+                "count": 5,
+                "lowStar": 5,
+                "examples": [
+                  {
+                    "id": "review-12973518996/other",
+                    "text": "A 1-star App Store review that mentions other.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+                    "quote": "My company creda require an up to date and secure browser for login. Since the iframe goes to a WebView from iOS 13 I'm blocked from completing authentication...",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-12689388019/other",
+                    "text": "A 2-star App Store review that mentions other.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12689388019",
+                    "quote": "Login loops always throwing errors. Go to website on mobile and it forces you into a broken app with a bad SSO login experience.",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "ease of use",
+                "count": 3,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-13968160233/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13968160233",
+                    "quote": "All of the functionality that I need!",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-8567333514/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-8567333514",
+                    "quote": "Love it. Way better than gong. So happy we made the switch",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "price",
+                "count": 1,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-10292174791/price",
+                    "text": "A 1-star App Store review that mentions price.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-10292174791",
+                    "quote": "Paying loads for my Chorus and ZoomInfo seat on desktop, and they still charge a dollar for the app",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "source": "hn",
+            "read": 10,
+            "tagged": 3,
+            "notAbout": 7,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 2,
+              "mixed": 1,
+              "negative": 0
+            },
+            "topics": [
+              {
+                "topic": "integrations",
+                "count": 2,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-42697918/integrations",
+                    "text": "A Hacker News comment that mentions integrations.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=42697918",
+                    "quote": "Workspace, Google Looker Studio, Freshdesk, Zendesk, Apollo.io, Chorus.ai Analytics & Ads - Google Analytics 4, Google Ads, Facebook Ads, Supermetrics, Dataslayer Resume/CV: [link removed]... Email:",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-48825429/integrations",
+                    "text": "A Hacker News comment that mentions integrations.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=48825429",
+                    "quote": "to build a Network File System (an NFS server) using SlateDB and Chorus, and I’m excited to see what other people build as well. Can you please elaborate more about what the benefits of combining",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "price",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-48827254/price",
+                    "text": "A Hacker News comment that mentions price.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=48827254",
+                    "quote": "author here! Glad you liked the post :) > Motivation for combining Chorus and SlateDB for NFS I work on an AI agent (tasklet) and we give every agent a linux machine. Having durable storage that is",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "speed",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-48827254/speed",
+                    "text": "A Hacker News comment that mentions speed.",
+                    "competitor": "Chorus",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=48827254",
+                    "quote": "author here! Glad you liked the post :) > Motivation for combining Chorus and SlateDB for NFS I work on an AI agent (tasklet) and we give every agent a linux machine. Having durable storage that is",
+                    "capturedAt": "2026-12-06T21:47:56.075Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [
+          {
+            "country": "US",
+            "id": 1591442342,
+            "name": "Chorus by ZoomInfo",
+            "seller": "Zoom Information, Inc.",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/us/app/id1591442342?see-all=reviews",
+            "read": 19
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      },
+      {
+        "competitor": "Fireflies AI",
+        "counts": [
+          {
+            "source": "appstore",
+            "read": 92,
+            "tagged": 50,
+            "notAbout": 0,
+            "untagged": 0,
+            "notTagged": 42,
+            "sentiments": {
+              "positive": 26,
+              "mixed": 6,
+              "negative": 18
+            },
+            "topics": [
+              {
+                "topic": "ease of use",
+                "count": 12,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14869094248/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14869094248",
+                    "quote": "Life saver for recording two hour meetings as a recording secretary.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14630331212/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14630331212",
+                    "quote": "Very easy to on board. Perfect to track meetings and interviews. Then just copy transcripts or summaries to your doc",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "bugs",
+                "count": 10,
+                "lowStar": 7,
+                "examples": [
+                  {
+                    "id": "review-14393309907/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14393309907",
+                    "quote": "Idea is good but functionality is awful. I can’t tell you how many times my recording stopped on its own and ruined my recordings of important meetings.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14392171074/bugs",
+                    "text": "A 2-star App Store review that mentions bugs.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14392171074",
+                    "quote": "Interface is confusing. Personal details shared with team members without my knowledge.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "accuracy",
+                "count": 10,
+                "lowStar": 2,
+                "examples": [
+                  {
+                    "id": "review-14674768028/accuracy",
+                    "text": "A 1-star App Store review that mentions accuracy.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14674768028",
+                    "quote": "this app was presented to me as a competitor to Wisper Flow but it is nothing like Wispr Flow. I don’t need an app to record meetings. I wanted an accurate app.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14620435188/accuracy",
+                    "text": "A 2-star App Store review that mentions accuracy.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14620435188",
+                    "quote": "Fireflies is a great note taker in general. I’m just having issues with the mobile app. When I record meetings on my phone, the transcripts fail to distinguish the different speakers.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "support",
+                "count": 8,
+                "lowStar": 3,
+                "examples": [
+                  {
+                    "id": "review-14749725961/support",
+                    "text": "A 2-star App Store review that mentions support.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14749725961",
+                    "quote": "Doesn’t play nice with iPad Pro or Vision Pro . Keyboard is blank",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14746808179/support",
+                    "text": "A 1-star App Store review that mentions support.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14746808179",
+                    "quote": "For the last 5 months I’ve been trying to cancel and they keep charging me. Customer support will say it’s complete then you get another charge",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "missing features",
+                "count": 4,
+                "lowStar": 2,
+                "examples": [
+                  {
+                    "id": "review-14480202289/missing features",
+                    "text": "A 2-star App Store review that mentions missing features.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14480202289",
+                    "quote": "Export transcript from app not available and editing is very limited. Other competitors have this as a basic function.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-13016969590/missing features",
+                    "text": "A 1-star App Store review that mentions missing features.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13016969590",
+                    "quote": "NO THANKS!!!!",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "integrations",
+                "count": 2,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-13998323922/integrations",
+                    "text": "A 4-star App Store review that mentions integrations.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13998323922",
+                    "quote": "An awesome note taker. Compared to others I have especially to transcribe church messages, this app stands out because there is no limit and the summaries are always sent to your email for",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-13039603206/integrations",
+                    "text": "A 5-star App Store review that mentions integrations.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13039603206",
+                    "quote": "I have tested multiple AI note taking platforms in the past 6 months and this is hands down the BEST \bone I have found.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "other",
+                "count": 2,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-14596013074/other",
+                    "text": "A 1-star App Store review that mentions other.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14596013074",
+                    "quote": "I’ve gone from loving this app to hating it",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-13913575058/other",
+                    "text": "A 5-star App Store review that mentions other.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13913575058",
+                    "quote": "Had a meeting where a few managers attempted to rewrite reality blaming me for a fictional narrative that didn’t exist.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "price",
+                "count": 1,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-13964814229/price",
+                    "text": "A 1-star App Store review that mentions price.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13964814229",
+                    "quote": "It’s ridiculous how they keep charging you after you cancel, even after making the cancellation process already difficult. It should be one click.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "speed",
+                "count": 1,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14086143916/speed",
+                    "text": "A 5-star App Store review that mentions speed.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14086143916",
+                    "quote": "Hands down the best purchase I’ve ever made. My memory isn’t perfect so this has been so useful for my personal and professional life.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "source": "hn",
+            "read": 11,
+            "tagged": 7,
+            "notAbout": 4,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 1,
+              "mixed": 2,
+              "negative": 4
+            },
+            "topics": [
+              {
+                "topic": "other",
+                "count": 7,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-46586531/other",
+                    "text": "A Hacker News comment that mentions other.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=46586531",
+                    "quote": "The recent Illinois Biometric Information Privacy Act case against Fireflies.AI Corp has largely been framed as a biometric privacy dispute. That framing is legally correct but analytically",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-45927935/other",
+                    "text": "A Hacker News comment that mentions other.",
+                    "competitor": "Fireflies AI",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=45927935",
+                    "quote": "Fireflies.ai co-founder and CTO writes a LinkedIn post about how their 'AI that joins meetings and takes notes' was him and the CEO joining the meetings and taking notes manually.",
+                    "capturedAt": "2026-12-06T21:47:59.695Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [
+          {
+            "country": "US",
+            "id": 6463164203,
+            "name": "Fireflies: AI Note Taker",
+            "seller": "FIREFLIES.AI CORP.",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/us/app/id6463164203?see-all=reviews",
+            "read": 92
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      },
+      {
+        "competitor": "Otter Business",
+        "counts": [
+          {
+            "source": "hn",
+            "read": 21,
+            "tagged": 7,
+            "notAbout": 14,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 0,
+              "mixed": 0,
+              "negative": 7
+            },
+            "topics": [
+              {
+                "topic": "support",
+                "count": 6,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-44975759/support",
+                    "text": "A Hacker News comment that mentions support.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=44975759",
+                    "quote": "We tried Otter.ai, someone complained and asked: \"Could you f-ing not? I don't trust them\" and now Otter is accused of training their models on recorded meetings without permission. Yeah, I don't even",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-44946245/support",
+                    "text": "A Hacker News comment that mentions support.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=44946245",
+                    "quote": "What curious timing! Glad you're using your rights to punish this company. A coworker at a prior company used Otter.ai once or twice, and from then on we all called it the Otter Infection until IT was",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "other",
+                "count": 4,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-44975759/other",
+                    "text": "A Hacker News comment that mentions other.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=44975759",
+                    "quote": "We tried Otter.ai, someone complained and asked: \"Could you f-ing not? I don't trust them\" and now Otter is accused of training their models on recorded meetings without permission. Yeah, I don't even",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-44944504/other",
+                    "text": "A Hacker News comment that mentions other.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=44944504",
+                    "quote": "Tell HN: Otter.ai bot recording meetings without consent (2022) - 176 comments [link removed]",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "bugs",
+                "count": 3,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-44946245/bugs",
+                    "text": "A Hacker News comment that mentions bugs.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=44946245",
+                    "quote": "What curious timing! Glad you're using your rights to punish this company. A coworker at a prior company used Otter.ai once or twice, and from then on we all called it the Otter Infection until IT was",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-47263165/bugs",
+                    "text": "A Hacker News comment that mentions bugs.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=47263165",
+                    "quote": "I was building agentic workflows for my CRM — Otter.ai recordings → Clay enrichment → CRM updates — and got tired of LLM-generated pipelines silently doing the wrong thing. A pipeline that \"worked\"",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "speed",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-47263165/speed",
+                    "text": "A Hacker News comment that mentions speed.",
+                    "competitor": "Otter Business",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=47263165",
+                    "quote": "I was building agentic workflows for my CRM — Otter.ai recordings → Clay enrichment → CRM updates — and got tired of LLM-generated pipelines silently doing the wrong thing. A pipeline that \"worked\"",
+                    "capturedAt": "2026-12-06T21:48:56.205Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [],
+        "noApp": [
+          {
+            "country": "US",
+            "reason": "no app that is clearly theirs was found",
+            "considered": [
+              "Otter Transcribe Voice Notes (Otter.ai, Inc.)",
+              "Xemoto Business (Blue Otter Corporations)",
+              "ZenBusiness: LLC Formation (ZenBusiness PBC)",
+              "Business Card Organizer & Scan (Lucas den Otter)",
+              "Bark for Professionals (eTender Inc)",
+              "Otter Go (Wired Up Solutions LLC)",
+              "Invoice Maker PDF for Business (Lucas den Otter)",
+              "Otter Inbox (Otter, LLC)",
+              "Small Business! (HalfBite LTD)",
+              "Fluffy Otter (KENICHI TAKAOKA)"
+            ]
+          }
+        ],
+        "notes": []
+      },
+      {
+        "competitor": "Avoma",
+        "counts": [
+          {
+            "source": "appstore",
+            "read": 5,
+            "tagged": 5,
+            "notAbout": 0,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 2,
+              "mixed": 0,
+              "negative": 3
+            },
+            "topics": [
+              {
+                "topic": "bugs",
+                "count": 2,
+                "lowStar": 2,
+                "examples": [
+                  {
+                    "id": "review-11666194706/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Avoma",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-11666194706",
+                    "quote": "I thought Avoma had some benefits over some of the competition, but after the first day I have not been able to log in on my iPhone or iPad. I keep getting an error message “oops, something is wrong”.",
+                    "capturedAt": "2026-12-06T21:48:56.856Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-9108864180/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Avoma",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9108864180",
+                    "quote": "One of the most intuitive features of avoma is the smart playlist function, but when I pull it up it always gives me an error, so I don’t have a use for the app anymore :(",
+                    "capturedAt": "2026-12-06T21:48:56.856Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "other",
+                "count": 2,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14613749024/other",
+                    "text": "A 5-star App Store review that mentions other.",
+                    "competitor": "Avoma",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-14613749024",
+                    "quote": "Been a user for 4+ years now and cannot imagine working without it. It’s literally our company’s second brain.",
+                    "capturedAt": "2026-12-06T21:48:56.856Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-9184318044/other",
+                    "text": "A 5-star App Store review that mentions other.",
+                    "competitor": "Avoma",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9184318044",
+                    "quote": "I’m a walker and love the productivity of reviewing team, prospect, and customer calls while I exercise.",
+                    "capturedAt": "2026-12-06T21:48:56.856Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "ease of use",
+                "count": 1,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-8442075831/ease of use",
+                    "text": "A 2-star App Store review that mentions ease of use.",
+                    "competitor": "Avoma",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-8442075831",
+                    "quote": "iPad, it just shows up as a cell phone sized user interface. There’s no way to expand to take advantage of the full screen of the iPad.",
+                    "capturedAt": "2026-12-06T21:48:56.856Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [
+          {
+            "country": "US",
+            "id": 1541170153,
+            "name": "Avoma",
+            "seller": "Avoma Inc",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/us/app/id1541170153?see-all=reviews",
+            "read": 5
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      },
+      {
+        "competitor": "Loop Notes+",
+        "counts": [
+          {
+            "source": "appstore",
+            "read": 1,
+            "tagged": 1,
+            "notAbout": 0,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 1,
+              "mixed": 0,
+              "negative": 0
+            },
+            "topics": [
+              {
+                "topic": "ease of use",
+                "count": 1,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14443957116/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Loop Notes+",
+                    "sourceUrl": "https://apps.apple.com/us/app/id6764163729?see-all=reviews#review-14443957116",
+                    "quote": "Loop Notes has made it so much easier to stay focused during meetings instead of worrying about taking notes.",
+                    "capturedAt": "2026-12-06T21:48:57.224Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [
+          {
+            "country": "US",
+            "id": 6764163729,
+            "name": "Loop Notes+",
+            "seller": "Round Peg Solutions, LLC",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/us/app/id6764163729?see-all=reviews",
+            "read": 1
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      }
+    ],
+    "lessons": [
+      {
+        "id": "l1",
+        "kind": "gap",
+        "text": "Chorus has 15 negative out of 19 App Store reviews, with 7 about bugs. A reliable product for small sales teams is an opening.",
+        "claimIds": [
+          "n001",
+          "n002"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l2",
+        "kind": "gap",
+        "text": "Avoma targets sales leaders and enablement teams, not small sales teams specifically. A product built around the small-team workflow with CRM sync is underserved.",
+        "claimIds": [
+          "c024",
+          "c025"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l3",
+        "kind": "gap",
+        "text": "27 features are listed on only one competitor's page, meaning the market is fragmented. A focused product for small sales teams with CRM sync does not need to match every feature.",
+        "claimIds": [
+          "n013",
+          "n012"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l4",
+        "kind": "gap",
+        "text": "Fireflies AI's 50 App Store reviews show 10 mentions of accuracy as a top topic. A product that emphasizes reliable transcription and note accuracy for sales calls addresses a real pain point in the category's most-reviewed player.",
+        "claimIds": [
+          "n004",
+          "c002"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l5",
+        "kind": "copy",
+        "text": "CRM integration is listed by both Avoma and Fireflies AI. It is table stakes for this category.",
+        "claimIds": [
+          "n012",
+          "c015",
+          "c036"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l6",
+        "kind": "copy",
+        "text": "Both Fireflies AI and Avoma offer a free entry point. A free plan or trial lowers the barrier for small teams trying the product.",
+        "claimIds": [
+          "n014",
+          "c003",
+          "c028"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l7",
+        "kind": "avoid",
+        "text": "Chorus's 19 App Store reviews show 7 about bugs and 6 about support. Do not ship with known reliability gaps.",
+        "claimIds": [
+          "n001",
+          "n002"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l8",
+        "kind": "avoid",
+        "text": "Avoma includes AI sales coaching, sales forecasting, and an AI copilot designed for sales leaders and enablement teams. A small-team product should not build these enterprise features; keep focus on recording, notes, and CRM sync.",
+        "claimIds": [
+          "c037",
+          "c038",
+          "c039",
+          "c024"
+        ],
+        "reading": true
+      },
+      {
+        "id": "l9",
+        "kind": "price",
+        "text": "Suggested price: $15 per seat per month, between Fireflies AI's $10 Pro plan and $19 Business plan.",
+        "claimIds": [
+          "c004",
+          "c005"
+        ],
+        "reading": true,
+        "ourSuggestion": true
+      }
+    ],
+    "sources": {
+      "used": [
+        {
+          "url": "https://www.chorus.ai/",
+          "what": "Chorus: home page",
+          "capturedAt": "2026-12-06T21:43:19.290Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.chorus.ai/product/",
+          "what": "Chorus: product page",
+          "capturedAt": "2026-12-06T21:43:20.333Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.chorus.ai/pricing",
+          "what": "Chorus: pricing page",
+          "capturedAt": "2026-12-06T21:43:21.371Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20250716173715/https://www.chorus.ai/",
+          "what": "Chorus: home page, an earlier copy",
+          "capturedAt": "2025-07-16T17:37:15Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250902224222/https://www.chorus.ai/",
+          "what": "Chorus: home page, an earlier copy",
+          "capturedAt": "2025-09-02T22:42:22Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251205114524/https://www.chorus.ai/",
+          "what": "Chorus: home page, an earlier copy",
+          "capturedAt": "2025-12-05T11:45:24Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260308204817/https://www.chorus.ai/",
+          "what": "Chorus: home page, an earlier copy",
+          "capturedAt": "2026-03-08T20:48:17Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260609115111/https://www.chorus.ai/",
+          "what": "Chorus: home page, an earlier copy",
+          "capturedAt": "2026-06-09T11:51:11Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260927034311/https://www.chorus.ai/",
+          "what": "Chorus: home page, an earlier copy",
+          "capturedAt": "2026-09-27T03:43:11Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260312160241/https://www.chorus.ai/pricing",
+          "what": "Chorus: pricing page, an earlier copy",
+          "capturedAt": "2026-03-12T16:02:41Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews",
+          "what": "Chorus: App Store reviews in US (Chorus by ZoomInfo)",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://hn.algolia.com/api#chorus.ai",
+          "what": "Chorus: Hacker News comments",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://fireflies.ai/",
+          "what": "Fireflies AI: home page",
+          "capturedAt": "2026-12-06T21:43:16.001Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://fireflies.ai/features",
+          "what": "Fireflies AI: product page",
+          "capturedAt": "2026-12-06T21:43:25.613Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page",
+          "capturedAt": "2026-12-06T21:43:30.169Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20241201092846/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2024-12-01T09:28:46Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250301103324/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2025-03-01T10:33:24Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250602000740/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2025-06-02T00:07:40Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250902055931/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2025-09-02T05:59:31Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251201100246/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2025-12-01T10:02:46Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260302114916/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2026-03-02T11:49:16Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260601000919/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2026-06-01T00:09:19Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260901170440/https://fireflies.ai/",
+          "what": "Fireflies AI: home page, an earlier copy",
+          "capturedAt": "2026-09-01T17:04:40Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20241208175025/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2024-12-08T17:50:25Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250309041116/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2025-03-09T04:11:16Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250511120034/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2025-05-11T12:00:34Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250904135142/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2025-09-04T13:51:42Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260101192208/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2026-01-01T19:22:08Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260307090454/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2026-03-07T09:04:54Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260603220111/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2026-06-03T22:01:11Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260903074507/https://fireflies.ai/pricing",
+          "what": "Fireflies AI: pricing page, an earlier copy",
+          "capturedAt": "2026-09-03T07:45:07Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://jobs.gem.com/fireflies",
+          "what": "Fireflies AI: careers page",
+          "capturedAt": "2026-12-06T21:50:16.952Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews",
+          "what": "Fireflies AI: App Store reviews in US (Fireflies: AI Note Taker)",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://hn.algolia.com/api#fireflies.ai",
+          "what": "Fireflies AI: Hacker News comments",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://otter.ai/us",
+          "what": "Otter Business: home page",
+          "capturedAt": "2026-12-06T21:43:19.474Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://otter.ai/us/business",
+          "what": "Otter Business: product page",
+          "capturedAt": "2026-12-06T21:43:22.156Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://otter.ai/us/pricing",
+          "what": "Otter Business: pricing page",
+          "capturedAt": "2026-12-06T21:43:24.677Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://otter.ai/careers",
+          "what": "Otter Business: careers page",
+          "capturedAt": "2026-12-06T21:50:20.943Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://hn.algolia.com/api#otter.ai",
+          "what": "Otter Business: Hacker News comments",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.avoma.com/",
+          "what": "Avoma: home page",
+          "capturedAt": "2026-12-06T21:43:26.142Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.avoma.com/agentic-platform/ask-avoma",
+          "what": "Avoma: product page",
+          "capturedAt": "2026-12-06T21:43:32.079Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page",
+          "capturedAt": "2026-12-06T21:43:35.675Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20241201061057/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2024-12-01T06:10:57Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250315024738/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2025-03-15T02:47:38Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250624005927/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2025-06-24T00:59:27Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250902223218/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2025-09-02T22:32:18Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251203060348/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2025-12-03T06:03:48Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260206231843/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2026-02-06T23:18:43Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260608091311/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2026-06-08T09:13:11Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260923182002/https://www.avoma.com/",
+          "what": "Avoma: home page, an earlier copy",
+          "capturedAt": "2026-09-23T18:20:02Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20241212074320/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2024-12-12T07:43:20Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250323205908/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2025-03-23T20:59:08Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2025-05-30T06:07:07Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250918095804/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2025-09-18T09:58:04Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251128103244/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2025-11-28T10:32:44Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260124105509/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2026-01-24T10:55:09Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260612083634/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2026-06-12T08:36:34Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260929224944/https://www.avoma.com/pricing",
+          "what": "Avoma: pricing page, an earlier copy",
+          "capturedAt": "2026-09-29T22:49:44Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://www.avoma.com/careers",
+          "what": "Avoma: careers page",
+          "capturedAt": "2026-12-06T21:50:28.734Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://apps.apple.com/us/app/id1541170153?see-all=reviews",
+          "what": "Avoma: App Store reviews in US (Avoma)",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://loopcrm.com/",
+          "what": "Loop Notes+: home page",
+          "capturedAt": "2026-12-06T21:43:25.899Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://apps.apple.com/us/app/id6764163729?see-all=reviews",
+          "what": "Loop Notes+: App Store reviews in US (Loop Notes+)",
+          "capturedAt": "2026-12-06T21:47:54.468Z",
+          "readFromArchive": false
+        }
+      ],
+      "couldNotRead": [
+        {
+          "what": "Careers page of Chorus",
+          "reason": "No careers page was found. The links of the home page, /careers and /jobs were tried."
+        },
+        {
+          "what": "Pages of Fireflies AI",
+          "reason": "Fireflies AI: page for United States not found; prices may be for another country."
+        },
+        {
+          "what": "Careers page of Fireflies AI",
+          "reason": "The careers page was read, and the AI found no open role on it."
+        },
+        {
+          "what": "History of Otter Business",
+          "reason": "pricing page: the web archive has no copy of it in the last two years. home page: the web archive has no copy of it in the last two years."
+        },
+        {
+          "what": "Otter Business: App Store reviews in US",
+          "reason": "no app that is clearly theirs was found"
+        },
+        {
+          "what": "Pages of Avoma",
+          "reason": "Avoma: page for United States not found; prices may be for another country."
+        },
+        {
+          "what": "Careers page of Avoma",
+          "reason": "The careers page was read, and the AI found no open role on it."
+        },
+        {
+          "what": "Pages of Loop Notes+",
+          "reason": "Loop Notes+: product page: the same as the home page, so it is not read twice."
+        },
+        {
+          "what": "Pages of Loop Notes+",
+          "reason": "Loop Notes+: pricing page: not found."
+        },
+        {
+          "what": "Pages of Loop Notes+",
+          "reason": "Loop Notes+: page for United States not found; prices may be for another country."
+        },
+        {
+          "what": "History of Loop Notes+",
+          "reason": "pricing page: no page was read, so there is no history of it. home page: the web archive has no copy of it in the last two years."
+        },
+        {
+          "what": "Careers page of Loop Notes+",
+          "reason": "No careers page was found. The links of the home page, /careers and /jobs were tried."
+        }
+      ],
+      "claimsDropped": 9,
+      "lessonsDropped": [
+        {
+          "text": "Otter's 7 Hacker News comments are all negative, 6 about support. Small teams who cannot get help will look elsewhere.",
+          "reasons": [
+            "it cites fewer than 2 ids from the list"
+          ]
+        },
+        {
+          "text": "Otter's Hacker News comments are 7 negative out of 7, with 6 about support. Small teams will churn if support is slow.",
+          "reasons": [
+            "it cites fewer than 2 ids from the list"
+          ]
+        },
+        {
+          "text": "Suggested pitch: 'Record your sales calls, get notes and action items in your CRM automatically — built for small teams, not enterprises.'",
+          "reasons": [
+            "the entries it cites do not state it (the second check)"
+          ]
+        }
+      ],
+      "tokens": {
+        "openai/gpt-oss-120b": {
+          "calls": 12,
+          "promptTokens": 16167,
+          "completionTokens": 2605
+        },
+        "qwen/qwen3.8-27b": {
+          "calls": 13,
+          "promptTokens": 30803,
+          "completionTokens": 8405
+        },
+        "openai/gpt-oss-20b": {
+          "calls": 19,
+          "promptTokens": 14452,
+          "completionTokens": 5951
+        }
+      }
+    }
+  }
+}

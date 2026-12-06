@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ACCESS_HEADER } from "@/lib/access/header";
 import { GROQ_URL } from "@/lib/ai/groq";
 import { companyNameFrom, productPageOf } from "@/lib/intake/check";
-import { handleCheck, handleConfirm, handlePropose, FREE_CAPACITY_USED_UP, NOT_SET_UP, WRONG_CODE, type ServeDeps } from "@/lib/intake/serve";
+import { createRateLimiter, visitorOf, CHECK_LIMIT } from "@/lib/intake/rateLimit";
+import { handleCheck, handleConfirm, handlePropose, FREE_CAPACITY_USED_UP, NOT_SET_UP, TOO_MANY_CHECKS, WRONG_CODE, type ServeDeps } from "@/lib/intake/serve";
 import { CONFIRM_RANGE, confirmProblem, countriesProblem, failureText, ideaProblem, TOKEN_CAP } from "@/lib/intake/types";
 import { TAVILY_URL } from "@/lib/sources/tavily";
 import { createWebsiteReader } from "@/lib/sources/website";
@@ -430,6 +431,73 @@ describe("a competitor added by domain", () => {
     const { deps } = setUp();
     expect((await ask(handleCheck, post({ domain: "alpha.example.com" }, "a-wrong-code-that-is-long-enough-00"), deps)).status).toBe(401);
     expect((await ask(handleCheck, post({ nothing: true }), deps)).status).toBe(400);
+  });
+});
+
+describe("the limit on the open check route (RR-02)", () => {
+  const from = (ip: string | null) =>
+    new Request("http://localhost/api/run/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(ip ? { "x-forwarded-for": ip } : {}) },
+      body: JSON.stringify({ domain: "alpha.example.com" }),
+    });
+
+  it("is 30 checks for each visitor in 10 minutes", () => {
+    expect(CHECK_LIMIT).toEqual({ limit: 30, windowMs: 600_000 });
+  });
+
+  it("answers the 31st check of a visitor with 429 and the plain sentence, and reads nothing for it", async () => {
+    let t = 0;
+    const { deps, calls } = setUp({ deps: { accessCode: undefined } });
+    const limited = { ...deps, checkLimiter: createRateLimiter({ ...CHECK_LIMIT, now: () => t }) };
+    for (let i = 0; i < 30; i++) {
+      t += 1_000;
+      expect((await handleCheck(from("203.0.113.9"), limited)).status).toBe(200);
+    }
+    const reads = calls.length;
+    t += 1_000;
+    const refused = await handleCheck(from("203.0.113.9"), limited);
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("cache-control")).toBe("no-store");
+    expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(500); // about 10 minutes from the first check
+    expect(await refused.json()).toEqual({ ok: false, kind: "too_many", message: TOO_MANY_CHECKS, tokens: 0 });
+    expect(TOO_MANY_CHECKS).toBe("Too many checks in a short time. Wait a few minutes and try again.");
+    expect(calls).toHaveLength(reads);
+  });
+
+  it("counts each visitor on their own, and lets a visitor in again when 10 minutes have passed", async () => {
+    let t = 0;
+    const { deps } = setUp({ deps: { accessCode: undefined } });
+    const limited = { ...deps, checkLimiter: createRateLimiter({ ...CHECK_LIMIT, now: () => t }) };
+    for (let i = 0; i < 30; i++) await handleCheck(from("203.0.113.9"), limited);
+    expect((await handleCheck(from("203.0.113.9"), limited)).status).toBe(429);
+    expect((await handleCheck(from("198.51.100.4"), limited)).status).toBe(200);
+    t += 600_001;
+    expect((await handleCheck(from("203.0.113.9"), limited)).status).toBe(200);
+  });
+
+  it("turns away a visitor who asks too often even with a wrong code, before the code is looked at", async () => {
+    const { deps } = setUp();
+    const limited = { ...deps, checkLimiter: createRateLimiter({ limit: 1, windowMs: 60_000 }) };
+    await handleCheck(from("203.0.113.9"), limited);
+    expect((await handleCheck(from("203.0.113.9"), limited)).status).toBe(429);
+  });
+
+  it("takes the visitor from the host's headers, and puts the rest together", () => {
+    expect(visitorOf(from("203.0.113.9, 10.0.0.1"))).toBe("203.0.113.9");
+    expect(visitorOf(new Request("http://localhost/", { headers: { "x-real-ip": "198.51.100.4" } }))).toBe("198.51.100.4");
+    expect(visitorOf(from(null))).toBe("unknown");
+  });
+
+  it("forgets visitors whose requests are old, and never holds more than its maximum", () => {
+    let t = 0;
+    const limiter = createRateLimiter({ limit: 1, windowMs: 1_000, now: () => t, maxVisitors: 3 });
+    for (const visitor of ["a", "b", "c", "d", "e"]) expect(limiter.take(visitor)).toEqual({ ok: true });
+    // "a" was let go to make room, so it is counted afresh.
+    expect(limiter.take("a")).toEqual({ ok: true });
+    expect(limiter.take("e")).toEqual({ ok: false, retryAfterMs: 1_000 });
+    t += 1_001;
+    expect(limiter.take("e")).toEqual({ ok: true });
   });
 });
 

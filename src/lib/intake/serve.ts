@@ -6,6 +6,7 @@ import { AiError, createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
+import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
 import { checkCompetitor, companyNameFrom, productPageOf } from "./check";
@@ -34,6 +35,8 @@ export type ServeDeps = {
   fetcher?: Fetcher;
   /** How long the checks of one request may take together. */
   checkBudgetMs?: number;
+  /** Limits the open check route for each visitor. Left out: no limit (tests). */
+  checkLimiter?: RateLimiter;
 };
 
 /** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */
@@ -43,13 +46,14 @@ export const CHECK_BUDGET_MS = 40_000;
 export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
+export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";
 
-type Kind = "access" | "invalid" | "cap" | "capacity" | "not_set_up" | "model_gone" | "failed";
+type Kind = "access" | "invalid" | "cap" | "capacity" | "too_many" | "not_set_up" | "model_gone" | "failed";
 
 /** `tokens`: what the request had used when it failed, so that the report's total stays right. */
 export type Failure = { ok: false; kind: Kind; message: string; tokens: number };
 
-const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, not_set_up: 503, model_gone: 502, failed: 502 };
+const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, too_many: 429, not_set_up: 503, model_gone: 502, failed: 502 };
 
 const send = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const fail = (kind: Kind, message: string, tokens = 0) => send(STATUS[kind], { ok: false, kind, message, tokens } satisfies Failure);
@@ -70,6 +74,15 @@ async function bodyOf<T>(request: Request, schema: z.ZodType<T>): Promise<T | nu
 }
 
 const NOT_USABLE = "The request could not be read.";
+
+/** 429 with the time to wait, or null when the visitor may go on. */
+export function tooMany(request: Request, limiter: RateLimiter | undefined): Response | null {
+  const taken = limiter?.take(visitorOf(request));
+  if (!taken || taken.ok) return null;
+  const response = fail("too_many", TOO_MANY_CHECKS);
+  response.headers.set("Retry-After", String(Math.max(1, Math.ceil(taken.retryAfterMs / 1000))));
+  return response;
+}
 
 // ── 1. Propose ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -118,6 +131,9 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
 const checkBody = z.object({ domain: z.string().max(300), product: z.string().max(120).optional() });
 
 export async function handleCheck(request: Request, deps: ServeDeps): Promise<Response> {
+  // First of all: this route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
+  const turned = tooMany(request, deps.checkLimiter);
+  if (turned) return turned;
   const mode = modeOf(request, deps);
   if (mode === "wrong") return fail("access", WRONG_CODE);
   const body = await bodyOf(request, checkBody);

@@ -1,12 +1,78 @@
+import { emptyOutcome } from "../facts/find";
+import type { FactsOutcome } from "../facts/types";
+import { waitInWords } from "../ai/groq";
+import type { Confirmed } from "../intake/types";
 import type { Api } from "./api";
-import { StepError, type Executors } from "./runner";
-import { tokensOf } from "./types";
+import { StepError, type Executors, type StepTools } from "./runner";
+import { tokensOf, type RunRecord } from "./types";
 
 // The steps that are built. A step that is not in this list says "not built yet" (runner.ts).
 
 export const CODE_MISSING = "The access code is missing in this tab. Enter it above to carry on, or leave it empty to continue as a free brief.";
 
-export function createExecutors(api: Api): Executors {
+/** How many competitors' pages are read at the same time. Each site is read gently (one request a second); different sites do not wait for each other. */
+export const PAGES_AT_ONCE = 3;
+/** The free AI allowance is per minute: a wait up to this long is waited out, up to 5 times for one competitor. A longer one means the day's allowance is used up. */
+export const MAX_WAIT_MS = 90_000;
+export const MAX_WAITS = 5;
+
+export const SUMMARY = {
+  noCompetitors: "No competitors were confirmed, so there is nothing to read.",
+  pagesWorking: (done: number, total: number) => `Read the pages of ${done} of ${total} competitors.`,
+  pagesDone: (pages: number, competitors: number) => `Read ${pages} ${pages === 1 ? "page" : "pages"} of ${competitors} ${competitors === 1 ? "competitor" : "competitors"}.`,
+  noPages: (names: string[]) => `No page could be read for: ${names.join(", ")}.`,
+  factsWorking: (name: string, at: number, total: number) => `Finding the facts: ${name} (${at} of ${total}).`,
+  waiting: (name: string, wait: string) => `Finding the facts: ${name}. The free AI allowance is used up for the moment; waiting ${wait}, then going on.`,
+  factsDone: (facts: number, readings: number, competitors: number) =>
+    `Found ${facts} ${facts === 1 ? "fact" : "facts"} for ${competitors} ${competitors === 1 ? "competitor" : "competitors"}${readings > 0 ? `, ${readings} of them shown as readings` : ""}.`,
+  setAside: (refused: number, dropped: number, notFound: number) => `Set aside: ${refused} refused by the checks, ${dropped} dropped after the support check. Not found on the pages: ${notFound}.`,
+} as const;
+
+type Options = { sleep?: (ms: number) => Promise<void> };
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Runs `work` for each item, `limit` at a time. The first failure stops starting new ones, and is passed on once the running ones end. */
+async function pool<T>(items: readonly T[], limit: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  let failure: unknown = null;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (failure === null && next < items.length) {
+        const item = items[next++];
+        try {
+          await work(item);
+        } catch (error) {
+          failure ??= error;
+        }
+      }
+    }),
+  );
+  if (failure !== null) throw failure;
+}
+
+export function createExecutors(api: Api, options: Options = {}): Executors {
+  const sleep = options.sleep ?? realSleep;
+
+  const confirmedOf = (run: RunRecord): Confirmed[] => {
+    if (!run.confirmed || run.confirmed.length === 0) throw new StepError(SUMMARY.noCompetitors, { refused: false, tokens: 0 });
+    return run.confirmed;
+  };
+
+  /** A request that is told to wait (the free AI allowance is per minute) waits and asks again; any other stop is passed on. */
+  async function withWaits<T>(work: () => Promise<T>, tools: StepTools, name: string): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await work();
+      } catch (error) {
+        const wait = error instanceof StepError ? error.options.retryAfterMs : undefined;
+        if (!(error instanceof StepError) || wait === undefined || wait > MAX_WAIT_MS || attempt >= MAX_WAITS) throw error;
+        await tools.commit({ tokens: error.options.tokens, message: SUMMARY.waiting(name, waitInWords(wait + 1_000)) });
+        await sleep(wait + 1_000);
+      }
+    }
+  }
+
   return {
     async propose(run) {
       const answer = await api.propose({ idea: run.idea, countries: run.countries, usedTokens: tokensOf(run) });
@@ -18,5 +84,55 @@ export function createExecutors(api: Api): Executors {
     async confirm() {
       return { pause: true };
     },
+
+    // Part C1: the pages of every confirmed competitor, a few at a time. Each competitor is saved as soon as it is read, so a stopped
+    // step goes on from the ones that are done.
+    async pages(run, tools) {
+      const confirmed = confirmedOf(run);
+      const todo = confirmed.filter((c) => !tools.current().evidence?.pages[c.domain]);
+      await pool(todo, PAGES_AT_ONCE, async (c) => {
+        const answer = await api.pages({ domain: c.domain, productPage: c.productPage });
+        if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: 0 });
+        const done = Object.keys(tools.current().evidence?.pages ?? {}).length + 1;
+        await tools.commit({
+          evidence: { pages: { [c.domain]: { domain: c.domain, pages: answer.pages, notes: answer.notes.map((note) => `${c.product}: ${note}`) } } },
+          sources: answer.sources,
+          message: SUMMARY.pagesWorking(done, confirmed.length),
+        });
+      });
+      const read = tools.current().evidence?.pages ?? {};
+      const total = confirmed.reduce((sum, c) => sum + (read[c.domain]?.pages.length ?? 0), 0);
+      const none = confirmed.filter((c) => (read[c.domain]?.pages.length ?? 0) === 0).map((c) => c.product);
+      const notes = confirmed.flatMap((c) => read[c.domain]?.notes ?? []);
+      return { message: [SUMMARY.pagesDone(total, confirmed.length), none.length > 0 ? SUMMARY.noPages(none) : "", ...notes].filter(Boolean).join(" ") };
+    },
+
+    // Part C2 to C4: one request for each competitor, one after another (the free AI allowance is small).
+    async facts(run, tools) {
+      const confirmed = confirmedOf(run);
+      for (const [i, c] of confirmed.entries()) {
+        const now = tools.current();
+        if (now.evidence?.facts[c.domain]) continue;
+        const pages = now.evidence?.pages[c.domain]?.pages ?? [];
+        if (!pages.some((page) => page.text.trim())) {
+          await tools.commit({ evidence: { facts: { [c.domain]: emptyOutcome(c.product, c.domain) } } });
+          continue;
+        }
+        await tools.commit({ message: SUMMARY.factsWorking(c.product, i + 1, confirmed.length) });
+        const answer = await withWaits(() => api.facts({ competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
+        if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+        await tools.commit({ evidence: { facts: { [c.domain]: answer.outcome } }, tokens: answer.tokens });
+      }
+      const outcomes = confirmed.flatMap((c) => tools.current().evidence?.facts[c.domain] ?? []);
+      return { message: factsSummary(outcomes) };
+    },
   };
+}
+
+/** The line under the step when the facts are found. */
+export function factsSummary(outcomes: readonly FactsOutcome[]): string {
+  const sum = (pick: (o: FactsOutcome) => number) => outcomes.reduce((total, o) => total + pick(o), 0);
+  const facts = sum((o) => o.claims.length);
+  const readings = sum((o) => o.claims.filter((c) => c.kind === "reading").length);
+  return `${SUMMARY.factsDone(facts, readings, outcomes.length)} ${SUMMARY.setAside(sum((o) => o.counts.refusedByCode), sum((o) => o.counts.support.no), sum((o) => o.notFound.length))}`;
 }

@@ -14,6 +14,7 @@ import { tokensOf, type RunRecord } from "@/lib/run/types";
 import { button, card, link } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
 import { CodePrompt } from "./CodePrompt";
+import { FactsList } from "./FactsList";
 import { Confirm } from "./Confirm";
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
@@ -94,6 +95,8 @@ export function RunView({ id }: { id: string }) {
   const allSettled = STEPS.every((def) => isSettled(run.steps[def.id].status));
   const askForCode = needsCode(run, code);
   const needsAnswer = run.steps.confirm.status === "needs_you" && !askForCode;
+  // The facts found so far, in the order the competitors were confirmed.
+  const facts = (run.confirmed ?? []).flatMap((c) => run.evidence?.facts[c.domain] ?? []);
   const anyStopped = STEPS.some((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
 
   /** The user's change is shown at once and saved behind it. */
@@ -215,6 +218,8 @@ export function RunView({ id }: { id: string }) {
           })}
         </ol>
       </section>
+
+      {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
 
       {run.confirmed ? (
         <section aria-labelledby="chosen" className="mt-10">

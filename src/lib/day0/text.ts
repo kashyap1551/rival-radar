@@ -16,10 +16,10 @@ const SIGNAL = /[$€£₹]|\brs\.?\s?\d|\b(pric\w*|plans?|free|trial|month\w*|y
 const MAX_LINE = 300;
 
 /**
- * Chooses lines within a number of tokens: lines that speak of prices and plans first, then lines with numbers, then the rest from
- * the top. The chosen lines stay in their order; "[...]" marks what was left out between them.
+ * Which lines to show, within a number of tokens: lines that speak of prices and plans first, then lines with numbers, then the rest
+ * from the top. The first `keepFirst` lines count as the most important. Returns the positions of the chosen lines, in order.
  */
-export function pickLines(lines: readonly string[], maxTokens: number, keepFirst = 0, at: readonly number[] = lines.map((_, i) => i)): string {
+export function chooseLines(lines: readonly string[], maxTokens: number, keepFirst = 0): number[] {
   const short = lines.map((line) => cutAtWord(line, MAX_LINE));
   const rank = (i: number) => (i < keepFirst ? 3 : SIGNAL.test(short[i]) ? 2 : /\d/.test(short[i]) ? 1 : 0);
   const order = short.map((_, i) => i).sort((a, b) => rank(b) - rank(a) || a - b);
@@ -31,12 +31,20 @@ export function pickLines(lines: readonly string[], maxTokens: number, keepFirst
     used += cost;
     chosen.add(i);
   }
+  return [...chosen].sort((a, b) => a - b);
+}
+
+/**
+ * Chooses lines within a number of tokens (see `chooseLines`). The chosen lines stay in their order; "[...]" marks what was left out
+ * between them.
+ */
+export function pickLines(lines: readonly string[], maxTokens: number, keepFirst = 0, at: readonly number[] = lines.map((_, i) => i)): string {
   const out: string[] = [];
   let previous = -1;
-  for (const i of [...chosen].sort((a, b) => a - b)) {
+  for (const i of chooseLines(lines, maxTokens, keepFirst)) {
     // "at" says where each line stands in its page: lines that are not neighbours there are never shown as neighbours.
     if (at[i] !== previous + 1) out.push("[...]");
-    out.push(short[i]);
+    out.push(cutAtWord(lines[i], MAX_LINE));
     previous = at[i];
   }
   return out.join("\n");

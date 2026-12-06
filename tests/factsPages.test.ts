@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import { ACCESS_HEADER } from "@/lib/access/header";
+import { GROQ_URL } from "@/lib/ai/groq";
+import { cutPageText, readCompetitorPages } from "@/lib/facts/pages";
+import { handleFacts, handlePages, PAGES_TOO_SLOW_NOTE } from "@/lib/facts/serve";
+import { MAX_PAGE_CHARS, type PageRecord } from "@/lib/facts/types";
+import { createRateLimiter } from "@/lib/intake/rateLimit";
+import { TOKEN_CAP } from "@/lib/intake/types";
+import type { ServeDeps } from "@/lib/intake/serve";
+import { createWaybackClient } from "@/lib/sources/wayback";
+import { createMemoryCache } from "@/lib/sources/cache";
+import { createWebsiteReader } from "@/lib/sources/website";
+import { fakeClock, fakeFetch, fakeResolver, htmlResponse, jsonResponse, textResponse } from "./helpers/fakeNet";
+
+// RR-02, part C1 and the two routes of part C: reading a competitor's pages and finding its facts, on an invented network. No real site, no AI.
+
+const CODE = "invented-access-code-for-tests-0000";
+const HOST = "acme.example.com";
+
+const home = (extra = "") => `<html lang="en"><head><title>Acme</title></head><body><h1>Acme records sales calls</h1><p>Built for sales leaders.</p><a href="/pricing">Pricing</a><a href="/product/calls">Call recording</a>${extra}</body></html>`;
+const pricing = `<html lang="en"><head><title>Acme pricing</title></head><body><h1>Pricing</h1><h2>Starter</h2><p>$19.99 per user per month, billed annually</p></body></html>`;
+const product = `<html lang="en"><head><title>Call recording</title></head><body><h1>Call recording</h1><p>Record every call and keep the words.</p></body></html>`;
+
+type Routes = Record<string, () => Response | Promise<Response>>;
+
+const SNAPSHOT = "20261001000000";
+function setUp(routes: Routes, options: { archive?: boolean; answer?: unknown } = {}) {
+  const time = fakeClock();
+  const archive = new Map<string, string>();
+  const net = fakeFetch((url) => {
+    if (url.startsWith("https://web.archive.org/cdx/search/cdx")) {
+      const page = new URL(url).searchParams.get("url")!;
+      return options.archive && archive.has(page) ? jsonResponse([["timestamp", "original", "statuscode"], [SNAPSHOT, page, "200"]]) : jsonResponse([]);
+    }
+    const copy = /^https:\/\/web\.archive\.org\/web\/(\d{14})id_\/(.+)$/.exec(url);
+    if (copy) return archive.has(copy[2]) ? htmlResponse(archive.get(copy[2])!) : undefined;
+    return routes[url]?.();
+  }, time.clock.now);
+  const web = createWebsiteReader({ fetcher: net.fetcher, clock: time.clock, resolver: fakeResolver({ [HOST]: ["93.184.216.34"], [`www.${HOST}`]: ["93.184.216.34"] }).resolver, minIntervalMs: 0 });
+  const wayback = createWaybackClient({ fetcher: net.fetcher, clock: time.clock, cache: createMemoryCache(), minIntervalMs: 0, retryDelaysMs: [] });
+  return { web, wayback, calls: net.calls, archive, time, fetcher: net.fetcher };
+}
+
+const robots = (rules = "User-agent: *\nDisallow: /admin\n"): Routes => ({ [`https://${HOST}/robots.txt`]: () => textResponse(rules) });
+
+describe("reading a competitor's pages (part C1)", () => {
+  it("reads the home page, the product page and the pricing page, each as it was", async () => {
+    const { web, wayback } = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing), [`https://${HOST}/product/calls`]: () => htmlResponse(product) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/product/calls` }, { web, wayback });
+    expect(out.pages.map((p) => [p.kind, p.url, p.fromArchive])).toEqual([["home", `https://${HOST}/`, false], ["product", `https://${HOST}/product/calls`, false], ["pricing", `https://${HOST}/pricing`, false]]);
+    expect(out.pages[2].text).toContain("$19.99 per user per month, billed annually");
+    expect(out.pages[0].capturedAt).toMatch(/^2026-12-06T/);
+    expect(out.sources).toEqual([{ url: `https://${HOST}/`, what: "home page" }, { url: `https://${HOST}/product/calls`, what: "product page" }, { url: `https://${HOST}/pricing`, what: "pricing page" }]);
+    expect(out.notes).toEqual([]);
+  });
+
+  it("does not read the home page twice when the product page is the home page", async () => {
+    const { web, wayback, calls } = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/` }, { web, wayback });
+    expect(out.pages.map((p) => p.kind)).toEqual(["home", "pricing"]);
+    expect(calls.filter((c) => c.url === `https://${HOST}/`)).toHaveLength(1);
+  });
+
+  it("says so when the product page is the same as the home page under another address, or has gone", async () => {
+    const same = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/product`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/product` }, { web: same.web, wayback: same.wayback });
+    expect(out.pages.map((p) => p.kind)).toEqual(["home", "pricing"]);
+    expect(out.notes).toEqual(["product page: the same as the home page, so it is not read twice."]);
+    const gone = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing) });
+    const out2 = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/missing` }, { web: gone.web, wayback: gone.wayback });
+    expect(out2.notes).toEqual(["product page: the page was not found."]);
+  });
+
+  it("never reads a page that robots.txt asks us not to read, live or from the web archive", async () => {
+    const { web, wayback, calls, archive } = setUp(
+      { ...robots("User-agent: *\nDisallow: /pricing\nDisallow: /product\n"), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing), [`https://${HOST}/product/calls`]: () => htmlResponse(product) },
+      { archive: true },
+    );
+    archive.set(`https://${HOST}/pricing`, pricing);
+    archive.set(`https://${HOST}/product/calls`, product);
+    const out = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/product/calls` }, { web, wayback });
+    expect(out.pages.map((p) => p.kind)).toEqual(["home"]);
+    expect(out.notes).toEqual(["product page: its robots.txt asks us not to read it.", "pricing page: its robots.txt asks us not to read it."]);
+    expect(calls.filter((c) => /pricing|product/.test(c.url) && !c.url.endsWith("robots.txt"))).toEqual([]);
+  });
+
+  it("falls back to the newest archived copy when a site turned our reader away, and says so", async () => {
+    const { web, wayback, archive } = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse("no", 403) }, { archive: true });
+    archive.set(`https://${HOST}/pricing`, pricing);
+    const out = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/` }, { web, wayback });
+    const priced = out.pages.find((p) => p.kind === "pricing")!;
+    expect(priced).toMatchObject({ fromArchive: true, capturedAt: "2026-10-01T00:00:00Z" });
+    expect(priced.url).toContain(`web.archive.org/web/${SNAPSHOT}/`);
+    expect(priced.text).toContain("$19.99");
+    expect(out.notes).toContain("pricing page: read from the web archive (the site turned our reader away).");
+    expect(out.sources.at(-1)?.what).toBe("pricing page (web archive copy)");
+  });
+
+  it("reads the home page from the archive when the live site cannot be reached, and its pricing page too", async () => {
+    const { web, wayback, archive } = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse("no", 403) }, { archive: true });
+    archive.set(`https://${HOST}/`, home());
+    archive.set(`https://${HOST}/pricing`, pricing);
+    const out = await readCompetitorPages({ domain: HOST, productPage: `https://${HOST}/` }, { web, wayback });
+    expect(out.pages.map((p) => [p.kind, p.fromArchive])).toEqual([["home", true], ["pricing", true]]);
+    expect(out.notes).toEqual(["home page: read from the web archive (the site turned our reader away).", "pricing page: read from the web archive (the home page was read from there too)."]);
+  });
+
+  it("says what could not be read when neither the site nor the archive has it", async () => {
+    const { web, wayback } = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse("no", 403) }, { archive: true });
+    const out = await readCompetitorPages({ domain: HOST, productPage: "" }, { web, wayback });
+    expect(out.pages).toEqual([]);
+    expect(out.notes).toEqual(["home page: the site turned our reader away, and the web archive had no copy."]);
+    const bad = await readCompetitorPages({ domain: "not a domain", productPage: "" }, { web, wayback });
+    expect(bad.notes).toEqual(["home page: not a usable domain."]);
+  });
+
+  it("says when a page is in another language, and when a long page was cut at a line", async () => {
+    const german = `<html lang="de"><head><title>Acme</title></head><body><h1>Acme</h1><a href="/pricing">Preise</a></body></html>`;
+    const { web, wayback } = setUp({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(german), [`https://${HOST}/pricing`]: () => htmlResponse(`<html lang="en"><body>${"<p>A line of the pricing page, which is long.</p>".repeat(1_500)}</body></html>`) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: "" }, { web, wayback });
+    expect(out.notes).toContain("home page served in German.");
+    expect(out.notes).toContain("pricing page: long, so only its first part is kept.");
+    expect(out.pages[1].text.length).toBeLessThanOrEqual(MAX_PAGE_CHARS);
+    expect(out.pages[1].text.endsWith("long.")).toBe(true);
+  });
+
+  it("cuts a text at a line and not in the middle of one", () => {
+    expect(cutPageText("short")).toEqual({ text: "short", cut: false });
+    const cut = cutPageText("aaaa\nbbbb\ncccc", 12);
+    expect(cut).toEqual({ text: "aaaa\nbbbb", cut: true });
+  });
+});
+
+const post = (body: unknown, code: string | null = CODE, headers: Record<string, string> = {}) =>
+  new Request("http://localhost/api/run/x", { method: "POST", headers: { "Content-Type": "application/json", ...(code ? { [ACCESS_HEADER]: code } : {}), ...headers }, body: JSON.stringify(body) });
+
+function deps(world: ReturnType<typeof setUp>, over: Partial<ServeDeps> = {}): ServeDeps {
+  return { accessCode: CODE, groqKey: "invented-groq-key", tavilyKey: undefined, web: world.web, wayback: world.wayback, clock: world.time.clock, fetcher: world.fetcher, ...over };
+}
+
+describe("the pages route", () => {
+  const routes = (): Routes => ({ ...robots(), [`https://${HOST}/`]: () => htmlResponse(home()), [`https://${HOST}/pricing`]: () => htmlResponse(pricing) });
+
+  it("answers with the pages, the notes and the sources, and makes no AI call", async () => {
+    const world = setUp(routes());
+    const response = await handlePages(post({ domain: "WWW.Acme.example.com", productPage: `https://${HOST}/` }), deps(world));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const answer = await response.json();
+    expect(answer).toMatchObject({ ok: true, mode: "full", domain: HOST });
+    expect(answer.pages.map((p: PageRecord) => p.kind)).toEqual(["home", "pricing"]);
+    expect(world.calls.some((c) => c.url === GROQ_URL)).toBe(false);
+  });
+
+  it("serves the free brief without a code, and refuses a code that is wrong", async () => {
+    const world = setUp(routes());
+    expect((await (await handlePages(post({ domain: HOST }, null), deps(world))).json()).mode).toBe("brief");
+    const wrong = await handlePages(post({ domain: HOST }, "wrong"), deps(world));
+    expect(wrong.status).toBe(401);
+    expect(await wrong.json()).toMatchObject({ ok: false, kind: "access", message: "That access code is not right." });
+  });
+
+  it("turns away a visitor who asks too often, and a request it cannot read", async () => {
+    const world = setUp(routes());
+    const pagesLimiter = createRateLimiter({ limit: 2, windowMs: 60_000 });
+    const d = deps(world, { pagesLimiter });
+    const same = { "x-forwarded-for": "203.0.113.9" };
+    expect((await handlePages(post({ domain: HOST }, CODE, same), d)).status).toBe(200);
+    expect((await handlePages(post({ domain: HOST }, CODE, same), d)).status).toBe(200);
+    const third = await handlePages(post({ domain: HOST }, CODE, same), d);
+    expect(third.status).toBe(429);
+    expect(third.headers.get("retry-after")).toBeTruthy();
+    expect((await handlePages(post({ nonsense: true }), deps(world))).status).toBe(400);
+    expect((await handlePages(post({ domain: "not a domain" }), deps(world))).status).toBe(400);
+  });
+
+  it("answers with what was read when the time is up, and says so", async () => {
+    const world = setUp({ ...routes(), [`https://${HOST}/pricing`]: () => new Promise<Response>(() => undefined) });
+    const response = await handlePages(post({ domain: HOST, productPage: "" }), deps(world, { pagesBudgetMs: 30 }));
+    const answer = await response.json();
+    expect(answer.pages.map((p: PageRecord) => p.kind)).toEqual(["home"]);
+    expect(answer.notes).toEqual([PAGES_TOO_SLOW_NOTE]);
+  });
+});
+
+describe("the facts route", () => {
+  const pages: PageRecord[] = [
+    { kind: "home", url: `https://${HOST}/`, capturedAt: "2026-12-06T10:00:00.000Z", fromArchive: false, lang: "en", text: "Acme records sales calls\nBuilt for sales leaders" },
+    { kind: "pricing", url: `https://${HOST}/pricing`, capturedAt: "2026-12-06T10:00:05.000Z", fromArchive: false, lang: "en", text: "Pricing\nStarter\n$19.99 per user per month, billed annually" },
+  ];
+  const answers = [
+    { claims: [{ field: "audience", text: "It is for sales leaders.", first: 2 }, { field: "plan", text: "Starter costs $19.99 per user per month.", first: 4, last: 5, plan: "Starter" }], notFound: [{ what: "a free plan" }] },
+    { checks: [{ n: 1, answer: "yes" }, { n: 2, answer: "yes" }] },
+  ];
+
+  function world(over: { answers?: unknown[]; groq?: () => Response } = {}) {
+    const time = fakeClock();
+    let next = 0;
+    const list = over.answers ?? answers;
+    const net = fakeFetch((url) => {
+      if (url !== GROQ_URL) return undefined;
+      return over.groq?.() ?? jsonResponse({ choices: [{ message: { content: JSON.stringify(list[Math.min(next++, list.length - 1)]) }, finish_reason: "stop" }], usage: { prompt_tokens: 700, completion_tokens: 200 } });
+    }, time.clock.now);
+    const web = createWebsiteReader({ fetcher: net.fetcher, clock: time.clock, resolver: null, minIntervalMs: 0 });
+    return { deps: { accessCode: CODE, groqKey: "invented-groq-key", tavilyKey: undefined, web, clock: time.clock, fetcher: net.fetcher } satisfies ServeDeps, calls: net.calls };
+  }
+
+  const body = (over: object = {}) => ({ competitor: "Acme", domain: HOST, pages, usedTokens: 0, ...over });
+
+  it("finds the facts of one competitor from the pages the browser sends, and reports the tokens of both requests", async () => {
+    const w = world();
+    const response = await handleFacts(post(body()), w.deps);
+    expect(response.status).toBe(200);
+    const answer = await response.json();
+    expect(answer.ok).toBe(true);
+    expect(answer.mode).toBe("full");
+    expect(answer.tokens).toBe(1_800);
+    expect(answer.outcome.claims.map((c: { field: string; kind: string; quote: string }) => [c.field, c.kind, c.quote])).toEqual([["audience", "fact", "Built for sales leaders"], ["plan", "fact", "Starter $19.99 per user per month, billed annually"]]);
+    expect(answer.outcome.notFound[0].text).toBe("Not found on the pages read: a free plan (home page and pricing page, read on 6 December 2026).");
+    expect(answer.usage["qwen/qwen3.8-27b"].calls).toBe(1);
+    expect(answer.usage["openai/gpt-oss-20b"].calls).toBe(1);
+  });
+
+  it("uses the brief's own model and the brief's cap when there is no code", async () => {
+    const w = world();
+    const answer = await (await handleFacts(post(body(), null), w.deps)).json();
+    expect(answer.mode).toBe("brief");
+    expect(Object.keys(answer.usage)).toEqual(["openai/gpt-oss-120b"]);
+  });
+
+  it("sends nothing to the AI when the report's cap would be passed, and says how many tokens it used", async () => {
+    const w = world();
+    const response = await handleFacts(post(body({ usedTokens: TOKEN_CAP.full - 500 })), w.deps);
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({ ok: false, kind: "cap", tokens: 0 });
+    expect(w.calls).toHaveLength(0);
+  });
+
+  it("passes on how long Groq asked to wait, so that the browser can wait and ask again", async () => {
+    const w = world({ groq: () => jsonResponse({ error: { message: "Rate limit reached" } }, 429, { "retry-after": "45" }) });
+    const response = await handleFacts(post(body()), { ...w.deps });
+    const answer = await response.json();
+    expect(response.status).toBe(429);
+    expect(answer).toMatchObject({ ok: false, kind: "capacity" });
+    expect(answer.retryAfterMs).toBe(45_000);
+  });
+
+  it("refuses a wrong code, a request it cannot read, pages that are too many, and a server with no key", async () => {
+    const w = world();
+    expect((await handleFacts(post(body(), "wrong"), w.deps)).status).toBe(401);
+    expect((await handleFacts(post({ competitor: "Acme" }), w.deps)).status).toBe(400);
+    expect((await handleFacts(post(body({ pages: [...pages, ...pages] })), w.deps)).status).toBe(400);
+    expect((await handleFacts(post(body({ pages: [{ ...pages[0], text: "x".repeat(MAX_PAGE_CHARS + 1) }] })), w.deps)).status).toBe(400);
+    expect((await handleFacts(post(body({ pages: [{ ...pages[0], kind: "blog" }] })), w.deps)).status).toBe(400);
+    const none = await handleFacts(post(body()), { ...w.deps, groqKey: undefined });
+    expect(none.status).toBe(503);
+  });
+
+  it("limits a visitor who asks too often", async () => {
+    const w = world();
+    const factsLimiter = createRateLimiter({ limit: 1, windowMs: 60_000 });
+    expect((await handleFacts(post(body()), { ...w.deps, factsLimiter })).status).toBe(200);
+    expect((await handleFacts(post(body()), { ...w.deps, factsLimiter })).status).toBe(429);
+  });
+});

@@ -87,3 +87,16 @@ export const CONFIRM = {
   confirmedTitle: "Your competitors",
   empty: "No competitors were proposed. Add one by domain below.",
 } as const;
+
+export const FACTS_VIEW = {
+  title: "What the pages say",
+  intro: "Each fact shows the words it rests on. Code copied those words from the page and found them there again. A reading is a fact whose words only partly state it: read it with care.",
+  reading: "Reading",
+  quoteFrom: (page: string, date: string) => `From the ${page}, read on ${date}:`,
+  archiveCopy: "A copy from the web archive.",
+  noFacts: "No facts were found for this competitor.",
+  droppedTitle: (n: number) => `Set aside (${n})`,
+  droppedIntro: "These claims were not kept, and why.",
+  quoteWas: "Its quote was:",
+  notesTitle: "Notes",
+} as const;

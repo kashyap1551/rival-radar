@@ -46,3 +46,5 @@ export function visitorOf(request: Request): string {
 export const CHECK_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 /** Reading the pages of a report's competitors: up to 8 a report, so 60 leaves room for several reports. Not set by the reviewer; see the RR-02 report. */
 export const PAGES_LIMIT = { limit: 60, windowMs: 10 * 60_000 } as const;
+/** Finding the facts of one competitor spends the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-02 report. */
+export const FACTS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;

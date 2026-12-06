@@ -1,5 +1,6 @@
 import { accessHeaders } from "../access/header";
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
+import type { FactsOutcome, PageRecord } from "../facts/types";
 import type { Country } from "../report/types";
 import { StepError } from "./runner";
 
@@ -8,6 +9,9 @@ import { StepError } from "./runner";
 
 export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
 export const ACCESS_HELP = "Enter it again above, or leave it empty to continue as a free brief.";
+
+export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
+export type FactsAnswer = { mode: Mode; outcome: FactsOutcome; tokens: number };
 
 export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number };
 
@@ -21,17 +25,23 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     } catch {
       throw new StepError(COULD_NOT_REACH, { refused: false, tokens: 0 });
     }
-    const answer = (await response.json().catch(() => null)) as { ok?: boolean; kind?: string; message?: string; tokens?: number } | null;
+    const answer = (await response.json().catch(() => null)) as { ok?: boolean; kind?: string; message?: string; tokens?: number; retryAfterMs?: number } | null;
     if (answer?.ok === true) return answer as T;
     const kind = answer?.kind ?? "failed";
     if (kind === "access") options.onAccessRefused?.();
     const message = answer?.message ?? `The server answered ${response.status}.`;
-    throw new StepError(kind === "access" ? `${message} ${ACCESS_HELP}` : message, { refused: kind === "cap" || kind === "capacity", tokens: answer?.tokens ?? 0 });
+    throw new StepError(kind === "access" ? `${message} ${ACCESS_HELP}` : message, {
+      refused: kind === "cap" || kind === "capacity",
+      tokens: answer?.tokens ?? 0,
+      ...(kind === "capacity" && typeof answer?.retryAfterMs === "number" ? { retryAfterMs: answer.retryAfterMs } : {}),
+    });
   }
 
   return {
     propose: (body: { idea: string; countries: Country[]; usedTokens: number }) => call<ProposeAnswer & { ok: true }>("/api/run/propose", body),
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
+    pages: (body: { domain: string; productPage: string }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
+    facts: (body: { competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };
 }

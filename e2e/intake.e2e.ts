@@ -1,10 +1,11 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import type { Confirmed, Proposal } from "../src/lib/intake/types";
-import { CONFIRM, RUN, START } from "../src/app/wording";
+import { CONFIRM, FACTS_VIEW, RUN, START } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
-// RR-01: the start page, the report page with its progress view, and the confirm step, in a real browser. The server's step routes are
-// answered by the test (page.route), so nothing here reaches a website or an AI. Screenshots go to screenshots/rr-01/ (not kept in git).
+// RR-01: the start page, the report page with its progress view, and the confirm step, in a real browser. RR-02: the steps that read
+// the pages and find the facts. The server's step routes are answered by the test (page.route), so nothing here reaches a website or an AI.
+// Screenshots go to screenshots/rr-01/ and screenshots/rr-02/ (not kept in git).
 
 const IDEA = "A UPI app for flatmates to split rent, bills and groceries.";
 
@@ -40,10 +41,35 @@ const PROPOSALS: Proposal[] = [
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
 
-type Calls = { propose: number; check: number; confirm: number; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
+type Calls = { propose: number; check: number; confirm: number; pages: number; facts: number; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
 
-/** Answers the three step routes. `propose` may be replaced to test a refused step. */
-async function fakeSteps(page: Page, calls: Calls, propose?: () => object) {
+const AT = "2026-12-06T10:00:00.000Z";
+
+/** The pages the invented server says it read for a competitor. */
+const pagesOf = (domain: string) => [
+  { kind: "home", url: `https://${domain}/`, capturedAt: AT, fromArchive: false, lang: "en", text: "Built for flatmates\nSplit every bill" },
+  { kind: "pricing", url: `https://${domain}/pricing`, capturedAt: AT, fromArchive: true, lang: "en", text: "Plus\n$5 per month" },
+];
+
+/** What the invented server says it found: a fact, a reading, a "not found", and two claims set aside. */
+const outcomeOf = (product: string, domain: string) => ({
+  competitor: product,
+  domain,
+  claims: [
+    { field: "audience", text: "It is for flatmates.", quote: "Built for flatmates", sourceUrl: `https://${domain}/`, capturedAt: AT, page: "home", fromArchive: false, lines: [1, 1], kind: "fact" },
+    { field: "plan", plan: "Plus", text: "The Plus plan costs $5 per month.", quote: "Plus $5 per month", sourceUrl: `https://${domain}/pricing`, capturedAt: AT, page: "pricing", fromArchive: true, lines: [3, 4], kind: "reading" },
+  ],
+  notFound: [{ what: "a free plan", text: "Not found on the pages read: a free plan (home page and pricing page (archive copy), read on 6 December 2026)." }],
+  dropped: [
+    { text: "The Pro plan costs $9.", reason: "plan_not_in_quote", quote: "$9" },
+    { text: "It is the best app.", reason: "not_supported", quote: "Split every bill" },
+  ],
+  counts: { aiClaims: 5, refusedByCode: 1, movedToNotFound: 0, support: { yes: 1, partly: 1, no: 1, unanswered: 0 }, kept: 2 },
+  notes: [],
+});
+
+/** Answers the step routes. `propose` and `facts` may be replaced to test a refused step. */
+async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts?: (n: number) => { status: number; body: object } | null) {
   await page.route("**/api/run/propose", async (route) => {
     calls.propose++;
     calls.code = route.request().headers()["x-rival-radar-access-code"] ?? null;
@@ -55,6 +81,19 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object) {
     const added: Proposal = { ...ok(9, "Paypool"), origin: "added", reason: "Added by you.", ticked: true };
     await route.fulfill({ json: { ok: true, mode: "full", proposal: added } });
   });
+  await page.route("**/api/run/pages", async (route) => {
+    calls.pages++;
+    const { domain } = route.request().postDataJSON() as { domain: string };
+    await route.fulfill({ json: { ok: true, mode: "full", domain, pages: pagesOf(domain), notes: [], sources: pagesOf(domain).map((p) => ({ url: p.url, what: p.kind === "home" ? "home page" : "pricing page (web archive copy)" })) } });
+  });
+  await page.route("**/api/run/facts", async (route) => {
+    calls.facts++;
+    const body = route.request().postDataJSON() as { competitor: string; domain: string; usedTokens: number };
+    calls.factsBody.push({ usedTokens: body.usedTokens, competitor: body.competitor });
+    const special = facts?.(calls.facts);
+    if (special) return route.fulfill({ status: special.status, json: special.body });
+    await route.fulfill({ json: { ok: true, mode: "full", outcome: outcomeOf(body.competitor, body.domain), tokens: 3100, usage: {} } });
+  });
   await page.route("**/api/run/confirm", async (route) => {
     calls.confirm++;
     calls.confirmBody = route.request().postDataJSON() as Calls["confirmBody"];
@@ -62,7 +101,7 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object) {
   });
 }
 
-const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, confirmBody: null, code: null });
+const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, facts: 0, factsBody: [], confirmBody: null, code: null });
 
 async function startReport(page: Page) {
   await page.goto("/start", { waitUntil: "networkidle" });
@@ -203,19 +242,70 @@ for (const theme of ["light", "dark"] as const) {
       await reopened.getByRole("link", { name: IDEA }).click();
       await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
 
-      // Confirming: the server is sent the chosen competitors, and the steps that are not built say so.
+      // Confirming: the server is sent the chosen competitors, the pages are read and the facts found, and the steps that are not built say so.
       await reopened.getByRole("button", { name: CONFIRM.submit }).click();
       await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.confirmedTitle })).toBeVisible();
       expect(calls.confirm).toBe(1);
       expect(calls.confirmBody!.confirmed.map((c) => c.product).sort()).toEqual(["Billmate", "Chorepay", "Paypool", "Roomfund", "Splitly"]);
       await expect(stepRow(reopened, "Confirm competitors").getByText(RUN.status.done)).toBeVisible();
-      await expect(stepRow(reopened, "Read their pages").getByText(RUN.status.not_built)).toBeVisible();
+      await expect(stepRow(reopened, "Read their pages").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Read their pages").getByText("Read 10 pages of 5 competitors.")).toBeVisible();
+      await expect(stepRow(reopened, "Read their pages").getByText(RUN.sources(10))).toBeVisible();
+      await expect(stepRow(reopened, "Read their history").getByText(RUN.status.not_built)).toBeVisible();
+      await expect(stepRow(reopened, "Find the facts").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Find the facts").getByText(/^Found 10 facts for 5 competitors, 5 of them shown as readings\./)).toBeVisible();
       await expect(stepRow(reopened, "Put the report together").getByText(RUN.status.not_built)).toBeVisible();
       await expect(reopened.getByText(RUN.nothingMoreBuilt)).toBeVisible();
+      expect(calls.pages).toBe(5);
+      expect(calls.facts).toBe(5);
+      // Each request counts what the report had used before it: 2,480 for the proposals, then 3,100 more for each competitor.
+      expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([2480, 5580, 8680, 11780, 14880]);
+      await expect(reopened.getByText(RUN.tokens(2480 + 5 * 3100, 150000))).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
+
+      // What the pages say: each fact with its words, a reading marked, what was not found, and what was set aside with the reason.
+      const facts = reopened.getByRole("region", { name: FACTS_VIEW.title });
+      await expect(facts.getByRole("heading", { level: 3 })).toHaveCount(5);
+      const first = facts.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Splitly" }) }).first();
+      await expect(first.getByText("It is for flatmates.")).toBeVisible();
+      await expect(first.getByText("Built for flatmates", { exact: true })).toBeVisible();
+      await expect(first.getByText(FACTS_VIEW.reading)).toBeVisible();
+      await expect(first.getByText(/Plus \$5 per month/)).toBeVisible();
+      await expect(first.getByText(FACTS_VIEW.quoteFrom("pricing page", "6 December 2026"))).toBeVisible();
+      await expect(first.getByText(FACTS_VIEW.archiveCopy)).toBeVisible();
+      await expect(first.getByText("Not found on the pages read: a free plan", { exact: false })).toBeVisible();
+      await expect(first.getByText(FACTS_VIEW.droppedTitle(2))).toBeVisible();
+      await first.getByText(FACTS_VIEW.droppedTitle(2)).click();
+      await expect(first.getByText(/The Pro plan costs \$9\. \(the plan's name is not in the quote\)\./)).toBeVisible();
+      await expect(first.getByText(/It is the best app\. \(the quote does not state it\)\./)).toBeVisible();
       await accessible(reopened);
-      await reopened.screenshot({ path: `screenshots/rr-01/run-confirmed-${info.project.name}-${theme}.png`, fullPage: true });
+      await reopened.screenshot({ path: `screenshots/rr-02/facts-${info.project.name}-${theme}.png`, fullPage: true });
+
+      // A reload does not read or ask for anything again.
+      await reopened.reload({ waitUntil: "networkidle" });
+      await expect(facts.getByRole("heading", { level: 3 })).toHaveCount(5);
+      expect(calls.pages).toBe(5);
+      expect(calls.facts).toBe(5);
       expect(seen.outside, "requests to other hosts").toEqual([]);
+    });
+
+    test("finding the facts waits when the free AI allowance runs out for a minute, then goes on", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      // The first request to find facts is told to wait 50 milliseconds (a real answer would say about 45 seconds).
+      await fakeSteps(page, calls, undefined, (n) => (n === 1 ? { status: 429, body: { ok: false, kind: "capacity", message: "Groq's limit is used up for now.", tokens: 200, retryAfterMs: 50 } } : null));
+      await startReport(page);
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await page.getByRole("checkbox", { name: /Housepot/ }).check();
+      await page.getByRole("button", { name: CONFIRM.submit }).click();
+      await expect(stepRow(page, "Find the facts").getByText(RUN.status.done)).toBeVisible({ timeout: 20_000 });
+      // 6 competitors: one request was asked again, and the tokens of the one that was told to wait are counted.
+      expect(calls.facts).toBe(7);
+      await expect(stepRow(page, "Find the facts").getByText(RUN.stepTokens(200 + 6 * 3100))).toBeVisible();
+      // A 429 answer is a console message in the browser.
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+      void info;
     });
 
     test("a full report opened in a new tab asks for the code, and with the field left empty it continues as a free brief of exactly 3", async ({ page, context, baseURL }, info) => {

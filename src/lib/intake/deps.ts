@@ -1,11 +1,15 @@
 import { optionalSetting } from "../config";
 import { createAppStoreClient } from "../sources/appstore";
 import { createWebsiteReader } from "../sources/website";
-import { CHECK_LIMIT, createRateLimiter } from "./rateLimit";
+import { createMemoryCache } from "../sources/cache";
+import { createWaybackClient } from "../sources/wayback";
+import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, PAGES_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
 
 // One limiter for the whole server process: it has to outlive the request that asks for it.
 const checkLimiter = createRateLimiter(CHECK_LIMIT);
+const pagesLimiter = createRateLimiter(PAGES_LIMIT);
+const factsLimiter = createRateLimiter(FACTS_LIMIT);
 
 /** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
 export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
@@ -18,5 +22,9 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     // New for each request, like the reader: Apple's limit is about 20 searches a minute, and the client spaces its own.
     appStore: createAppStoreClient(),
     checkLimiter,
+    pagesLimiter,
+    factsLimiter,
+    // The archive is asked once and gently: a route lives 60 seconds, and a server has no disk to keep answers on.
+    wayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: 8_000, retryDelaysMs: [] }),
   };
 }

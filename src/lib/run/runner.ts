@@ -2,7 +2,7 @@ import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
 import type { Country } from "../report/types";
 import type { RunStore } from "./store";
 import { emptySteps, isSettled, NOT_BUILT, NOT_IN_BRIEF, STEPS } from "./steps";
-import type { RunRecord, StepId, StepState } from "./types";
+import type { Evidence, RunRecord, StepId, StepState } from "./types";
 
 // The pipeline runner (RR-01, part E). It goes through the steps in order, saves the report after every change, and stops at a step
 // that failed, was refused, or waits for the user. Opening a saved report goes on from the last finished step. It runs in the browser;
@@ -12,7 +12,8 @@ import type { RunRecord, StepId, StepState } from "./types";
 export class StepError extends Error {
   constructor(
     message: string,
-    readonly options: { refused: boolean; tokens: number },
+    /** `retryAfterMs`: a short wait that the server asked for (the free AI allowance is per minute); the step may wait and ask again. */
+    readonly options: { refused: boolean; tokens: number; retryAfterMs?: number },
   ) {
     super(message);
     this.name = "StepError";
@@ -26,10 +27,17 @@ export type StepResult = {
   message?: string;
   /** The step waits for the user: nothing is run after it until `complete` is called. */
   pause?: boolean;
-  patch?: { proposals?: Proposal[]; confirmed?: Confirmed[] };
+  patch?: { proposals?: Proposal[]; confirmed?: Confirmed[]; evidence?: Partial<Evidence> };
 };
 
-export type Executor = (run: RunRecord) => Promise<StepResult>;
+/** What a running step may do before it ends: see the report as it is now, and save what it has found so far. */
+export type StepTools = {
+  current(): RunRecord;
+  /** Saves part of the work at once: a line shown under the step, tokens used, sources read, and what was found for some competitors. */
+  commit(change: { message?: string; tokens?: number; sources?: SourceNote[]; evidence?: Partial<Evidence> }): Promise<void>;
+};
+
+export type Executor = (run: RunRecord, tools: StepTools) => Promise<StepResult>;
 export type Executors = Partial<Record<StepId, Executor>>;
 
 /** A fresh id for a report. `crypto.randomUUID` exists only on secure pages (https and localhost); the fallback keeps other pages working. */
@@ -41,6 +49,12 @@ export function newRunId(): string {
 export function newRun(input: { id: string; idea: string; countries: Country[]; mode: Mode; now: number }): RunRecord {
   return { version: 1, id: input.id, createdAt: input.now, idea: input.idea.trim(), countries: input.countries, mode: input.mode, steps: emptySteps(), proposals: [], confirmed: null };
 }
+
+/** What a step found is added to what is there: by competitor, the newer replacing the older. */
+const withEvidence = (run: RunRecord, found: Partial<Evidence> | undefined): RunRecord =>
+  found ? { ...run, evidence: { pages: { ...run.evidence?.pages, ...found.pages }, facts: { ...run.evidence?.facts, ...found.facts } } } : run;
+
+const withSources = (known: SourceNote[], more: SourceNote[] | undefined): SourceNote[] => [...known, ...(more ?? []).filter((m) => !known.some((k) => k.url === m.url))];
 
 const with_ = (run: RunRecord, id: StepId, change: Partial<StepState>): RunRecord => ({ ...run, steps: { ...run.steps, [id]: { ...run.steps[id], ...change } } });
 
@@ -83,7 +97,18 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
 
         run = await save(with_(run, def.id, { status: "running", startedAt: now(), finishedAt: null, message: "" }));
         try {
-          const result = await executor(run);
+          const tools: StepTools = {
+            current: () => run,
+            commit: async (change) => {
+              const state = run.steps[def.id];
+              run = withEvidence(
+                with_(run, def.id, { message: change.message ?? state.message, tokens: state.tokens + (change.tokens ?? 0), sources: withSources(state.sources, change.sources) }),
+                change.evidence,
+              );
+              await save(run);
+            },
+          };
+          const result = await executor(run, tools);
           run = settle(run, def.id, result);
         } catch (error) {
           const stopped = error instanceof StepError ? error.options : { refused: false, tokens: 0 };
@@ -112,7 +137,7 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
       tokens: state.tokens + (result.tokens ?? 0),
       finishedAt: result.pause ? null : now(),
     });
-    return { ...next, ...(result.patch?.proposals ? { proposals: result.patch.proposals } : {}), ...(result.patch?.confirmed ? { confirmed: result.patch.confirmed } : {}) };
+    return withEvidence({ ...next, ...(result.patch?.proposals ? { proposals: result.patch.proposals } : {}), ...(result.patch?.confirmed ? { confirmed: result.patch.confirmed } : {}) }, result.patch?.evidence);
   }
 
   return {

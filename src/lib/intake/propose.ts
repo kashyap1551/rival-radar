@@ -10,6 +10,7 @@ import type { TavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
 import { appStoreSource, findCandidates, mergeCandidates, tidyTerms, type CandidateSearch } from "./candidates";
 import { checkCompetitor, type RawCompetitor } from "./check";
+import { within } from "./within";
 import { jobFor, PROPOSE, PROPOSE_AGAIN } from "./prompts";
 import { CONFIRM_RANGE, ENOUGH_PASSING, MAX_PROPOSALS, PROPOSE_COUNT, type Mode, type Proposal, type SourceNote } from "./types";
 
@@ -67,16 +68,6 @@ export const NO_TERMS_NOTE = "The AI gave no search words for the App Store, so 
 export const APP_STORE_TOO_SLOW_NOTE = "The App Store search took too long.";
 export const ASKED_AGAIN_NOTE = (needed: number) => `Fewer than ${needed} passed the checks, so the AI was asked once more for different names.`;
 export const NOT_ASKED_AGAIN_NOTE = "A second request for names was not made because time ran out.";
-
-/** Gives `work` this long. When time is up, `late` is the answer, and whatever `work` finds afterwards is ignored. */
-async function within<T>(ms: number, work: Promise<T>, late: T): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([work, new Promise<T>((resolve) => (timer = setTimeout(() => resolve(late), ms)))]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 const keyOf = (domain: string) => normalizeDomain(domain) ?? domain.trim().toLowerCase();
 

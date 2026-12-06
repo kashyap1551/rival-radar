@@ -25,6 +25,9 @@ export const PROPOSE_COUNT: Record<Mode, number> = { full: 8, brief: 5 };
 /** The most tokens one report may use, over all its steps (docs/PRD.md section 7). */
 export const TOKEN_CAP: Record<Mode, number> = { full: 150_000, brief: 30_000 };
 
+/** What the free brief says when the day's allowance of its one model is used up (docs/PRD.md section 4). The page offers the sample reports beside it. */
+export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
+
 const length = (text: string) => [...text.trim()].length;
 
 export function ideaProblem(idea: string): string | null {

@@ -8,6 +8,49 @@ export const UI = {
   startLink: "Start a report",
 } as const;
 
+// DRAFT (RR-06, part D): the home page, the plans page and the sample reports. The two sentences under the name are the new wording of the home page.
+export const HOME = {
+  headline: "Know who you are up against before you build.",
+  lead: "Describe your idea, and Rival Radar reads your competitors' websites, how their prices have moved and what their customers say, then shows the words behind every claim.",
+  freeBrief: "Start a free brief",
+  freeBriefHelp: "Three competitors, their websites and how those changed. No code needed.",
+  sample: "Read a sample report",
+  sampleHelp: "Three finished reports on real markets. Opening one uses no AI and starts no work.",
+  fullTitle: "Have an access code?",
+  fullHelp: "With the owner's access code you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
+  codeLabel: "Access code",
+  fullSubmit: "Start a full report",
+  codeMissing: "Enter your access code, or start a free brief.",
+  plans: "See the planned plans",
+} as const;
+
+export const PLANS = {
+  title: "Plans",
+  intro: "These are planned plans and planned prices. Nothing can be bought yet, and no payment is taken.",
+  planned: "Planned",
+  plans: [
+    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over two years", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
+    { id: "full", name: "Full report", price: "$29 once", points: ["5 to 8 competitors", "Everything in the free brief", "App Store reviews and Hacker News comments, counted by code", "Their offer, how they sell and who they are hiring", "Lessons for you, each with the evidence it rests on"] },
+    { id: "radar", name: "Radar", price: "$49 a month", points: ["Everything in the full report", "A weekly re-check of the same competitors", "What changed this week, with the words before and after"] },
+  ],
+  note: "Planned prices may change before anything is sold.",
+  start: "Start a free brief",
+  samples: "Read a sample report",
+} as const;
+
+export const SAMPLES_VIEW = {
+  title: "Sample reports",
+  intro: "Three finished reports on real markets. They are read-only: opening one uses no AI and starts no work on the server.",
+  read: "Read this sample",
+  countries: (names: string) => `Countries: ${names}`,
+  loading: "Opening the sample",
+  notPublished: "This sample is not published yet.",
+  broken: "This sample could not be opened.",
+  banner: (date: string) => `This is a sample report, made on ${date}. It is not updated.`,
+  all: "All sample reports",
+  start: "Start your own free brief",
+} as const;
+
 export const START = {
   title: "Start a report",
   intro: "Describe your idea and pick the countries you want to sell in. We propose competitors, and you confirm them before anything else is read.",
@@ -49,6 +92,7 @@ export const RUN = {
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
   retry: "Try again",
+  readSample: "Read a sample report",
   codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
   codeLabel: "Access code",
   carryOn: "Carry on",

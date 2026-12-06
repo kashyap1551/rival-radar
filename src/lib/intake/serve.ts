@@ -18,6 +18,7 @@ import {
   CONFIRM_RANGE,
   confirmProblem,
   countriesProblem,
+  FREE_CAPACITY_USED_UP,
   ideaProblem,
   isCountry,
   TOKEN_CAP,
@@ -78,7 +79,7 @@ export type ServeDeps = {
 export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const;
 export const CHECK_BUDGET_MS = 40_000;
 
-export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
+export { FREE_CAPACITY_USED_UP };
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
 export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";

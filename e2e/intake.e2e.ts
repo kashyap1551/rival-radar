@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import type { Confirmed, Proposal } from "../src/lib/intake/types";
+import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
 import { accessible, watch } from "./helpers";
@@ -410,8 +410,14 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(CONFIRM.chosen(5, null))).toBeVisible();
       await expect(page.getByRole("button", { name: CONFIRM.submit })).toBeEnabled();
 
-      // A reload: the step is not asked again, and the user's changes are still there.
+      // A reload: the access code is held in the page's memory only (RR-06), so the page asks for it again and sends nothing until it is typed.
       await page.reload({ waitUntil: "networkidle" });
+      await expect(page.getByText(RUN.codeNeeded)).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toHaveCount(0);
+      expect(await page.evaluate(() => JSON.stringify([...Object.entries(localStorage), ...Object.entries(sessionStorage)]))).not.toContain("invented-code-for-the-fixture-00");
+      await page.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await page.getByRole("button", { name: RUN.carryOn }).click();
+      // The step is not asked again, and the user's changes are still there.
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await expect(page.getByRole("checkbox")).toHaveCount(8);
       await expect(page.getByRole("checkbox", { name: /Housepot/ })).not.toBeChecked();
@@ -442,6 +448,10 @@ for (const theme of ["light", "dark"] as const) {
       await expect(reopened.getByText(RUN.status.needs_you)).toBeVisible();
       await accessible(reopened);
       await reopened.getByRole("link", { name: IDEA }).click();
+      // The page was loaded again, so the code (held in memory only) is gone: the report asks for it again.
+      await expect(reopened.getByText(RUN.codeNeeded)).toBeVisible();
+      await reopened.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await reopened.getByRole("button", { name: RUN.carryOn }).click();
       await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
 
       // Confirming: the server is sent the chosen competitors, the pages are read and the facts found, and the steps that are not built say so.
@@ -659,17 +669,61 @@ for (const theme of ["light", "dark"] as const) {
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-01/run-refused-${info.project.name}-${theme}.png`, fullPage: true });
 
-      // A reload shows the same, and does not try by itself.
+      // The step offers to be tried again.
+      await expect(row.getByRole("button", { name: RUN.retry })).toBeVisible();
+
+      // A reload shows the same, does not try by itself, and asks for the code (held in memory only) before it offers anything: the button under the code tries the step again.
       await page.reload({ waitUntil: "networkidle" });
       await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(page.getByText(RUN.codeNeeded)).toBeVisible();
+      await expect(row.getByRole("button", { name: RUN.retry })).toHaveCount(0);
       expect(calls.propose).toBe(1);
 
-      await row.getByRole("button", { name: RUN.retry }).click();
+      await page.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await page.getByRole("button", { name: RUN.carryOn }).click();
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await expect(row.getByText(RUN.status.done)).toBeVisible();
       await expect(row.getByText("The AI named 8 competitors.")).toBeVisible();
       await expect(row.getByText(RUN.stepTokens(2120))).toBeVisible();
       expect(calls.propose).toBe(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      // The refusal itself is a 429 answer, which the browser reports as a console message.
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("a free brief that meets the day's used-up capacity says so, points to the sample reports, and goes on when it is tried again", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      let tries = 0;
+      const usedUp = { ok: false, kind: "capacity", message: FREE_CAPACITY_USED_UP, tokens: 0 };
+      await fakeSteps(page, calls, () => (++tries === 1 ? usedUp : { ok: true, mode: "brief", proposals: PROPOSALS, sources: [], notes: [], tokens: 2000, usage: {} }));
+
+      // No access code: a free brief.
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await page.getByLabel(START.ideaLabel).fill(IDEA);
+      await page.getByLabel("United States").check();
+      await page.getByRole("button", { name: START.submit }).click();
+      await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+      await expect(page.getByText("Free brief · United States")).toBeVisible();
+      expect(calls.code, "a free brief sends no access code").toBeNull();
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(row.getByText(FREE_CAPACITY_USED_UP, { exact: true })).toBeVisible();
+      await expect(row.getByRole("link", { name: RUN.readSample })).toHaveAttribute("href", "/samples");
+      // A free brief is never asked for a code.
+      await expect(page.getByText(RUN.codeNeeded)).toHaveCount(0);
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-06/run-capacity-${info.project.name}-${theme}.png`, fullPage: true });
+
+      // Trying again works once there is capacity, and the link goes away with the message.
+      await row.getByRole("button", { name: RUN.retry }).click();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(page.getByText(FREE_CAPACITY_USED_UP)).toHaveCount(0);
+      expect(calls.propose).toBe(2);
+
+      // Another report would meet the same message: the link opens the list of samples.
       expect(seen.outside, "requests to other hosts").toEqual([]);
       // The refusal itself is a 429 answer, which the browser reports as a console message.
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);

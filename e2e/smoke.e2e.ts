@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { UI } from "../src/app/wording";
+import { HOME, UI } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // Screenshots go to screenshots/rr-00/ (not kept in git).
@@ -15,7 +15,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page).toHaveTitle(UI.title);
     await expect(page.getByRole("heading", { level: 1, name: UI.title })).toBeVisible();
-    await expect(page.getByText(UI.subheading)).toBeVisible();
+    await expect(page.getByText(HOME.headline, { exact: true })).toBeVisible();
+    await expect(page.getByText(HOME.lead, { exact: true })).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(BACKGROUND[theme]);
     await accessible(page);
     await page.screenshot({ path: `screenshots/rr-00/home-${info.project.name}-${theme}.png`, fullPage: true });

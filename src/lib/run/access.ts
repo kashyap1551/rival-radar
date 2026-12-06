@@ -1,33 +1,27 @@
-// The owner's access code, kept in this tab only (sessionStorage), so that it need not be typed again while the tab is open and is gone when
-// it is closed (RR-02, answer 2). The server checks it on every request (src/lib/access/check.ts). Browser only. Wrapped in try/catch
-// because a browser may refuse storage.
+// The owner's access code, kept in the open page only (RR-06, part D1). It is sent in a header with each request (src/lib/access/header.ts) and the server checks it every time
+// (src/lib/access/check.ts). It is held in this variable: it is never written to localStorage, sessionStorage, IndexedDB, a cookie or a file, so closing the tab or reloading the
+// page forgets it, and a saved report never holds it. Moving between the pages of the site (a link, not a reload) keeps it. A page asks for it again when it is needed (RR-02).
+// This replaces RR-02's sessionStorage copy (answer 2 of RR-02 said "this tab"; the copy lived as long as the tab, through reloads). Browser only.
 
-const KEY = "rival-radar-access-code";
+let held = "";
 
-/** RR-01 kept the code in localStorage, which outlives the tab. A code left there by an older version is removed. */
-function forgetOldCopy(): void {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // Nothing to remove, or no access to it.
+/** RR-01 kept the code in localStorage and RR-02 in sessionStorage. A code left in either by an older version is removed. */
+function forgetOldCopies(): void {
+  for (const where of ["localStorage", "sessionStorage"] as const) {
+    try {
+      globalThis[where]?.removeItem("rival-radar-access-code");
+    } catch {
+      // No access to it, or nothing to remove.
+    }
   }
 }
 
 export function storedAccessCode(): string {
-  forgetOldCopy();
-  try {
-    return sessionStorage.getItem(KEY) ?? "";
-  } catch {
-    return "";
-  }
+  forgetOldCopies();
+  return held;
 }
 
 export function storeAccessCode(code: string): void {
-  forgetOldCopy();
-  try {
-    if (code.trim()) sessionStorage.setItem(KEY, code.trim());
-    else sessionStorage.removeItem(KEY);
-  } catch {
-    // Not kept: the code is asked for again.
-  }
+  forgetOldCopies();
+  held = code.trim();
 }

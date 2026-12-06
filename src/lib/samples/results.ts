@@ -1,0 +1,105 @@
+import type { RunRecord, StepId } from "../run/types";
+import { TOKEN_CAP } from "../intake/types";
+import { BARS, sampleTags, statsOf, TAGS_LISTED, TAGS_SEED, type RunStats } from "./stats";
+
+// The results file of docs/evals/SAMPLES-1.md (RR-06, part E): per-step tokens and seconds for each report, the five bars, the lessons for the reviewer to rate and 30 random
+// tagged texts for the reviewer to judge. Counts, names and the report's own words only: no page text, no keys, no raw run data. Pure.
+
+export type ResultRun = { key: string; title: string; run: RunRecord; seconds: Partial<Record<StepId, number>> };
+
+const cell = (value: string) => value.replace(/\s+/g, " ").replace(/\|/g, "/").trim();
+const pct = (value: number | null) => (value === null ? "not tested" : `${(value * 100).toFixed(1)}%`);
+const mark = (ok: boolean | null) => (ok === null ? "not tested" : ok ? "pass" : "FAIL");
+const clock = (seconds: number) => `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`;
+const n = (value: number) => value.toLocaleString("en-US");
+
+function renderOne(entry: ResultRun, stats: RunStats): string[] {
+  const { run } = entry;
+  const cap = TOKEN_CAP[run.mode];
+  const lines: string[] = [`## ${entry.title}`, "", `Idea: ${run.idea}`, "", `Mode: ${run.mode === "full" ? "full report" : "free brief"}. Countries: ${run.countries.join(", ")}. Competitors confirmed: ${(run.confirmed ?? []).map((c) => c.product).join(", ") || "none yet"}.`, ""];
+
+  const stopped = stats.steps.find((s) => s.status === "failed" || s.status === "refused" || s.status === "needs_you");
+  const unfinished = stats.steps.filter((s) => s.status === "waiting" || s.status === "running");
+  if (stopped || unfinished.length > 0) {
+    lines.push(`**Not finished.** ${stopped ? `"${stopped.label}" is ${stopped.status}: ${cell(run.steps[stopped.id].message)}` : `Steps still waiting: ${unfinished.map((s) => s.label).join(", ")}.`} The report is saved; the bars below are for what exists so far.`, "");
+  }
+
+  lines.push("| Step | Status | Tokens | Seconds |", "|---|---|---|---|");
+  for (const step of stats.steps) lines.push(`| ${step.label} | ${step.status} | ${n(step.tokens)} | ${step.seconds.toFixed(0)} |`);
+  lines.push(`| **All** | | **${n(stats.tokens)}** | **${stats.seconds.toFixed(0)}** (${clock(stats.seconds)}) |`, "");
+
+  lines.push("Tokens by model:", "");
+  for (const m of stats.byModel) lines.push(`- \`${m.model}\`: ${n(m.tokens)} tokens in ${m.calls} calls.`);
+  if (stats.byModel.length === 0) lines.push("- none recorded.");
+  lines.push("");
+
+  const q = stats.quotes;
+  lines.push(
+    `### The bars`,
+    "",
+    "| Bar | Measured | Result |",
+    "|---|---|---|",
+    `| 1. Every shown claim has a found quote | ${q.found} of ${q.checkable} claims found again in the page the run kept; ${q.onArchiveCopies} more rest on a web archive copy that the run does not keep (shown claims: ${q.shown}) | ${mark(stats.bars.quotes)} |`,
+    `| 2. At most ${BARS.maxDropped * 100}% of claims dropped | ${stats.dropped.dropped} of ${stats.dropped.written} written by the AI (${pct(stats.dropped.share)}); refused by code alone: ${pct(stats.dropped.refusedByCodeShare)} | ${mark(stats.bars.dropped)} |`,
+    `| 3. At most ${n(cap)} tokens | ${n(stats.tokens)} | ${mark(stats.bars.tokens)} |`,
+    `| 4. At most ${BARS.seconds[run.mode] / 60} minutes | ${clock(stats.seconds)} | ${mark(stats.bars.time)} |`,
+    run.mode === "full" ? `| 5. The lessons check ran | ${stats.lessonsCheck ? (stats.lessonsCheck.checked ? `yes ${stats.lessonsCheck.checked.yes}, partly ${stats.lessonsCheck.checked.partly}, no ${stats.lessonsCheck.checked.no}, not answered ${stats.lessonsCheck.checked.unanswered}${stats.lessonsCheck.note ? `; note: ${cell(stats.lessonsCheck.note)}` : ""}` : `no counts kept${stats.lessonsCheck.note ? `; note: ${cell(stats.lessonsCheck.note)}` : ""}`) : "the lessons step has not run"} | ${mark(stats.bars.lessonsCheck)} |` : "",
+    "",
+  );
+  if (q.notFound.length > 0) lines.push(`Claims whose quote was not found again: ${q.notFound.join(", ")}.`, "");
+
+  lines.push("What the checks took out of what the AI wrote:", "", "| Source | Written by the AI | Refused by code | Support check said no | Held back (a price change not yet counted) |", "|---|---|---|---|---|");
+  for (const t of stats.dropped.byStep) lines.push(`| ${t.source} | ${t.written} | ${t.refusedByCode} | ${t.supportNo} | ${t.held} |`);
+  lines.push(`| Set aside when the evidence was checked again | | ${stats.dropped.setAside} | | |`, "");
+  return lines;
+}
+
+/** The whole results file, from the runs on disk. `now`: the day it is written. */
+export function renderSamplesResults(entries: readonly ResultRun[], now: Date, notRun: readonly string[] = []): string {
+  const stats = entries.map((entry) => statsOf(entry.run, entry.seconds));
+  const lines: string[] = [
+    "# Sample reports and the free brief: results (RR-06, part E)",
+    "",
+    `Written by \`npm run sample -- results\` on ${now.toISOString().slice(0, 10)}. The ideas, the bars and the caps are in \`docs/evals/SAMPLES-1.md\`, written before any call. This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`,
+    "",
+    "## Summary",
+    "",
+    ...(notRun.length > 0 ? [`Not run yet: ${notRun.join(", ")}.`, ""] : []),
+    "| Run | Mode | Tokens | Time | Bar 1 | Bar 2 | Bar 3 | Bar 4 | Bar 5 | State |",
+    "|---|---|---|---|---|---|---|---|---|---|",
+  ];
+  for (const [i, entry] of entries.entries()) {
+    const s = stats[i];
+    const done = Boolean(entry.run.report);
+    lines.push(`| ${entry.title} | ${entry.run.mode === "full" ? "full" : "brief"} | ${n(s.tokens)} | ${clock(s.seconds)} | ${mark(s.bars.quotes)} | ${mark(s.bars.dropped)} | ${mark(s.bars.tokens)} | ${mark(s.bars.time)} | ${entry.run.mode === "full" ? mark(s.bars.lessonsCheck) : "n/a"} | ${done ? "report made" : "not finished"} |`);
+  }
+  lines.push("");
+  for (const [i, entry] of entries.entries()) lines.push(...renderOne(entry, stats[i]));
+
+  // The lessons, for the reviewer: the bar is 7 of 10 specific, judged by hand.
+  lines.push(
+    "## The lessons, for the reviewer to rate",
+    "",
+    "The bar is **7 of 10 lessons specific** (a lesson is specific when it names a competitor or a number and says what to do about it), as in [LESSONS-1](LESSONS-1.md). The builder has not rated them. Each lesson cites claims or counted numbers by id; the report file holds the words they rest on.",
+    "",
+    "| Report | # | Kind | Lesson | Cites | Specific? (reviewer: yes or no) |",
+    "|---|---|---|---|---|---|",
+  );
+  for (const entry of entries) {
+    for (const [i, lesson] of (entry.run.report?.lessons ?? []).entries()) lines.push(`| ${cell(entry.title)} | ${i + 1} | ${lesson.kind}${lesson.reading ? " (reading)" : ""} | ${cell(lesson.text)} | ${lesson.claimIds.join(", ")} | |`);
+  }
+  lines.push("");
+
+  const texts = sampleTags(entries.filter((e) => e.run.mode === "full").map((e) => e.run));
+  lines.push(
+    `## ${texts.length} tagged texts for the reviewer to judge`,
+    "",
+    `Drawn at random with the fixed seed ${TAGS_SEED} from every text that got a tag in the full reports (up to ${TAGS_LISTED}). The builder has not judged them. Each row: the text (cut at 300 characters, links and numbers taken out when it was read), the topics and tone the AI gave, whether the AI said it is about the product, and a column for the reviewer ("right", "weak" or "wrong"). No name of a writer is ever read.`,
+    "",
+    "| # | Competitor | Source | Date | Text | Topics | Tone | About the product | Reviewer |",
+    "|---|---|---|---|---|---|---|---|---|",
+  );
+  for (const [i, t] of texts.entries()) lines.push(`| ${i + 1} | ${cell(t.competitor)} | ${t.source === "appstore" ? `review, ${t.rating} stars` : "comment"} | ${t.date.slice(0, 10)} | ${cell(t.text)} ([link](${t.url})) | ${t.topics.join(", ")} | ${t.sentiment} | ${t.about ? "yes" : "no"} | |`);
+  lines.push("");
+  return lines.join("\n");
+}

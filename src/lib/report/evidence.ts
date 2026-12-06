@@ -57,7 +57,7 @@ const pad = (n: number, letter: string) => `${letter}${String(n).padStart(3, "0"
 
 const SOURCE_WORDS = { appstore: "App Store reviews", hn: "Hacker News comments" } as const;
 
-/** A count built on fewer texts than this carries a note, and the lessons are told never to draw a conclusion about a market from it (RR-06, part B4). DRAFT wording. */
+/** A count built on fewer texts than this carries a note, and the lessons are told never to draw a conclusion about a market from it (RR-06, part B4). Wording approved by the reviewer, 2026-12-07. */
 export const SMALL_SAMPLE = 10;
 export const onlyTexts = (n: number) => (n < SMALL_SAMPLE ? ` (only ${n} ${n === 1 ? "text" : "texts"})` : "");
 

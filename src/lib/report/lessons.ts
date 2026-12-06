@@ -252,7 +252,7 @@ export const NOT_ENOUGH_EVIDENCE = "There is not enough evidence to write lesson
 export const REWRITE_TOO_LATE = "A second ask for the lessons that failed the checks was not made: there was no time left.";
 export const REWRITE_BUSY = "A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.";
 export const REWRITE_UNUSABLE = "The second ask for the lessons that failed the checks gave an answer that could not be used.";
-/** DRAFT (RR-06, part B3). */
+/** Approved by the reviewer, 2026-12-07 (RR-06, part B3, approved in RR-07). */
 export const CHECK_NO = "the entries it cites do not state it (the second check)";
 export const CHECK_UNUSABLE = "The check that the cited entries state each lesson gave an answer that could not be used, so every lesson is shown as a reading.";
 export const CHECK_TOO_LATE = "The check that the cited entries state each lesson was not made: there was no time left, so every lesson is shown as a reading.";

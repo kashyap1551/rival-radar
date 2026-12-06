@@ -3,7 +3,7 @@ import { HomeActions } from "./HomeActions";
 import { link } from "./styles";
 import { HOME, UI } from "./wording";
 
-// The home page (RR-06, part D3): what the product does in two sentences, a free brief, the sample reports, and a place for the access code of a full report. All wording is DRAFT.
+// The home page (RR-06, part D3): what the product does in two sentences, a free brief, the sample reports, and a place for the access code of a full report. The wording is approved by the reviewer (2026-12-07, RR-06 approved in RR-07).
 export default function Home() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-16 sm:py-24">

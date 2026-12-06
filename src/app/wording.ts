@@ -8,7 +8,7 @@ export const UI = {
   startLink: "Start a report",
 } as const;
 
-// DRAFT (RR-06, part D): the home page, the plans page and the sample reports. The two sentences under the name are the new wording of the home page.
+// Approved by the reviewer, 2026-12-07 (RR-06, approved in RR-07, with two edits to the plans page): the home page, the plans page and the sample reports.
 export const HOME = {
   headline: "Know who you are up against before you build.",
   lead: "Describe your idea, and Rival Radar reads your competitors' websites, how their prices have moved and what their customers say, then shows the words behind every claim.",
@@ -21,12 +21,12 @@ export const HOME = {
   codeLabel: "Access code",
   fullSubmit: "Start a full report",
   codeMissing: "Enter your access code, or start a free brief.",
-  plans: "See the planned plans",
+  plans: "See the plans",
 } as const;
 
 export const PLANS = {
   title: "Plans",
-  intro: "These are planned plans and planned prices. Nothing can be bought yet, and no payment is taken.",
+  intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",
   planned: "Planned",
   plans: [
     { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over two years", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
@@ -236,9 +236,9 @@ export const REPORT_VIEW = {
   trial: "Free trial",
   shown: "Shown on the pages read.",
   movesTitle: "Price and plan changes, with dates",
-  // RR-06 (DRAFT): an older copy showed a free plan or a trial that the pages read today do not.
+  // Approved by the reviewer, 2026-12-07 (RR-06, approved in RR-07): an older copy showed a free plan or a trial that the pages read today do not.
   olderCopy: (date: string) => `An older copy showed one (${date}).`,
-  // 4 and 5 (DRAFT, RR-06, part C)
+  // 4 and 5 (approved by the reviewer, 2026-12-07; RR-06, part C, approved in RR-07)
   briefOnly: "Part of the full report only.",
   offerNote: "The features that each competitor's own product and pricing pages list. A dash means that the pages read do not list it. It does not mean that the product lacks it.",
   offerNone: "No feature could be kept from the pages read.",
@@ -262,7 +262,7 @@ export const REPORT_VIEW = {
   lessonKind: { gap: "Gap to take", copy: "Worth copying", avoid: "Avoid", pitch: "Suggested pitch", price: "Suggested price" },
   lessonsIntro: "Each lesson cites at least 2 claims or counted numbers, and every number in it is written in one of them. Open one to see what it rests on.",
   basedOn: "Based on",
-  // RR-06 (DRAFT): the second check of each lesson, and the one price that may be a lesson's own.
+  // Approved by the reviewer, 2026-12-07 (RR-06, approved in RR-07): the second check of each lesson, and the one price that may be a lesson's own.
   lessonReading: "Reading",
   lessonReadingHelp: "A second check found that the entries it cites only partly state it, or could not be made: read it with care.",
   ourSuggestion: "Our suggestion",

@@ -93,8 +93,8 @@ export function reportToMarkdown(report: Report): string {
     const plans = row.plans.map((p) => report.claims.find((c) => c.id === p.claimId)).filter((c): c is Claim => Boolean(c));
     out.push(...under(REPORT_VIEW.plansTitle, plans.length ? plans.flatMap((c) => claimLines(c)) : [`- ${REPORT_VIEW.noPlans}`]));
     const shown: string[] = [];
-    for (const [label, value, id] of [[REPORT_VIEW.freeTier, row.freeTier, row.freeTierClaimId], [REPORT_VIEW.trial, row.trial, row.trialClaimId]] as const) {
-      shown.push(`- **${label}:** ${value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}`);
+    for (const [label, value, id, older] of [[REPORT_VIEW.freeTier, row.freeTier, row.freeTierClaimId, row.olderFreeTier], [REPORT_VIEW.trial, row.trial, row.trialClaimId, row.olderTrial]] as const) {
+      shown.push(`- **${label}:** ${value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}${older && value !== "yes" ? ` ${REPORT_VIEW.olderCopy(dateInWords(older))}` : ""}`);
       const claim = id ? report.claims.find((c) => c.id === id) : undefined;
       if (claim) shown.push(...claimLines(claim, "  "));
     }
@@ -121,7 +121,7 @@ export function reportToMarkdown(report: Report): string {
     if (report.lessons.length < 5) out.push(REPORT_VIEW.fewLessons(report.lessons.length), "");
     report.lessons.forEach((lesson, i) => {
       const reading = lesson.claimIds.some((id) => report.claims.find((c) => c.id === id)?.kind === "reading");
-      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading ? ` **${REPORT_VIEW.restsOnReading}.**` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
+      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading ? ` **${REPORT_VIEW.restsOnReading}.**` : ""}${lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
     });
   }
 

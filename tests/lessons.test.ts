@@ -8,7 +8,8 @@ import type { HistoryChange, HistoryOutcome } from "@/lib/history/types";
 import { createRateLimiter } from "@/lib/intake/rateLimit";
 import type { ServeDeps } from "@/lib/intake/serve";
 import { buildEvidence, claimsOf, evidenceItems, evidenceLines, type CompetitorInput } from "@/lib/report/evidence";
-import { judgeLessons, judgePlayers, judgeSummary, LESSONS_STEP, numbersIn, numbersNotCited, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
+import { amountsIn, CHECK_BUSY, CHECK_NO, CHECK_TOO_LATE, CHECK_UNUSABLE, judgeLessons, judgePlayers, judgeSummary, LESSONS_PROMPT, LESSONS_STEP, numbersIn, numbersNotCited, periodOf, priceBetweenCited, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
+import { entryLines, LESSON_CHECK } from "@/lib/report/lessonCheck";
 import { handleLessons, LESSONS_ROUTE_SECONDS } from "@/lib/report/serve";
 import type { VoiceCounts } from "@/lib/report/types";
 import { fakeClock, fakeFetch, jsonResponse } from "./helpers/fakeNet";
@@ -248,11 +249,18 @@ describe("the checks on the lessons", () => {
 const WORDS = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
 const good = (n: number, over: Record<string, unknown> = {}) => ({ kind: "gap", text: `Acme's Pro plan is $19 and 16 of its reviews are about bugs, so the ${WORDS[n]} thing is to price below it.`, claim_ids: ["c001", "n002"], ...over });
 
-function fakeAi(answers: (unknown | Error)[]) {
+/** `checks`: what the second check (RR-06) answers, call by call; left out, it says "yes" to every lesson. */
+function fakeAi(answers: (unknown | Error)[], checks: (unknown | Error)[] = []) {
   const calls: { label: string; job: string; user: string }[] = [];
   const ai = {
     chat: async (request: { label: string; job: string; user: string; schema: { parse: (v: unknown) => unknown } }) => {
       calls.push({ label: request.label, job: request.job, user: request.user });
+      if (request.label === "lessons check") {
+        const given = checks.shift();
+        if (given instanceof Error) throw given;
+        const n = request.user.match(/^\d+\. LESSON:/gm)?.length ?? 0;
+        return { data: request.schema.parse(given ?? { checks: Array.from({ length: n }, (_, i) => ({ n: i + 1, answer: "yes" })) }), model: MODELS.gptOss20b, attempts: 1 };
+      }
       const next = answers.shift();
       if (next instanceof Error) throw next;
       return { data: request.schema.parse(next), model: MODELS.qwen, attempts: 1 };
@@ -273,8 +281,9 @@ describe("the step that writes the lessons", () => {
       },
     ]);
     const result = await writeLessons(input(w.ai));
-    expect(w.calls).toHaveLength(1);
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons check"]);
     expect(w.calls[0]).toMatchObject({ label: "lessons", job: "lessons" });
+    expect(w.calls[1]).toMatchObject({ label: "lessons check", job: "fact_support" });
     expect(w.calls[0].user).toContain("Evidence (id [competitor] statement):\nc001 [Acme]");
     expect(result.lessons.map((l) => [l.id, l.kind, l.claimIds])).toEqual([["l1", "gap", ["c001", "c005"]], ["l2", "price", ["c001", "n002"]]]);
     expect(result.players).toEqual([{ competitor: "Acme", role: "leader", claimIds: ["c001"] }, { competitor: "Bolt", role: null, claimIds: [] }]);
@@ -289,7 +298,7 @@ describe("the step that writes the lessons", () => {
       { lessons: [good(4, { text: "Acme shows a free trial; a reading says it is offered.", claim_ids: ["c001", "c003"] }), good(5)] },
     ]);
     const result = await writeLessons(input(w.ai));
-    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons (second ask)"]);
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons (second ask)", "lessons check"]);
     expect(w.calls[1].user).toContain("refused because: the number 77 is not written in any entry it cites");
     expect(w.calls[1].user).toContain("refused because: it cites fewer than 2 ids from the list");
     expect(w.calls[1].user).toContain("Lessons already accepted (do not repeat them)");
@@ -321,7 +330,7 @@ describe("the step that writes the lessons", () => {
     const w = fakeAi([{ lessons: [good(1)] }]);
     const result = await writeLessons(input(w.ai));
     expect(result.lessons.length).toBeLessThan(LESSONS_STEP.minimum);
-    expect(w.calls).toHaveLength(1);
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons check"]);
   });
 
   it("keeps the lessons when the players and the summary are badly shaped", async () => {
@@ -342,7 +351,7 @@ describe("the step that writes the lessons", () => {
   it("uses the free brief's model for a free brief", async () => {
     const w = fakeAi([{ lessons: [good(1)] }]);
     await writeLessons(input(w.ai, { mode: "brief" }));
-    expect(w.calls[0].job).toBe("free_brief");
+    expect(w.calls.map((c) => c.job)).toEqual(["free_brief", "free_brief"]);
   });
 });
 
@@ -353,8 +362,15 @@ const post = (body: unknown, code: string | null = CODE) => new Request("http://
 function world(over: { groq?: () => Response; answers?: unknown[] } = {}) {
   const time = fakeClock();
   const answers = [...(over.answers ?? [{ lessons: [good(1), good(2, { text: "Bolt's plan is $9 a month; Acme's Pro plan is $19 a user a month.", claim_ids: ["c001", "c005"] })] }])];
-  const net = fakeFetch((url) => {
+  const net = fakeFetch((url, init) => {
     if (url !== GROQ_URL) return undefined;
+    const wanted = JSON.parse(String(init?.body ?? "{}")) as { model?: string; messages?: { content?: string }[] };
+    // The second check (RR-06) goes to a small model: it says "yes" to every lesson.
+    const isCheck = (wanted.messages?.[1]?.content ?? "").includes("LESSON:");
+    if (isCheck) {
+      const n = (wanted.messages?.[1]?.content ?? "").match(/^\d+\. LESSON:/gm)?.length ?? 0;
+      return over.groq?.() ?? jsonResponse({ choices: [{ message: { content: JSON.stringify({ checks: Array.from({ length: n }, (_, i) => ({ n: i + 1, answer: "yes" })) }) }, finish_reason: "stop" }], usage: { prompt_tokens: 800, completion_tokens: 60 } });
+    }
     return over.groq?.() ?? jsonResponse({ choices: [{ message: { content: JSON.stringify(answers.shift() ?? { lessons: [] }) }, finish_reason: "stop" }], usage: { prompt_tokens: 3000, completion_tokens: 700 } });
   }, time.clock.now);
   const deps = { accessCode: CODE, groqKey: GROQ_KEY, tavilyKey: undefined, web: {}, clock: time.clock, fetcher: net.fetcher } as unknown as ServeDeps;
@@ -364,24 +380,27 @@ function world(over: { groq?: () => Response; answers?: unknown[] } = {}) {
 const body = (over: object = {}) => ({ idea: "An invoicing app for small shops.", countryNames: "India", names: ["Acme", "Bolt"], items: evidenceItems(buildEvidence([acme(), other()])), usedTokens: 0, ...over });
 
 describe("the route that writes the lessons", () => {
-  it("makes one call to qwen/qwen3.8-27b and answers with the checked lessons, the tokens and the usage by model", async () => {
+  it("makes one call to qwen/qwen3.8-27b and one to openai/gpt-oss-20b for the check, and answers with the checked lessons, the tokens and the usage by model", async () => {
     const w = world();
     const response = await handleLessons(post(body()), w.deps);
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
     const answer = await response.json();
-    expect(answer).toMatchObject({ ok: true, mode: "full", tokens: 3700 });
+    expect(answer).toMatchObject({ ok: true, mode: "full", tokens: 3700 + 860 });
     expect(answer.result.lessons).toHaveLength(2);
-    expect(Object.keys(answer.usage)).toEqual([MODELS.qwen]);
-    expect(w.calls).toHaveLength(1);
+    expect(answer.result.checked).toEqual({ yes: 2, partly: 0, no: 0, unanswered: 0 });
+    expect(Object.keys(answer.usage).sort()).toEqual([MODELS.gptOss20b, MODELS.qwen]);
+    expect(w.calls).toHaveLength(2);
     expect(JSON.parse(String(w.calls[0].init?.body)).model).toBe(MODELS.qwen);
+    expect(JSON.parse(String(w.calls[1].init?.body)).model).toBe(MODELS.gptOss20b);
   });
 
   it("uses openai/gpt-oss-120b for a free brief, so that the public never uses up Qwen", async () => {
     const w = world();
     const response = await handleLessons(post(body(), null), w.deps);
     expect(response.status).toBe(200);
-    expect(JSON.parse(String(w.calls[0].init?.body)).model).toBe(MODELS.gptOss120b);
+    // Both calls of a free brief, the lessons and their check, are on the one model it is allowed.
+    expect(w.calls.map((c) => JSON.parse(String(c.init?.body)).model)).toEqual([MODELS.gptOss120b, MODELS.gptOss120b]);
   });
 
   it("wants the right code, a usable request and a key", async () => {
@@ -408,5 +427,155 @@ describe("the route that writes the lessons", () => {
     expect((await handleLessons(post(body()), deps)).status).toBe(200);
     expect((await handleLessons(post(body()), deps)).status).toBe(429);
     expect(new RegExp(`export const maxDuration = ${LESSONS_ROUTE_SECONDS};`).test(readFileSync("src/app/api/run/lessons/route.ts", "utf8"))).toBe(true);
+  });
+});
+
+// ── RR-06, part B ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+describe("the second check of each lesson (RR-06, part B3)", () => {
+  const lowest = { kind: "avoid", text: "Bolt's $9 plan is the lowest paid tier among the competitors read, so do not try to undercut it.", claim_ids: ["c001", "c005"] };
+  const plain = (n: number) => good(n, { claim_ids: ["c001", "n002"] });
+  const checkAnswer = (...answers: ("yes" | "partly" | "no")[]) => ({ checks: answers.map((answer, i) => ({ n: i + 1, answer })) });
+
+  it("asks a small model about each lesson with the entries it cites and their quotes, and drops a lesson that no entry states, counted", async () => {
+    // The code's checks pass this lesson: it cites 2 ids and writes only numbers that those entries write. No entry says "lowest".
+    const w = fakeAi([{ lessons: [plain(1), lowest] }], [checkAnswer("yes", "no")]);
+    const result = await writeLessons(input(w.ai));
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons check"]);
+    const check = w.calls[1];
+    expect(check.job).toBe("fact_support");
+    expect(check.user).toContain("2. LESSON: Bolt's $9 plan is the lowest paid tier among the competitors read");
+    expect(check.user).toContain('c005 [Bolt] Bolt\'s plan costs $9 a month. (quote: "$9 per month")');
+    expect(check.user).toContain("(counted by code)");
+    expect(result.lessons.map((l) => l.text)).toHaveLength(1);
+    expect(result.lessons[0].text).toContain("first thing");
+    expect(result.rejected).toEqual([{ text: lowest.text, reasons: [CHECK_NO] }]);
+    expect(result.checked).toEqual({ yes: 1, partly: 0, no: 1, unanswered: 0 });
+    expect(result.checkNote).toBeNull();
+  });
+
+  it("tells the small model what a comparison and a count of a few texts need", () => {
+    expect(LESSON_CHECK.system).toContain('"the lowest"');
+    expect(LESSON_CHECK.system).toContain("only a few texts");
+    expect(LESSON_CHECK.system).toContain("own suggestion");
+  });
+
+  it("marks a lesson as a reading when the entries only partly state it, or when the check gave no answer for it; a 'yes' stays plain", async () => {
+    const w = fakeAi([{ lessons: [plain(1), plain(2), plain(3)] }], [{ checks: [{ n: 1, answer: "yes" }, { n: 2, answer: "partly" }] }]);
+    const result = await writeLessons(input(w.ai));
+    expect(result.lessons.map((l) => Boolean(l.reading))).toEqual([false, true, true]);
+    expect(result.checked).toEqual({ yes: 1, partly: 1, no: 0, unanswered: 1 });
+  });
+
+  it("checks the lessons of the second ask as well, in one call, after the lessons are put in the order of their kinds", async () => {
+    const w = fakeAi([{ lessons: [plain(1), good(2, { claim_ids: ["c001"] })] }, { lessons: [plain(3)] }], [checkAnswer("yes", "yes")]);
+    const result = await writeLessons(input(w.ai));
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons (second ask)", "lessons check"]);
+    expect(w.calls[2].user.match(/^\d+\. LESSON:/gm)).toHaveLength(2);
+    expect(result.lessons).toHaveLength(2);
+  });
+
+  it("keeps the lessons, shows each as a reading and says why, when the check cannot be made or its answer cannot be used", async () => {
+    for (const [error, note] of [
+      [new AiError("invalid_answer", "bad"), CHECK_UNUSABLE],
+      [new AiError("capacity", "busy", 30_000), CHECK_BUSY],
+      [new AiError("unavailable", "late"), CHECK_TOO_LATE],
+    ] as const) {
+      const result = await writeLessons(input(fakeAi([{ lessons: [plain(1), plain(2)] }], [error]).ai));
+      expect(result.lessons.map((l) => l.reading)).toEqual([true, true]);
+      expect(result.checkNote).toBe(note);
+      expect(result.checked).toEqual({ yes: 0, partly: 0, no: 0, unanswered: 0 });
+    }
+  });
+
+  it("passes on a stop that is not about the check, such as a retired model", async () => {
+    const gone = new AiError("model_gone", "The model is no longer available.");
+    await expect(writeLessons(input(fakeAi([{ lessons: [plain(1)] }], [gone]).ai))).rejects.toMatchObject({ kind: "model_gone" });
+  });
+
+  it("shows only the entries a lesson cites, each with the words it rests on, and 'counted by code' for a count", () => {
+    const items = evidenceItems(buildEvidence([acme(), other()]));
+    const lines = entryLines(["c001", "n002", "c999"], new Map(items.map((i) => [i.id, i])));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toBe('c001 [Acme] The Pro plan costs $19 a user a month. (quote: "Pro $19 per user per month")');
+    expect(lines[1]).toMatch(/^n002 \[Acme\] .*\(counted by code\)$/);
+  });
+});
+
+describe("a count built on few texts (RR-06, part B4)", () => {
+  it("carries '(only n texts)' when fewer than 10 texts stand behind it, in the tagged line and in the stars line, and not otherwise", () => {
+    const few: VoiceCounts = { ...voice, read: 3, tagged: 3, notTagged: 0, topics: [{ topic: "bugs", count: 3, lowStar: 3, examples: [] }] };
+    const texts = buildEvidence([acme({ voice: [few] })]).counts.map((n) => n.text);
+    expect(texts).toContain("Acme: 3 App Store reviews about the product were tagged (only 3 texts). By topic: 3 about bugs. By tone: 25 negative, 5 mixed and 20 positive.");
+    expect(texts).toContain("Acme: 3 of the 3 App Store reviews about bugs gave 1 or 2 stars (only 3 texts).");
+    const one: VoiceCounts = { ...few, read: 1, tagged: 1, topics: [{ topic: "bugs", count: 1, lowStar: 1, examples: [] }] };
+    expect(buildEvidence([acme({ voice: [one] })]).counts[1].text).toContain("(only 1 text)");
+    // 16 and 50 are enough.
+    expect(buildEvidence([acme()]).counts.map((n) => n.text).join("\n")).not.toContain("only");
+  });
+
+  it("tells the AI never to draw a conclusion about a market from such a count", () => {
+    expect(LESSONS_PROMPT.system).toContain("(only 5 texts)");
+    expect(LESSONS_PROMPT.system).toContain("Never draw a conclusion about a market from such a count.");
+  });
+});
+
+describe("a suggested price (RR-06, part B5)", () => {
+  const cited = ["Fireflies.ai The Pro plan costs $10 per seat per month when billed annually. Pro $10 per seat per month", "Otter.ai The Business plan costs $19.99 per user per month. Business $19.99 per user per month"];
+  const shown = new Map([["c001", cited[0]], ["c002", cited[1]]]);
+  const price = (text: string, kind: "price" | "gap" = "price") => judgeLessons([{ kind, text, claim_ids: ["c001", "c002"] }], shown, ["Fireflies.ai", "Otter.ai"]);
+
+  it("keeps a price lesson whose one new price lies between two cited prices of the same currency and period, and marks it as our suggestion", () => {
+    const judged = price("Suggested price: $15 per seat per month, between Fireflies.ai's $10 and Otter.ai's $19.99; this is our suggestion.");
+    expect(judged.rejected).toEqual([]);
+    expect(judged.accepted[0]).toMatchObject({ kind: "price", ourSuggestion: true });
+  });
+
+  it("drops a price that lies outside the cited prices, below as well as above", () => {
+    for (const text of ["Suggested price: $45 per seat per month, above Otter.ai's $19.99 and Fireflies.ai's $10.", "Suggested price: $5 per seat per month, under Fireflies.ai's $10 and Otter.ai's $19.99."]) {
+      const judged = price(text);
+      expect(judged.accepted).toEqual([]);
+      expect(judged.rejected[0].reasons[0]).toMatch(/^the number (45|5) is not written in any entry it cites$/);
+    }
+  });
+
+  it("is only for a price lesson: another kind with the same words is refused, rule 7 is unchanged", () => {
+    const judged = price("Suggested price: $15 per seat per month, between Fireflies.ai's $10 and Otter.ai's $19.99.", "gap");
+    expect(judged.accepted).toEqual([]);
+    expect(judged.rejected[0].reasons[0]).toContain("the number 15 is not written");
+  });
+
+  it("allows only one new number, and wants a currency sign, the same currency and the same period", () => {
+    expect(price("Suggested price: $15 per seat per month, with 20 seats, between $10 and $19.99.").accepted).toEqual([]);
+    expect(price("Suggested price: 15 per seat per month, between Fireflies.ai's $10 and Otter.ai's $19.99.").accepted).toEqual([]);
+    expect(price("Suggested price: £15 per seat per month, between Fireflies.ai's $10 and Otter.ai's $19.99.").accepted).toEqual([]);
+    // A yearly price is not between two monthly ones.
+    expect(price("Suggested price: $15 a year, between Fireflies.ai's $10 and Otter.ai's $19.99 a month.").accepted).toEqual([]);
+    // Two prices in the same entry's currency but one cited price only: nothing to lie between.
+    expect(judgeLessons([{ kind: "price", text: "Suggested price: $15 a month, a little above $10.", claim_ids: ["c001", "c001"] }], shown, []).accepted).toEqual([]);
+  });
+
+  it("takes the period from the cited prices when the lesson names none, if they all share one", () => {
+    expect(priceBetweenCited("Suggested price: $15, between $10 and $19.99.", "15", cited)).toBe(true);
+    expect(priceBetweenCited("Suggested price: $15.", "15", ["$10 per month", "$20 per year"])).toBe(false);
+  });
+
+  it("reads amounts and periods", () => {
+    expect(amountsIn("₹1,500 a month, Rs. 20, $9.99, £5, €7, USD 3")).toEqual([
+      { currency: "₹", value: 1500 },
+      { currency: "₹", value: 20 },
+      { currency: "$", value: 9.99 },
+      { currency: "£", value: 5 },
+      { currency: "€", value: 7 },
+      { currency: "$", value: 3 },
+    ]);
+    expect(periodOf("$19 per seat per month when billed annually")).toBe("month");
+    expect(periodOf("billed annually")).toBe("year");
+    expect(periodOf("a one-time fee")).toBe("once");
+    expect(periodOf("$19")).toBeNull();
+  });
+
+  it("is told to the AI in the instructions", () => {
+    expect(LESSONS_PROMPT.system).toContain("between two prices of the same currency and period");
   });
 });

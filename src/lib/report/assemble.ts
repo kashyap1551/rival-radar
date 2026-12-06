@@ -98,6 +98,13 @@ export function assembleReport(run: RunRecord): Report {
     const trial = facts.some((f) => f.field === "trial");
     if (pages.length > 0 && !free && !notFound.some((t) => /free (plan|tier)/i.test(t))) notFound.push(notFoundText("a free plan", pages));
     if (pages.length > 0 && !trial && !notFound.some((t) => /trial/i.test(t))) notFound.push(notFoundText("a free trial", pages));
+    // A change in the history whose older words show a free plan or a trial: the pages today do not, but an older copy did (RR-06, answer to RR-05 question 4).
+    const olderCopy = (kind: "free_tier" | "trial", words: RegExp) =>
+      built.changes
+        .filter((ch) => ch.domain === c.domain && ch.kind === kind && words.test(ch.claim.before.quote))
+        .map((ch) => ch.claim.before.capturedAt)
+        .sort()
+        .at(-1) ?? null;
     return {
       competitor: c.product,
       plans: facts.filter((f) => f.field === "plan").map((f) => ({ name: f.plan?.trim() || "Plan", claimId: f.claim.id })),
@@ -107,6 +114,8 @@ export function assembleReport(run: RunRecord): Report {
       trialClaimId: facts.find((f) => f.field === "trial")?.claim.id ?? null,
       priceMoves: built.changes.filter((ch) => ch.domain === c.domain && ch.kind !== "promise" && ch.kind !== "audience").map((ch) => ch.claim),
       notFound,
+      olderFreeTier: free ? null : olderCopy("free_tier", /free/i),
+      olderTrial: trial ? null : olderCopy("trial", /trial/i),
     };
   });
 

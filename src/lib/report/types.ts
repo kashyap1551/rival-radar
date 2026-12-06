@@ -73,6 +73,9 @@ export type PricingRow = {
   trialClaimId: string | null;
   priceMoves: Change[];
   notFound: string[];
+  /** When a free plan or a free trial is not found today but the history shows an older copy that had one: the date of that copy (RR-06, answer to RR-05 question 4). */
+  olderFreeTier?: string | null;
+  olderTrial?: string | null;
 };
 
 export type Feature = { name: string; claimIdByCompetitor: Record<string, string>; onlyOne: string | null };
@@ -107,7 +110,11 @@ export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; n
 /** `apps` and `noApp`: which App Store app each country's reviews came from, or why none (RR-04). */
 export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[]; apps: AppUsed[]; noApp: NoApp[]; notes: string[] };
 
-export type Lesson = { id: string; kind: LessonKind; text: string; claimIds: string[] };
+/**
+ * `reading`: the second check said that the cited entries only partly state it, or it could not be made (RR-06). `ourSuggestion`: a "price" lesson that writes one price
+ * which no cited entry writes, between two that do (RR-06, part B5).
+ */
+export type Lesson = { id: string; kind: LessonKind; text: string; claimIds: string[]; reading?: boolean; ourSuggestion?: boolean };
 
 /** A lesson the code turned down, and why (RR-05). */
 export type DroppedLesson = { text: string; reasons: string[] };

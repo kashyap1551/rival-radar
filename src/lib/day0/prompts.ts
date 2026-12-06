@@ -71,6 +71,7 @@ export const TAGGING = {
     `{"items":[{"n":number,"topics":[string],"sentiment":"positive"|"mixed"|"negative","about":boolean}]}`,
     `One item for every numbered text. "topics": one to three of: ${TOPICS.join(", ")} ("accuracy" is wrong or untrustworthy results, such as a transcript or a number that is wrong).`,
     `A text that names no topic is "other": do not pick a topic for a text that says nothing about one.`,
+    `Give only the topics the text itself names; most texts have one.`,
     `"sentiment": the writer's view of the product. "about": false when the text is not about this product (then "topics" is ["other"]). ${DATA_RULE}`,
   ].join("\n"),
   user: (company: string, source: Source, texts: SavedText[]) => {

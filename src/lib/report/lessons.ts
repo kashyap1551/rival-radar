@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TokenCapError } from "../ai/budget";
 import type { GroqClient } from "../ai/groq";
 import { AiError } from "../ai/groq";
 import { checkLesson } from "../generic-phrases";
@@ -6,6 +7,7 @@ import type { Job } from "../ai/models";
 import type { Mode } from "../intake/types";
 import type { EvidenceItem } from "./evidence";
 import { evidenceLines } from "./evidence";
+import { askLessonCheck, isCheckStop } from "./lessonCheck";
 import { LESSON_KINDS, lessonsAnswerSchema, lessonsStepAnswerSchema, PLAYER_ROLES, type Lesson, type LessonKind, type Player, type PlayerRole } from "./types";
 
 // The step "Write the lessons" (RR-05, part C; docs/PRD.md section 5.7 and accuracy rule 7). One call asks for the lessons, the market's players and what is changing.
@@ -33,7 +35,9 @@ export const LESSONS_PROMPT = {
     `Lessons come from the evidence only and are tied to the founder's idea: gaps to take ("gap"), what to copy ("copy"), what to avoid ("avoid"), one suggested one-line pitch ("pitch") and one suggested price point ("price").`,
     `Each lesson is one or two plain sentences and specific: it names competitors and uses their numbers where the evidence has them.`,
     `Each lesson lists in "claim_ids" at least 2 ids from the evidence that support it. Do not write ids inside "text".`,
-    `Every number or amount of money you write in a lesson must be written, with the same digits, in an entry you cite. Do not work out new numbers: no sums, no percentages, no averages. If an entry has no number you need, say it in words. A suggested price names a price from the evidence, such as "just under X's $29 plan", or describes the price in words.`,
+    `Every number or amount of money you write in a lesson must be written, with the same digits, in an entry you cite. Do not work out new numbers: no sums, no percentages, no averages. If an entry has no number you need, say it in words. A suggested price names a price from the evidence, such as "just under X's $29 plan", or describes the price in words. Only a "price" lesson may write one amount that is in no entry: it must lie between two prices of the same currency and period in entries you cite (for example $15 between a cited $10 and a cited $19.99, both a month), and the lesson must say that it is a suggestion.`,
+    `A number in an entry that says "(only 5 texts)" rests on very few texts. Never draw a conclusion about a market from such a count.`,
+    `Say "the lowest", "the highest", "the only one" or "all" only when the entries you cite show every company that you compare.`,
     `A suggested pitch or price is yours: say that it is a suggestion. Do not invent facts.`,
     `"players": one entry for each competitor named in the evidence, with its role in this market (leader, challenger or newcomer) and the ids that show why. Judge by plan breadth, price, and how much customers say about it. Leave a competitor out when the evidence is too thin to say.`,
     `"summary": 2 to 4 sentences on what is changing in this market, each citing at least one id, and only from entries about changes over time or counted numbers.`,
@@ -67,6 +71,56 @@ export function numbersNotCited(lessonText: string, cited: readonly string[]): s
   return numbersIn(lessonText).filter((value) => !allowed.has(value));
 }
 
+// ── A suggested price (RR-06, part B5) ──────────────────────────────────────────────────────────────────────────────────
+
+type Amount = { currency: string; value: number };
+type Period = "month" | "year" | "once";
+
+const CURRENCY_OF: [RegExp, string][] = [[/^\$|^usd/i, "$"], [/^£|^gbp/i, "£"], [/^€|^eur/i, "€"], [/^₹|^rs|^inr/i, "₹"]];
+const MONEY = /(\$|£|€|₹|\bRs\.?|\bINR|\bUSD|\bGBP|\bEUR)\s?(\d[\d,]*(?:\.\d+)?)/giu;
+
+type Placed = Amount & { end: number };
+
+function amountsAt(text: string): Placed[] {
+  return [...text.matchAll(MONEY)].flatMap((m) => {
+    const currency = CURRENCY_OF.find(([pattern]) => pattern.test(m[1]))?.[1];
+    const value = Number(m[2].replace(/,/g, ""));
+    return currency && Number.isFinite(value) ? [{ currency, value, end: (m.index ?? 0) + m[0].length }] : [];
+  });
+}
+
+/** The amounts of money written in a text, with their currency. */
+export const amountsIn = (text: string): Amount[] => amountsAt(text).map(({ currency, value }) => ({ currency, value }));
+
+/** The period a text names for its prices: a month wins ("$19 a month when billed annually" is a monthly price), then a year, then once. */
+export function periodOf(text: string): Period | null {
+  if (/\bmonth(?:ly)?\b|\/\s?mo\b/i.test(text)) return "month";
+  if (/\byear(?:ly)?\b|\bannual(?:ly)?\b|\/\s?yr\b/i.test(text)) return "year";
+  if (/\bone[- ]time\b|\blifetime\b|\bonce\b/i.test(text)) return "once";
+  return null;
+}
+
+/**
+ * Is the one number that no cited entry writes a price that lies between two cited prices of the same currency and period? Then the lesson may keep it (it is "our
+ * suggestion"). The suggestion must be written with a currency sign; its period is the one the lesson names, or the one that every cited price of that currency shares.
+ */
+export function priceBetweenCited(lessonText: string, value: string, cited: readonly string[]): boolean {
+  const suggested = amountsAt(lessonText).find((amount) => String(amount.value) === value);
+  if (!suggested) return false;
+  // The period is the one written right after the price ("$15 a month"); failing that, the one the lesson names; failing that, the one the cited prices share.
+  const right = lessonText.slice(suggested.end, suggested.end + 40).split(/[.;,]|[$£€₹]/u)[0];
+  const prices = cited.flatMap((text) => {
+    const period = periodOf(text);
+    return amountsIn(text).filter((a) => a.currency === suggested.currency).map((a) => ({ ...a, period }));
+  });
+  const named = periodOf(right) ?? periodOf(lessonText);
+  const shared = new Set(prices.map((p) => p.period).filter((p): p is Period => p !== null));
+  const period = named ?? (shared.size === 1 ? [...shared][0] : null);
+  if (!period) return false;
+  const same = prices.filter((p) => p.period === period).map((p) => p.value);
+  return same.length >= 2 && Math.min(...same) < suggested.value && suggested.value < Math.max(...same);
+}
+
 // ── Reading the AI's answer ─────────────────────────────────────────────────────────────────────────────────────────────
 
 const ID = String.raw`[cn]\d{3}`;
@@ -91,7 +145,7 @@ function idOf(given: string): string | null {
   return new RegExp(`^${ID}$`).test(id) ? id : null;
 }
 
-export type Judged = { accepted: { kind: LessonKind; text: string; claimIds: string[] }[]; rejected: { text: string; reasons: string[] }[] };
+export type Judged = { accepted: { kind: LessonKind; text: string; claimIds: string[]; ourSuggestion?: true }[]; rejected: { text: string; reasons: string[] }[] };
 
 /**
  * The code's checks on the lessons the AI wrote. `shown` holds what each id says, written as the claim's statement and its quote, which is what rule 7 reads.
@@ -111,9 +165,16 @@ export function judgeLessons(
     const given = lesson.claim_ids.map(idOf);
     const claimIds = [...new Set(given.filter((id): id is string => id !== null && shown.has(id)))];
     const reasons: string[] = [];
+    let ourSuggestion = false;
     if (claimIds.length < 2) reasons.push("it cites fewer than 2 ids from the list");
     else {
-      const missing = numbersNotCited(text, claimIds.map((id) => shown.get(id)!));
+      const citedTexts = claimIds.map((id) => shown.get(id)!);
+      let missing = numbersNotCited(text, citedTexts);
+      // Rule 7 has one exception (RR-06, part B5): in a "price" lesson, one price between two cited prices of the same currency and period.
+      if (lesson.kind === "price" && missing.length === 1 && priceBetweenCited(text, missing[0], citedTexts)) {
+        missing = [];
+        ourSuggestion = true;
+      }
       if (missing.length > 0) reasons.push(`the number${missing.length === 1 ? "" : "s"} ${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} not written in any entry it cites`);
     }
     const check = checkLesson(text, competitors);
@@ -122,7 +183,7 @@ export function judgeLessons(
     if (reasons.length > 0) rejected.push({ text, reasons });
     else {
       seen.add(text.toLowerCase());
-      accepted.push({ kind: lesson.kind, text, claimIds });
+      accepted.push({ kind: lesson.kind, text, claimIds, ...(ourSuggestion ? { ourSuggestion: true as const } : {}) });
     }
   }
   return { accepted, rejected };
@@ -170,6 +231,10 @@ export type LessonsResult = {
   summaryDropped: number;
   /** The ids the AI was shown, so that the page and a check can read what a lesson cites. */
   shownIds: string[];
+  /** What the second check (a small model) said about the lessons that passed the code's checks (RR-06, part B3). Left out in a report made before it. */
+  checked?: { yes: number; partly: number; no: number; unanswered: number };
+  /** Set when that check could not be made or its answer could not be used: every lesson is then shown as a reading. */
+  checkNote?: string | null;
 };
 
 export type LessonsInput = {
@@ -180,13 +245,19 @@ export type LessonsInput = {
   /** The competitors named in the evidence. */
   names: readonly string[];
   items: readonly EvidenceItem[];
-  limits?: { timeoutMs?: number; firstDeadlineAt?: number; rewriteDeadlineAt?: number };
+  limits?: { timeoutMs?: number; firstDeadlineAt?: number; rewriteDeadlineAt?: number; checkTimeoutMs?: number; checkDeadlineAt?: number };
 };
 
 export const NOT_ENOUGH_EVIDENCE = "There is not enough evidence to write lessons: fewer than 2 claims or counted numbers were found.";
 export const REWRITE_TOO_LATE = "A second ask for the lessons that failed the checks was not made: there was no time left.";
 export const REWRITE_BUSY = "A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.";
 export const REWRITE_UNUSABLE = "The second ask for the lessons that failed the checks gave an answer that could not be used.";
+/** DRAFT (RR-06, part B3). */
+export const CHECK_NO = "the entries it cites do not state it (the second check)";
+export const CHECK_UNUSABLE = "The check that the cited entries state each lesson gave an answer that could not be used, so every lesson is shown as a reading.";
+export const CHECK_TOO_LATE = "The check that the cited entries state each lesson was not made: there was no time left, so every lesson is shown as a reading.";
+export const CHECK_CAP = "The check that the cited entries state each lesson was not made: the token cap of this report would have been passed, so every lesson is shown as a reading.";
+export const CHECK_BUSY = "The check that the cited entries state each lesson was not made: the free AI allowance was used up for the moment, so every lesson is shown as a reading.";
 
 export async function writeLessons(input: LessonsInput): Promise<LessonsResult> {
   if (input.items.length < 2) throw new AiError("invalid_answer", NOT_ENOUGH_EVIDENCE);
@@ -247,9 +318,44 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
   }
 
   const ordered = [...accepted].sort((a, b) => LESSON_KINDS.indexOf(a.kind) - LESSON_KINDS.indexOf(b.kind));
+
+  // The second check (RR-06, part B3): does what each lesson cites state it? "No" drops the lesson; "partly", or no answer, makes it a reading. A check that cannot be made
+  // leaves the lessons standing (they were paid for) and shows every one of them as a reading, with a note.
+  const checked = { yes: 0, partly: 0, no: 0, unanswered: 0 };
+  let checkNote: string | null = null;
+  let answers: Awaited<ReturnType<typeof askLessonCheck>> | null = null;
+  if (ordered.length > 0) {
+    try {
+      answers = await askLessonCheck(input.ai, { mode: input.mode, lessons: ordered, items: new Map(input.items.map((i) => [i.id, i])), limits: { timeoutMs: limits.checkTimeoutMs ?? limits.timeoutMs, deadlineAt: limits.checkDeadlineAt } });
+    } catch (error) {
+      if (!isCheckStop(error)) throw error;
+      checkNote = error instanceof TokenCapError ? CHECK_CAP : error.kind === "invalid_answer" ? CHECK_UNUSABLE : error.kind === "capacity" ? CHECK_BUSY : CHECK_TOO_LATE;
+    }
+  }
+  const standing: ((typeof ordered)[number] & { reading: boolean })[] = [];
+  ordered.forEach((lesson, i) => {
+    const answer = answers?.get(i + 1);
+    if (answer === "no") {
+      checked.no++;
+      rejected.push({ text: lesson.text, reasons: [CHECK_NO] });
+      return;
+    }
+    if (answers === null) standing.push({ ...lesson, reading: true });
+    else if (answer === "yes") {
+      checked.yes++;
+      standing.push({ ...lesson, reading: false });
+    } else {
+      if (answer === "partly") checked.partly++;
+      else checked.unanswered++;
+      standing.push({ ...lesson, reading: true });
+    }
+  });
+
   const summary = judgeSummary(first.data.summary, known);
   return {
-    lessons: ordered.map((l, i) => ({ id: `l${i + 1}`, kind: l.kind, text: l.text, claimIds: l.claimIds })),
+    lessons: standing.map((l, i) => ({ id: `l${i + 1}`, kind: l.kind, text: l.text, claimIds: l.claimIds, ...(l.reading ? { reading: true } : {}), ...(l.ourSuggestion ? { ourSuggestion: true } : {}) })),
+    checked,
+    checkNote,
     rejected,
     written,
     rewritten,
@@ -263,7 +369,7 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
 
 /** The same shape, for a body that came from the browser. */
 export const lessonsResultSchema: z.ZodType<LessonsResult> = z.object({
-  lessons: z.array(z.object({ id: z.string(), kind: z.enum(LESSON_KINDS), text: z.string(), claimIds: z.array(z.string()) })),
+  lessons: z.array(z.object({ id: z.string(), kind: z.enum(LESSON_KINDS), text: z.string(), claimIds: z.array(z.string()), reading: z.boolean().optional(), ourSuggestion: z.boolean().optional() })),
   rejected: z.array(z.object({ text: z.string(), reasons: z.array(z.string()) })),
   written: z.number().int().min(0),
   rewritten: z.boolean(),
@@ -272,4 +378,6 @@ export const lessonsResultSchema: z.ZodType<LessonsResult> = z.object({
   summary: z.array(z.object({ text: z.string(), claimIds: z.array(z.string()) })),
   summaryDropped: z.number().int().min(0),
   shownIds: z.array(z.string()),
+  checked: z.object({ yes: z.number().int().min(0), partly: z.number().int().min(0), no: z.number().int().min(0), unanswered: z.number().int().min(0) }).optional(),
+  checkNote: z.string().nullable().optional(),
 });

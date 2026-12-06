@@ -273,13 +273,13 @@ export function ReportView({ report }: { report: Report }) {
                     })}
                   </List>
                 )}
-                {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i]] as const).map(([key, label, value, claim, find]) => (
+                {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i, row.olderFreeTier], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i, row.olderTrial]] as const).map(([key, label, value, claim, find, older]) => (
                   <div key={key} className="mt-3">
                     <h4 className="text-sm font-semibold">
                       {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
                     </h4>
                     {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} /></div> : null}
-                    {value !== "yes" ? <p className="mt-1 text-sm text-muted">{row.notFound.find((t) => find.test(t)) ?? ""}</p> : null}
+                    {value !== "yes" ? <p className="mt-1 text-sm text-muted">{row.notFound.find((t) => find.test(t)) ?? ""}{older ? ` ${REPORT_VIEW.olderCopy(dateInWords(older))}` : ""}</p> : null}
                   </div>
                 ))}
                 <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.movesTitle}</h4>
@@ -349,8 +349,12 @@ export function ReportView({ report }: { report: Report }) {
                     <p className="text-sm font-medium text-muted">
                       {REPORT_VIEW.lessonKind[lesson.kind]}
                       {reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.restsOnReading}</span> : null}
+                      {lesson.reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.lessonReading}</span> : null}
+                      {lesson.ourSuggestion ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.ourSuggestion}</span> : null}
                     </p>
                     <p className="mt-1">{lesson.text}</p>
+                    {lesson.reading ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.lessonReadingHelp}</p> : null}
+                    {lesson.ourSuggestion ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.ourSuggestionHelp}</p> : null}
                     <details className="mt-2 text-sm">
                       <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.basedOn}</summary>
                       <Cites ids={lesson.claimIds} known={known} />

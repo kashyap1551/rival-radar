@@ -192,6 +192,8 @@ export const REPORT_VIEW = {
   trial: "Free trial",
   shown: "Shown on the pages read.",
   movesTitle: "Price and plan changes, with dates",
+  // RR-06 (DRAFT): an older copy showed a free plan or a trial that the pages read today do not.
+  olderCopy: (date: string) => `An older copy showed one (${date}).`,
   // 4 and 5
   offerNote: "A grid of the features each competitor's own pages list.",
   sellingNote: "How each competitor sells, and which roles it is hiring for.",
@@ -199,6 +201,11 @@ export const REPORT_VIEW = {
   lessonKind: { gap: "Gap to take", copy: "Worth copying", avoid: "Avoid", pitch: "Suggested pitch", price: "Suggested price" },
   lessonsIntro: "Each lesson cites at least 2 claims or counted numbers, and every number in it is written in one of them. Open one to see what it rests on.",
   basedOn: "Based on",
+  // RR-06 (DRAFT): the second check of each lesson, and the one price that may be a lesson's own.
+  lessonReading: "Reading",
+  lessonReadingHelp: "A second check found that the entries it cites only partly state it, or could not be made: read it with care.",
+  ourSuggestion: "Our suggestion",
+  ourSuggestionHelp: "The price is our suggestion, between two prices that the lesson cites.",
   restsOnReading: "Rests on a reading",
   noLessons: "No lessons were written: there was not enough evidence.",
   fewLessons: (n: number) => `Only ${n} ${n === 1 ? "lesson" : "lessons"} passed the checks, so only ${n === 1 ? "it is" : "those are"} shown. Nothing was added to fill the list.`,

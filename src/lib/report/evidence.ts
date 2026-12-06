@@ -41,6 +41,10 @@ const pad = (n: number, letter: string) => `${letter}${String(n).padStart(3, "0"
 
 const SOURCE_WORDS = { appstore: "App Store reviews", hn: "Hacker News comments" } as const;
 
+/** A count built on fewer texts than this carries a note, and the lessons are told never to draw a conclusion about a market from it (RR-06, part B4). DRAFT wording. */
+export const SMALL_SAMPLE = 10;
+export const onlyTexts = (n: number) => (n < SMALL_SAMPLE ? ` (only ${n} ${n === 1 ? "text" : "texts"})` : "");
+
 /** "Mixed and positive": the topic is already a lower-case phrase. */
 const topicsLine = (counts: VoiceCounts) =>
   [...counts.topics]
@@ -103,9 +107,9 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
       const what = SOURCE_WORDS[counts.source];
       const newest = counts.notTagged ? ` (the newest ${counts.read - counts.notTagged} of ${counts.read} read)` : "";
       const tone = `${counts.sentiments.negative} negative, ${counts.sentiments.mixed} mixed and ${counts.sentiments.positive} positive`;
-      addCount(c.name, `${c.name}: ${counts.tagged} ${what} about the product were tagged${newest}. By topic: ${topicsLine(counts)}. By tone: ${tone}.`);
+      addCount(c.name, `${c.name}: ${counts.tagged} ${what} about the product were tagged${newest}${onlyTexts(counts.tagged)}. By topic: ${topicsLine(counts)}. By tone: ${tone}.`);
       const stars = counts.topics.filter((t) => t.lowStar !== null && t.lowStar > 0).sort((a, b) => (b.lowStar ?? 0) - (a.lowStar ?? 0))[0];
-      if (stars) addCount(c.name, `${c.name}: ${stars.lowStar} of the ${stars.count} ${what} about ${stars.topic} gave 1 or 2 stars.`);
+      if (stars) addCount(c.name, `${c.name}: ${stars.lowStar} of the ${stars.count} ${what} about ${stars.topic} gave 1 or 2 stars${onlyTexts(stars.count)}.`);
     }
   }
 

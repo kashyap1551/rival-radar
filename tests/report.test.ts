@@ -150,3 +150,30 @@ describe("the Markdown", () => {
     expect(reportToMarkdown(report)).toMatchSnapshot();
   });
 });
+
+describe("an older copy that showed a free trial or a free plan (RR-06, answer to RR-05 question 4)", () => {
+  const bolt = "bolt.example.com";
+  const oldCopy = { sourceUrl: `https://web.archive.org/web/20250601000000/https://${bolt}/pricing`, capturedAt: "2025-06-01T00:00:00Z", fromArchive: true, lines: [1, 1] as [number, number] };
+  const nowCopy = { quote: "Plans Bolt $9 per month", sourceUrl: `https://${bolt}/pricing`, capturedAt: "2026-12-06T10:00:00Z", fromArchive: false, lines: [1, 1] as [number, number] };
+  const withChange = (kind: "trial" | "free_tier", before: string) => {
+    const run = finished();
+    const history = run.evidence!.history![bolt];
+    return { ...run, evidence: { ...run.evidence!, history: { ...run.evidence!.history!, [bolt]: { ...history, result: "changes" as const, changes: [{ kind, text: "Bolt changed it.", page: "pricing" as const, before: { quote: before, ...oldCopy }, after: nowCopy }] } } } };
+  };
+
+  it("gives the date of the older copy under a trial that the pages read today do not show, and says nothing else changed", () => {
+    const pricing = assembleReport(withChange("trial", "Start a free trial for 14 days")).pricing[1];
+    expect(pricing).toMatchObject({ trial: "unknown", olderTrial: "2025-06-01T00:00:00Z", olderFreeTier: null });
+    expect(reportToMarkdown(assembleReport(withChange("trial", "Start a free trial for 14 days")))).toContain("**Free trial:** Not found on the pages read. An older copy showed one (1 June 2025).");
+  });
+
+  it("does the same for a free plan, and only when the older words are about one", () => {
+    expect(assembleReport(withChange("free_tier", "A free plan for one user")).pricing[1]).toMatchObject({ olderFreeTier: "2025-06-01T00:00:00Z", olderTrial: null });
+    expect(assembleReport(withChange("trial", "Plans from $9")).pricing[1].olderTrial).toBeNull();
+  });
+
+  it("says nothing when the pages today show it, or when the history has no such change", () => {
+    expect(assembleReport(finished()).pricing[0]).toMatchObject({ olderTrial: null, olderFreeTier: null });
+    expect(assembleReport(finished()).pricing[1]).toMatchObject({ olderTrial: null, olderFreeTier: null });
+  });
+});

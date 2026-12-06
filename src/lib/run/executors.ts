@@ -4,7 +4,7 @@ import { tokensOf } from "./types";
 
 // The steps that are built. A step that is not in this list says "not built yet" (runner.ts).
 
-export const CODE_MISSING = "The access code is missing on this device. Go back to the start page and enter it again, or leave it empty for the free brief.";
+export const CODE_MISSING = "The access code is missing in this tab. Enter it above to carry on, or leave it empty to continue as a free brief.";
 
 export function createExecutors(api: Api): Executors {
   return {

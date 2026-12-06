@@ -7,11 +7,11 @@ import { StepError } from "./runner";
 // A cap or a used-up allowance becomes a "refused" step; everything else a "failed" one. Wording is DRAFT (RR-01 report).
 
 export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
-export const ACCESS_HELP = "Go back to the start page to change it, or leave it empty for the free brief.";
+export const ACCESS_HELP = "Enter it again above, or leave it empty to continue as a free brief.";
 
 export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number };
 
-export function createApi(options: { code: () => string; fetcher?: typeof fetch }) {
+export function createApi(options: { code: () => string; fetcher?: typeof fetch; /** Called when the server says the code is wrong, so that the page can ask for it again. */ onAccessRefused?: () => void }) {
   const doFetch: typeof fetch = options.fetcher ?? ((input, init) => fetch(input, init));
 
   async function call<T>(path: string, body: object): Promise<T> {
@@ -24,6 +24,7 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch 
     const answer = (await response.json().catch(() => null)) as { ok?: boolean; kind?: string; message?: string; tokens?: number } | null;
     if (answer?.ok === true) return answer as T;
     const kind = answer?.kind ?? "failed";
+    if (kind === "access") options.onAccessRefused?.();
     const message = answer?.message ?? `The server answered ${response.status}.`;
     throw new StepError(kind === "access" ? `${message} ${ACCESS_HELP}` : message, { refused: kind === "cap" || kind === "capacity", tokens: answer?.tokens ?? 0 });
   }

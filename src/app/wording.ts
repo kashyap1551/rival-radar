@@ -44,6 +44,9 @@ export const RUN = {
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
   retry: "Try again",
+  codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
+  codeLabel: "Access code",
+  carryOn: "Carry on",
   noStorage: "This browser cannot keep reports. Keep this tab open: progress is lost when it closes.",
   current: (label: string) => `Now: ${label}`,
   status: {

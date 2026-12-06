@@ -169,7 +169,15 @@ for (const theme of ["light", "dark"] as const) {
       const address = page.url();
       await page.close();
       const reopened = await openAgain(context, address, calls, theme);
+      // The code was kept in the closed tab only (RR-02): the report asks for it, and sends nothing until it is answered.
+      await expect(reopened.getByText(RUN.codeNeeded)).toBeVisible();
+      await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.title })).toHaveCount(0);
+      await accessible(reopened);
+      await reopened.screenshot({ path: `screenshots/rr-02/run-code-${info.project.name}-${theme}.png`, fullPage: true });
+      await reopened.getByLabel(RUN.codeLabel).fill("invented-code-for-the-fixture-00");
+      await reopened.getByRole("button", { name: RUN.carryOn }).click();
       await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(reopened.getByText(RUN.codeNeeded)).toHaveCount(0);
       await expect(reopened.getByRole("checkbox", { name: /Paypool/ })).toBeChecked();
       expect(calls.propose, "no second proposal after the tab was closed").toBe(1);
 
@@ -195,6 +203,40 @@ for (const theme of ["light", "dark"] as const) {
       await accessible(reopened);
       await reopened.screenshot({ path: `screenshots/rr-01/run-confirmed-${info.project.name}-${theme}.png`, fullPage: true });
       expect(seen.outside, "requests to other hosts").toEqual([]);
+    });
+
+    test("a full report opened in a new tab asks for the code, and with the field left empty it continues as a free brief of exactly 3", async ({ page, context, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      await fakeSteps(page, calls);
+      await startReport(page);
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(page.getByLabel(RUN.codeLabel)).toHaveCount(0);
+
+      const address = page.url();
+      await page.close();
+      const reopened = await openAgain(context, address, calls, theme);
+      await expect(reopened.getByText(RUN.codeNeeded)).toBeVisible();
+      await expect(reopened.getByText("Full report · United States, India")).toBeVisible();
+      await reopened.getByRole("button", { name: RUN.carryOn }).click();
+
+      await expect(reopened.getByText("Free brief · United States, India")).toBeVisible();
+      await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(reopened.getByText(CONFIRM.helpBrief)).toBeVisible();
+      await expect(reopened.getByText(CONFIRM.chosen(3, null))).toBeVisible();
+      await expect(reopened.getByRole("checkbox", { checked: true })).toHaveCount(3);
+      await expect(reopened.getByRole("button", { name: CONFIRM.submit })).toBeEnabled();
+      await expect(reopened.getByText(RUN.codeNeeded)).toHaveCount(0);
+      expect(calls.propose, "the proposals were not asked for again").toBe(1);
+      await accessible(reopened);
+
+      // The change is kept: another reload does not ask again, because the report is now a brief.
+      await reopened.reload({ waitUntil: "networkidle" });
+      await expect(reopened.getByText("Free brief · United States, India")).toBeVisible();
+      await expect(reopened.getByText(RUN.codeNeeded)).toHaveCount(0);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      void info;
     });
 
     test("a step that is refused says so, offers to try again, and goes on when it works", async ({ page, baseURL }, info) => {

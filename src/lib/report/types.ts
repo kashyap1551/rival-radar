@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { LedgerData } from "../ai/ledger";
+import type { Mode } from "../intake/types";
+import type { AppUsed, NoApp } from "../voice/types";
 
 // The report (docs/PRD.md section 5): the claim every line rests on, the eight sections, and a schema for everything the AI returns.
 // Addresses, dates and counts are never taken from the AI: code adds them.
@@ -7,7 +9,7 @@ import type { LedgerData } from "../ai/ledger";
 export const TOPICS = ["ease of use", "price", "bugs", "speed", "support", "missing features", "integrations", "accuracy", "other"] as const;
 export const SENTIMENTS = ["positive", "mixed", "negative"] as const;
 export const FACT_FIELDS = ["audience", "promise", "plan", "free_tier", "trial", "sales_motion"] as const;
-export const CHANGE_FIELDS = ["price", "plans", "free_tier", "headline"] as const;
+export const CHANGE_FIELDS = ["price", "plans", "free_tier", "trial", "headline", "audience"] as const;
 export const LESSON_KINDS = ["gap", "copy", "avoid", "pitch", "price"] as const;
 export const PLAYER_ROLES = ["leader", "challenger", "newcomer"] as const;
 export const SALES_MOTIONS = ["self-serve", "talk to sales", "both", "unknown"] as const;
@@ -47,20 +49,30 @@ export type Change = Claim & { field: ChangeField; before: Evidence };
 
 export type Competitor = { name: string; domain: string; reason: string };
 
+/** `role: null` is "not enough evidence": the AI named no role, or cited no claim or counted number that exists (RR-05). */
+export type Player = { competitor: string; role: PlayerRole | null; claimIds: string[] };
+
 export type MarketPage = {
-  players: { competitor: string; role: PlayerRole; claimIds: string[] }[];
+  players: Player[];
+  /** What is changing, in the AI's words, each citing the claims and counts it rests on. */
   summary: { text: string; claimIds: string[] }[];
 };
 
-export type Positioning = { competitor: string; audience: Claim | null; promise: Claim | null; changes: Change[] };
+/** `notFound`: what was looked for on the pages and not found, each as the sentence shown ("Not found on the pages read: ..."). */
+export type Positioning = { competitor: string; audience: Claim | null; promise: Claim | null; changes: Change[]; notFound: string[] };
 
 export type PricingRow = {
   competitor: string;
-  /** Prices stay in their own currency; nothing is converted. */
-  plans: { name: string; price: string; claimId: string }[];
+  /** Prices stay in their own currency; nothing is converted. The claim holds the price in the page's own words. */
+  plans: { name: string; claimId: string }[];
+  /** "yes" when a claim shows it; otherwise "unknown": a page cannot prove that something is missing, so "no" is never said. */
   freeTier: YesNoUnknown;
+  /** The claim that shows it, when it is shown. */
+  freeTierClaimId: string | null;
   trial: YesNoUnknown;
+  trialClaimId: string | null;
   priceMoves: Change[];
+  notFound: string[];
 };
 
 export type Feature = { name: string; claimIdByCompetitor: Record<string, string>; onlyOne: string | null };
@@ -86,27 +98,45 @@ export type TopicCount = {
 /** Every number here is counted by code from the AI's tags. */
 /**
  * `read` texts were read; `tagged` of them are about the product and were tagged (the counts below are out of these); `notAbout` were tagged
- * as about something else; `untagged` got no tag at all (the AI left them out, or its answer could not be used). read = tagged + notAbout + untagged.
+ * as about something else; `untagged` got no tag at all (the AI left them out, or its answer could not be used). `notTagged`: texts read that were
+ * never sent to the AI, because only the newest ones of a competitor are tagged (RR-05, answer 3); left out in a report made before that.
+ * read = tagged + notAbout + untagged + notTagged.
  */
-export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
+export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; notTagged?: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
 
-export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[] };
+/** `apps` and `noApp`: which App Store app each country's reviews came from, or why none (RR-04). */
+export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[]; apps: AppUsed[]; noApp: NoApp[]; notes: string[] };
 
 export type Lesson = { id: string; kind: LessonKind; text: string; claimIds: string[] };
 
+/** A lesson the code turned down, and why (RR-05). */
+export type DroppedLesson = { text: string; reasons: string[] };
+
 export type SourcesAndLimits = {
-  used: { url: string; capturedAt: string; readFromArchive: boolean }[];
+  used: { url: string; what: string; capturedAt: string; readFromArchive: boolean }[];
   couldNotRead: { what: string; reason: string }[];
+  /** Claims the verifier or the checks set aside, counted by code. */
   claimsDropped: number;
+  lessonsDropped: DroppedLesson[];
+  /** Tokens used, by model. */
   tokens: LedgerData;
 };
 
+/** The version of the saved file (RR-05). A file of another version is refused. */
+export const REPORT_VERSION = 1;
+
+/** A number that code counted (a voice count, a price move with its dates, a tally of free plans), written as one sentence. */
+export type CountedNumber = { id: string; competitor: string | null; text: string };
+
 export type Report = {
+  mode: Mode;
   idea: string;
   countries: Country[];
   createdAt: string;
   competitors: Competitor[];
   claims: Claim[];
+  /** The numbers that code counted, each with the id that lessons cite (n001, ...). */
+  counted: CountedNumber[];
   market: MarketPage;
   positioning: Positioning[];
   pricing: PricingRow[];
@@ -192,6 +222,16 @@ export const lessonsAnswerSchema = z.object({
   lessons: nonEmpty(listOf(z.object({ kind: oneOf(LESSON_KINDS).catch("gap"), text: words, claim_ids: claimIds }))),
 });
 
+/**
+ * What the "Write the lessons" step asks for in one call (RR-05): the lessons, and with them the market's players and what is changing. The players and the
+ * summary are optional: an answer without them, or with them badly shaped, still gives its lessons.
+ */
+export const lessonsStepAnswerSchema = z.object({
+  lessons: nonEmpty(listOf(z.object({ kind: oneOf(LESSON_KINDS).catch("gap"), text: words, claim_ids: claimIds }))),
+  players: listOf(z.object({ competitor: words, role: z.string().trim().catch(""), claim_ids: claimIds })).catch([]),
+  summary: listOf(z.object({ text: words, claim_ids: claimIds })).catch([]),
+});
+
 export const marketSummaryAnswerSchema = z.object({
   summary: listOf(z.object({ text: words, claim_ids: claimIds })),
   players: listOf(z.object({ competitor: words, role: oneOf(PLAYER_ROLES), claim_ids: claimIds })),
@@ -215,4 +255,5 @@ export type PageFactsAnswer = z.infer<typeof pageFactsAnswerSchema>;
 export type HistoryAnswer = z.infer<typeof historyAnswerSchema>;
 export type TaggingAnswer = z.infer<typeof taggingAnswerSchema>;
 export type LessonsAnswer = z.infer<typeof lessonsAnswerSchema>;
+export type LessonsStepAnswer = z.infer<typeof lessonsStepAnswerSchema>;
 export type MarketSummaryAnswer = z.infer<typeof marketSummaryAnswerSchema>;

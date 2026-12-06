@@ -1,5 +1,5 @@
 import type { VoiceCounts } from "@/lib/report/types";
-import type { VoiceRead, VoiceTagged } from "@/lib/voice/types";
+import type { AppUsed, NoApp, VoiceRead, VoiceTagged } from "@/lib/voice/types";
 import { card, link } from "../../styles";
 import { VOICE_VIEW } from "../../wording";
 
@@ -11,6 +11,7 @@ function Counts({ counts }: { counts: VoiceCounts }) {
     <div className="mt-4">
       <h4 className="text-sm font-semibold">{VOICE_VIEW.sourceTitle[source]}</h4>
       <p className="mt-1 text-sm text-muted">{VOICE_VIEW.readLine(counts.read, counts.tagged, counts.notAbout, counts.untagged)}</p>
+      {counts.notTagged ? <p className="text-sm text-muted">{VOICE_VIEW.newestOnly(counts.read - counts.notTagged, counts.read, source)}</p> : null}
       {counts.tagged > 0 ? <p className="text-sm text-muted">{VOICE_VIEW.toneLine(counts.sentiments.positive, counts.sentiments.mixed, counts.sentiments.negative)}</p> : null}
       {counts.topics.length === 0 ? <p className="mt-2 text-sm">{VOICE_VIEW.noTopics}</p> : null}
       <ul className="mt-2 space-y-4">
@@ -40,7 +41,37 @@ function Counts({ counts }: { counts: VoiceCounts }) {
   );
 }
 
-/** What the voice steps found, for each competitor: the app used (or why none), then counts by topic with two linked example quotes each. */
+/** One competitor's voice: the app used (or why none), then counts by topic with two linked example quotes each. Used by the list while the report is made and by the finished report. */
+export function VoiceBody({ apps, noApp, counts, notes, noTexts }: { apps: AppUsed[]; noApp: NoApp[]; counts: VoiceCounts[]; notes: string[]; noTexts: boolean }) {
+  return (
+    <>
+      <ul className="mt-2 space-y-1 text-sm">
+        {apps.map((app) => (
+          <li key={`${app.country}-${app.id}`} className="wrap-anywhere">
+            {VOICE_VIEW.appUsed(app.country, app.name, app.seller)} {VOICE_VIEW.matched[app.matchedBy]}{" "}
+            <a href={app.reviewsUrl} target="_blank" rel="noopener noreferrer" className={link}>
+              {app.reviewsUrl}
+            </a>
+          </li>
+        ))}
+        {noApp.map((none) => (
+          <li key={none.country}>{VOICE_VIEW.noApp(none.country)}</li>
+        ))}
+      </ul>
+      {noTexts ? <p className="mt-3 text-sm">{VOICE_VIEW.noTexts}</p> : null}
+      {counts.map((c) => (
+        <Counts key={c.source} counts={c} />
+      ))}
+      {notes.length > 0 ? (
+        <p className="mt-3 text-sm text-muted">
+          {VOICE_VIEW.notesTitle}: {notes.join(" ")}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** What the voice steps found, for each competitor. */
 export function VoiceList({ items }: { items: VoiceItem[] }) {
   return (
     <section aria-labelledby="voice" className="mt-10">
@@ -52,28 +83,7 @@ export function VoiceList({ items }: { items: VoiceItem[] }) {
         {items.map(({ competitor, domain, read, voice }) => (
           <li key={domain} className={card}>
             <h3 className="font-medium">{competitor}</h3>
-            {read ? (
-              <ul className="mt-2 space-y-1 text-sm">
-                {read.apps.map((app) => (
-                  <li key={`${app.country}-${app.id}`} className="wrap-anywhere">
-                    {VOICE_VIEW.appUsed(app.country, app.name, app.seller)} {VOICE_VIEW.matched[app.matchedBy]}{" "}
-                    <a href={app.reviewsUrl} target="_blank" rel="noopener noreferrer" className={link}>
-                      {app.reviewsUrl}
-                    </a>
-                  </li>
-                ))}
-                {read.noApp.map((none) => (
-                  <li key={none.country}>{VOICE_VIEW.noApp(none.country)}</li>
-                ))}
-              </ul>
-            ) : null}
-            {read && read.texts.length === 0 ? <p className="mt-3 text-sm">{VOICE_VIEW.noTexts}</p> : null}
-            {voice?.counts.map((counts) => <Counts key={counts.source} counts={counts} />)}
-            {[...(read?.notes ?? []), ...(voice?.notes ?? [])].length > 0 ? (
-              <p className="mt-3 text-sm text-muted">
-                {VOICE_VIEW.notesTitle}: {[...(read?.notes ?? []), ...(voice?.notes ?? [])].join(" ")}
-              </p>
-            ) : null}
+            <VoiceBody apps={read?.apps ?? []} noApp={read?.noApp ?? []} counts={voice?.counts ?? []} notes={[...(read?.notes ?? []), ...(voice?.notes ?? [])]} noTexts={Boolean(read && read.texts.length === 0)} />
           </li>
         ))}
       </ul>

@@ -5,8 +5,14 @@ import { createWebsiteReader } from "../sources/website";
 import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
 import { HISTORY_ARCHIVE } from "../history/serve";
-import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, TAGS_LIMIT } from "./rateLimit";
+import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, TAGS_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
+
+/**
+ * The archive's answers for the history route live as long as the server process, so that the second and later requests for one competitor (one for each
+ * pair asked about, RR-05) find the copies the first one read, and do not read the archive again. The most entries kept is 600 (a competitor needs about 20).
+ */
+const historyArchiveCache = createMemoryCache(600);
 
 // One limiter for the whole server process: it has to outlive the request that asks for it.
 const checkLimiter = createRateLimiter(CHECK_LIMIT);
@@ -15,6 +21,7 @@ const factsLimiter = createRateLimiter(FACTS_LIMIT);
 const historyLimiter = createRateLimiter(HISTORY_LIMIT);
 const reviewsLimiter = createRateLimiter(REVIEWS_LIMIT);
 const tagsLimiter = createRateLimiter(TAGS_LIMIT);
+const lessonsLimiter = createRateLimiter(LESSONS_LIMIT);
 
 /** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
 export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
@@ -34,8 +41,9 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     historyLimiter,
     reviewsLimiter,
     tagsLimiter,
+    lessonsLimiter,
     // The archive is asked once and gently: a route lives 60 seconds, and a server has no disk to keep answers on.
     wayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: 8_000, retryDelaysMs: [] }),
-    historyWayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs] }),
+    historyWayback: createWaybackClient({ cache: historyArchiveCache, timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs] }),
   };
 }

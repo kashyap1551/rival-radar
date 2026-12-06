@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContinueList } from "./ContinueList";
+import { OpenSaved } from "./OpenSaved";
 import { StartForm } from "./StartForm";
 import { START, UI } from "../wording";
 
@@ -12,6 +13,7 @@ export default function StartPage() {
       <p className="mt-3 text-muted">{START.intro}</p>
       <StartForm />
       <ContinueList />
+      <OpenSaved />
     </main>
   );
 }

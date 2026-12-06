@@ -11,7 +11,10 @@ import { readCompetitorPages } from "../src/lib/facts/pages";
 import { HISTORY_AI_LIMITS, HISTORY_ARCHIVE, HISTORY_DEADLINE_MS } from "../src/lib/history/serve";
 import { HISTORY_CAP, HISTORY_CHECKS, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, type HistoryCheck, type HistoryEval, type HistoryMarket } from "../src/lib/eval/history";
 import { keys, stepOf } from "../src/lib/day0/results";
-import { renderVoiceResults, runVoiceEval, VOICE_CAP, voiceBarsOf, type VoiceEvalMarket } from "../src/lib/eval/voice";
+import { LESSONS_CHECK, lessonsBarsOf, renderLessonsResults, runLessonsEval, savedCompetitors, type LessonsEvalMarket } from "../src/lib/eval/lessons";
+import { MARKETS } from "../src/lib/day0/markets";
+import { LESSONS_AI_LIMITS } from "../src/lib/report/serve";
+import { renderVoiceResults, runVoiceEval, VOICE_CHECKS, voiceBarsOf, type VoiceCheck, type VoiceEvalMarket } from "../src/lib/eval/voice";
 import { selectedOf } from "../src/lib/day0/results";
 import { createHnClient } from "../src/lib/sources/hn";
 import { renderSupportResults, runSupportEval, savedSupportItems, SUPPORT_CHECKS, withUnanswered, type SupportCheck } from "../src/lib/eval/support";
@@ -35,10 +38,12 @@ import { createWebsiteReader } from "../src/lib/sources/website";
 // npm run eval -- support1   (docs/evals/SUPPORT-1.md: the support check alone on the FACTS-2 competitors that had unanswered claims, cap 3,000 tokens)
 // npm run eval -- support2   (docs/evals/SUPPORT-1.md: the support check alone on every saved FACTS-2 claim, after the fix, cap 7,000 tokens)
 // npm run eval -- voice1    (docs/evals/VOICE-1.md: US, India and UK, cap 50,000 tokens, all on gpt-oss-20b)
+// npm run eval -- voice2    (docs/evals/VOICE-2.md: the UK, the newest texts only, cap 22,000 tokens, all on gpt-oss-20b; lists 30 tagged texts for the reviewer)
+// npm run eval -- lessons1 [us|in]  (docs/evals/LESSONS-1.md: US and India, the saved claims, changes and counts of FACTS-2, HISTORY-2 and VOICE-1, cap 40,000 tokens, all on qwen/qwen3.8-27b)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -280,7 +285,7 @@ function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string, chec
   for (const line of ledger.lines()) console.log(`  ${line}`);
   const yes = (ok: boolean | null) => (ok === null ? "n/a" : ok ? "PASS" : "FAIL");
   for (const market of run.markets) {
-    const b = historyBarsOf(market);
+    const b = historyBarsOf(market, check.bar2);
     console.log(`  ${market.name}: bar 1 ${yes(b.bar1)}; ${b.aiChanges} AI changes, ${b.refusedByCode} refused by code, bar 2 ${yes(b.bar2)}; ${b.keptChanges} kept, ${b.quotesNotFound} quotes not found, bar 3 ${yes(b.bar3)}; ${b.decided} decided competitors, bar 4 ${yes(b.bar4)}; ${market.seconds.toFixed(1)} s`);
   }
   console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${HISTORY_CAP}`);
@@ -312,27 +317,27 @@ function voiceMarkets(): VoiceEvalMarket[] {
   return markets;
 }
 
-/** The customer voice check (docs/evals/VOICE-1.md). Only gpt-oss-20b may be used: the other models are given no allowance. */
-async function runVoice(apiKey: string): Promise<number> {
+/** The customer voice checks (docs/evals/VOICE-1.md, VOICE-2.md). Only gpt-oss-20b may be used: the other models are given no allowance. */
+async function runVoice(apiKey: string, check: VoiceCheck): Promise<number> {
   const ledger = new Ledger();
   const used = (model: string) => () => tokensOf(ledger.usage(model));
   const budget = createBudget([
-    { label: "the voice check", limit: VOICE_CAP, used: () => tokensOf(ledger.total()) },
-    { label: "the voice check on openai/gpt-oss-20b", limit: VOICE_CAP, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
+    { label: "the voice check", limit: check.cap, used: () => tokensOf(ledger.total()) },
+    { label: "the voice check on openai/gpt-oss-20b", limit: check.cap, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
     { label: "the voice check on qwen/qwen3.8-27b", limit: 0, used: used(MODELS.qwen), model: MODELS.qwen },
     { label: "the voice check on openai/gpt-oss-120b", limit: 0, used: used(MODELS.gptOss120b), model: MODELS.gptOss120b },
   ]);
   // A route may wait 20 seconds for a "busy" answer and the browser waits longer ones out (MAX_WAIT_MS): for a one-call route that is the same as waiting here.
   const ai = createGroqClient({ apiKey, ledger, budget, timeoutMs: ROUTE_AI_LIMITS.timeoutMs, maxWaitMs: MAX_WAIT_MS, onWait: (message) => console.log(message) });
-  const markets = voiceMarkets();
+  const markets = voiceMarkets().filter((m) => check.markets.includes(m.id));
   for (const m of markets) console.log(`${m.name}: ${m.competitors.map((c) => c.name).join(", ") || "no competitors"}`);
   const run = await runVoiceEval({ ai, ledger, appStore: createAppStoreClient(), hn: createHnClient(), now: () => Date.now() }, markets, (line) => console.log(line));
 
-  const out = freeName("docs/evals/VOICE-1-results.md", (n) => `docs/evals/VOICE-1-results-${n}.md`);
-  writeFileSync(out, renderVoiceResults(run), "utf8");
+  const out = freeName(check.results, (n) => check.results.replace(/\.md$/, `-${n}.md`));
+  writeFileSync(out, renderVoiceResults(run, check), "utf8");
   // The full texts and tags, for the owner: never committed.
   mkdirSync("day0/raw", { recursive: true });
-  writeFileSync(freeName("day0/raw/voice-1.json", (n) => `day0/raw/voice-1-${n}.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+  writeFileSync(freeName(check.raw, (n) => check.raw.replace(/\.json$/, `-${n}.json`)), `${JSON.stringify(run, null, 2)}\n`, "utf8");
 
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
@@ -341,8 +346,46 @@ async function runVoice(apiKey: string): Promise<number> {
     const b = voiceBarsOf(market);
     console.log(`  ${market.name}: ${b.appsUsed} apps used (bar 1 is judged by hand); ${b.withCounts} competitors with counts, bar 2 ${yes(b.bar2)}; ${b.examples} examples, ${b.examplesNotFound} not found, bar 3 ${yes(b.bar3)}; ${b.untagged} of ${b.read} untagged, bar 4 ${yes(b.bar4)}; ${market.seconds.toFixed(1)} s`);
   }
-  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${VOICE_CAP}`);
-  console.log(`Results: ${out} (check: docs/evals/VOICE-1.md)`);
+  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${check.cap}`);
+  console.log(`Results: ${out} (check: ${check.doc})`);
+  if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
+  return run.stopped ? 2 : 0;
+}
+
+/** The lessons check (docs/evals/LESSONS-1.md). Only qwen/qwen3.8-27b may be used: the other models are given no allowance. Nothing is read from the web. */
+async function runLessons(apiKey: string, only: readonly string[]): Promise<number> {
+  const read = <T>(file: string): T | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null);
+  const saved = { facts: read<never>("day0/raw/facts-2.json"), history: read<never>("day0/raw/history-2.json"), voice: read<never>("day0/raw/voice-1.json") };
+  for (const [name, file] of [["FACTS-2", saved.facts], ["HISTORY-2", saved.history], ["VOICE-1", saved.voice]] as const) if (!file) console.log(`${name}: its saved file in day0/raw/ is missing, so its evidence is left out.`);
+  const markets: LessonsEvalMarket[] = MARKETS.filter((m) => only.length === 0 || only.includes(m.id)).map((m) => ({ id: m.id as "us" | "in", name: m.id === "us" ? "US" : "India", idea: m.idea, countryNames: m.countryName, competitors: savedCompetitors(m.id, saved) }));
+
+  const ledger = new Ledger();
+  const used = (model: string) => () => tokensOf(ledger.usage(model));
+  const budget = createBudget([
+    { label: "the lessons check", limit: LESSONS_CHECK.cap, used: () => tokensOf(ledger.total()) },
+    { label: "the lessons check on qwen/qwen3.8-27b", limit: LESSONS_CHECK.cap, used: used(MODELS.qwen), model: MODELS.qwen },
+    { label: "the lessons check on openai/gpt-oss-20b", limit: 0, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
+    { label: "the lessons check on openai/gpt-oss-120b", limit: 0, used: used(MODELS.gptOss120b), model: MODELS.gptOss120b },
+  ]);
+  // The browser waits out a "busy" answer for the free allowance (MAX_WAIT_MS); here the client does the same.
+  const ai = createGroqClient({ apiKey, ledger, budget, timeoutMs: LESSONS_AI_LIMITS.timeoutMs, maxWaitMs: MAX_WAIT_MS, onWait: (message) => console.log(message) });
+  const run = await runLessonsEval({ ai, ledger, now: () => Date.now(), waiting: { sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), maxWaitMs: MAX_WAIT_MS, maxWaits: MAX_WAITS } }, markets, (line) => console.log(line));
+
+  const out = freeName(LESSONS_CHECK.results, (n) => LESSONS_CHECK.results.replace(/\.md$/, `-${n}.md`));
+  writeFileSync(out, renderLessonsResults(run), "utf8");
+  // The full answers, for the owner: never committed.
+  mkdirSync("day0/raw", { recursive: true });
+  writeFileSync(freeName(LESSONS_CHECK.raw, (n) => LESSONS_CHECK.raw.replace(/\.json$/, `-${n}.json`)), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  const yes = (ok: boolean | null) => (ok === null ? "FAIL (not tested)" : ok ? "PASS" : "FAIL");
+  for (const market of run.markets) {
+    const b = lessonsBarsOf(market);
+    console.log(`  ${market.name}: ${b.shown} lessons shown, bar 1 ${yes(b.bar1)}; re-read bar 2 ${yes(b.bar2)}; ${b.dropped} of ${b.written} dropped, bar 3 ${yes(b.bar3)}; bar 4 is for the reviewer; ${market.tokens} tokens, ${market.seconds.toFixed(1)} s`);
+  }
+  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${LESSONS_CHECK.cap}`);
+  console.log(`Results: ${out} (check: ${LESSONS_CHECK.doc})`);
   if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
   return run.stopped ? 2 : 0;
 }
@@ -350,7 +393,7 @@ async function runVoice(apiKey: string): Promise<number> {
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
-  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2" && which !== "support1" && which !== "support2" && which !== "voice1")) {
+  if ((args.length !== 1 && !(which === "lessons1" && args.length === 2)) || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2" && which !== "support1" && which !== "support2" && which !== "voice1" && which !== "voice2" && which !== "lessons1")) {
     console.log(USAGE);
     return 1;
   }
@@ -368,7 +411,8 @@ async function main(): Promise<number> {
   if (which === "facts2") return runFacts2(apiKey);
   if (which === "history1" || which === "history2") return runHistory(apiKey, HISTORY_CHECKS[which]);
   if (which === "support1" || which === "support2") return runSupport(apiKey, SUPPORT_CHECKS[which]);
-  if (which === "voice1") return runVoice(apiKey);
+  if (which === "voice1" || which === "voice2") return runVoice(apiKey, VOICE_CHECKS[which]);
+  if (which === "lessons1") return runLessons(apiKey, args.slice(1));
   const searchKey = optionalSetting("TAVILY_API_KEY");
 
   const cap = which === "propose" ? TOKEN_CAP : TOKEN_CAP_2;

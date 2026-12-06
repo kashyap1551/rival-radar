@@ -386,13 +386,59 @@ describe("a competitor's history ends in a list, no change, or a reason", () => 
     expect(fake.calls[0].user).not.toContain("PRICING PAGE, archived copy");
   });
 
-  it("asks nothing about a pair whose changed lines hold no amount, no plan word and no trial word", async () => {
-    const copies = [copy("home", "2025-01-10", "Welcome to Acme\nWe build things for teams"), copy("home", "2025-04-10", "Welcome to Acme\nWe build things for people everywhere"), copy("home", "2025-07-10", "Hello from Acme\nWe build things for people everywhere")];
+  it("asks nothing about a pair whose changed lines hold no amount, no plan word and no trial word, and are not at the top of the home page", async () => {
+    // A pricing page has no "top of the home page"; and the changed line of a home page copy below its first 12 non-empty lines does not count either.
+    const filler = Array.from({ length: 12 }, (_, i) => `Line ${i + 1} of the page`).join("\n");
+    const copies = [
+      copy("pricing", "2025-01-10", "Welcome to Acme\nWe build things for teams"),
+      copy("pricing", "2025-04-10", "Welcome to Acme\nWe build things for people everywhere"),
+      copy("pricing", "2025-07-10", "Hello from Acme\nWe build things for people everywhere"),
+      copy("home", "2025-01-10", `${filler}\nWe build things for teams`),
+      copy("home", "2025-04-10", `${filler}\nWe build things for people everywhere`),
+    ];
     const fake = ai([]);
     const outcome = await findChanges({ competitor: "Acme", domain: "acme.example.com", mode: "full", copies }, { ai: fake as never });
     expect(fake.calls).toHaveLength(0);
-    expect(outcome).toMatchObject({ result: "unchanged", counts: { pairs: 2, pairsChanged: 2, pairsAsked: 0, aiChanges: 0 } });
-    expect(outcome.summary).toBe("No change was found in the lines we compared (2 pairs of copies, 10 January 2025 to 10 July 2025).");
+    expect(outcome).toMatchObject({ result: "unchanged", counts: { pairs: 3, pairsChanged: 3, pairsAsked: 0, aiChanges: 0 } });
+    expect(outcome.summary).toBe("No change was found in the lines we compared (3 pairs of copies, 10 January 2025 to 10 July 2025).");
+  });
+
+  it("asks about a pair when a changed line is among the first 12 non-empty lines of the home page, and finds an audience change with no amount or plan word (RR-05, answer 6)", async () => {
+    // Empty lines do not count: the audience line is the 4th non-empty line, the 7th line of the text.
+    const home = (audience: string) => `Acme\n\n\nProject notes made easy\n\n${audience}\nSign up`;
+    const copies = [copy("home", "2025-01-10", home("For small teams")), copy("home", "2025-04-10", home("For small teams")), copy("home", "2025-07-10", home("For large companies"))];
+    const numbered = numberPages(copies);
+    const fake = ai([
+      {
+        changes: [
+          {
+            kind: "audience",
+            text: "The audience changed from small teams to large companies.",
+            before_text: "The older copy says it is for small teams.",
+            after_text: "The newer copy says it is for large companies.",
+            before_first: lineOf(numbered, 1, "For small teams"),
+            after_first: lineOf(numbered, 2, "For large companies"),
+          },
+        ],
+      },
+    ]);
+    const outcome = await findChanges({ competitor: "Acme", domain: "acme.example.com", mode: "full", copies }, { ai: fake as never });
+    // Only the second pair has a changed line; the first pair is the same line for line.
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0].label).toContain("2025-04-10 and 2025-07-10");
+    expect(outcome).toMatchObject({ result: "changes", counts: { pairs: 2, pairsChanged: 1, pairsAsked: 1, aiChanges: 1, kept: 1, refusedByCode: 0 } });
+    expect(outcome.changes[0]).toMatchObject({ kind: "audience", page: "home" });
+    expect(outcome.changes[0].before.quote).toContain("For small teams");
+    expect(outcome.changes[0].after.quote).toContain("For large companies");
+  });
+
+  it("keeps the cap of 4 pairs when the pairs worth asking about are at the top of the home page", async () => {
+    const copies = ["Acme\nFor teams", "Acme\nFor makers", "Acme\nFor shops", "Acme\nFor schools", "Acme\nFor clubs", "Acme\nFor firms", "Acme\nFor labs"].map((text, i) => copy("home", `2025-0${i + 1}-10`, text));
+    const fake = ai([{ changes: [] }, { changes: [] }, { changes: [] }, { changes: [] }]);
+    const outcome = await findChanges({ competitor: "Acme", domain: "acme.example.com", mode: "full", copies }, { ai: fake as never });
+    expect(fake.calls).toHaveLength(4);
+    expect(outcome.counts).toMatchObject({ pairs: 6, pairsChanged: 6, pairsAsked: 4 });
+    expect(outcome.notes.join(" ")).toContain("2 more pairs of copies with changes worth asking about were not asked about.");
   });
 
   it("knows a line that carries an amount, a plan word or a trial word, and no other", () => {
@@ -410,7 +456,7 @@ describe("a competitor's history ends in a list, no change, or a reason", () => 
     expect(fake.calls).toHaveLength(4);
     expect(outcome.counts).toMatchObject({ pairs: 7, pairsChanged: 7, pairsAsked: 4 });
     // The pairs whose amounts differ come first; the pair with a plan word only (billing words) waits.
-    expect(outcome.notes.join(" ")).toContain("3 more pairs of copies with changed prices or plans were not asked about.");
+    expect(outcome.notes.join(" ")).toContain("3 more pairs of copies with changes worth asking about were not asked about.");
     expect(fake.calls.some((c) => c.label.includes("2025-01-10 and 2025-02-10"))).toBe(false);
     // The calls go in order of date, from the oldest pair whose amounts differ.
     expect(fake.calls.map((c) => c.label.slice(-25))).toEqual(["2025-02-10 and 2025-03-10", "2025-03-10 and 2025-04-10", "2025-04-10 and 2025-05-10", "2025-05-10 and 2025-06-10"]);

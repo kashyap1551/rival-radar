@@ -137,9 +137,9 @@ describe("the route that tags one group of texts", () => {
     const w = world({ answer: { nothing: true } });
     const result = await (await handleTags(post("tags", tagsBody()), w.deps)).json();
     expect(result).toMatchObject({ ok: true, tags: [], failed: TAGGING_FAILED });
-    // The AI was asked twice, and both answers are counted in the tokens.
-    expect(w.calls).toHaveLength(2);
-    expect(result.tokens).toBe(1_800);
+    // The AI was asked twice, and then once more for the texts it gave nothing for (RR-05, answer 9): four requests, all counted in the tokens.
+    expect(w.calls).toHaveLength(4);
+    expect(result.tokens).toBe(3_600);
   });
 
   it("tells the browser to wait when the free allowance is busy for longer than the route may wait", async () => {

@@ -8,6 +8,8 @@ Written by `npm run day0`. Competitor names, pages, reviews and comments are rea
 2. Answer the question under each competitor list.
 3. Which model wrote which set is not written here, so that you rate them blind.
 
+**Ratings, 2026-12-06 (recorded in RR-05):** US Set A was rated by the owner, 10 of 10 specific; US Set B 6 of 10, India Set A 9 of 10 and India Set B 9 of 10 were rated by the reviewer, blind, before `day0/raw/` was opened. Set A is `qwen/qwen3.8-27b` and Set B is `openai/gpt-oss-120b`. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback, gpt-oss-120b, misses the bar in the US.
+
 ## US: AI note-takers for sales calls
 
 Idea: An AI note-taker that joins sales calls and writes CRM-ready notes for small sales teams.

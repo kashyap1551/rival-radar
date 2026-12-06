@@ -4,7 +4,9 @@ import type { FactsOutcome, PageRecord } from "@/lib/facts/types";
 import type { Confirmed } from "@/lib/intake/types";
 import type { Api } from "@/lib/run/api";
 import { createExecutors, factsSummary, historySummary, MAX_WAIT_MS, MAX_WAITS, PAGES_AT_ONCE, CODE_MISSING } from "@/lib/run/executors";
+import { PLAN_CHANGED, type HistoryPlan, type PairResult } from "@/lib/history/find";
 import type { HistoryOutcome } from "@/lib/history/types";
+import { finalPlan } from "./helpers/historyPlan";
 import { createRunner, newRun, StepError, type Executors, type StepTools } from "@/lib/run/runner";
 import { createMemoryStore } from "@/lib/run/store";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
@@ -47,8 +49,12 @@ const apiWith = (over: Partial<Api>): Api => ({
   facts: unused,
   reviews: unused,
   tags: unused,
-  history: async (body) => ({ ok: true, mode: "full", outcome: historyOutcome(Number(/p(\d)/.exec(body.domain)![1])), sources: [], tokens: 0 }),
+  history: async (body) => ({ ok: true, mode: "full", plan: finalPlan(historyOutcome(Number(/p(\d)/.exec(body.domain)![1]))), sources: [], tokens: 0 }),
+  historyPair: async () => {
+    throw new Error("unused");
+  },
   confirm: unused,
+  lessons: unused,
   ...over,
 });
 
@@ -267,6 +273,7 @@ describe("a report from pages to facts", () => {
         pages: async (body) => ({ ok: true, mode: "full", domain: body.domain, pages: [page(Number(/p(\d)/.exec(body.domain)![1]))], notes: [], sources: [] }),
         facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 500 }),
         reviews: async (body) => ({ ok: true, mode: "full", voice: { competitor: body.product, domain: body.domain, apps: [], noApp: [{ country: "US", reason: "no app that is clearly theirs was found" }], texts: [], notes: [] }, sources: [], tokens: 0 }),
+        lessons: async () => ({ ok: true, mode: "full", result: { lessons: [], rejected: [], written: 0, rewritten: false, rewriteNote: null, players: [], summary: [], summaryDropped: 0, shownIds: [] }, tokens: 0 }),
       }),
     );
     const { runner, store } = runnerFor(executors);
@@ -276,7 +283,10 @@ describe("a report from pages to facts", () => {
     expect(ended.steps.facts.status).toBe("done");
     expect(ended.steps.reviews.status).toBe("done");
     expect(ended.steps.tags.status).toBe("done");
-    expect(ended.steps.verify.status).toBe("not_built");
+    expect(ended.steps.verify.status).toBe("done");
+    expect(ended.steps.lessons.status).toBe("done");
+    expect(ended.steps.assemble.status).toBe("done");
+    expect(ended.report?.competitors.map((c) => c.domain)).toEqual(["p1.example.com", "p2.example.com"]);
     const reopened = (await store.get("r"))!;
     expect(Object.keys(reopened.evidence!.facts)).toEqual(["p1.example.com", "p2.example.com"]);
     expect(Object.keys(reopened.evidence!.history!)).toEqual(["p1.example.com", "p2.example.com"]);
@@ -312,7 +322,7 @@ describe("the step 'Read their history'", () => {
       apiWith({
         history: async (body) => {
           asked.push({ reportId: body.reportId, domain: body.domain, used: body.usedTokens, signatures: body.pages.map((p) => p.signature) });
-          return { ok: true, mode: "full", outcome: changed(Number(/p(\d)/.exec(body.domain)![1])), sources: [{ url: "https://web.archive.org/a", what: "pricing page (web archive copy)" }], tokens: 2_000 };
+          return { ok: true, mode: "full", plan: finalPlan(changed(Number(/p(\d)/.exec(body.domain)![1]))), sources: [{ url: "https://web.archive.org/a", what: "pricing page (web archive copy)" }], tokens: 2_000 };
         },
         facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 0 }),
       }),
@@ -339,7 +349,7 @@ describe("the step 'Read their history'", () => {
         history: async (body) => {
           asked.push(body.domain);
           if (body.domain === "p2.example.com" && fail) throw new StepError("The archive is down.", { refused: false, tokens: 0 });
-          return { ok: true, mode: "full", outcome: historyOutcome(Number(/p(\d)/.exec(body.domain)![1])), sources: [], tokens: 0 };
+          return { ok: true, mode: "full", plan: finalPlan(historyOutcome(Number(/p(\d)/.exec(body.domain)![1]))), sources: [], tokens: 0 };
         },
         facts: async (body) => ({ ok: true, mode: "full", outcome: outcome(Number(/p(\d)/.exec(body.domain)![1])), tokens: 0 }),
       }),
@@ -365,7 +375,7 @@ describe("the step 'Read their history'", () => {
       apiWith({
         history: async () => {
           if (++attempts < 2) throw new StepError("Groq's limit is used up for now.", { refused: true, tokens: 300, retryAfterMs: 30_000 });
-          return { ok: true, mode: "full", outcome: historyOutcome(1), sources: [], tokens: 700 };
+          return { ok: true, mode: "full", plan: finalPlan(historyOutcome(1)), sources: [], tokens: 700 };
         },
         facts: async () => ({ ok: true, mode: "full", outcome: outcome(1), tokens: 0 }),
       }),
@@ -378,8 +388,114 @@ describe("the step 'Read their history'", () => {
     expect(saved.some((run) => run.steps.history.message === "Reading the history: Product 1. The free AI allowance is used up for the moment; waiting 31 seconds, then going on.")).toBe(true);
   });
 
+  /** A plan with three pairs to ask about: the answers of the invented AI are changes in the third pair only. */
+  const planOf = (n: number): HistoryPlan => ({
+    ...finalPlan(historyOutcome(n)),
+    final: null,
+    asks: ["a", "b", "c"].map((key) => ({ key, what: `the pricing page copies of pair ${key}` })),
+    counts: { aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 3, pairsChanged: 3, pairsAsked: 0 },
+    between: "10 January 2026 and 10 April 2026",
+    range: "10 January 2026 to 10 April 2026",
+  });
+  const answerOf = (key: string): PairResult => ({ key, note: null, tooSlow: false, items: [] });
+
+  it("asks about one pair at a time, saves each answer, and puts the outcome together from them (RR-05, answer 7)", async () => {
+    const asked: string[] = [];
+    const executors = createExecutors(
+      apiWith({
+        history: async (body) => ({ ok: true, mode: "full", plan: planOf(Number(/p(\d)/.exec(body.domain)![1])), sources: [{ url: "https://web.archive.org/a", what: "pricing page (web archive copy)" }], tokens: 0 }),
+        historyPair: async (body) => (asked.push(`${body.domain} ${body.ask} ${body.asOf}`), { ok: true, mode: "full", result: answerOf(body.ask), stale: false, tokens: 1_000 }),
+        facts: async () => ({ ok: true, mode: "full", outcome: outcome(1), tokens: 0 }),
+      }),
+    );
+    const { runner, saved } = runnerFor(executors);
+    const ended = await runner.advance(withPages(confirmedRun(2), 1, 2));
+    expect(asked).toEqual(["p1.example.com a 2026-12-06T10:00:00.000Z", "p1.example.com b 2026-12-06T10:00:00.000Z", "p1.example.com c 2026-12-06T10:00:00.000Z", "p2.example.com a 2026-12-06T10:00:00.000Z", "p2.example.com b 2026-12-06T10:00:00.000Z", "p2.example.com c 2026-12-06T10:00:00.000Z"]);
+    expect(ended.steps.history).toMatchObject({ status: "done", tokens: 6_000 });
+    expect(ended.evidence!.history!["p1.example.com"]).toMatchObject({ result: "unchanged", counts: { pairs: 3, pairsChanged: 3, pairsAsked: 3 } });
+    expect(ended.evidence!.history!["p1.example.com"].summary).toBe("No change was found in the lines we compared (3 pairs of copies, 10 January 2026 to 10 April 2026).");
+    // Every answer was saved on its own, so a reload would go on from there.
+    expect(saved.some((run) => run.evidence?.historyWork?.["p1.example.com"]?.results.length === 2)).toBe(true);
+  });
+
+  it("waits for a pair that Groq asks to wait for, and asks that pair again but never the pairs already asked", async () => {
+    const waits: number[] = [];
+    const asked: string[] = [];
+    let tried = 0;
+    const executors = createExecutors(
+      apiWith({
+        history: async () => ({ ok: true, mode: "full", plan: planOf(1), sources: [], tokens: 0 }),
+        historyPair: async (body) => {
+          asked.push(body.ask);
+          // The second pair meets a wait the first time it is asked.
+          if (body.ask === "b" && ++tried === 1) throw new StepError("Groq's limit is used up for now.", { refused: true, tokens: 200, retryAfterMs: 30_000 });
+          return { ok: true, mode: "full", result: answerOf(body.ask), stale: false, tokens: 1_000 };
+        },
+        facts: async () => ({ ok: true, mode: "full", outcome: outcome(1), tokens: 0 }),
+      }),
+      { sleep: async (ms) => void waits.push(ms) },
+    );
+    const { runner } = runnerFor(executors);
+    const ended = await runner.advance(withPages(confirmedRun(1), 1));
+    expect(waits).toEqual([31_000]);
+    expect(asked).toEqual(["a", "b", "b", "c"]);
+    expect(ended.steps.history).toMatchObject({ status: "done", tokens: 3_200 });
+    expect(ended.evidence!.history!["p1.example.com"].counts.pairsAsked).toBe(3);
+  });
+
+  it("goes on from the pairs already answered after a stop, and does not plan again", async () => {
+    const asked: string[] = [];
+    let plans = 0;
+    let stop = true;
+    const executors = createExecutors(
+      apiWith({
+        history: async () => (plans++, { ok: true, mode: "full", plan: planOf(1), sources: [], tokens: 0 }),
+        historyPair: async (body) => {
+          asked.push(body.ask);
+          if (body.ask === "c" && stop) throw new StepError("The archive is down.", { refused: false, tokens: 0 });
+          return { ok: true, mode: "full", result: answerOf(body.ask), stale: false, tokens: 1_000 };
+        },
+        facts: async () => ({ ok: true, mode: "full", outcome: outcome(1), tokens: 0 }),
+      }),
+    );
+    const { runner } = runnerFor(executors);
+    const stopped = await runner.advance(withPages(confirmedRun(1), 1));
+    expect(stopped.steps.history).toMatchObject({ status: "failed", message: "The archive is down." });
+    expect(stopped.evidence!.historyWork!["p1.example.com"].results.map((r) => r.key)).toEqual(["a", "b"]);
+    stop = false;
+    const again = await runner.retry(stopped, "history");
+    expect(again.steps.history.status).toBe("done");
+    expect(asked).toEqual(["a", "b", "c", "c"]);
+    expect(plans).toBe(1);
+  });
+
+  it("plans again, once, when the archive gave other copies than the plan's, and then says so", async () => {
+    let plans = 0;
+    const executors = createExecutors(
+      apiWith({
+        history: async () => (plans++, { ok: true, mode: "full", plan: planOf(1), sources: [], tokens: 0 }),
+        historyPair: async (body) => ({ ok: true, mode: "full", result: plans >= 2 && body.ask ? answerOf(body.ask) : null, stale: plans < 2, tokens: 0 }),
+        facts: async () => ({ ok: true, mode: "full", outcome: outcome(1), tokens: 0 }),
+      }),
+    );
+    const ended = await runnerFor(executors).runner.advance(withPages(confirmedRun(1), 1));
+    expect(plans).toBe(2);
+    expect(ended.steps.history.status).toBe("done");
+
+    plans = 0;
+    const never = createExecutors(
+      apiWith({
+        history: async () => (plans++, { ok: true, mode: "full", plan: planOf(1), sources: [], tokens: 0 }),
+        historyPair: async () => ({ ok: true, mode: "full", result: null, stale: true, tokens: 0 }),
+      }),
+    );
+    const failed = await runnerFor(never).runner.advance(withPages(confirmedRun(1), 1));
+    expect(plans).toBe(2);
+    expect(failed.steps.history).toMatchObject({ status: "failed", message: PLAN_CHANGED });
+  });
+
   it("refuses to turn a full report into a free brief when the code is missing", async () => {
-    const executors = createExecutors(apiWith({ history: async () => ({ ok: true, mode: "brief", outcome: historyOutcome(1), sources: [], tokens: 300 }) }));
+    const executors = createExecutors(apiWith({ history: async () => ({ ok: true, mode: "brief", plan: finalPlan(historyOutcome(1)), sources: [], tokens: 300 }) }));
     const ended = await runnerFor(executors).runner.advance(withPages(confirmedRun(1), 1));
     expect(ended.steps.history).toMatchObject({ status: "failed", message: CODE_MISSING, tokens: 300 });
   });

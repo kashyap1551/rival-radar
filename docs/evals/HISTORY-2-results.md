@@ -11,6 +11,8 @@ Written by `npm run eval -- history2`. The markets, the bars and the token cap a
 
 A bar that could not be tested (the AI gave no change, or none was kept) is shown as FAIL: a bar that was not tested is not passed.
 
+**Note, 2026-12-06 (RR-05, written by hand after this result was seen):** the reviewer changed bar 2 for checks after this one to "at most 1 refusal when the AI gives fewer than 10 changes, otherwise at most 10%" (docs/DECISIONS.md, RR-05, answer 4). This result is not changed: the US stays FAIL on bar 2 (1 of 7 refused, 14.3%, under the bar as it was written before the run). Under the new bar it would have passed; that is not a result of this check.
+
 ## The Tally case (the copy of 2025-06-10)
 
 - The copy was one of the copies compared: yes.

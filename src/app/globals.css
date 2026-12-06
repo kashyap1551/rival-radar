@@ -53,3 +53,44 @@
     outline-offset: 2px;
   }
 }
+
+/* Print, or "Save as PDF" (RR-05, part E3): plain black on white, no controls, the report across the whole page. Every link already shows its address as its text. */
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink: #000000;
+    --muted: #333333;
+    --surface: #ffffff;
+    --line: #555555;
+    --edge: #999999;
+    --accent: #000000;
+    --accent-ink: #ffffff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    font-size: 11pt;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+  li,
+  blockquote {
+    break-inside: avoid;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}

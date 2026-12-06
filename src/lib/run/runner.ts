@@ -1,5 +1,6 @@
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
-import type { Country } from "../report/types";
+import type { Country, Report } from "../report/types";
+import { mergeUsage, type LedgerData } from "../ai/ledger";
 import type { RunStore } from "./store";
 import { emptySteps, isSettled, NOT_BUILT, NOT_IN_BRIEF, STEPS } from "./steps";
 import type { Evidence, RunRecord, StepId, StepState } from "./types";
@@ -23,18 +24,19 @@ export class StepError extends Error {
 export type StepResult = {
   sources?: SourceNote[];
   tokens?: number;
+  usage?: LedgerData;
   /** A line shown under the step. */
   message?: string;
   /** The step waits for the user: nothing is run after it until `complete` is called. */
   pause?: boolean;
-  patch?: { proposals?: Proposal[]; confirmed?: Confirmed[]; evidence?: Partial<Evidence> };
+  patch?: { proposals?: Proposal[]; confirmed?: Confirmed[]; evidence?: Partial<Evidence>; report?: Report };
 };
 
 /** What a running step may do before it ends: see the report as it is now, and save what it has found so far. */
 export type StepTools = {
   current(): RunRecord;
   /** Saves part of the work at once: a line shown under the step, tokens used, sources read, and what was found for some competitors. */
-  commit(change: { message?: string; tokens?: number; sources?: SourceNote[]; evidence?: Partial<Evidence> }): Promise<void>;
+  commit(change: { message?: string; tokens?: number; usage?: LedgerData; sources?: SourceNote[]; evidence?: Partial<Evidence> }): Promise<void>;
 };
 
 export type Executor = (run: RunRecord, tools: StepTools) => Promise<StepResult>;
@@ -59,8 +61,10 @@ const withEvidence = (run: RunRecord, found: Partial<Evidence> | undefined): Run
           pages: { ...run.evidence?.pages, ...found.pages },
           facts: { ...run.evidence?.facts, ...found.facts },
           history: { ...run.evidence?.history, ...found.history },
+          historyWork: { ...run.evidence?.historyWork, ...found.historyWork },
           reviews: { ...run.evidence?.reviews, ...found.reviews },
           voice: { ...run.evidence?.voice, ...found.voice },
+          lessons: found.lessons ?? run.evidence?.lessons,
         },
       }
     : run;
@@ -113,7 +117,7 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
             commit: async (change) => {
               const state = run.steps[def.id];
               run = withEvidence(
-                with_(run, def.id, { message: change.message ?? state.message, tokens: state.tokens + (change.tokens ?? 0), sources: withSources(state.sources, change.sources) }),
+                with_(run, def.id, { message: change.message ?? state.message, tokens: state.tokens + (change.tokens ?? 0), ...(change.usage ? { usage: mergeUsage(state.usage, change.usage) } : {}), sources: withSources(state.sources, change.sources) }),
                 change.evidence,
               );
               await save(run);
@@ -146,9 +150,10 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
       message: result.message ?? "",
       sources: result.sources ?? state.sources,
       tokens: state.tokens + (result.tokens ?? 0),
+      ...(result.usage ? { usage: mergeUsage(state.usage, result.usage) } : {}),
       finishedAt: result.pause ? null : now(),
     });
-    return withEvidence({ ...next, ...(result.patch?.proposals ? { proposals: result.patch.proposals } : {}), ...(result.patch?.confirmed ? { confirmed: result.patch.confirmed } : {}) }, result.patch?.evidence);
+    return withEvidence({ ...next, ...(result.patch?.proposals ? { proposals: result.patch.proposals } : {}), ...(result.patch?.confirmed ? { confirmed: result.patch.confirmed } : {}), ...(result.patch?.report ? { report: result.patch.report } : {}) }, result.patch?.evidence);
   }
 
   return {

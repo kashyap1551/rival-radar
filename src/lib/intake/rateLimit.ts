@@ -48,9 +48,14 @@ export const CHECK_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 export const PAGES_LIMIT = { limit: 60, windowMs: 10 * 60_000 } as const;
 /** Finding the facts of one competitor spends the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-02 report. */
 export const FACTS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
-/** Reading the history of one competitor reads the web archive and spends the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-03 report. */
-export const HISTORY_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
+/**
+ * Reading the history of one competitor reads the web archive and spends the free AI allowance. From RR-05 a competitor takes one request to plan and one for each
+ * pair asked about (at most 4), so 8 competitors take at most 40. Not set by the reviewer (it was 30 for a request a competitor); see the RR-05 report.
+ */
+export const HISTORY_LIMIT = { limit: 120, windowMs: 10 * 60_000 } as const;
 /** Reading the reviews and comments of one competitor reads the App Store and Hacker News: up to 8 a report. Not set by the reviewer; see the RR-04 report. */
 export const REVIEWS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 /** Tagging one group of reviews or comments spends the free AI allowance: up to 10 groups for each of 8 competitors in a report, so the limit is higher. Not set by the reviewer; see the RR-04 report. */
 export const TAGS_LIMIT = { limit: 120, windowMs: 10 * 60_000 } as const;
+/** Writing a report's lessons spends the free AI allowance: one request a report, and a few more for a tried-again step. Not set by the reviewer; see the RR-05 report. */
+export const LESSONS_LIMIT = { limit: 20, windowMs: 10 * 60_000 } as const;

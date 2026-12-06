@@ -1,9 +1,12 @@
 import { accessHeaders } from "../access/header";
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
 import type { FactsOutcome, PageRecord } from "../facts/types";
-import type { HistoryOutcome } from "../history/types";
+import type { HistoryPlan, PairResult } from "../history/find";
 import type { Tag } from "../day0/types";
 import type { Country } from "../report/types";
+import type { LedgerData } from "../ai/ledger";
+import type { EvidenceItem } from "../report/evidence";
+import type { LessonsResult } from "../report/lessons";
 import type { VoiceRead, VoiceText } from "../voice/types";
 import { StepError } from "./runner";
 
@@ -14,13 +17,16 @@ export const COULD_NOT_REACH = "The server could not be reached. Check your conn
 export const ACCESS_HELP = "Enter it again above, or leave it empty to continue as a free brief.";
 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
-export type FactsAnswer = { mode: Mode; outcome: FactsOutcome; tokens: number };
-export type HistoryAnswer = { mode: Mode; outcome: HistoryOutcome; sources: SourceNote[]; tokens: number };
+export type FactsAnswer = { mode: Mode; outcome: FactsOutcome; tokens: number; usage?: LedgerData };
+/** The history of a competitor takes one request to plan (no AI) and one for each pair of copies asked about (RR-05, answer 7). `stale`: the archive's copies were not the plan's. */
+export type HistoryPlanAnswer = { mode: Mode; plan: HistoryPlan; sources: SourceNote[]; tokens: number };
+export type HistoryPairAnswer = { mode: Mode; result: PairResult | null; stale: boolean; tokens: number; usage?: LedgerData };
 
 export type ReviewsAnswer = { mode: Mode; voice: VoiceRead; sources: SourceNote[]; tokens: number };
-export type TagsAnswer = { mode: Mode; tags: Tag[]; failed: string | null; tokens: number };
+export type TagsAnswer = { mode: Mode; tags: Tag[]; failed: string | null; tokens: number; usage?: LedgerData };
+export type LessonsAnswer = { mode: Mode; result: LessonsResult; tokens: number; usage?: LedgerData };
 
-export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number };
+export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number; usage?: LedgerData };
 
 export function createApi(options: { code: () => string; fetcher?: typeof fetch; /** Called when the server says the code is wrong, so that the page can ask for it again. */ onAccessRefused?: () => void }) {
   const doFetch: typeof fetch = options.fetcher ?? ((input, init) => fetch(input, init));
@@ -49,9 +55,11 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
     pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
     facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
-    history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryAnswer & { ok: true }>("/api/run/history", body),
+    history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryPlanAnswer & { ok: true }>("/api/run/history", body),
+    historyPair: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number; ask: string; asOf: string }) => call<HistoryPairAnswer & { ok: true }>("/api/run/history", body),
     reviews: (body: { reportId: string; product: string; company: string; domain: string; countries: Country[] }) => call<ReviewsAnswer & { ok: true }>("/api/run/reviews", body),
     tags: (body: { reportId: string; competitor: string; source: VoiceText["source"]; texts: VoiceText[]; usedTokens: number }) => call<TagsAnswer & { ok: true }>("/api/run/tags", body),
+    lessons: (body: { idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; usedTokens: number }) => call<LessonsAnswer & { ok: true }>("/api/run/lessons", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };
 }

@@ -1,11 +1,13 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import type { Confirmed, Proposal } from "../src/lib/intake/types";
-import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
+import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
+import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
 import { accessible, watch } from "./helpers";
 
 // RR-01: the start page, the report page with its progress view, and the confirm step, in a real browser. RR-02: the steps that read
-// the pages and find the facts. RR-03: the step that reads their history. RR-04: the steps that read and tag reviews and comments. The server's step routes are answered by the test (page.route),
-// so nothing here reaches a website or an AI. Screenshots go to screenshots/rr-01/ to rr-04/ (not kept in git).
+// the pages and find the facts. RR-03: the step that reads their history. RR-04: the steps that read and tag reviews and comments. RR-05: the lessons, the report page and the exports. The server's step routes are answered by the test (page.route),
+// so nothing here reaches a website or an AI. Screenshots go to screenshots/rr-01/ to rr-05/ (not kept in git).
 
 const IDEA = "A UPI app for flatmates to split rent, bills and groceries.";
 
@@ -41,7 +43,7 @@ const PROPOSALS: Proposal[] = [
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
 
-type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
+type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; lessons: number; lessonsBody: { names: string[]; items: { id: string }[]; usedTokens: number }[]; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
 
 const AT = "2026-12-06T10:00:00.000Z";
 
@@ -141,6 +143,38 @@ const tagOf = (text: Text) => {
   return { textId: text.id, topics: [price ? "price" : bug ? "bugs" : "ease of use"], sentiment: price || bug ? "negative" : "positive", about: true };
 };
 
+type PostedItem = { id: string; competitor: string | null; text: string };
+
+/**
+ * What the invented server says the lessons are: three lessons built from the ids it is sent (so they always cite what the page really lists), one the checks turned down,
+ * a role for each competitor that has a claim, and one line about what is changing. No number is written in them: the invented AI has no digits to check.
+ */
+const lessonsOf = (names: string[], items: PostedItem[]) => {
+  const claims = items.filter((i) => i.id.startsWith("c"));
+  const counts = items.filter((i) => i.id.startsWith("n"));
+  const roles = ["leader", "challenger", "newcomer"] as const;
+  const players = names.map((name, i) => {
+    const own = claims.filter((c) => c.competitor === name).slice(0, 2).map((c) => c.id);
+    return { competitor: name, role: own.length ? roles[i % roles.length] : null, claimIds: own };
+  });
+  const lessons = [
+    { id: "L1", kind: "gap", text: "Most of them show no free plan on the pages read, so a free start for one household is open.", claimIds: [claims[0].id, claims[1].id] },
+    { id: "L2", kind: "avoid", text: "A price that moves up draws complaints about price, so keep the first price steady.", claimIds: [claims[2].id, counts[0].id] },
+    { id: "L3", kind: "pitch", text: "Say who it is for in the first line, as the leaders do.", claimIds: [claims[0].id, counts[1]?.id ?? claims[3].id] },
+  ];
+  return {
+    lessons,
+    rejected: [{ text: "Everyone wants a better app.", reasons: ['it holds the generic phrase "better app" without naming a competitor or a number'] }],
+    written: 4,
+    rewritten: false,
+    rewriteNote: null,
+    players,
+    summary: [{ text: "Prices are moving and customers talk about price.", claimIds: [claims[2].id, counts[0].id] }],
+    summaryDropped: 0,
+    shownIds: items.map((i) => i.id),
+  };
+};
+
 /** Answers the step routes. `propose` and `facts` may be replaced to test a refused step. */
 async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts?: (n: number) => { status: number; body: object } | null) {
   await page.route("**/api/run/propose", async (route) => {
@@ -163,7 +197,9 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     calls.history++;
     const body = route.request().postDataJSON() as { competitor: string; domain: string };
     const outcome = historyOf(body.competitor, body.domain);
-    await route.fulfill({ json: { ok: true, mode: "full", outcome, sources: outcome.copies.filter((c) => c.fromArchive).map((c) => ({ url: c.url, what: "pricing page (web archive copy)" })), tokens: outcome.result === "changes" ? 1000 : 0, usage: {} } });
+    // The first request of the history route answers with a plan; here nothing is left to ask, so the plan holds the outcome (RR-05, answer 7).
+    const plan = { competitor: outcome.competitor, domain: outcome.domain, asOf: AT, copies: outcome.copies, notes: outcome.notes, counts: outcome.counts, between: "", range: "", asks: [], final: outcome };
+    await route.fulfill({ json: { ok: true, mode: "full", plan, sources: outcome.copies.filter((c) => c.fromArchive).map((c) => ({ url: c.url, what: "pricing page (web archive copy)" })), tokens: outcome.result === "changes" ? 1000 : 0 } });
   });
   await page.route("**/api/run/facts", async (route) => {
     calls.facts++;
@@ -184,6 +220,12 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     const body = route.request().postDataJSON() as { texts: Text[] };
     await route.fulfill({ json: { ok: true, mode: "full", tags: body.texts.flatMap((t) => tagOf(t) ?? []), failed: null, tokens: 600, usage: {} } });
   });
+  await page.route("**/api/run/lessons", async (route) => {
+    calls.lessons++;
+    const body = route.request().postDataJSON() as { names: string[]; items: PostedItem[]; usedTokens: number };
+    calls.lessonsBody.push({ names: body.names, items: body.items, usedTokens: body.usedTokens });
+    await route.fulfill({ json: { ok: true, mode: "full", result: lessonsOf(body.names, body.items), tokens: 4000, usage: { "qwen/qwen3.8-27b": { calls: 1, promptTokens: 3200, completionTokens: 800 } } } });
+  });
   await page.route("**/api/run/confirm", async (route) => {
     calls.confirm++;
     calls.confirmBody = route.request().postDataJSON() as Calls["confirmBody"];
@@ -191,7 +233,7 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
   });
 }
 
-const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, factsBody: [], confirmBody: null, code: null });
+const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, lessons: 0, lessonsBody: [], factsBody: [], confirmBody: null, code: null });
 
 async function startReport(page: Page) {
   await page.goto("/start", { waitUntil: "networkidle" });
@@ -201,6 +243,26 @@ async function startReport(page: Page) {
   await page.getByLabel(START.codeLabel).fill("invented-code-for-the-fixture-00");
   await page.getByRole("button", { name: START.submit }).click();
   await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+}
+
+/** Starts a report, takes the same five competitors as the long test, and waits until the report is made. */
+async function makeReport(page: Page, calls: Calls) {
+  await startReport(page);
+  await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+  await page.getByRole("checkbox", { name: /Housepot/ }).uncheck();
+  await page.getByRole("checkbox", { name: /Flatwise/ }).uncheck();
+  await page.getByLabel(CONFIRM.domainLabel).fill("paypool.example.com");
+  await page.getByRole("button", { name: CONFIRM.addButton }).click();
+  await expect(page.getByRole("checkbox", { name: /Paypool/ })).toBeChecked();
+  await page.getByRole("button", { name: CONFIRM.submit }).click();
+  await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible({ timeout: 30_000 });
+  expect(calls.lessons).toBe(1);
+}
+
+/** The text of every link that shows an address must be that address, so that a printed page can be followed. */
+async function linksShowTheirAddress(page: Page) {
+  const bad = await page.locator("article a[href^='http']").evaluateAll((links) => links.filter((a) => (a.textContent ?? "").trim() !== a.getAttribute("href")).map((a) => `${a.textContent} -> ${a.getAttribute("href")}`));
+  expect(bad, "links whose text is not their address").toEqual([]);
 }
 
 const stepRow = (page: Page, label: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: new RegExp(label) }) });
@@ -334,8 +396,13 @@ for (const theme of ["light", "dark"] as const) {
 
       // Confirming: the server is sent the chosen competitors, the pages are read and the facts found, and the steps that are not built say so.
       await reopened.getByRole("button", { name: CONFIRM.submit }).click();
+      // The steps run one after another and the last one puts the report together: the page says so, and the steps fold away behind a title (RR-05).
+      await expect(reopened.getByText(RUN.ready, { exact: true })).toBeVisible({ timeout: 30_000 });
       await expect(reopened.getByRole("heading", { level: 2, name: CONFIRM.confirmedTitle })).toBeVisible();
       expect(calls.confirm).toBe(1);
+      await expect(reopened.getByRole("region", { name: RUN.progress })).toHaveCount(0);
+      await reopened.getByText(RUN.progressNote, { exact: true }).click();
+      await reopened.getByText(RUN.evidenceNote, { exact: true }).click();
       expect(calls.confirmBody!.confirmed.map((c) => c.product).sort()).toEqual(["Billmate", "Chorepay", "Paypool", "Roomfund", "Splitly"]);
       await expect(stepRow(reopened, "Confirm competitors").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Read their pages").getByText(RUN.status.done)).toBeVisible();
@@ -351,17 +418,27 @@ for (const theme of ["light", "dark"] as const) {
       await expect(stepRow(reopened, "Tag reviews and comments").getByText(RUN.status.done)).toBeVisible();
       await expect(stepRow(reopened, "Tag reviews and comments").getByText("Tagged 10 of 11 texts for 4 competitors with counts. 1 text could not be tagged.")).toBeVisible();
       await expect(stepRow(reopened, "Tag reviews and comments").getByText(RUN.stepTokens(3000))).toBeVisible();
-      await expect(stepRow(reopened, "Put the report together").getByText(RUN.status.not_built)).toBeVisible();
-      await expect(reopened.getByText(RUN.nothingMoreBuilt)).toBeVisible();
+      await expect(stepRow(reopened, "Check the evidence").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Check the evidence").getByText(/^Checked 12 claims against the saved pages and copies, and counted \d+ numbers\./)).toBeVisible();
+      await expect(stepRow(reopened, "Write the lessons").getByText(RUN.status.done)).toBeVisible();
+      await expect(stepRow(reopened, "Write the lessons").getByText("3 lessons kept. 1 lesson dropped by the checks. Fewer than 5 passed the checks, so only those are shown.")).toBeVisible();
+      await expect(stepRow(reopened, "Write the lessons").getByText(RUN.stepTokens(4000))).toBeVisible();
+      await expect(stepRow(reopened, "Put the report together").getByText(RUN.status.done)).toBeVisible();
+      await expect(reopened.getByText(RUN.nothingMoreBuilt)).toHaveCount(0);
       expect(calls.pages).toBe(5);
       expect(calls.history).toBe(5);
       expect(calls.facts).toBe(5);
       expect(calls.reviews).toBe(5);
       // Splitly 2 groups (reviews, comments), Roomfund 1, Billmate none, Chorepay 1, Paypool 1.
       expect(calls.tags).toBe(5);
+      // One request for the lessons, with every claim and counted number the page lists, and the tokens used so far.
+      expect(calls.lessons).toBe(1);
+      expect(calls.lessonsBody[0].names).toEqual(["Splitly", "Billmate", "Roomfund", "Chorepay", "Paypool"]);
+      expect(calls.lessonsBody[0].items.filter((i) => i.id.startsWith("c"))).toHaveLength(12);
+      expect(calls.lessonsBody[0].usedTokens).toBe(2480 + 1000 + 5 * 3100 + 3000);
       // Each request counts what the report had used before it: 2,480 for the proposals, then 3,100 more for each competitor.
       expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([3480, 6580, 9680, 12780, 15880]);
-      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000, 150000))).toBeVisible();
+      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000 + 4000, 150000))).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
 
       // What changed over time: a dated list with both quotes, a price held back, a change set aside, "no change", and a reason when none could be read.
@@ -436,6 +513,8 @@ for (const theme of ["light", "dark"] as const) {
 
       // A reload does not read or ask for anything again.
       await reopened.reload({ waitUntil: "networkidle" });
+      await expect(reopened.getByText(RUN.ready, { exact: true })).toBeVisible();
+      await reopened.getByText(RUN.evidenceNote, { exact: true }).click();
       await expect(facts.getByRole("heading", { level: 3 })).toHaveCount(5);
       await expect(history.getByRole("heading", { level: 3 })).toHaveCount(5);
       await expect(voice.getByRole("heading", { level: 3 })).toHaveCount(5);
@@ -444,6 +523,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(calls.facts).toBe(5);
       expect(calls.reviews).toBe(5);
       expect(calls.tags).toBe(5);
+      expect(calls.lessons, "the lessons are not asked for again").toBe(1);
       expect(seen.outside, "requests to other hosts").toEqual([]);
     });
 
@@ -457,7 +537,10 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await page.getByRole("checkbox", { name: /Housepot/ }).check();
       await page.getByRole("button", { name: CONFIRM.submit }).click();
-      await expect(stepRow(page, "Find the facts").getByText(RUN.status.done)).toBeVisible({ timeout: 20_000 });
+      // The steps fold away behind a title once the report is made.
+      await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible({ timeout: 30_000 });
+      await page.getByText(RUN.progressNote, { exact: true }).click();
+      await expect(stepRow(page, "Find the facts").getByText(RUN.status.done)).toBeVisible();
       // 6 competitors: one request was asked again, and the tokens of the one that was told to wait are counted.
       expect(calls.facts).toBe(7);
       await expect(stepRow(page, "Find the facts").getByText(RUN.stepTokens(200 + 6 * 3100))).toBeVisible();
@@ -532,6 +615,246 @@ for (const theme of ["light", "dark"] as const) {
       expect(seen.outside, "requests to other hosts").toEqual([]);
       // The refusal itself is a 429 answer, which the browser reports as a console message.
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("the finished report has the eight sections, and every claim opens to the words and the page it rests on", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      await fakeSteps(page, calls);
+      await makeReport(page, calls);
+
+      const article = page.getByRole("article", { name: "Report" });
+      const section = (id: string) => page.locator(`#section-${id}`);
+      const card = (id: string, name: string) => section(id).getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name }) }).first();
+      await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.exportTitle })).toBeVisible();
+      // The steps are behind a title now, not in the way.
+      await expect(page.getByRole("region", { name: RUN.progress })).toHaveCount(0);
+      await expect(page.getByText(RUN.progressNote, { exact: true })).toBeVisible();
+      await expect(page.getByText(RUN.evidenceNote, { exact: true })).toBeVisible();
+
+      // The contents list has eight links, and each goes to its section.
+      const contents = page.getByRole("navigation", { name: REPORT_VIEW.contents });
+      await expect(contents.getByRole("link")).toHaveCount(8);
+      const titles = Object.values(REPORT_VIEW.sections);
+      for (const [i, title] of titles.entries()) await expect(article.getByRole("heading", { level: 2, name: `${i + 1}. ${title}` })).toBeVisible();
+      await contents.getByRole("link", { name: REPORT_VIEW.sections.voice }).click();
+      await expect(page).toHaveURL(/#section-voice$/);
+      await expect(page.getByRole("heading", { level: 2, name: `6. ${REPORT_VIEW.sections.voice}` })).toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-05/report-top-${info.project.name}-${theme}.png`, fullPage: false });
+
+      // 1. Market: a role for each player that has evidence, and what rests behind it.
+      const splitlyPlayer = card("market", "Splitly").or(section("market").getByRole("listitem").filter({ hasText: "Splitly" }).first());
+      await expect(splitlyPlayer.getByText(REPORT_VIEW.roles.leader, { exact: true })).toBeVisible();
+      await splitlyPlayer.getByText(REPORT_VIEW.citesTitle, { exact: true }).click();
+      await expect(splitlyPlayer.getByText("It is for flatmates.")).toBeVisible();
+      await expect(section("market").getByText("Prices are moving and customers talk about price.")).toBeVisible();
+
+      // 2. Positioning: the claim, its words and its page.
+      const position = card("positioning", "Splitly");
+      await expect(position.getByText("It is for flatmates.")).toBeVisible();
+      await expect(position.getByText(REPORT_VIEW.notFound, { exact: true })).toBeVisible();
+      await expect(position.getByText(REPORT_VIEW.noChanges, { exact: true })).toBeVisible();
+      await expect(position.locator("blockquote")).toHaveCount(1);
+      await expect(position.locator("blockquote")).toBeHidden();
+      await position.getByText(REPORT_VIEW.showQuote).click();
+      await expect(position.locator("blockquote")).toHaveText("Built for flatmates");
+      await expect(position.getByRole("link", { name: "https://splitly.example.com/" })).toHaveAttribute("href", "https://splitly.example.com/");
+      await expect(position.getByText(REPORT_VIEW.readOn("6 December 2026"))).toBeVisible();
+
+      // 3. Pricing: a plan marked as a reading, what was not found (never "has none"), and the changes with both quotes.
+      const price = card("pricing", "Splitly");
+      await expect(price.getByText("The Plus plan costs $5 per month.")).toBeVisible();
+      await expect(price.getByText(REPORT_VIEW.reading, { exact: true })).toBeVisible();
+      await expect(price.getByRole("heading", { level: 4, name: `${REPORT_VIEW.freeTier}: ${REPORT_VIEW.notFound}` })).toBeVisible();
+      await expect(price.getByText(/^Not found on the pages read: a free plan/)).toBeVisible();
+      await expect(price.getByText(/^Not found on the pages read: a free trial/)).toBeVisible();
+      await expect(price.getByText(/has no free/i)).toHaveCount(0);
+      await expect(price.getByText(/The Plus plan went from \$5 to \$6 per month\. Seen on 10 June 2026, then on 10 September 2026\./)).toBeVisible();
+      await price.getByText(REPORT_VIEW.showQuote).nth(1).click();
+      const opened = price.locator("details[open]");
+      await expect(opened).toHaveCount(1);
+      await expect(opened.getByText(REPORT_VIEW.quoteBefore, { exact: true })).toBeVisible();
+      await expect(opened.getByText(REPORT_VIEW.quoteAfter, { exact: true })).toBeVisible();
+      await expect(opened.getByText("Plus $5 per month", { exact: true })).toBeVisible();
+      await expect(opened.getByText("Plus $6 per month", { exact: true })).toBeVisible();
+      await expect(opened.getByRole("link", { name: /^https:\/\/web\.archive\.org\/web\/20260610100000\// })).toBeVisible();
+      await expect(opened.getByText(REPORT_VIEW.archiveCopy)).toHaveCount(2);
+      await expect(section("pricing").getByText(REPORT_VIEW.ownCurrency)).toBeVisible();
+
+      // 4 and 5 are not built in this round: they say so, and nothing is made up.
+      await expect(section("offer").getByText(REPORT_VIEW.notYet, { exact: true })).toBeVisible();
+      await expect(section("selling").getByText(REPORT_VIEW.notYet, { exact: true })).toBeVisible();
+
+      // 6. Customer voice: the counts of RR-04, by code.
+      const voice = card("voice", "Splitly");
+      await expect(voice.getByText(VOICE_VIEW.appUsed("US", "Splitly: Split Bills", "Splitly Labs"))).toBeVisible();
+      await expect(voice.getByText(VOICE_VIEW.topicLine("price", 2, 4))).toBeVisible();
+      await expect(voice.getByText(VOICE_VIEW.toneLine(1, 0, 3))).toBeVisible();
+      await expect(card("voice", "Billmate").getByText(VOICE_VIEW.noTexts)).toBeVisible();
+
+      // 7. Lessons: three passed the checks, so three are shown and the page says why there are not five.
+      const lessons = page.locator("#section-lessons > ol > li");
+      await expect(lessons).toHaveCount(3);
+      await expect(section("lessons").getByText(REPORT_VIEW.fewLessons(3))).toBeVisible();
+      await expect(lessons.nth(0).getByText(REPORT_VIEW.lessonKind.gap)).toBeVisible();
+      await expect(lessons.nth(0).getByText(REPORT_VIEW.restsOnReading, { exact: true })).toBeVisible();
+      await expect(lessons.nth(1).getByText(REPORT_VIEW.restsOnReading, { exact: true })).toHaveCount(0);
+      await lessons.nth(0).getByText(REPORT_VIEW.basedOn, { exact: true }).click();
+      await expect(lessons.nth(0).getByText("It is for flatmates.")).toBeVisible();
+      await expect(lessons.nth(0).getByText("The Plus plan costs $5 per month.")).toBeVisible();
+      await expect(lessons.nth(0).getByText(REPORT_VIEW.reading, { exact: true })).toBeVisible();
+      await lessons.nth(1).getByText(REPORT_VIEW.basedOn, { exact: true }).click();
+      await expect(lessons.nth(1).getByText(REPORT_VIEW.counted, { exact: true })).toBeVisible();
+      await expect(lessons.nth(1).getByText(/Seen on 10 June 2026, then on 10 September 2026\./)).toBeVisible();
+
+      // 8. Sources and limits: what was read, what could not be, what the checks set aside, and the tokens of each model.
+      const sources = section("sources");
+      await expect(sources.getByText(/^Splitly: home page, 6 December 2026: https:\/\/splitly\.example\.com\/$/)).toBeVisible();
+      await expect(sources.getByText(/^Splitly: pricing page, 6 December 2026 \(web archive copy\): https:\/\/splitly\.example\.com\/pricing$/)).toBeVisible();
+      await expect(sources.getByText(/^History of Roomfund:/)).toBeVisible();
+      // 5 competitors, one claim refused by the code and one by the support check each, and one change refused by the code.
+      await expect(sources.getByText(REPORT_VIEW.claimsDropped(11), { exact: true })).toBeVisible();
+      await expect(sources.getByText(REPORT_VIEW.lessonsDropped(1), { exact: true })).toBeVisible();
+      await sources.getByText(REPORT_VIEW.lessonsDroppedWhy).click();
+      await expect(sources.getByText(/Everyone wants a better app\. \(it holds the generic phrase/)).toBeVisible();
+      await expect(sources.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 1, 3200, 800), { exact: true })).toBeVisible();
+
+      await linksShowTheirAddress(page);
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-05/report-${info.project.name}-${theme}.png`, fullPage: true });
+
+      // Opening every quote at once (what the print does): still accessible, and still no sideways scroll.
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-05/report-opened-${info.project.name}-${theme}.png`, fullPage: true });
+
+      // A reload shows the same report and asks for nothing.
+      await page.reload({ waitUntil: "networkidle" });
+      await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible();
+      await expect(page.locator("#section-lessons > ol > li")).toHaveCount(3);
+      expect(calls.lessons).toBe(1);
+      expect(calls.facts).toBe(5);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems, "console errors and page errors").toEqual([]);
+    });
+
+    test("the report downloads as JSON and as Markdown, and the JSON file opens again on the start page; a broken file is refused", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      await fakeSteps(page, calls);
+      await makeReport(page, calls);
+
+      // JSON: the whole report with a version number.
+      const [json] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: REPORT_VIEW.downloadJson }).click()]);
+      expect(json.suggestedFilename()).toMatch(/^rival-radar-report-\d{4}-\d{2}-\d{2}\.json$/);
+      const jsonPath = info.outputPath("saved-report.json");
+      await json.saveAs(jsonPath);
+      const jsonText = await readFile(jsonPath, "utf8");
+      const file = JSON.parse(jsonText) as { app: string; version: number; exportedAt: string; report: { idea: string; claims: unknown[]; lessons: { text: string }[] } };
+      expect(file.app).toBe("rival-radar");
+      expect(file.version).toBe(1);
+      expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
+      expect(file.report.idea).toBe(IDEA);
+      expect(file.report.claims).toHaveLength(12);
+      expect(file.report.lessons).toHaveLength(3);
+      expect(parseReportFile(jsonText).ok).toBe(true);
+
+      // Markdown: headings, lists, links and quotes only.
+      const [markdown] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: REPORT_VIEW.downloadMarkdown }).click()]);
+      expect(markdown.suggestedFilename()).toMatch(/^rival-radar-report-\d{4}-\d{2}-\d{2}\.md$/);
+      const markdownPath = info.outputPath("saved-report.md");
+      await markdown.saveAs(markdownPath);
+      const text = await readFile(markdownPath, "utf8");
+      expect(text.startsWith(`# Rival Radar: ${IDEA}`)).toBe(true);
+      for (const [i, title] of Object.values(REPORT_VIEW.sections).entries()) expect(text).toContain(`## ${i + 1}. ${title}`);
+      expect(text).toContain("> Built for flatmates");
+      expect(text).toContain("(https://splitly.example.com/");
+      expect(text).toContain("1. **Gap to take.** Most of them show no free plan");
+      expect(text.match(new RegExp(REPORT_VIEW.notYet.replace(/\./g, "\\."), "g"))).toHaveLength(2);
+      expect(text).not.toMatch(/<[a-z]/i);
+
+      // The JSON file opens again on the start page as a finished report: nothing is read or asked for again.
+      const before = { ...calls };
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await expect(page.getByRole("heading", { level: 2, name: OPEN_SAVED.title })).toBeVisible();
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-05/open-saved-${info.project.name}-${theme}.png`, fullPage: true });
+
+      const choose = (name: string, content: string) => page.getByLabel(OPEN_SAVED.label).setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(content) });
+      const refused = async (message: string | RegExp, content: string) => {
+        await choose("broken.json", content);
+        await expect(page.getByRole("alert").filter({ hasText: message })).toBeVisible();
+        await expect(page).toHaveURL(/\/start$/);
+      };
+      await refused(FILE_PROBLEM.notJson, "this is not json");
+      await refused(FILE_PROBLEM.notOurs, JSON.stringify({ hello: "world" }));
+      await refused(FILE_PROBLEM.version(2), JSON.stringify({ ...file, version: 2 }));
+      const broken = { ...file, report: { ...file.report, lessons: [{ ...file.report.lessons[0], kind: "nonsense" }] } };
+      await refused(/damaged or has been changed by hand.*lessons\.0\.kind/, JSON.stringify(broken));
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-05/open-saved-refused-${info.project.name}-${theme}.png`, fullPage: true });
+
+      await choose("saved-report.json", jsonText);
+      await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+      await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible();
+      await expect(page.getByText(RUN.openedFromFile)).toBeVisible();
+      await expect(page.getByText(RUN.tokens(0, 150000))).toHaveCount(0);
+      await expect(page.getByText(IDEA, { exact: true })).toBeVisible();
+      await expect(page.locator("#section-lessons > ol > li")).toHaveCount(3);
+      await expect(page.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 1, 3200, 800), { exact: true })).toBeVisible();
+      await page.locator("#section-positioning").getByText(REPORT_VIEW.showQuote).first().click();
+      await expect(page.locator("#section-positioning blockquote").first()).toHaveText("Built for flatmates");
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-05/report-from-file-${info.project.name}-${theme}.png`, fullPage: true });
+      // It does not call any step route, and it is listed on the start page beside the first report.
+      expect(calls).toEqual(before);
+      await page.reload({ waitUntil: "networkidle" });
+      await expect(page.getByText(RUN.openedFromFile)).toBeVisible();
+      expect(calls).toEqual(before);
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await expect(page.getByRole("heading", { level: 2, name: START.continueTitle })).toBeVisible();
+      await expect(page.getByRole("link", { name: IDEA })).toHaveCount(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems, "console errors and page errors").toEqual([]);
+    });
+
+    test("printing shows every quote and every address, and leaves the buttons and the contents out", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      await fakeSteps(page, calls);
+      await makeReport(page, calls);
+
+      const quotes = page.locator("article blockquote");
+      await expect(quotes.first()).toBeHidden();
+      // The browser fires these two events around a print, and the page opens every quote for it and closes them again afterwards.
+      await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+      await expect(page.locator("article details:not([open])")).toHaveCount(0);
+      await expect(quotes.first()).toBeVisible();
+      await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+      await expect(page.locator("article details[open]")).toHaveCount(0);
+      await expect(quotes.first()).toBeHidden();
+
+      await page.emulateMedia({ media: "print" });
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.exportTitle })).toBeHidden();
+      await expect(page.getByRole("navigation", { name: REPORT_VIEW.contents })).toBeHidden();
+      await expect(page.getByRole("button", { name: REPORT_VIEW.print })).toBeHidden();
+      await expect(page.getByRole("heading", { level: 2, name: `1. ${REPORT_VIEW.sections.market}` })).toBeVisible();
+      await linksShowTheirAddress(page);
+      // The print is light whatever the screen is.
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");
+      await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+      await page.screenshot({ path: `screenshots/rr-05/report-print-${info.project.name}-${theme}.png`, fullPage: true });
+      const pdf = await page.pdf({ path: `screenshots/rr-05/report-print-${info.project.name}-${theme}.pdf`, format: "A4" });
+      expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+      expect(pdf.length).toBeGreaterThan(5_000);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems, "console errors and page errors").toEqual([]);
     });
 
     test("a report that is not on this device says so", async ({ page, baseURL }, info) => {

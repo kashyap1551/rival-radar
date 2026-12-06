@@ -203,6 +203,32 @@ describe("one chat request", () => {
   });
 });
 
+describe("a record of each raw answer (RR-04, part C1)", () => {
+  const answers = () => {
+    const out: import("@/lib/ai/groq").AnswerRecord[] = [];
+    return { out, onAnswer: (answer: import("@/lib/ai/groq").AnswerRecord) => void out.push(answer) };
+  };
+
+  it("hands over what the model wrote, why it stopped and whether the schema took it, for every request Groq answered", async () => {
+    const { out, onAnswer } = answers();
+    const { client } = setUp([() => reply('{"colour":7}', undefined, "length"), () => reply('{"colour":"blue"}')], { onAnswer });
+    await client.chat(ask);
+    expect(out).toEqual([
+      { label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "length", usable: false, content: '{"colour":7}' },
+      { label: "facts", model: MODELS.gptOss120b, attempt: 2, finishReason: "stop", usable: true, content: '{"colour":"blue"}' },
+    ]);
+  });
+
+  it("keeps at most 4,000 characters, and says nothing for a request that Groq did not answer", async () => {
+    const { out, onAnswer } = answers();
+    const { client } = setUp([() => jsonResponse({}, 429, { "retry-after": "1" }), () => reply(`{"colour":"${"b".repeat(5_000)}"}`)], { onAnswer });
+    await client.chat(ask);
+    expect(out).toHaveLength(1);
+    expect(out[0].content).toHaveLength(4_000);
+    expect(out[0].usable).toBe(true);
+  });
+});
+
 describe("a record of each call's time (RR-03, answer 6)", () => {
   const records = () => {
     const out: import("@/lib/ai/groq").CallRecord[] = [];

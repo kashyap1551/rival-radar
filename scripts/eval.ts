@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createBudget } from "../src/lib/ai/budget";
-import { createGroqClient, type CallRecord } from "../src/lib/ai/groq";
+import { createGroqClient, type AnswerRecord, type CallRecord } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
 import { MODELS } from "../src/lib/ai/models";
 import type { MarketState } from "../src/lib/day0/types";
@@ -11,6 +11,7 @@ import { readCompetitorPages } from "../src/lib/facts/pages";
 import { HISTORY_AI_LIMITS, HISTORY_ARCHIVE, HISTORY_DEADLINE_MS } from "../src/lib/history/serve";
 import { HISTORY_CAP, HISTORY_CHECKS, historyBarsOf, renderHistoryResults, runHistoryEval, TALLY, type HistoryCheck, type HistoryEval, type HistoryMarket } from "../src/lib/eval/history";
 import { keys, stepOf } from "../src/lib/day0/results";
+import { renderSupportResults, runSupportEval, savedSupportItems, SUPPORT_CHECKS, withUnanswered, type SupportCheck } from "../src/lib/eval/support";
 import type { Snapshots } from "../src/lib/day0/types";
 import { createMemoryCache } from "../src/lib/sources/cache";
 import { createWaybackClient } from "../src/lib/sources/wayback";
@@ -28,10 +29,12 @@ import { createWebsiteReader } from "../src/lib/sources/website";
 // npm run eval -- facts2     (docs/evals/FACTS-2.md: US and India, cap 60,000 tokens: 45,000 on qwen, 15,000 on gpt-oss-20b)
 // npm run eval -- history1   (docs/evals/HISTORY-1.md: US and India, cap 60,000 tokens, all on gpt-oss-120b)
 // npm run eval -- history2   (docs/evals/HISTORY-2.md: the same, one call for each pair of copies with a changed line worth asking about)
+// npm run eval -- support1   (docs/evals/SUPPORT-1.md: the support check alone on the FACTS-2 competitors that had unanswered claims, cap 3,000 tokens)
+// npm run eval -- support2   (docs/evals/SUPPORT-1.md: the support check alone on every saved FACTS-2 claim, after the fix, cap 7,000 tokens)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -236,6 +239,38 @@ async function runHistory(apiKey: string, check: HistoryCheck): Promise<number> 
   return run.stopped ? 2 : 0;
 }
 
+/**
+ * The support check alone (docs/evals/SUPPORT-1.md, RR-04 part C): on the claims that FACTS-2 sent to its support check, saved in
+ * day0/raw/facts-2.json. The raw answer of every request is recorded.
+ */
+async function runSupport(apiKey: string, check: SupportCheck): Promise<number> {
+  const file = "day0/raw/facts-2.json";
+  if (!existsSync(file)) {
+    console.log(`${file} is missing, so the support check cannot be run on the saved claims.`);
+    return 2;
+  }
+  const all = savedSupportItems(JSON.parse(readFileSync(file, "utf8")) as FactsEval);
+  const chosen = check.n === 1 ? withUnanswered(all) : all;
+  const ledger = new Ledger();
+  const budget = createBudget([{ label: "the support check", limit: check.cap, used: () => tokensOf(ledger.total()) }]);
+  const answers: AnswerRecord[] = [];
+  const ai = createGroqClient({ apiKey, ledger, budget, ...FACTS_AI_LIMITS, onWait: (message) => console.log(message), onAnswer: (answer) => void answers.push(answer) });
+  console.log(`${check.title}: ${chosen.length} competitors, ${chosen.reduce((n, c) => n + c.items.length, 0)} claims`);
+  const run = await runSupportEval({ ai, ledger, now: () => Date.now(), takeAnswers: () => answers.splice(0) }, chosen, (line) => console.log(line));
+  const out = freeName(`docs/evals/SUPPORT-${check.n}-results.md`, (n) => `docs/evals/SUPPORT-${check.n}-results-${n}.md`);
+  writeFileSync(out, renderSupportResults(run, check), "utf8");
+  mkdirSync("day0/raw", { recursive: true });
+  writeFileSync(freeName(`day0/raw/support-${check.n}.json`, (n) => `day0/raw/support-${check.n}-${n}.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  const sum = (pick: (r: (typeof run.runs)[number]) => number) => run.runs.reduce((n, r) => n + pick(r), 0);
+  console.log(`  claims ${sum((r) => r.items)}; not answered before ${sum((r) => r.before.unanswered)}, after ${sum((r) => r.after?.unanswered ?? r.items)}`);
+  console.log(`Tokens used in all: ${tokensOf(ledger.total())} of ${check.cap}`);
+  console.log(`Results: ${out} (check: ${check.doc})`);
+  if (run.stopped) console.log(`STOPPED: ${run.stopped}`);
+  return run.stopped ? 2 : 0;
+}
+
 function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string, check: HistoryCheck): void {
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
@@ -252,7 +287,7 @@ function printHistorySummary(ledger: Ledger, run: HistoryEval, out: string, chec
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
-  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2")) {
+  if (args.length !== 1 || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2" && which !== "support1" && which !== "support2")) {
     console.log(USAGE);
     return 1;
   }
@@ -269,6 +304,7 @@ async function main(): Promise<number> {
   if (which === "facts") return runFacts(apiKey);
   if (which === "facts2") return runFacts2(apiKey);
   if (which === "history1" || which === "history2") return runHistory(apiKey, HISTORY_CHECKS[which]);
+  if (which === "support1" || which === "support2") return runSupport(apiKey, SUPPORT_CHECKS[which]);
   const searchKey = optionalSetting("TAVILY_API_KEY");
 
   const cap = which === "propose" ? TOKEN_CAP : TOKEN_CAP_2;

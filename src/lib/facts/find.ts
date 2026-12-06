@@ -33,6 +33,31 @@ function emptyCounts(): FactsCounts {
   return { aiClaims: 0, refusedByCode: 0, movedToNotFound: 0, support: { yes: 0, partly: 0, no: 0, unanswered: 0 }, kept: 0 };
 }
 
+/** What the support check is asked about: a claim and the quote that is meant to state it. */
+export type SupportItem = { text: string; quote: string };
+
+/**
+ * The support check (RR-02, part C4): one call to the small model, which says for each item whether its quote states its claim. The answers
+ * are by item number, from 1. An item the model gave no usable answer for has none in the map. An answer that cannot be used at all, or a
+ * call that runs out of time, is thrown as the AI client throws it.
+ */
+export async function askSupport(ai: Pick<GroqClient, "chat">, input: { competitor: string; mode: Mode; items: readonly SupportItem[]; limits?: FindLimits }): Promise<Map<number, SupportAnswer>> {
+  const { items, limits = {} } = input;
+  const { data } = await ai.chat({
+    job: supportJob(input.mode),
+    label: `support check for ${input.competitor}`,
+    system: SUPPORT.system,
+    user: SUPPORT.user([...items]),
+    schema: supportAnswerSchema,
+    maxCompletionTokens: SUPPORT.maxCompletionTokens(items.length),
+    timeoutMs: limits.supportTimeoutMs,
+    deadlineAt: limits.supportDeadlineAt,
+  });
+  const answers = new Map<number, SupportAnswer>();
+  for (const check of data.checks) if (check.n <= items.length && !answers.has(check.n)) answers.set(check.n, check.answer);
+  return answers;
+}
+
 export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "chat">; limits?: FindLimits }): Promise<FactsOutcome> {
   const limits = deps.limits ?? {};
   const { competitor, domain, mode } = input;
@@ -98,20 +123,10 @@ export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "
   }
 
   // The support check (part C4): does the quote state the claim?
-  const answers = new Map<number, SupportAnswer>();
+  let answers = new Map<number, SupportAnswer>();
   if (kept.length > 0) {
     try {
-      const { data: support } = await deps.ai.chat({
-        job: supportJob(mode),
-        label: `support check for ${competitor}`,
-        system: SUPPORT.system,
-        user: SUPPORT.user(kept.map((s) => ({ text: s.draft.text, quote: s.draft.quote }))),
-        schema: supportAnswerSchema,
-        maxCompletionTokens: SUPPORT.maxCompletionTokens(kept.length),
-        timeoutMs: limits.supportTimeoutMs,
-        deadlineAt: limits.supportDeadlineAt,
-      });
-      for (const check of support.checks) if (check.n <= kept.length && !answers.has(check.n)) answers.set(check.n, check.answer);
+      answers = await askSupport(deps.ai, { competitor, mode, items: kept.map((s) => ({ text: s.draft.text, quote: s.draft.quote })), limits });
     } catch (error) {
       // The claims were found and verified: they are not lost because this one check could not be read, or ran out of time. A stop that is
       // not about this check (a cap, a refused key, a wait that Groq asks for) goes on.

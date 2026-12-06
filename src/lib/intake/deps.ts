@@ -1,0 +1,14 @@
+import { optionalSetting } from "../config";
+import { createWebsiteReader } from "../sources/website";
+import type { ServeDeps } from "./serve";
+
+/** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
+export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
+  return {
+    accessCode: optionalSetting("ACCESS_CODE", env),
+    groqKey: optionalSetting("GROQ_API_KEY", env),
+    tavilyKey: optionalSetting("TAVILY_API_KEY", env),
+    // New for each request: robots.txt rules are read afresh. The reader connects only to public addresses (src/lib/sources/safeFetch.ts).
+    web: createWebsiteReader(),
+  };
+}

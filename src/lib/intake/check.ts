@@ -1,7 +1,7 @@
 import { domainToUnicode } from "node:url";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
 import { FAILURE_REASON, NOT_A_USABLE_DOMAIN } from "../sources/reasons";
-import type { PageResult, WebsiteReader } from "../sources/website";
+import { looksMissing, type Page, type PageResult, type WebsiteReader } from "../sources/website";
 import type { PageCheck, Proposal, SourceNote } from "./types";
 
 // The code's own checks of one competitor (RR-01, part D): the domain is an ordinary public one, the home page and the product page
@@ -9,6 +9,9 @@ import type { PageCheck, Proposal, SourceNote } from "./types";
 
 export const NO_PRODUCT_PAGE = "no product page on its own domain";
 export const TURNED_AWAY_NOTE = "The site turned our reader away. We will try its archived copy.";
+/** The AI's product page was not found, so the home page stands in for it (RR-02, part B3). DRAFT wording. */
+export const HOME_USED_NOTE = "Product page not found; the home page is used.";
+export const FOUND_BY_LINK_NOTE = "The product page was found from a link on the home page.";
 
 export type RawCompetitor = { company: string; product: string; domain: string; productPage: string; reason: string; origin: Proposal["origin"] };
 
@@ -54,6 +57,54 @@ export function companyNameFrom(title: string, domain: string): string {
   return `${registered.charAt(0).toUpperCase()}${registered.slice(1)}`;
 }
 
+const squash = (text: string) => text.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+// Sections of a site that are about something else than the product, even when the product's name is in the address.
+const NOT_A_PRODUCT_PAGE = /\/(blog|careers?|jobs|login|log-in|signin|sign-in|signup|sign-up|register|privacy|terms|legal|press|news|support|help|community|status|contact)(\/|\.|$)/i;
+
+/**
+ * Links of the home page whose text or address holds the product's name, best first (RR-02, part B3). Pure. Looks for the whole name, and
+ * for the name without the company's name in front of it ("Zoho Books" by Zoho is also "Books"); a name shorter than 4 letters is too
+ * common to find anything with.
+ */
+export function linksForProduct(home: Page, product: string, company: string): string[] {
+  const homeUrl = new URL(home.finalUrl);
+  const names = new Set([squash(product)]);
+  const own = squash(company);
+  if (own.length >= 3 && squash(product).startsWith(own)) names.add(squash(product).slice(own.length));
+  const wanted = [...names].filter((name) => name.length >= 4);
+  if (wanted.length === 0) return [];
+
+  const scored = new Map<string, number>();
+  for (const link of home.links) {
+    let url: URL;
+    try {
+      url = new URL(link.url);
+    } catch {
+      continue;
+    }
+    if (!isOnDomain(url.hostname, homeUrl.hostname) || NOT_A_PRODUCT_PAGE.test(url.pathname)) continue;
+    if (url.pathname === homeUrl.pathname && url.search === "") continue;
+    let path = url.pathname;
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      // An address that is not valid UTF-8 is searched as it is.
+    }
+    const text = squash(link.text);
+    const where = squash(path);
+    const inText = wanted.some((name) => text.includes(name));
+    const inPath = wanted.some((name) => where.includes(name));
+    if (!inText && !inPath) continue;
+    const depth = url.pathname.split("/").filter(Boolean).length;
+    scored.set(link.url, Math.max(scored.get(link.url) ?? -Infinity, (inText ? 2 : 0) + (inPath ? 2 : 0) - depth * 0.1 - (url.search ? 0.5 : 0)));
+  }
+  return [...scored].sort((a, b) => b[1] - a[1]).map(([url]) => url);
+}
+
+/** How many links of the home page are tried as the product page. Each is one more request, so only the best few. */
+const LINKS_TRIED = 2;
+
 /** Checks one competitor and returns it with the result. A product page is not asked for twice when it is the home page. */
 export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader): Promise<{ proposal: Proposal; homeTitle: string }> {
   const domain = normalizeDomain(raw.domain);
@@ -76,12 +127,31 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader): P
   let turnedAway = !home.ok;
 
   const homeAddress = home.ok ? home.page.finalUrl : `https://${domain}/`;
+  let fallback: "link" | "home" | undefined;
+  let chosenPage = productPage;
   if (!sameAddress(productPage, homeAddress) && !sameAddress(productPage, `https://${domain}/`)) {
     const product = await web.read(productPage);
-    if (!answered(product)) return failed(domain, productPage, { ok: false, reason: whyNot(product), where: "product page" }, homeTitle);
-    if (product.ok) sources.push({ url: product.page.finalUrl, what: "product page" });
-    else turnedAway = true;
+    if (answered(product)) {
+      if (product.ok) sources.push({ url: product.page.finalUrl, what: "product page" });
+      else turnedAway = true;
+    } else if (!product.ok && product.reason === "not_found") {
+      // The AI's address is not there (RR-02): a link of the home page whose text or address holds the product's name, else the home page.
+      fallback = "home";
+      chosenPage = `https://${domain}/`;
+      if (home.ok) {
+        for (const address of linksForProduct(home.page, base.product, base.company).slice(0, LINKS_TRIED)) {
+          const found = await web.read(address);
+          if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page)) {
+            fallback = "link";
+            chosenPage = found.page.finalUrl;
+            sources.push({ url: found.page.finalUrl, what: "product page" });
+            break;
+          }
+        }
+      }
+    } else return failed(domain, productPage, { ok: false, reason: whyNot(product), where: "product page" }, homeTitle);
   }
 
-  return { proposal: { ...base, domain, productPage, check: { ok: true, sources, ...(turnedAway ? { note: TURNED_AWAY_NOTE } : {}) } }, homeTitle };
+  const note = [turnedAway ? TURNED_AWAY_NOTE : "", fallback === "home" ? HOME_USED_NOTE : fallback === "link" ? FOUND_BY_LINK_NOTE : ""].filter(Boolean).join(" ");
+  return { proposal: { ...base, domain, productPage: chosenPage, check: { ok: true, sources, ...(note ? { note } : {}), ...(fallback ? { fallback } : {}) } }, homeTitle };
 }

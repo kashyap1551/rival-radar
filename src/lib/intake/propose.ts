@@ -1,20 +1,32 @@
 import { z } from "zod";
-import type { GroqClient } from "../ai/groq";
+import { AiError, type GroqClient } from "../ai/groq";
 import type { ModelId } from "../ai/models";
 import type { Country } from "../report/types";
 import { normalizeDomain } from "../sources/address";
+import type { AppStoreClient } from "../sources/appstore";
+import { realClock, type Clock } from "../sources/http";
 import { FAILURE_REASON } from "../sources/reasons";
 import type { TavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
+import { appStoreSource, findCandidates, mergeCandidates, tidyTerms, type CandidateSearch } from "./candidates";
 import { checkCompetitor, type RawCompetitor } from "./check";
-import { jobFor, PROPOSE } from "./prompts";
-import { CONFIRM_RANGE, PROPOSE_COUNT, type Mode, type Proposal, type SourceNote } from "./types";
+import { jobFor, PROPOSE, PROPOSE_AGAIN } from "./prompts";
+import { CONFIRM_RANGE, ENOUGH_PASSING, MAX_PROPOSALS, PROPOSE_COUNT, type Mode, type Proposal, type SourceNote } from "./types";
 
-// The propose step (RR-01, part D2): the AI names up to 8 competitors, the code checks each one. One server route, under 60 seconds.
+// The propose step (RR-01, part D2; RR-02, part B): the AI names up to 8 competitors and 2 or 3 App Store search terms; the App Store is
+// searched with those terms; the two lists are merged by domain; the code checks each one. If too few pass, the AI is asked once more.
+// One server route, under 60 seconds.
+
+const competitorSchema = z.object({ company: z.string(), product: z.string(), domain: z.string(), productPage: z.string(), reason: z.string() });
 
 export const proposalsAnswerSchema = z.object({
-  competitors: z.array(z.object({ company: z.string(), product: z.string(), domain: z.string(), productPage: z.string(), reason: z.string() })),
+  competitors: z.array(competitorSchema),
+  /** Words to search the App Store with. A missing or unusable list means no App Store search. */
+  searchTerms: z.array(z.string()).optional().catch(undefined),
 });
+
+/** The second request has no search terms to give: only names. */
+export const moreNamesAnswerSchema = z.object({ competitors: z.array(competitorSchema) });
 
 export type ProposeInput = { idea: string; countries: Country[]; mode: Mode };
 
@@ -25,6 +37,10 @@ export type ProposeOutput = {
   notes: string[];
   model: ModelId;
   searched: boolean;
+  /** How many times the AI was asked: 1, or 2 when too few passed the first time. */
+  asked: number;
+  /** How many App Store candidates were found. */
+  appStoreCandidates: number;
 };
 
 export type ProposeDeps = {
@@ -32,9 +48,25 @@ export type ProposeDeps = {
   web: WebsiteReader;
   /** Left out: no extra candidates from a search. */
   tavily?: TavilyClient | null;
-  /** How long the checks may take together, in milliseconds. */
+  /** The App Store, searched with the AI's terms. Left out: it is not searched. */
+  appStore?: Pick<AppStoreClient, "discover"> | null;
+  /** The most one group of checks may take, in milliseconds. */
   checkBudgetMs: number;
+  /** The most the whole step may take. Left out: 55 seconds, which leaves a route that lives 60 seconds a few seconds to answer. */
+  totalBudgetMs?: number;
+  clock?: Clock;
 };
+
+export const TOTAL_BUDGET_MS = 55_000;
+/** The App Store search is given this long at most. */
+const APP_STORE_BUDGET_MS = 20_000;
+/** The second request for names is made only when this much time is left, so that it can finish. */
+const ASK_AGAIN_MIN_MS = 20_000;
+
+export const NO_TERMS_NOTE = "The AI gave no search words for the App Store, so it was not searched.";
+export const APP_STORE_TOO_SLOW_NOTE = "The App Store search took too long.";
+export const ASKED_AGAIN_NOTE = (needed: number) => `Fewer than ${needed} passed the checks, so the AI was asked once more for different names.`;
+export const NOT_ASKED_AGAIN_NOTE = "A second request for names was not made because time ran out.";
 
 /** Gives `work` this long. When time is up, `late` is the answer, and whatever `work` finds afterwards is ignored. */
 async function within<T>(ms: number, work: Promise<T>, late: T): Promise<T> {
@@ -46,7 +78,29 @@ async function within<T>(ms: number, work: Promise<T>, late: T): Promise<T> {
   }
 }
 
+const keyOf = (domain: string) => normalizeDomain(domain) ?? domain.trim().toLowerCase();
+
+/** One entry for each domain, the first one named, none already seen. A name the code cannot make into a domain keeps its own text, and fails its check. */
+function rawsFrom(competitors: z.infer<typeof competitorSchema>[], seen: Set<string>, limit: number): RawCompetitor[] {
+  const raws: RawCompetitor[] = [];
+  for (const c of competitors) {
+    const key = keyOf(c.domain);
+    if (!c.company.trim() || seen.has(key)) continue;
+    seen.add(key);
+    raws.push({ ...c, reason: c.reason.slice(0, 300), origin: "ai" });
+    if (raws.length === limit) break;
+  }
+  return raws;
+}
+
 export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps): Promise<ProposeOutput> {
+  const clock = deps.clock ?? realClock;
+  const started = clock.now();
+  const total = deps.totalBudgetMs ?? TOTAL_BUDGET_MS;
+  const remaining = () => total - (clock.now() - started);
+  /** What one group of checks is given: its own limit, and never more than the step has left. */
+  const phase = () => Math.max(1_000, Math.min(deps.checkBudgetMs, remaining() - 2_000));
+
   const notes: string[] = [];
   const wanted = PROPOSE_COUNT[input.mode];
 
@@ -56,7 +110,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
     if (!candidates.ok) notes.push(candidates.reason);
   }
 
-  const { data, model } = await deps.ai.chat({
+  const first = await deps.ai.chat({
     job: jobFor(input.mode),
     label: "competitor proposals",
     system: PROPOSE.system,
@@ -64,40 +118,83 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
     schema: proposalsAnswerSchema,
     maxCompletionTokens: PROPOSE.maxCompletionTokens,
   });
+  const model = first.model;
+  let asked = 1;
 
-  // One entry for each domain, the first one named. A name the code cannot make into a domain keeps its own text, and fails its check.
-  const seen = new Set<string>();
-  const raws: RawCompetitor[] = [];
-  for (const c of data.competitors) {
-    const key = normalizeDomain(c.domain) ?? c.domain.trim().toLowerCase();
-    if (!c.company.trim() || seen.has(key)) continue;
-    seen.add(key);
-    raws.push({ ...c, reason: c.reason.slice(0, 300), origin: "ai" });
-    if (raws.length === wanted) break;
-  }
+  const tried = new Set<string>();
+  const raws = rawsFrom(first.data.competitors, tried, wanted);
   if (raws.length < wanted) notes.push(`The AI named ${raws.length} competitors, not ${wanted}.`);
 
   const late = (raw: RawCompetitor): { proposal: Proposal; homeTitle: string } => ({
     proposal: {
       company: raw.company.trim(),
       product: raw.product.trim() || raw.company.trim(),
-      domain: normalizeDomain(raw.domain) ?? raw.domain.trim().toLowerCase(),
+      domain: keyOf(raw.domain),
       productPage: raw.productPage.trim(),
       reason: raw.reason.trim(),
-      origin: "ai",
+      origin: raw.origin,
       check: { ok: false, reason: FAILURE_REASON.timeout, where: "home page" },
       ticked: false,
     },
     homeTitle: "",
   });
-  const checked = await Promise.all(raws.map((raw) => within(deps.checkBudgetMs, checkCompetitor(raw, deps.web), late(raw))));
+  const checkAll = (list: RawCompetitor[]) => Promise.all(list.map((raw) => within(phase(), checkCompetitor(raw, deps.web), late(raw))));
 
+  // The App Store is searched while the AI's own proposals are being checked: both take time, and neither needs the other.
+  const terms = tidyTerms(first.data.searchTerms ?? []);
+  const none: CandidateSearch = { candidates: [], problems: [] };
+  const searching: Promise<CandidateSearch> = !deps.appStore
+    ? Promise.resolve(none)
+    : terms.length === 0
+      ? Promise.resolve({ candidates: [], problems: [NO_TERMS_NOTE] })
+      : within(Math.min(APP_STORE_BUDGET_MS, Math.max(1_000, remaining() - 2_000)), findCandidates(deps.appStore, terms, input.countries), { candidates: [], problems: [APP_STORE_TOO_SLOW_NOTE] });
+  const [aiChecked, found] = await Promise.all([checkAll(raws), searching]);
+  notes.push(...found.problems);
+
+  // Products that only the App Store found join the list after the AI's, the most rated first, up to the most that is shown.
+  const merged = mergeCandidates(raws, found.candidates, Math.max(0, MAX_PROPOSALS[input.mode] - raws.length));
+  const added = merged.raws.slice(raws.length);
+  for (const raw of added) tried.add(keyOf(raw.domain));
+  const addedChecked = await checkAll(added);
+  const checked = [...aiChecked, ...addedChecked].map((c) => c.proposal);
+
+  // Too few passed: the AI is asked once more, with the names already tried and the App Store products in front of it. Never a third time.
+  const enough = ENOUGH_PASSING[input.mode];
+  if (checked.filter((p) => p.check.ok).length < enough) {
+    if (remaining() < ASK_AGAIN_MIN_MS) notes.push(NOT_ASKED_AGAIN_NOTE);
+    else {
+      try {
+        const more = await deps.ai.chat({
+          job: jobFor(input.mode),
+          label: "more competitor proposals",
+          system: PROPOSE_AGAIN.system,
+          user: PROPOSE_AGAIN.user(input.idea, input.countries, wanted, checked.map((p) => ({ product: p.product, domain: p.domain })), found.candidates.filter((c) => !tried.has(c.domain))),
+          schema: moreNamesAnswerSchema,
+          maxCompletionTokens: PROPOSE_AGAIN.maxCompletionTokens,
+          timeoutMs: Math.min(30_000, remaining() - 8_000),
+        });
+        asked = 2;
+        notes.push(ASKED_AGAIN_NOTE(enough));
+        const room = Math.max(0, MAX_PROPOSALS[input.mode] - checked.length);
+        const extra = rawsFrom(more.data.competitors, tried, Math.min(wanted, room));
+        checked.push(...(await checkAll(extra)).map((c) => c.proposal));
+      } catch (error) {
+        // The names found so far stand. Only a stop that is not about this one request (a token cap, a refused key) is passed on.
+        if (!(error instanceof AiError && error.kind === "invalid_answer")) throw error;
+        notes.push("The second request for names gave an answer that could not be used.");
+      }
+    }
+  }
+
+  // The App Store's own note on every proposal it found, whoever named it first.
+  const proposals0 = checked.map((p) => (merged.notes.get(p.domain) ? { ...p, appStore: merged.notes.get(p.domain) } : p));
   // The ones that passed are ticked, from the top, up to the most the report may hold.
   let ticks = 0;
-  const proposals = checked.map(({ proposal }) => {
+  const proposals = proposals0.map((proposal) => {
     const tick = proposal.check.ok && ticks < CONFIRM_RANGE[input.mode].max;
     if (tick) ticks++;
     return { ...proposal, ticked: tick };
   });
-  return { proposals, sources: proposals.flatMap((p) => (p.check.ok ? p.check.sources : [])), notes, model, searched: candidates?.ok ?? false };
+  const sources = proposals.flatMap((p) => [...(p.check.ok ? p.check.sources : []), ...(p.appStore ? [appStoreSource(p.appStore)] : [])]);
+  return { proposals, sources, notes, model, searched: candidates?.ok ?? false, asked, appStoreCandidates: found.candidates.length };
 }

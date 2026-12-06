@@ -25,15 +25,16 @@ function setUp(options: { broken?: string[]; cap?: number; usage?: { prompt_toke
       names[host] = ["93.184.216.34"];
       routes[`https://${host}/robots.txt`] = () => textResponse("User-agent: *\nDisallow: /admin\n");
       routes[`https://${host}/`] = () => htmlResponse(`<html><title>${slug}</title><h1>${slug}</h1></html>`);
-      routes[`https://${host}/product`] = () => (options.broken?.includes(slug) ? htmlResponse("gone", 404) : htmlResponse(`<h1>${slug} product</h1>`));
+      routes[`https://${host}/product`] = () => (options.broken?.includes(slug) ? htmlResponse("oops", 500) : htmlResponse(`<h1>${slug} product</h1>`));
       return { company: `Company ${slug}`, product: `Product ${slug}`, domain: host, productPage: `https://${host}/product`, reason: `Competes with idea ${idea.n}.` };
     }),
   );
   let asked = 0;
   const net = fakeFetch((url, init) => {
     if (url === GROQ_URL) {
-      const idea = answers[asked++];
-      void init;
+      // The second request for names (RR-02), made when too few passed: it gets no new names.
+      const again = String(JSON.parse(String(init?.body)).messages[1].content).includes("already tried");
+      const idea = again ? [] : answers[asked++];
       return jsonResponse({ choices: [{ message: { content: JSON.stringify({ competitors: idea }) }, finish_reason: "stop" }], usage: options.usage ?? { prompt_tokens: 600, completion_tokens: 1400 } });
     }
     return routes[url]?.();
@@ -64,12 +65,15 @@ describe("propose check 1", () => {
     expect(run.results.map((r) => r.output?.proposals.length)).toEqual([8, 8, 8]);
     expect(run.results.map((r) => barsOf(r).passing)).toEqual([8, 4, 8]);
     expect(run.results.map((r) => barsOf(r).both)).toEqual([true, false, true]); // idea 2 had only 4 left
-    expect(run.results.map((r) => r.tokens)).toEqual([2000, 2000, 2000]);
+    expect(run.results.map((r) => r.tokens)).toEqual([2000, 4000, 2000]); // idea 2 had 4 passing, so it was asked once more
     expect(run.results.map((r) => r.seconds)).toEqual([2, 2, 2]);
-    expect(calls.filter((c) => c.url === GROQ_URL)).toHaveLength(3);
-    expect(tokensOf(deps.ledger.total())).toBe(6000);
+    expect(calls.filter((c) => c.url === GROQ_URL)).toHaveLength(4);
+    expect(tokensOf(deps.ledger.total())).toBe(8000);
     // Each idea was asked in its own country.
-    const asked = calls.filter((c) => c.url === GROQ_URL).map((c) => JSON.parse(String(c.init?.body)).messages[1].content as string);
+    const asked = calls
+      .filter((c) => c.url === GROQ_URL)
+      .map((c) => JSON.parse(String(c.init?.body)).messages[1].content as string)
+      .filter((question) => !question.includes("already tried"));
     expect(asked[0]).toContain("Countries: United States");
     expect(asked[1]).toContain("Countries: India");
     expect(asked[2]).toContain("Countries: United Kingdom");
@@ -86,7 +90,7 @@ describe("propose check 1", () => {
     const proposal = (productPage: string): Proposal => ({
       company: "A", product: "A", domain: "a.example.com", productPage, reason: "", origin: "ai", ticked: true, check: { ok: true, sources: [] },
     });
-    const result = (pages: string[]): IdeaResult => ({ n: 1, countryName: "US", idea: "x", seconds: 1, tokens: 1, stopped: null, output: { proposals: pages.map(proposal), sources: [], notes: [], model: "openai/gpt-oss-120b", searched: false } });
+    const result = (pages: string[]): IdeaResult => ({ n: 1, countryName: "US", idea: "x", seconds: 1, tokens: 1, stopped: null, output: { proposals: pages.map(proposal), sources: [], notes: [], model: "openai/gpt-oss-120b", searched: false, asked: 1, appStoreCandidates: 0 } });
     expect(barsOf(result(Array(5).fill("https://a.example.com/p"))).both).toBe(true);
     expect(barsOf(result(Array(5).fill("https://docs.a.example.com/p"))).bar2).toBe(true);
     const off = barsOf(result([...Array(4).fill("https://a.example.com/p"), "https://evil.example.org/a.example.com"]));
@@ -118,7 +122,7 @@ describe("propose check 1", () => {
     expect(text).toContain("openai/gpt-oss-120b: 3 calls, 1800 prompt + 4200 completion = 6000 tokens.");
     expect(text).toContain("Are at least 4 of these 5 ones you would name? [ ] yes  [ ] no");
     expect(text).toContain("1. **Product idea1p1** by Company idea1p1, idea1p1.example.com. Product page: https://idea1p1.example.com/product.");
-    expect(text).toContain("| Product idea3p6 | Company idea3p6 | idea3p6.example.com | https://idea3p6.example.com/product | product page: the page was not found |");
+    expect(text).toContain("| Product idea3p6 | Company idea3p6 | idea3p6.example.com | https://idea3p6.example.com/product | product page: the site answered with an error |");
     expect(text).toContain("Search candidates (Tavily): not used");
     expect(text).not.toContain(KEY);
     expect(text).not.toContain("<h1>");

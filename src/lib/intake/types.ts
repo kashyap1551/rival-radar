@@ -13,6 +13,12 @@ export const COUNTRY_NAMES: Record<Country, string> = { US: "United States", IN:
 /** How many competitors a user confirms: a full report 5 to 8, the free brief exactly 3 (docs/PRD.md sections 3 and 4). */
 export const CONFIRM_RANGE: Record<Mode, { min: number; max: number }> = { full: { min: 5, max: 8 }, brief: { min: 3, max: 3 } };
 
+/** The most proposals shown: the AI's, and then the products only the App Store search found. */
+export const MAX_PROPOSALS: Record<Mode, number> = { full: 16, brief: 10 };
+
+/** How many proposals must pass their checks before the AI is not asked for more names. */
+export const ENOUGH_PASSING: Record<Mode, number> = { full: CONFIRM_RANGE.full.min, brief: CONFIRM_RANGE.brief.min };
+
 /** How many the AI is asked for. The brief asks for 5 so that 3 are likely to pass the checks; a full report asks for the most it may show. */
 export const PROPOSE_COUNT: Record<Mode, number> = { full: 8, brief: 5 };
 
@@ -40,10 +46,16 @@ export const countryNames = (codes: readonly Country[]) => codes.map((code) => C
 
 export type SourceNote = { url: string; what: string };
 
-/** What the checks found out about one proposal. */
+/**
+ * What the checks found out about one proposal. `fallback`: the AI's product page was not found, so the code found one from a link on
+ * the home page ("link"), or used the home page ("home"). A note then says so.
+ */
 export type PageCheck =
-  | { ok: true; sources: SourceNote[]; note?: string }
+  | { ok: true; sources: SourceNote[]; note?: string; fallback?: "link" | "home" }
   | { ok: false; reason: string; where: "domain" | "home page" | "product page" };
+
+/** The App Store app behind a proposal: found by an App Store search, not only named by the AI. */
+export type AppStoreNote = { name: string; ratingCount: number; url: string };
 
 /** A competitor is a product (RR-01): the company, the product, the domain and a product page on that domain. */
 export type Proposal = {
@@ -52,7 +64,10 @@ export type Proposal = {
   domain: string;
   productPage: string;
   reason: string;
-  origin: "ai" | "added";
+  /** "ai": named by the AI. "app_store": found only by the App Store search. "added": typed by the user. */
+  origin: "ai" | "app_store" | "added";
+  /** Set when the App Store search found this product too. */
+  appStore?: AppStoreNote;
   check: PageCheck;
   /** Chosen by the user. Only a proposal whose check passed can be chosen. */
   ticked: boolean;

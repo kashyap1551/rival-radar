@@ -1,4 +1,5 @@
 import { optionalSetting } from "../config";
+import { createAppStoreClient } from "../sources/appstore";
 import { createWebsiteReader } from "../sources/website";
 import { CHECK_LIMIT, createRateLimiter } from "./rateLimit";
 import type { ServeDeps } from "./serve";
@@ -14,6 +15,8 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     tavilyKey: optionalSetting("TAVILY_API_KEY", env),
     // New for each request: robots.txt rules are read afresh. The reader connects only to public addresses (src/lib/sources/safeFetch.ts).
     web: createWebsiteReader(),
+    // New for each request, like the reader: Apple's limit is about 20 searches a minute, and the client spaces its own.
+    appStore: createAppStoreClient(),
     checkLimiter,
   };
 }

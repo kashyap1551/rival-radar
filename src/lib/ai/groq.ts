@@ -38,6 +38,8 @@ export type ChatRequest<T> = {
   maxCompletionTokens: number;
   /** Left out: as little thinking as the model allows. */
   reasoningEffort?: ReasoningEffort;
+  /** Left out: the client's own limit. A caller that is short of time gives this call less. */
+  timeoutMs?: number;
 };
 
 export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
@@ -113,7 +115,7 @@ export function createGroqClient(options: {
   const maxWaitMs = options.maxWaitMs ?? 10 * 60_000;
 
   /** One answered request: waits for room, retries "busy" and broken connections, records tokens. */
-  async function send(model: ModelId, label: string, request: object, estimate: number): Promise<{ status: number; body: Body }> {
+  async function send(model: ModelId, label: string, request: object, estimate: number, limitMs: number): Promise<{ status: number; body: Body }> {
     let busy = 0;
     let failures = 0;
     for (;;) {
@@ -127,7 +129,7 @@ export function createGroqClient(options: {
             method: "POST",
             headers: { Authorization: `Bearer ${options.apiKey}`, "Content-Type": "application/json", "User-Agent": USER_AGENT },
             body: JSON.stringify(request),
-            signal: AbortSignal.timeout(timeoutMs),
+            signal: AbortSignal.timeout(limitMs),
           });
           body = (await response.json().catch(() => ({}))) as Body;
         } catch (error) {
@@ -199,7 +201,7 @@ export function createGroqClient(options: {
         ...reasoningSettings(model, effort),
       };
       const estimate = estimateTokens(request.system) + estimateTokens(user) + request.maxCompletionTokens;
-      const { status, body } = await send(model, request.label, payload, estimate);
+      const { status, body } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs);
 
       let problem: string;
       if (status === 200) {

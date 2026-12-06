@@ -68,7 +68,7 @@ export function pageCandidates(kind: PageKind, home: Page): string[] {
   return [...scored].sort((a, b) => b[1] - a[1]).map(([url]) => url);
 }
 
-const looksMissing = (page: Page) => /\b(404|page not found|not found)\b/i.test(`${page.title}\n${page.headline}`);
+export const looksMissing = (page: Page) => /\b(404|page not found|not found)\b/i.test(`${page.title}\n${page.headline}`);
 
 type Robots = { kind: "rules"; rules: RobotsRule[] } | { kind: "unreachable"; reason: "timeout" | "network" | "http_error"; status?: number };
 

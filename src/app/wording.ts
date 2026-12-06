@@ -66,6 +66,8 @@ export const CONFIRM = {
   helpFull: "Tick the competitors to include. Pick 5 to 8.",
   helpBrief: "Tick the competitors to include. Pick exactly 3.",
   homeAndProductAnswer: "The home page and the product page answer.",
+  homeAnswers: "The home page answers.",
+  alsoInAppStore: (ratings: number) => `Also in the App Store: ${ratings.toLocaleString("en-US")} ratings.`,
   unusable: (why: string) => `Cannot be used. ${why}`,
   productPage: "Product page",
   remove: (name: string) => `Remove ${name}`,

@@ -5,6 +5,7 @@ import { ACCESS_HEADER } from "../access/header";
 import { AiError, createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
+import type { AppStoreClient } from "../sources/appstore";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
 import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
@@ -30,11 +31,15 @@ export type ServeDeps = {
   groqKey: string | undefined;
   tavilyKey: string | undefined;
   web: WebsiteReader;
+  /** The App Store, searched for candidates. Left out: it is not searched. */
+  appStore?: Pick<AppStoreClient, "discover"> | null;
   clock?: Clock;
   /** For tests: the network that Groq and Tavily are reached through. */
   fetcher?: Fetcher;
   /** How long the checks of one request may take together. */
   checkBudgetMs?: number;
+  /** The most the whole propose step may take. Left out: 55 seconds. */
+  totalBudgetMs?: number;
   /** Limits the open check route for each visitor. Left out: no limit (tests). */
   checkLimiter?: RateLimiter;
 };
@@ -112,7 +117,7 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   const tavily = deps.tavilyKey ? createTavilyClient({ apiKey: deps.tavilyKey, fetcher: deps.fetcher }) : null;
 
   try {
-    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS });
+    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, appStore: deps.appStore, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS, totalBudgetMs: deps.totalBudgetMs, clock: deps.clock });
     return send(200, { ok: true, mode, ...result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
     const tokens = tokensOf(ledger.total());

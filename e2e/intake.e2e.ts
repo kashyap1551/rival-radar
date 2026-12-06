@@ -26,7 +26,16 @@ const ok = (n: number, name: string): Proposal => ({
 });
 
 const PROPOSALS: Proposal[] = [
-  ...["Splitly", "Billmate", "Roomfund", "Chorepay", "Flatwise", "Housepot"].map((name, i) => ok(i + 1, name)),
+  ...["Splitly", "Billmate", "Roomfund", "Chorepay"].map((name, i) => ok(i + 1, name)),
+  // The AI's product page was not found: the home page stands in, and the App Store found it too (RR-02).
+  {
+    ...ok(5, "Flatwise"),
+    appStore: { name: "Flatwise", ratingCount: 2500, url: "https://apps.apple.com/us/app/id5" },
+    check: { ok: true as const, sources: [{ url: "https://flatwise.example.com/", what: "home page" }], note: "Product page not found; the home page is used.", fallback: "home" as const },
+    productPage: "https://flatwise.example.com/",
+  },
+  // Found only in the App Store (RR-02).
+  { ...ok(6, "Housepot"), origin: "app_store" as const, reason: "Found in the App Store (12,345 ratings).", appStore: { name: "Housepot", ratingCount: 12345, url: "https://apps.apple.com/us/app/id6" } },
   { ...ok(7, "Rentcircle"), check: { ok: false, reason: "its robots.txt asks us not to read it", where: "product page" }, ticked: false },
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
@@ -124,7 +133,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(IDEA, { exact: true })).toBeVisible();
       await expect(page.getByText("Full report · United States, India")).toBeVisible();
       await expect(stepRow(page, "Propose competitors").getByText(RUN.status.done)).toBeVisible();
-      await expect(stepRow(page, "Propose competitors").getByText(RUN.sources(12))).toBeVisible();
+      await expect(stepRow(page, "Propose competitors").getByText(RUN.sources(11))).toBeVisible();
       await expect(stepRow(page, "Propose competitors").getByText(RUN.stepTokens(2480))).toBeVisible();
       await expect(stepRow(page, "Confirm competitors").getByText(RUN.status.needs_you)).toBeVisible();
       await expect(stepRow(page, "Read their pages").getByText(RUN.status.waiting)).toBeVisible();
@@ -135,6 +144,10 @@ for (const theme of ["light", "dark"] as const) {
 
       // The competitors: six tick-able, two that failed a check, each with its reason.
       await expect(page.getByRole("checkbox")).toHaveCount(8);
+      // Where a competitor came from (RR-02).
+      await expect(page.getByText("Found in the App Store (12,345 ratings).")).toBeVisible();
+      await expect(page.getByText(CONFIRM.alsoInAppStore(2500))).toBeVisible();
+      await expect(page.getByText(`${CONFIRM.homeAnswers} Product page not found; the home page is used.`)).toBeVisible();
       await expect(page.getByText(CONFIRM.unusable("Product page: its robots.txt asks us not to read it"))).toBeVisible();
       await expect(page.getByText(CONFIRM.unusable("Home page: not an ordinary public web address"))).toBeVisible();
       await expect(page.getByRole("checkbox", { name: /Rentcircle/ })).toBeDisabled();

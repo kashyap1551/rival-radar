@@ -57,3 +57,5 @@ export const HISTORY_LIMIT = { limit: 120, windowMs: 10 * 60_000 } as const;
 export const REVIEWS_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 /** Tagging one group of reviews or comments spends the free AI allowance: up to 10 groups for each of 8 competitors in a report, so the limit is higher. Not set by the reviewer; see the RR-04 report. */
 export const TAGS_LIMIT = { limit: 120, windowMs: 10 * 60_000 } as const;
+/** Writing a report's lessons spends the free AI allowance: one request a report, and a few more for a tried-again step. Not set by the reviewer; see the RR-05 report. */
+export const LESSONS_LIMIT = { limit: 20, windowMs: 10 * 60_000 } as const;

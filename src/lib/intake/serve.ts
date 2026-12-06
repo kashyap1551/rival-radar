@@ -56,6 +56,8 @@ export type ServeDeps = {
   reviewsLimiter?: RateLimiter;
   /** The same for the route that tags one group of reviews or comments, which uses the free AI allowance. */
   tagsLimiter?: RateLimiter;
+  /** The same for the route that writes a report's lessons, which uses the free AI allowance. */
+  lessonsLimiter?: RateLimiter;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */

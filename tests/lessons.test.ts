@@ -1,0 +1,412 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { ACCESS_HEADER } from "@/lib/access/header";
+import { AiError, GROQ_URL } from "@/lib/ai/groq";
+import { MODELS } from "@/lib/ai/models";
+import type { FactClaim, FactsOutcome } from "@/lib/facts/types";
+import type { HistoryChange, HistoryOutcome } from "@/lib/history/types";
+import { createRateLimiter } from "@/lib/intake/rateLimit";
+import type { ServeDeps } from "@/lib/intake/serve";
+import { buildEvidence, claimsOf, evidenceItems, evidenceLines, type CompetitorInput } from "@/lib/report/evidence";
+import { judgeLessons, judgePlayers, judgeSummary, LESSONS_STEP, numbersIn, numbersNotCited, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
+import { handleLessons, LESSONS_ROUTE_SECONDS } from "@/lib/report/serve";
+import type { VoiceCounts } from "@/lib/report/types";
+import { fakeClock, fakeFetch, jsonResponse } from "./helpers/fakeNet";
+
+// RR-05, part C: the evidence the lessons are written from, rule 7, the checks, the step and its route, on an invented AI.
+
+const CODE = "invented-access-code-for-tests-0000";
+const GROQ_KEY = "invented-groq-key";
+
+const fact = (over: Partial<FactClaim> = {}): FactClaim => ({
+  field: "plan",
+  text: "The Pro plan costs $19 a user a month.",
+  plan: "Pro",
+  quote: "Pro $19 per user per month",
+  sourceUrl: "https://acme.example.com/pricing",
+  capturedAt: "2026-12-06T10:00:00.000Z",
+  page: "pricing",
+  fromArchive: false,
+  lines: [1, 2],
+  kind: "fact",
+  ...over,
+});
+
+const outcome = (claims: FactClaim[]): FactsOutcome => ({
+  competitor: "Acme",
+  domain: "acme.example.com",
+  claims,
+  notFound: [],
+  dropped: [],
+  counts: { aiClaims: claims.length, refusedByCode: 0, movedToNotFound: 0, support: { yes: claims.length, partly: 0, no: 0, unanswered: 0 }, kept: claims.length },
+  notes: [],
+});
+
+const change = (over: Partial<HistoryChange> = {}): HistoryChange => ({
+  kind: "price",
+  text: "Pro went from $15 to $19 a user a month.",
+  plan: "Pro",
+  page: "pricing",
+  before: { quote: "Pro $15 per user per month", sourceUrl: "https://web.archive.org/web/20250601000000/https://acme.example.com/pricing", capturedAt: "2025-06-01T00:00:00Z", fromArchive: true, lines: [1, 2] },
+  after: { quote: "Pro $19 per user per month", sourceUrl: "https://acme.example.com/pricing", capturedAt: "2026-12-06T10:00:00Z", fromArchive: false, lines: [1, 2] },
+  ...over,
+});
+
+const history = (changes: HistoryChange[]): HistoryOutcome => ({
+  competitor: "Acme",
+  domain: "acme.example.com",
+  result: changes.length ? "changes" : "unchanged",
+  summary: "",
+  changes,
+  held: [],
+  dropped: [],
+  copies: [],
+  counts: { aiChanges: changes.length, refusedByCode: 0, held: 0, kept: changes.length, pairs: 2, pairsChanged: 1, pairsAsked: 1 },
+  notes: [],
+});
+
+const voice: VoiceCounts = {
+  source: "appstore",
+  read: 100,
+  tagged: 50,
+  notAbout: 0,
+  untagged: 0,
+  notTagged: 50,
+  sentiments: { positive: 20, mixed: 5, negative: 25 },
+  topics: [
+    { topic: "bugs", count: 16, lowStar: 15, examples: [] },
+    { topic: "ease of use", count: 21, lowStar: 6, examples: [] },
+    { topic: "speed", count: 6, lowStar: 4, examples: [] },
+    { topic: "price", count: 3, lowStar: 2, examples: [] },
+  ],
+};
+
+const PAGE = "Plans\nPro $19 per user per month\nStart a free trial\nFree plan for one user";
+
+const acme = (over: Partial<CompetitorInput> = {}): CompetitorInput => ({
+  name: "Acme",
+  domain: "acme.example.com",
+  pages: [{ url: "https://acme.example.com/pricing", text: PAGE }],
+  facts: outcome([fact(), fact({ field: "free_tier", text: "There is a free plan for one user.", plan: undefined, quote: "Free plan for one user" }), fact({ field: "trial", text: "A free trial is offered.", plan: undefined, quote: "Start a free trial", kind: "reading" })]),
+  history: history([change()]),
+  voice: [voice],
+  ...over,
+});
+
+const other = (): CompetitorInput => ({ name: "Bolt", domain: "bolt.example.com", facts: { ...outcome([fact({ text: "Bolt's plan costs $9 a month.", quote: "$9 per month", sourceUrl: "https://bolt.example.com/pricing" })]), competitor: "Bolt", domain: "bolt.example.com" } });
+
+describe("the evidence", () => {
+  it("gives each kept claim an id c001, c002, ... and each counted number an id n001, n002, ...", () => {
+    const built = buildEvidence([acme(), other()]);
+    expect(claimsOf(built).map((c) => c.id)).toEqual(["c001", "c002", "c003", "c004", "c005"]);
+    expect(built.counts.map((n) => n.id)).toEqual(["n001", "n002", "n003", "n004", "n005"]);
+    expect(built.facts[0].claim).toMatchObject({ competitor: "Acme", sourceUrl: "https://acme.example.com/pricing", kind: "fact" });
+    expect(built.facts[2].claim.kind).toBe("reading");
+  });
+
+  it("is the same every time it is made, so that two steps agree on the ids", () => {
+    expect(buildEvidence([acme(), other()])).toEqual(buildEvidence([acme(), other()]));
+  });
+
+  it("writes a change as a claim with both quotes and both dates, and a price move as a counted number with its dates", () => {
+    const built = buildEvidence([acme()]);
+    const claim = built.changes[0].claim;
+    expect(claim).toMatchObject({ field: "price", sourceUrl: "https://acme.example.com/pricing", quote: "Pro $19 per user per month", before: { quote: "Pro $15 per user per month", capturedAt: "2025-06-01T00:00:00Z" } });
+    expect(claim.text).toContain("1 June 2025");
+    expect(claim.text).toContain("6 December 2026");
+    expect(built.counts[0].text).toBe("Acme moved a price: Pro went from $15 to $19 a user a month. It was seen on 1 June 2025 and again on 6 December 2026.");
+  });
+
+  it("counts voice by topic (the three biggest) and the topic with the most low-star reviews, from the counts of the code", () => {
+    const texts = buildEvidence([acme()]).counts.map((n) => n.text);
+    expect(texts).toContain("Acme: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 21 about ease of use, 16 about bugs, 6 about speed. By tone: 25 negative, 5 mixed and 20 positive.");
+    expect(texts).toContain("Acme: 15 of the 16 App Store reviews about bugs gave 1 or 2 stars.");
+  });
+
+  it("counts the competitors that show a free plan and a free trial, and says 'show', never 'have no'", () => {
+    const texts = buildEvidence([acme(), other()]).counts.filter((n) => n.competitor === null).map((n) => n.text);
+    expect(texts).toEqual(["1 of 2 competitors show a free plan on the pages read: Acme.", "1 of 2 competitors show a free trial on the pages read: Acme."]);
+  });
+
+  it("sets aside a fact whose quote is not found again in the saved page", () => {
+    const built = buildEvidence([acme({ facts: outcome([fact(), fact({ text: "It is loved.", quote: "Loved by millions of teams" })]) })]);
+    expect(built.facts).toHaveLength(1);
+    expect(built.setAside).toEqual([{ competitor: "Acme", text: "It is loved.", reason: "its quote was not found again in the saved page" }]);
+    // Without the saved pages the facts are taken as they are.
+    expect(buildEvidence([acme({ pages: undefined })]).setAside).toEqual([]);
+  });
+
+  it("shows the AI a list that fits its size, with every competitor in it, and says which ids were shown", () => {
+    const many = Array.from({ length: 30 }, (_, i) => fact({ text: `Acme fact number ${i} about the plan.`, quote: "Pro $19 per user per month" }));
+    const items = evidenceItems(buildEvidence([acme({ facts: outcome(many) }), other()]));
+    const { lines, shown } = evidenceLines(items, 1_500);
+    expect(lines.join("\n").length).toBeLessThanOrEqual(1_500 + 400);
+    expect(lines.some((l) => l.includes("[Bolt]"))).toBe(true);
+    expect(lines.length).toBe(shown.size);
+    expect(lines[0]).toMatch(/^c\d{3} \[/);
+  });
+});
+
+describe("rule 7: the numbers in a lesson", () => {
+  it("reads each number once, in one way", () => {
+    expect(numbersIn("Price it at $19.00, under Otter's $20 (1,000 users, 12%, B2B, Q3, 14-day trial, 3.5 stars)")).toEqual(["19", "20", "1000", "12", "14", "3.5"]);
+    expect(numbersIn("No digits here, and an id such as c001 is not read as a number")).toEqual([]);
+    expect(numbersIn("")).toEqual([]);
+  });
+
+  it("finds the numbers that no cited entry writes", () => {
+    expect(numbersNotCited("Pro costs $19 and Team costs $49.", ["The Pro plan costs $19 a user."])).toEqual(["49"]);
+    expect(numbersNotCited("21 of 50 reviews", ["21 about ease of use", "50 App Store reviews"])).toEqual([]);
+    expect(numbersNotCited("It is a 42% share", ["21 of 50"])).toEqual(["42"]);
+    expect(numbersNotCited("A lesson with no numbers", [])).toEqual([]);
+  });
+
+  it("takes the ids out of the text and tidies it", () => {
+    expect(tidyLesson("Copy Acme's trial (c001, n002) and skip the card [C003].")).toBe("Copy Acme's trial and skip the card.");
+    expect(tidyLesson("Use “quotes” and **bold** c004 here")).toBe('Use "quotes" and bold here');
+  });
+});
+
+describe("the checks on the lessons", () => {
+  const shown = new Map([
+    ["c001", "Acme The Pro plan costs $19 a user a month. Pro $19 per user per month"],
+    ["c002", "Acme There is a free plan for one user. Free plan for one user"],
+    ["n001", "Acme: 21 App Store reviews are about ease of use, 16 about bugs."],
+  ]);
+  const lesson = (text: string, ids: string[], kind: "gap" | "copy" | "avoid" | "pitch" | "price" = "gap") => ({ kind, text, claim_ids: ids });
+
+  it("accepts a lesson that cites 2 ids it was shown and writes only numbers that those entries write", () => {
+    const judged = judgeLessons([lesson("Acme's Pro plan is $19, and 16 of its reviews are about bugs: price below it and fix bugs.", ["c001", "n001"])], shown, ["Acme"]);
+    expect(judged.rejected).toEqual([]);
+    expect(judged.accepted).toEqual([{ kind: "gap", text: "Acme's Pro plan is $19, and 16 of its reviews are about bugs: price below it and fix bugs.", claimIds: ["c001", "n001"] }]);
+  });
+
+  it("takes an id written as C001 or [n001] as the same id", () => {
+    expect(judgeLessons([lesson("Acme offers a free plan for one user.", ["C002", "[c001]"])], shown, ["Acme"]).accepted).toHaveLength(1);
+  });
+
+  it("refuses a lesson with fewer than 2 valid ids, and ids that were not shown", () => {
+    const judged = judgeLessons([lesson("Acme has a free plan.", ["c002"]), lesson("Acme has a free plan.", ["c002", "c999"]), lesson("Acme has a free plan.", ["c002", "x1"])], shown, ["Acme"]);
+    expect(judged.accepted).toEqual([]);
+    expect(judged.rejected.map((r) => r.reasons)).toEqual(Array(3).fill(["it cites fewer than 2 ids from the list"]));
+  });
+
+  it("refuses a number that no cited entry writes, and says which", () => {
+    const judged = judgeLessons([lesson("Acme's Pro plan is $19 and 42% of reviews are about bugs, up from 30.", ["c001", "n001"])], shown, ["Acme"]);
+    expect(judged.accepted).toEqual([]);
+    expect(judged.rejected[0].reasons).toEqual(["the numbers 42, 30 are not written in any entry it cites"]);
+    // A number that stands in an entry the lesson does not cite does not count.
+    expect(judgeLessons([lesson("Acme has 16 bugs reviews and a free plan.", ["c001", "c002"])], shown, ["Acme"]).rejected[0].reasons[0]).toContain("the number 16 is not written");
+  });
+
+  it("reads a number in a competitor's own name as part of what its claims say", () => {
+    const named = new Map([["c001", "Tally.ERP 9 Billing is included."], ["c002", "Tally.ERP 9 Plans start at ₹750."]]);
+    expect(judgeLessons([lesson("Tally.ERP 9 charges from ₹750.", ["c001", "c002"])], new Map([["c001", "Tally.ERP 9 Billing is included."], ["c002", "Tally.ERP 9 Plans start at ₹750."]]), ["Tally.ERP 9"]).accepted).toHaveLength(1);
+    expect(named.size).toBe(2);
+  });
+
+  it("refuses generic advice that names no competitor and gives no number, and a lesson that repeats another", () => {
+    const generic = judgeLessons([lesson("Focus on user experience and build a strong brand.", ["c001", "c002"])], shown, ["Acme"]);
+    expect(generic.rejected[0].reasons[0]).toContain("generic phrase");
+    const twice = judgeLessons([lesson("Acme has a free plan.", ["c002", "c001"]), lesson("acme has a free plan.", ["c001", "c002"])], shown, ["Acme"]);
+    expect(twice.accepted).toHaveLength(1);
+    expect(twice.rejected[0].reasons).toEqual(["it repeats another lesson"]);
+  });
+
+  it("gives a role only when the AI named one and cited an entry that was shown; otherwise 'not enough evidence' (no role)", () => {
+    const players = judgePlayers(
+      [
+        { competitor: "acme", role: "Leader", claim_ids: ["c001"] },
+        { competitor: "Bolt", role: "challenger", claim_ids: ["c999"] },
+        { competitor: "Zed", role: "newcomer", claim_ids: ["c001"] },
+      ],
+      ["Acme", "Bolt", "Cove"],
+      shown,
+    );
+    expect(players).toEqual([
+      { competitor: "Acme", role: "leader", claimIds: ["c001"] },
+      { competitor: "Bolt", role: null, claimIds: [] },
+      { competitor: "Cove", role: null, claimIds: [] },
+    ]);
+  });
+
+  it("keeps a summary sentence that cites a shown id and passes rule 7, and counts the others", () => {
+    const summary = judgeSummary(
+      [
+        { text: "Acme moved to $19.", claim_ids: ["c001"] },
+        { text: "Acme moved to $25.", claim_ids: ["c001"] },
+        { text: "Acme grew.", claim_ids: [] },
+      ],
+      shown,
+    );
+    expect(summary).toEqual({ kept: [{ text: "Acme moved to $19.", claimIds: ["c001"] }], dropped: 2 });
+  });
+});
+
+// ── The step, on an invented AI ─────────────────────────────────────────────────────────────────────────────────────────
+
+const WORDS = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
+const good = (n: number, over: Record<string, unknown> = {}) => ({ kind: "gap", text: `Acme's Pro plan is $19 and 16 of its reviews are about bugs, so the ${WORDS[n]} thing is to price below it.`, claim_ids: ["c001", "n002"], ...over });
+
+function fakeAi(answers: (unknown | Error)[]) {
+  const calls: { label: string; job: string; user: string }[] = [];
+  const ai = {
+    chat: async (request: { label: string; job: string; user: string; schema: { parse: (v: unknown) => unknown } }) => {
+      calls.push({ label: request.label, job: request.job, user: request.user });
+      const next = answers.shift();
+      if (next instanceof Error) throw next;
+      return { data: request.schema.parse(next), model: MODELS.qwen, attempts: 1 };
+    },
+  };
+  return { ai: ai as never, calls };
+}
+
+const input = (ai: never, over: object = {}) => ({ ai, mode: "full" as const, idea: "An invoicing app for small shops.", countryNames: "India", names: ["Acme", "Bolt"], items: evidenceItems(buildEvidence([acme(), other()])), ...over });
+
+describe("the step that writes the lessons", () => {
+  it("asks once, checks every lesson, and gives each a number and the claims it cites, in the order of the kinds", async () => {
+    const w = fakeAi([
+      {
+        lessons: [good(1, { kind: "price" }), good(2, { kind: "gap", text: "Bolt's plan is $9 a month; Acme's Pro plan is $19 a user a month.", claim_ids: ["c001", "c005"] })],
+        players: [{ competitor: "Acme", role: "leader", claim_ids: ["c001"] }],
+        summary: [{ text: "Acme moved a price up.", claim_ids: ["n001"] }],
+      },
+    ]);
+    const result = await writeLessons(input(w.ai));
+    expect(w.calls).toHaveLength(1);
+    expect(w.calls[0]).toMatchObject({ label: "lessons", job: "lessons" });
+    expect(w.calls[0].user).toContain("Evidence (id [competitor] statement):\nc001 [Acme]");
+    expect(result.lessons.map((l) => [l.id, l.kind, l.claimIds])).toEqual([["l1", "gap", ["c001", "c005"]], ["l2", "price", ["c001", "n002"]]]);
+    expect(result.players).toEqual([{ competitor: "Acme", role: "leader", claimIds: ["c001"] }, { competitor: "Bolt", role: null, claimIds: [] }]);
+    expect(result.summary).toEqual([{ text: "Acme moved a price up.", claimIds: ["n001"] }]);
+    expect(result.written).toBe(2);
+    expect(result.rewritten).toBe(false);
+  });
+
+  it("asks once more for the lessons that failed, with the reasons, and keeps what passed", async () => {
+    const w = fakeAi([
+      { lessons: [good(1), good(2, { text: "Acme's Pro plan is $19 and 77% of buyers want a cheaper one." }), good(3, { claim_ids: ["c001"] })] },
+      { lessons: [good(4, { text: "Acme shows a free trial; a reading says it is offered.", claim_ids: ["c001", "c003"] }), good(5)] },
+    ]);
+    const result = await writeLessons(input(w.ai));
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons (second ask)"]);
+    expect(w.calls[1].user).toContain("refused because: the number 77 is not written in any entry it cites");
+    expect(w.calls[1].user).toContain("refused because: it cites fewer than 2 ids from the list");
+    expect(w.calls[1].user).toContain("Lessons already accepted (do not repeat them)");
+    expect(w.calls[1].user).toContain("Write exactly 9 new lessons");
+    expect(result.rejected).toHaveLength(2);
+    expect(result.written).toBe(5);
+    expect(result.rewritten).toBe(true);
+    expect(result.lessons).toHaveLength(3);
+  });
+
+  it("stands with the lessons that passed when the second answer cannot be used, and says so", async () => {
+    const w = fakeAi([{ lessons: [good(1), good(2, { claim_ids: ["c001"] })] }, new AiError("invalid_answer", "bad")]);
+    const result = await writeLessons(input(w.ai));
+    expect(result.lessons).toHaveLength(1);
+    expect(result.rewritten).toBe(false);
+    expect(result.rewriteNote).toBe(REWRITE_UNUSABLE);
+  });
+
+  it("keeps the lessons that passed, and says so, when the second ask meets the free allowance used up for the moment", async () => {
+    const w = fakeAi([{ lessons: [good(1), good(2, { claim_ids: ["c001"] })] }, new AiError("capacity", "busy", 30_000)]);
+    const result = await writeLessons(input(w.ai));
+    expect(result.lessons).toHaveLength(1);
+    expect(result.rewriteNote).toBe(REWRITE_BUSY);
+    // A first ask that meets it is passed on, so that the browser waits and asks again.
+    await expect(writeLessons(input(fakeAi([new AiError("capacity", "busy", 30_000)]).ai))).rejects.toMatchObject({ kind: "capacity" });
+  });
+
+  it("does not pad: fewer lessons than the minimum are returned as they are", async () => {
+    const w = fakeAi([{ lessons: [good(1)] }]);
+    const result = await writeLessons(input(w.ai));
+    expect(result.lessons.length).toBeLessThan(LESSONS_STEP.minimum);
+    expect(w.calls).toHaveLength(1);
+  });
+
+  it("keeps the lessons when the players and the summary are badly shaped", async () => {
+    const w = fakeAi([{ lessons: [good(1)], players: "none", summary: [{ nope: 1 }] }]);
+    const result = await writeLessons(input(w.ai));
+    expect(result.lessons).toHaveLength(1);
+    expect(result.players.every((p) => p.role === null)).toBe(true);
+    expect(result.summary).toEqual([]);
+  });
+
+  it("stops with a clear message when the model is gone, and never switches models; and refuses evidence that is too thin", async () => {
+    const gone = fakeAi([new AiError("model_gone", "The model qwen/qwen3.8-27b is no longer available on Groq. Nothing was switched to another model.")]);
+    await expect(writeLessons(input(gone.ai))).rejects.toThrow("Nothing was switched to another model");
+    expect(gone.calls).toHaveLength(1);
+    await expect(writeLessons(input(fakeAi([]).ai, { items: [] }))).rejects.toThrow("not enough evidence");
+  });
+
+  it("uses the free brief's model for a free brief", async () => {
+    const w = fakeAi([{ lessons: [good(1)] }]);
+    await writeLessons(input(w.ai, { mode: "brief" }));
+    expect(w.calls[0].job).toBe("free_brief");
+  });
+});
+
+// ── The route ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const post = (body: unknown, code: string | null = CODE) => new Request("http://localhost/api/run/lessons", { method: "POST", headers: { "Content-Type": "application/json", ...(code ? { [ACCESS_HEADER]: code } : {}) }, body: JSON.stringify(body) });
+
+function world(over: { groq?: () => Response; answers?: unknown[] } = {}) {
+  const time = fakeClock();
+  const answers = [...(over.answers ?? [{ lessons: [good(1), good(2, { text: "Bolt's plan is $9 a month; Acme's Pro plan is $19 a user a month.", claim_ids: ["c001", "c005"] })] }])];
+  const net = fakeFetch((url) => {
+    if (url !== GROQ_URL) return undefined;
+    return over.groq?.() ?? jsonResponse({ choices: [{ message: { content: JSON.stringify(answers.shift() ?? { lessons: [] }) }, finish_reason: "stop" }], usage: { prompt_tokens: 3000, completion_tokens: 700 } });
+  }, time.clock.now);
+  const deps = { accessCode: CODE, groqKey: GROQ_KEY, tavilyKey: undefined, web: {}, clock: time.clock, fetcher: net.fetcher } as unknown as ServeDeps;
+  return { deps, calls: net.calls };
+}
+
+const body = (over: object = {}) => ({ idea: "An invoicing app for small shops.", countryNames: "India", names: ["Acme", "Bolt"], items: evidenceItems(buildEvidence([acme(), other()])), usedTokens: 0, ...over });
+
+describe("the route that writes the lessons", () => {
+  it("makes one call to qwen/qwen3.8-27b and answers with the checked lessons, the tokens and the usage by model", async () => {
+    const w = world();
+    const response = await handleLessons(post(body()), w.deps);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const answer = await response.json();
+    expect(answer).toMatchObject({ ok: true, mode: "full", tokens: 3700 });
+    expect(answer.result.lessons).toHaveLength(2);
+    expect(Object.keys(answer.usage)).toEqual([MODELS.qwen]);
+    expect(w.calls).toHaveLength(1);
+    expect(JSON.parse(String(w.calls[0].init?.body)).model).toBe(MODELS.qwen);
+  });
+
+  it("uses openai/gpt-oss-120b for a free brief, so that the public never uses up Qwen", async () => {
+    const w = world();
+    const response = await handleLessons(post(body(), null), w.deps);
+    expect(response.status).toBe(200);
+    expect(JSON.parse(String(w.calls[0].init?.body)).model).toBe(MODELS.gptOss120b);
+  });
+
+  it("wants the right code, a usable request and a key", async () => {
+    const w = world();
+    expect((await handleLessons(post(body(), "wrong-code"), w.deps)).status).toBe(401);
+    expect((await handleLessons(post(body({ items: "none" })), w.deps)).status).toBe(400);
+    expect((await handleLessons(post(body({ items: [{ id: "x1", competitor: null, text: "t", support: "", kind: "fact" }] })), w.deps)).status).toBe(400);
+    expect((await handleLessons(post(body()), { ...w.deps, groqKey: undefined })).status).toBe(503);
+    expect(w.calls).toHaveLength(0);
+  });
+
+  it("tells the browser when the model is gone, when the allowance is used up and when the report's cap is reached", async () => {
+    const gone = await handleLessons(post(body()), world({ groq: () => jsonResponse({ error: { message: "The model `qwen/qwen3.8-27b` does not exist", code: "model_not_found" } }, 404) }).deps);
+    expect(gone.status).toBe(502);
+    expect(await gone.json()).toMatchObject({ ok: false, kind: "model_gone" });
+    const busy = await handleLessons(post(body()), world({ groq: () => jsonResponse({ error: { message: "Rate limit reached" } }, 429, { "retry-after": "40" }) }).deps);
+    expect(await busy.json()).toMatchObject({ ok: false, kind: "capacity" });
+    const cap = await handleLessons(post(body({ usedTokens: 149_999 })), world().deps);
+    expect(await cap.json()).toMatchObject({ ok: false, kind: "cap" });
+  });
+
+  it("is turned away when a visitor asks too often, and lives as long as its route file says", async () => {
+    const deps = { ...world().deps, lessonsLimiter: createRateLimiter({ limit: 1, windowMs: 60_000 }) };
+    expect((await handleLessons(post(body()), deps)).status).toBe(200);
+    expect((await handleLessons(post(body()), deps)).status).toBe(429);
+    expect(new RegExp(`export const maxDuration = ${LESSONS_ROUTE_SECONDS};`).test(readFileSync("src/app/api/run/lessons/route.ts", "utf8"))).toBe(true);
+  });
+});

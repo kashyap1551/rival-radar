@@ -6,6 +6,7 @@ import { CHECK_BUDGET_MS } from "../intake/serve";
 import type { Proposal } from "../intake/types";
 import type { Country } from "../report/types";
 import { isOnDomain } from "../sources/address";
+import type { AppStoreClient } from "../sources/appstore";
 import type { TavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
 import { Ledger } from "../ai/ledger";
@@ -34,12 +35,22 @@ export type IdeaResult = {
 
 export type ProposeEval = { results: IdeaResult[]; ledger: LedgerData; searchUsed: boolean; stopped: string | null };
 
-export type EvalDeps = { ai: Pick<GroqClient, "chat">; ledger: Ledger; web: WebsiteReader; tavily: TavilyClient | null; now: () => number };
+export type EvalDeps = {
+  ai: Pick<GroqClient, "chat">;
+  ledger: Ledger;
+  web: WebsiteReader;
+  tavily: TavilyClient | null;
+  /** The App Store, searched with the AI's terms (RR-02). Left out: not searched, as in check 1. */
+  appStore?: Pick<AppStoreClient, "discover"> | null;
+  now: () => number;
+};
 
-export async function runProposeEval(deps: EvalDeps, log: (line: string) => void = () => undefined): Promise<ProposeEval> {
+export type EvalIdea = { n: number; country: Country; countryName: string; idea: string };
+
+export async function runProposeEval(deps: EvalDeps, log: (line: string) => void = () => undefined, ideas: readonly EvalIdea[] = IDEAS): Promise<ProposeEval> {
   const results: IdeaResult[] = [];
   let stopped: string | null = null;
-  for (const item of IDEAS) {
+  for (const item of ideas) {
     if (stopped) break;
     log(`Idea ${item.n} (${item.countryName}): asking for competitors and checking them`);
     const started = deps.now();
@@ -47,7 +58,7 @@ export async function runProposeEval(deps: EvalDeps, log: (line: string) => void
     let output: ProposeOutput | null = null;
     let why: string | null = null;
     try {
-      output = await proposeCompetitors({ idea: item.idea, countries: [item.country], mode: "full" }, { ai: deps.ai, web: deps.web, tavily: deps.tavily, checkBudgetMs: CHECK_BUDGET_MS });
+      output = await proposeCompetitors({ idea: item.idea, countries: [item.country], mode: "full" }, { ai: deps.ai, web: deps.web, tavily: deps.tavily, appStore: deps.appStore, checkBudgetMs: CHECK_BUDGET_MS });
     } catch (error) {
       // After a cap, a used-up allowance or a refused request nothing more can be asked.
       why = error instanceof TokenCapError || error instanceof AiError ? error.message : "The check broke: the step failed.";
@@ -86,7 +97,7 @@ export const topFive = (r: IdeaResult) => passing(r).slice(0, 5);
 
 // ── The results file ────────────────────────────────────────────────────────────────────────────────────────────────
 
-const clean = (text: string) => text.replace(/\s+/g, " ").replace(/\|/g, "/").trim();
+export const clean = (text: string) => text.replace(/\s+/g, " ").replace(/\|/g, "/").trim();
 
 export function renderResults(run: ProposeEval): string {
   const lines: string[] = [

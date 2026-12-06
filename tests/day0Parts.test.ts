@@ -19,9 +19,11 @@ describe("taking people out of reviews and comments", () => {
     ["call (415) 555-0100 now", "call [number removed] now"],
     ["our GSTIN is 29ABCDE1234F1Z5 ok", "our GSTIN is [number removed] ok"],
     ["thanks @some_person!", "thanks [name removed]!"],
+    ["see https://jo-bloggs.example.com/Jo_Bloggs/Blog, then", "see [link removed], then"],
+    ["my notes (otter.example.com/u/PA9dbWFA7BgP) and www.example.org.", "my notes ([link removed]) and [link removed]."],
   ])("%s", (before, after) => expect(redact(before)).toBe(after));
 
-  it.each(["It costs $19 per user a month.", "Between 2024-2025 it grew to 10,000 users.", "We pay ₹1,499 a year, up from 999.", "version 12.4.1 broke it"])("leaves %s", (text) =>
+  it.each(["Rated 4.5/5 and/or better, e.g. by Notewell.example.", "It costs $19 per user a month.", "Between 2024-2025 it grew to 10,000 users.", "We pay ₹1,499 a year, up from 999.", "version 12.4.1 broke it"])("leaves %s", (text) =>
     expect(redact(text)).toBe(text),
   );
 });

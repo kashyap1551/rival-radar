@@ -173,7 +173,6 @@ export const REPORT_VIEW = {
   reading: "Reading",
   readingHelp: "A reading is a fact whose words only partly state it: read it with care.",
   showQuote: "Show the words it rests on",
-  quoteLabel: "The words it rests on:",
   quoteBefore: "Before:",
   quoteAfter: "After:",
   readOn: (date: string) => `Read on ${date}.`,

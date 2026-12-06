@@ -155,6 +155,7 @@ export function ReportView({ report }: { report: Report }) {
       </div>
 
       <p className="mt-6 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
+      <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
       <nav aria-label={REPORT_VIEW.contents} className="no-print mt-4">
         <h2 className="text-lg font-semibold">{REPORT_VIEW.contents}</h2>
         <ol className="mt-2 list-inside list-decimal space-y-1">

@@ -61,6 +61,8 @@ export function reportToMarkdown(report: Report): string {
     "",
     `${report.mode === "brief" ? "Free brief" : "Full report"} · ${report.countries.map((c) => COUNTRY_NAMES[c]).join(", ")} · ${REPORT_VIEW.madeOn(dateInWords(report.createdAt))}`,
     "",
+    REPORT_VIEW.readingHelp,
+    "",
     `## ${REPORT_VIEW.contents}`,
     "",
     ...Object.values(SECTION).map((name, i) => `${i + 1}. ${name}`),

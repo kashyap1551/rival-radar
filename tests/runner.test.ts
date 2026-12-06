@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Confirmed, Proposal } from "@/lib/intake/types";
 import { ACCESS_HEADER } from "@/lib/access/header";
-import { ACCESS_HELP, COULD_NOT_REACH, createApi } from "@/lib/run/api";
+import { ACCESS_HELP, COULD_NOT_REACH, createApi, type Api } from "@/lib/run/api";
 import { CODE_MISSING, createExecutors } from "@/lib/run/executors";
-import { createRunner, newRun, StepError, type Executors } from "@/lib/run/runner";
+import { createRunner, newRun, StepError, type Executors, type StepTools } from "@/lib/run/runner";
 import { createMemoryStore } from "@/lib/run/store";
 import { NOT_BUILT, NOT_IN_BRIEF, secondsLeft, STEPS, timeLeftText } from "@/lib/run/steps";
 import { STEP_IDS, tokensOf, type RunRecord, type StepId } from "@/lib/run/types";
@@ -21,6 +21,14 @@ const proposal = (n: number, over: Partial<Proposal> = {}): Proposal => ({
   ticked: true,
   ...over,
 });
+
+const unused = async (): Promise<never> => {
+  throw new Error("unused");
+};
+/** An api whose calls fail unless a test gives them an answer. */
+const apiWith = (over: Partial<Api>): Api => ({ propose: unused, check: unused, pages: unused, facts: unused, confirm: unused, ...over });
+/** For a step that does not save anything while it runs. */
+const noTools: StepTools = { current: () => { throw new Error("unused"); }, commit: async () => undefined };
 
 function setUp(over: Partial<Parameters<typeof newRun>[0]> = {}, build?: (calls: StepId[]) => Executors) {
   let time = 1_000_000;
@@ -289,28 +297,24 @@ describe("the steps that are built", () => {
   it("propose passes on the server's proposals, sources and tokens, and counts what earlier steps used", async () => {
     const asked: unknown[] = [];
     const answer = { ok: true as const, mode: "full" as const, proposals: [proposal(1)], sources: [{ url: "https://p1.example.com/", what: "home page" }], notes: ["The AI named 1 competitors, not 8."], tokens: 900 };
-    const executors = createExecutors({ propose: async (body) => (asked.push(body), answer), check: async () => { throw new Error("unused"); }, confirm: async () => { throw new Error("unused"); } });
+    const executors = createExecutors(apiWith({ propose: async (body) => (asked.push(body), answer) }));
     const run = newRun({ id: "r", idea: "x".repeat(30), countries: ["IN", "US"], mode: "full", now: 0 });
-    const result = await executors.propose!({ ...run, steps: { ...run.steps, confirm: { ...run.steps.confirm, tokens: 70 } } });
+    const result = await executors.propose!({ ...run, steps: { ...run.steps, confirm: { ...run.steps.confirm, tokens: 70 } } }, noTools);
     expect(asked).toEqual([{ idea: "x".repeat(30), countries: ["IN", "US"], usedTokens: 70 }]);
     expect(result).toEqual({ patch: { proposals: [proposal(1)] }, sources: answer.sources, tokens: 900, message: "The AI named 1 competitors, not 8." });
   });
 
   it("propose refuses to turn a full report into a free brief when the code is missing, and still counts the tokens", async () => {
-    const executors = createExecutors({
-      propose: async () => ({ ok: true, mode: "brief", proposals: [], sources: [], notes: [], tokens: 450 }),
-      check: async () => { throw new Error("unused"); },
-      confirm: async () => { throw new Error("unused"); },
-    });
+    const executors = createExecutors(apiWith({ propose: async () => ({ ok: true, mode: "brief", proposals: [], sources: [], notes: [], tokens: 450 }) }));
     const run = newRun({ id: "r", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
-    const error = (await executors.propose!(run).catch((e: unknown) => e)) as StepError;
+    const error = (await executors.propose!(run, noTools).catch((e: unknown) => e)) as StepError;
     expect(error.message).toBe(CODE_MISSING);
     expect(error.options).toEqual({ refused: false, tokens: 450 });
   });
 
   it("confirm waits for the user", async () => {
-    const executors = createExecutors({ propose: async () => { throw new Error("unused"); }, check: async () => { throw new Error("unused"); }, confirm: async () => { throw new Error("unused"); } });
-    expect(await executors.confirm!(newRun({ id: "r", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 }))).toEqual({ pause: true });
+    const executors = createExecutors(apiWith({}));
+    expect(await executors.confirm!(newRun({ id: "r", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 }), noTools)).toEqual({ pause: true });
   });
 });
 

@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
-import { storedAccessCode } from "@/lib/run/access";
+import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
 import { openRunStore } from "@/lib/run/idb";
+import { asBrief, needsCode } from "@/lib/run/mode";
 import { createRunner, type Runner } from "@/lib/run/runner";
 import { isSettled, secondsLeft, STEPS, timeLeftText } from "@/lib/run/steps";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
 import { button, card, link } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
+import { CodePrompt } from "./CodePrompt";
+import { FactsList } from "./FactsList";
 import { Confirm } from "./Confirm";
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
@@ -23,7 +26,20 @@ export function RunView({ id }: { id: string }) {
   const runner = useRef<Runner | null>(null);
   // The report as it is on the screen now, for the actions that wait for an answer (adding a competitor takes a moment).
   const latest = useRef<RunRecord | null>(null);
-  const api = useMemo(() => createApi({ code: storedAccessCode }), []);
+  // The access code of this tab. The page asks for it when a full report is opened without one.
+  const [code, setCode] = useState("");
+  const api = useMemo(
+    () =>
+      createApi({
+        code: storedAccessCode,
+        // A code the server does not accept is forgotten, so that the page asks for it again.
+        onAccessRefused: () => {
+          storeAccessCode("");
+          setCode("");
+        },
+      }),
+    [],
+  );
 
   const show = useCallback((run: RunRecord) => {
     latest.current = run;
@@ -38,8 +54,11 @@ export function RunView({ id }: { id: string }) {
       if (!run) return setView({ kind: "missing" });
       // Every change the runner makes is saved and shown. A report opened again goes on from its last finished step.
       runner.current = createRunner({ store: opened.store, executors: createExecutors(api), onChange: show });
+      const kept = storedAccessCode();
+      setCode(kept);
       show(run);
-      await runner.current.advance(run);
+      // A full report that has lost its code waits for it: nothing is sent until the user answers.
+      if (!needsCode(run, kept)) await runner.current.advance(run);
     })();
   }, [id, api, show]);
 
@@ -74,7 +93,10 @@ export function RunView({ id }: { id: string }) {
   const current = STEPS.find((def) => run.steps[def.id].status === "running");
   const remaining = secondsLeft(run, now);
   const allSettled = STEPS.every((def) => isSettled(run.steps[def.id].status));
-  const needsAnswer = run.steps.confirm.status === "needs_you";
+  const askForCode = needsCode(run, code);
+  const needsAnswer = run.steps.confirm.status === "needs_you" && !askForCode;
+  // The facts found so far, in the order the competitors were confirmed.
+  const facts = (run.confirmed ?? []).flatMap((c) => run.evidence?.facts[c.domain] ?? []);
   const anyStopped = STEPS.some((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
 
   /** The user's change is shown at once and saved behind it. */
@@ -97,6 +119,22 @@ export function RunView({ id }: { id: string }) {
     } catch (error) {
       return { problem: error instanceof Error ? error.message : "The check failed. Try again." };
     }
+  }
+
+  /** A code goes on as a full report; no code continues as the free brief. A step that stopped is tried again, otherwise the report goes on. */
+  async function carryOn(typed: string) {
+    const shown = latest.current ?? run;
+    const kept = typed.trim();
+    storeAccessCode(kept);
+    setCode(kept);
+    const next = kept ? shown : asBrief(shown);
+    if (next !== shown) {
+      show(next);
+      await runner.current?.edit(next);
+    }
+    const stopped = STEPS.find((def) => next.steps[def.id].status === "failed" || next.steps[def.id].status === "refused");
+    if (stopped) await runner.current?.retry(next, stopped.id);
+    else await runner.current?.advance(next);
   }
 
   /** Returns a sentence when it could not be done. */
@@ -122,13 +160,14 @@ export function RunView({ id }: { id: string }) {
       {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
       <p role="status" className="mt-6 font-medium">
-        {current ? RUN.current(current.label) : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : anyStopped ? RUN.stopped : ""}
+        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : anyStopped ? RUN.stopped : ""}
       </p>
       <p className="mt-1 text-sm text-muted">
         {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
         {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
       </p>
 
+      {askForCode ? <CodePrompt onCarryOn={carryOn} /> : null}
       {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
 
       <section aria-labelledby="progress" className="mt-10">
@@ -179,6 +218,8 @@ export function RunView({ id }: { id: string }) {
           })}
         </ol>
       </section>
+
+      {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
 
       {run.confirmed ? (
         <section aria-labelledby="chosen" className="mt-10">

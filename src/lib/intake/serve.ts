@@ -5,7 +5,10 @@ import { ACCESS_HEADER } from "../access/header";
 import { AiError, createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
+import type { AppStoreClient } from "../sources/appstore";
+import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
+import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
 import { checkCompetitor, companyNameFrom, productPageOf } from "./check";
@@ -29,11 +32,25 @@ export type ServeDeps = {
   groqKey: string | undefined;
   tavilyKey: string | undefined;
   web: WebsiteReader;
+  /** The App Store, searched for candidates. Left out: it is not searched. */
+  appStore?: Pick<AppStoreClient, "discover"> | null;
   clock?: Clock;
   /** For tests: the network that Groq and Tavily are reached through. */
   fetcher?: Fetcher;
   /** How long the checks of one request may take together. */
   checkBudgetMs?: number;
+  /** The most the whole propose step may take. Left out: 55 seconds. */
+  totalBudgetMs?: number;
+  /** Limits the open check route for each visitor. Left out: no limit (tests). */
+  checkLimiter?: RateLimiter;
+  /** The same for the route that reads a competitor's pages. */
+  pagesLimiter?: RateLimiter;
+  /** The same for the route that finds the facts, which uses the free AI allowance. */
+  factsLimiter?: RateLimiter;
+  /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
+  wayback?: Pick<WaybackClient, "latest"> | null;
+  /** The most the pages route may spend reading. Left out: 48 seconds. */
+  pagesBudgetMs?: number;
 };
 
 /** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */
@@ -43,33 +60,44 @@ export const CHECK_BUDGET_MS = 40_000;
 export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
+export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";
 
-type Kind = "access" | "invalid" | "cap" | "capacity" | "not_set_up" | "model_gone" | "failed";
+type Kind = "access" | "invalid" | "cap" | "capacity" | "too_many" | "not_set_up" | "model_gone" | "failed";
 
-/** `tokens`: what the request had used when it failed, so that the report's total stays right. */
-export type Failure = { ok: false; kind: Kind; message: string; tokens: number };
+/** `tokens`: what the request had used when it failed, so that the report's total stays right. `retryAfterMs`: for "capacity", how long Groq asks to wait. */
+export type Failure = { ok: false; kind: Kind; message: string; tokens: number; retryAfterMs?: number };
 
-const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, not_set_up: 503, model_gone: 502, failed: 502 };
+const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, too_many: 429, not_set_up: 503, model_gone: 502, failed: 502 };
 
-const send = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const fail = (kind: Kind, message: string, tokens = 0) => send(STATUS[kind], { ok: false, kind, message, tokens } satisfies Failure);
+export const send = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+export const fail = (kind: Kind, message: string, tokens = 0, retryAfterMs?: number) =>
+  send(STATUS[kind], { ok: false, kind, message, tokens, ...(retryAfterMs ? { retryAfterMs } : {}) } satisfies Failure);
 
 /** Who is asking: the owner (a right code), or the public (no code). A code that is sent and wrong is refused. */
-function modeOf(request: Request, deps: ServeDeps): Mode | "wrong" {
+export function modeOf(request: Request, deps: Pick<ServeDeps, "accessCode">): Mode | "wrong" {
   const access = checkAccess(deps.accessCode, request.headers.get(ACCESS_HEADER));
   return access === "wrong" ? "wrong" : access === "granted" ? "full" : "brief";
 }
 
 const MAX_BODY_BYTES = 100_000;
 
-async function bodyOf<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return null;
+export async function bodyOf<T>(request: Request, schema: z.ZodType<T>, maxBytes = MAX_BODY_BYTES): Promise<T | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) return null;
   const body = (await request.json().catch(() => null)) as unknown;
   const parsed = schema.safeParse(body);
   return parsed.success ? parsed.data : null;
 }
 
-const NOT_USABLE = "The request could not be read.";
+export const NOT_USABLE = "The request could not be read.";
+
+/** 429 with the time to wait, or null when the visitor may go on. */
+export function tooMany(request: Request, limiter: RateLimiter | undefined): Response | null {
+  const taken = limiter?.take(visitorOf(request));
+  if (!taken || taken.ok) return null;
+  const response = fail("too_many", TOO_MANY_CHECKS);
+  response.headers.set("Retry-After", String(Math.max(1, Math.ceil(taken.retryAfterMs / 1000))));
+  return response;
+}
 
 // ── 1. Propose ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -99,18 +127,22 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   const tavily = deps.tavilyKey ? createTavilyClient({ apiKey: deps.tavilyKey, fetcher: deps.fetcher }) : null;
 
   try {
-    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS });
+    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, appStore: deps.appStore, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS, totalBudgetMs: deps.totalBudgetMs, clock: deps.clock });
     return send(200, { ok: true, mode, ...result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
-    const tokens = tokensOf(ledger.total());
-    if (error instanceof TokenCapError) return fail("cap", error.message, tokens);
-    if (error instanceof AiError) {
-      if (error.kind === "capacity") return fail("capacity", mode === "brief" ? FREE_CAPACITY_USED_UP : error.message, tokens);
-      if (error.kind === "model_gone") return fail("model_gone", error.message, tokens);
-      return fail("failed", error.message, tokens);
-    }
-    return fail("failed", "The step failed. Try again.", tokens);
+    return stopped(error, mode, tokensOf(ledger.total()));
   }
+}
+
+/** What a request that stopped answers: a cap, a used-up allowance, a retired model, or a plain failure. */
+export function stopped(error: unknown, mode: Mode, tokens: number): Response {
+  if (error instanceof TokenCapError) return fail("cap", error.message, tokens);
+  if (error instanceof AiError) {
+    if (error.kind === "capacity") return fail("capacity", mode === "brief" ? FREE_CAPACITY_USED_UP : error.message, tokens, error.retryAfterMs);
+    if (error.kind === "model_gone") return fail("model_gone", error.message, tokens);
+    return fail("failed", error.message, tokens);
+  }
+  return fail("failed", "The step failed. Try again.", tokens);
 }
 
 // ── 2. Check one added domain ───────────────────────────────────────────────────────────────────────────────────────
@@ -118,6 +150,9 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
 const checkBody = z.object({ domain: z.string().max(300), product: z.string().max(120).optional() });
 
 export async function handleCheck(request: Request, deps: ServeDeps): Promise<Response> {
+  // First of all: this route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
+  const turned = tooMany(request, deps.checkLimiter);
+  if (turned) return turned;
   const mode = modeOf(request, deps);
   if (mode === "wrong") return fail("access", WRONG_CODE);
   const body = await bodyOf(request, checkBody);

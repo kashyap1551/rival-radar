@@ -118,7 +118,7 @@ export type Report = {
 const words = z.string().trim().min(1);
 
 /** "Ease_of_use" and " ease of use " are the same answer. */
-const oneOf = <const T extends readonly [string, ...string[]]>(values: T) =>
+export const oneOf = <const T extends readonly [string, ...string[]]>(values: T) =>
   z.preprocess((raw) => {
     if (typeof raw !== "string") return raw;
     const given = raw.trim().toLowerCase();
@@ -129,7 +129,7 @@ const oneOf = <const T extends readonly [string, ...string[]]>(values: T) =>
  * A list in which one badly shaped entry is left out rather than the whole answer thrown away. A list in which NO entry has the
  * shape is a wrong answer.
  */
-function listOf<T>(entry: z.ZodType<T>) {
+export function listOf<T>(entry: z.ZodType<T>) {
   return z.array(z.unknown()).transform((raw, context): T[] => {
     const read = raw.map((item) => entry.safeParse(item));
     const good = read.flatMap((r) => (r.success ? [r.data] : []));

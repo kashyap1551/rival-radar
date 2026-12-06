@@ -1,4 +1,5 @@
 import type { Confirmed, Mode, Proposal, SourceNote } from "../intake/types";
+import type { CompetitorPages, FactsOutcome } from "../facts/types";
 import type { Country } from "../report/types";
 
 // A report in progress, as the browser keeps it (IndexedDB). Plain data, so that it can be saved, reloaded and continued.
@@ -28,6 +29,9 @@ export type StepState = {
   tokens: number;
 };
 
+/** What the pages step and the facts step found, for each competitor by its domain. Left out in a report started before these steps were built. */
+export type Evidence = { pages: Record<string, CompetitorPages>; facts: Record<string, FactsOutcome> };
+
 export type RunRecord = {
   version: 1;
   id: string;
@@ -39,6 +43,7 @@ export type RunRecord = {
   /** The proposals as the user is editing them: ticked, removed or added. */
   proposals: Proposal[];
   confirmed: Confirmed[] | null;
+  evidence?: Evidence;
 };
 
 export const tokensOf = (run: RunRecord) => STEP_IDS.reduce((sum, id) => sum + run.steps[id].tokens, 0);

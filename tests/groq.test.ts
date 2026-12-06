@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createBudget, TokenCapError } from "@/lib/ai/budget";
-import { AiError, createGroqClient, estimateTokens, GROQ_URL } from "@/lib/ai/groq";
+import { AiError, createGroqClient, estimateTokens, GROQ_URL, waitInWords } from "@/lib/ai/groq";
 import { Ledger, tokensOf } from "@/lib/ai/ledger";
 import { MODEL_FOR_JOB, MODEL_LIMITS, MODELS } from "@/lib/ai/models";
 import { createPacer, parseDuration, RequestTooLargeError } from "@/lib/ai/pacer";
@@ -36,6 +36,7 @@ describe("the models", () => {
       history_changes: "openai/gpt-oss-120b",
       free_brief: "openai/gpt-oss-120b",
       tagging: "openai/gpt-oss-20b",
+      fact_support: "openai/gpt-oss-20b",
     });
     for (const model of Object.values(MODELS)) {
       expect(MODEL_LIMITS[model]).toEqual({ requestsPerMinute: 30, tokensPerMinute: 8000, requestsPerDay: 1000, tokensPerDay: 200000 });
@@ -132,9 +133,29 @@ describe("one chat request", () => {
     const error = await client.chat(ask).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AiError);
     expect((error as AiError).kind).toBe("capacity");
-    expect((error as Error).message).toContain("7200 s");
+    expect((error as Error).message).toContain("it asks to wait about 2 hours");
     expect(calls).toHaveLength(1);
     expect(time.sleeps).toEqual([]);
+  });
+
+  it("says a wait in words: seconds under 90 seconds, minutes under 90 minutes, then hours", () => {
+    expect(waitInWords(1_000)).toBe("1 second");
+    expect(waitInWords(12_300)).toBe("13 seconds");
+    expect(waitInWords(89_000)).toBe("89 seconds");
+    expect(waitInWords(90_000)).toBe("about 2 minutes");
+    expect(waitInWords(10 * 60_000)).toBe("about 10 minutes");
+    expect(waitInWords(89 * 60_000)).toBe("about 89 minutes");
+    expect(waitInWords(90 * 60_000)).toBe("about 2 hours");
+    expect(waitInWords(7_200_000)).toBe("about 2 hours");
+    expect(waitInWords(5 * 3_600_000)).toBe("about 5 hours");
+  });
+
+  it("tells how long Groq asked us to wait, so that a caller can wait too", async () => {
+    const { client } = setUp([() => jsonResponse({}, 429, { "retry-after": "40" })], { maxWaitMs: 20_000 });
+    const error = (await client.chat(ask).catch((e: unknown) => e)) as AiError;
+    expect(error.kind).toBe("capacity");
+    expect(error.retryAfterMs).toBe(40_000);
+    expect(error.message).toContain("it asks to wait 40 seconds");
   });
 
   it("stops with the model's name when Groq has retired it, and never tries another model", async () => {
@@ -179,6 +200,36 @@ describe("one chat request", () => {
     const error = await client.chat(ask).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TokenCapError);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("a token cap for one model (RR-02, FACTS-1)", () => {
+  it("counts only that model's requests, and still lets the other models go on", async () => {
+    const ledger = new Ledger();
+    const budget = createBudget([
+      { label: "the larger model", limit: 500, used: () => tokensOf(ledger.usage(MODELS.qwen)), model: MODELS.qwen },
+      { label: "the small model", limit: 100_000, used: () => tokensOf(ledger.usage(MODELS.gptOss20b)), model: MODELS.gptOss20b },
+    ]);
+    const { client, calls } = setUp([() => reply('{"colour":"blue"}', { prompt_tokens: 250, completion_tokens: 60 }), () => reply('{"colour":"blue"}', { prompt_tokens: 30, completion_tokens: 6 }), () => reply('{"colour":"blue"}', { prompt_tokens: 30, completion_tokens: 6 })], { ledger, budget });
+    await client.chat({ ...ask, job: "page_facts" });
+    const stopped = await client.chat({ ...ask, job: "page_facts" }).catch((e: unknown) => e);
+    expect(stopped).toBeInstanceOf(TokenCapError);
+    expect((stopped as TokenCapError).label).toBe("the larger model");
+    // The small model's own cap is far away: it is asked.
+    await client.chat({ ...ask, job: "fact_support" });
+    await client.chat({ ...ask, job: "tagging" });
+    expect(calls).toHaveLength(3);
+  });
+
+  it("sets aside what a request in flight may use, for its own model only, and gives it back", () => {
+    const budget = createBudget([{ label: "the small model", limit: 1_000, used: () => 0, model: MODELS.gptOss20b }]);
+    const give = budget.reserve(800, MODELS.gptOss20b);
+    expect(() => budget.reserve(300, MODELS.gptOss20b)).toThrow(TokenCapError);
+    // Another model is not counted against it.
+    expect(() => budget.reserve(5_000, MODELS.qwen)).not.toThrow();
+    give();
+    give();
+    expect(() => budget.reserve(300, MODELS.gptOss20b)).not.toThrow();
   });
 });
 

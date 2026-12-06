@@ -19,6 +19,8 @@ export const MODEL_FOR_JOB = {
   history_changes: MODELS.gptOss120b,
   free_brief: MODELS.gptOss120b,
   tagging: MODELS.gptOss20b,
+  /** "Does this quote state this claim?" (RR-02, part C4): a small, cheap check. */
+  fact_support: MODELS.gptOss20b,
 } as const satisfies Record<string, ModelId>;
 
 export type Job = keyof typeof MODEL_FOR_JOB;

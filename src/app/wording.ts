@@ -44,6 +44,9 @@ export const RUN = {
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
   retry: "Try again",
+  codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
+  codeLabel: "Access code",
+  carryOn: "Carry on",
   noStorage: "This browser cannot keep reports. Keep this tab open: progress is lost when it closes.",
   current: (label: string) => `Now: ${label}`,
   status: {
@@ -63,6 +66,8 @@ export const CONFIRM = {
   helpFull: "Tick the competitors to include. Pick 5 to 8.",
   helpBrief: "Tick the competitors to include. Pick exactly 3.",
   homeAndProductAnswer: "The home page and the product page answer.",
+  homeAnswers: "The home page answers.",
+  alsoInAppStore: (ratings: number) => `Also in the App Store: ${ratings.toLocaleString("en-US")} ratings.`,
   unusable: (why: string) => `Cannot be used. ${why}`,
   productPage: "Product page",
   remove: (name: string) => `Remove ${name}`,
@@ -81,4 +86,17 @@ export const CONFIRM = {
   confirming: "Confirming",
   confirmedTitle: "Your competitors",
   empty: "No competitors were proposed. Add one by domain below.",
+} as const;
+
+export const FACTS_VIEW = {
+  title: "What the pages say",
+  intro: "Each fact shows the words it rests on. Code copied those words from the page and found them there again. A reading is a fact whose words only partly state it: read it with care.",
+  reading: "Reading",
+  quoteFrom: (page: string, date: string) => `From the ${page}, read on ${date}:`,
+  archiveCopy: "A copy from the web archive.",
+  noFacts: "No facts were found for this competitor.",
+  droppedTitle: (n: number) => `Set aside (${n})`,
+  droppedIntro: "These claims were not kept, and why.",
+  quoteWas: "Its quote was:",
+  notesTitle: "Notes",
 } as const;

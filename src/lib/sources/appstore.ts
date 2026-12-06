@@ -108,6 +108,9 @@ export function parseReviews(json: unknown): Review[] {
 
 export const searchUrl = (name: string, country: string) =>
   `https://${HOST}/search?${new URLSearchParams({ term: name, country: country.toLowerCase(), media: "software", entity: "software", limit: "10" })}`;
+/** A search for products by what they do, not by name: more results than a search for one name. */
+export const discoverUrl = (term: string, country: string) =>
+  `https://${HOST}/search?${new URLSearchParams({ term, country: country.toLowerCase(), media: "software", entity: "software", limit: "25" })}`;
 export const lookupUrl = (id: number, country: string) => `https://${HOST}/lookup?${new URLSearchParams({ id: String(id), country: country.toLowerCase() })}`;
 export const reviewsFeedUrl = (country: string, appId: number, page: number) =>
   `https://${HOST}/${country.toLowerCase()}/rss/customerreviews/page=${page}/id=${appId}/sortby=mostrecent/json`;
@@ -198,7 +201,10 @@ export function createAppStoreClient(
     return { reviews: [...reviews.values()].slice(0, wanted), pagesRead };
   }
 
-  return { findApp, readReviews };
+  /** The apps that a search term finds in one country's store (RR-02). Never throws: a search that fails says why. */
+  const discover = (term: string, country: string) => apps(discoverUrl(term, country));
+
+  return { findApp, readReviews, discover };
 }
 
 export type AppStoreClient = ReturnType<typeof createAppStoreClient>;

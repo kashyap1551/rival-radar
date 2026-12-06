@@ -17,6 +17,8 @@ export class AiError extends Error {
   constructor(
     readonly kind: AiErrorKind,
     message: string,
+    /** For "capacity": how long Groq asked us to wait, in milliseconds. A short wait is a per-minute limit; a long one is the day's. */
+    readonly retryAfterMs?: number,
   ) {
     super(message);
     this.name = "AiError";
@@ -36,6 +38,8 @@ export type ChatRequest<T> = {
   maxCompletionTokens: number;
   /** Left out: as little thinking as the model allows. */
   reasoningEffort?: ReasoningEffort;
+  /** Left out: the client's own limit. A caller that is short of time gives this call less. */
+  timeoutMs?: number;
 };
 
 export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
@@ -47,6 +51,15 @@ export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
 export function estimateTokens(text: string): number {
   const other = text.replace(/[\x00-\x7f]/g, "").length;
   return Math.ceil((text.length - other) / 3.5 + other / 1.5) + 20;
+}
+
+/** A wait said in words: under 90 seconds as seconds, under 90 minutes as minutes, longer as hours (RR-02, answer 5). DRAFT wording. */
+export function waitInWords(ms: number): string {
+  const seconds = Math.max(1, Math.ceil(ms / 1000));
+  if (seconds < 90) return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 90) return `about ${minutes} minutes`;
+  return `about ${Math.round(minutes / 60)} hours`;
 }
 
 const MAX_BUSY = 8;
@@ -102,11 +115,11 @@ export function createGroqClient(options: {
   const maxWaitMs = options.maxWaitMs ?? 10 * 60_000;
 
   /** One answered request: waits for room, retries "busy" and broken connections, records tokens. */
-  async function send(model: ModelId, label: string, request: object, estimate: number): Promise<{ status: number; body: Body }> {
+  async function send(model: ModelId, label: string, request: object, estimate: number, limitMs: number): Promise<{ status: number; body: Body }> {
     let busy = 0;
     let failures = 0;
     for (;;) {
-      const release = options.budget?.reserve(estimate);
+      const release = options.budget?.reserve(estimate, model);
       try {
         const reservation = await pacer.acquire(model, estimate);
         let response: Response;
@@ -116,7 +129,7 @@ export function createGroqClient(options: {
             method: "POST",
             headers: { Authorization: `Bearer ${options.apiKey}`, "Content-Type": "application/json", "User-Agent": USER_AGENT },
             body: JSON.stringify(request),
-            signal: AbortSignal.timeout(timeoutMs),
+            signal: AbortSignal.timeout(limitMs),
           });
           body = (await response.json().catch(() => ({}))) as Body;
         } catch (error) {
@@ -136,9 +149,9 @@ export function createGroqClient(options: {
           const header = Number(response.headers.get("retry-after"));
           const waitMs = Math.ceil((Number.isFinite(header) && header > 0 ? header : DEFAULT_RETRY_AFTER_S) * 1000);
           if (waitMs > maxWaitMs || ++busy > MAX_BUSY) {
-            throw new AiError("capacity", `Groq's limit for ${model} is used up for now (it asks to wait ${Math.ceil(waitMs / 1000)} s). Stopped at "${label}". Try again later.`);
+            throw new AiError("capacity", `Groq's limit for ${model} is used up for now (it asks to wait ${waitInWords(waitMs)}). Stopped at "${label}". Try again later.`, waitMs);
           }
-          if (waitMs > 5_000) options.onWait?.(`Groq is busy for ${model}: waiting ${Math.ceil(waitMs / 1000)} s.`);
+          if (waitMs > 5_000) options.onWait?.(`Groq is busy for ${model}: waiting ${waitInWords(waitMs)}.`);
           pacer.block(model, waitMs);
           continue;
         }
@@ -188,7 +201,7 @@ export function createGroqClient(options: {
         ...reasoningSettings(model, effort),
       };
       const estimate = estimateTokens(request.system) + estimateTokens(user) + request.maxCompletionTokens;
-      const { status, body } = await send(model, request.label, payload, estimate);
+      const { status, body } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs);
 
       let problem: string;
       if (status === 200) {

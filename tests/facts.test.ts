@@ -1,0 +1,343 @@
+import { describe, expect, it } from "vitest";
+import { createGroqClient, GROQ_URL } from "@/lib/ai/groq";
+import { Ledger } from "@/lib/ai/ledger";
+import { containsQuote } from "@/lib/evidence/verify";
+import { findFacts, MAX_CLAIMS, SUPPORT_UNUSABLE_NOTE } from "@/lib/facts/find";
+import { dateInWords, notFoundText, pagesInWords } from "@/lib/facts/words";
+import { numberPages, pageOfLine, showPages } from "@/lib/facts/lines";
+import { canonicalNumber, copyQuote, judgeClaim, MAX_QUOTE, numbersIn, planInQuote, statesAbsence } from "@/lib/facts/rules";
+import type { PageRecord } from "@/lib/facts/types";
+import { fakeClock, fakeFetch, jsonResponse } from "./helpers/fakeNet";
+
+// RR-02, part C5: the facts step on invented pages and invented AI answers. No network, no AI. The cases come from the Day 0 problems
+// (docs/rounds/RR-00-report.md, "Accuracy problems"): a price cut with no plan named, a "no free plan" claim, thin quotes.
+
+const AT = "2026-12-06T10:00:00.000Z";
+
+const home: PageRecord = {
+  kind: "home",
+  url: "https://acme.example.com/",
+  capturedAt: AT,
+  fromArchive: false,
+  lang: "en",
+  text: ["Acme: sales calls, recorded", "Know what your customers say", "Built for sales leaders and sales enablement teams", "Teams", "Trusted by 5,000 companies"].join("\n"),
+};
+
+const pricing: PageRecord = {
+  kind: "pricing",
+  url: "https://acme.example.com/pricing",
+  capturedAt: "2026-12-06T10:00:05.000Z",
+  fromArchive: false,
+  lang: "en",
+  text: [
+    "Pricing", // 6
+    "Starter", // 7
+    "$19.99 per user per month, billed annually", // 8
+    "Business", // 9
+    "$30", // 10
+    "Enterprise", // 11
+    "Pricing depends on a few factors specific to your team. Fill out the form to get a customised proposal.", // 12
+    "Always free for viewers", // 13
+    "Try all features for 14 days. No credit card required.", // 14
+    "Prices in rupees: ₹1,100 per month for one shop", // 15
+    "$19.99", // 16
+  ].join("\n"),
+};
+
+const KEY = "invented-key-never-real";
+
+type Answer = object | ((user: string) => object) | "unusable";
+
+/** The real Groq client on an invented network: the answers come from a list, one for each request, and every request is kept. */
+function setUp(answers: Answer[]) {
+  const time = fakeClock();
+  let next = 0;
+  const sent: { model: string; system: string; user: string }[] = [];
+  const net = fakeFetch((url, init) => {
+    if (url !== GROQ_URL) return undefined;
+    const body = JSON.parse(String(init?.body));
+    sent.push({ model: body.model, system: body.messages[0].content, user: body.messages[1].content });
+    const answer = answers[Math.min(next++, answers.length - 1)];
+    const content = answer === "unusable" ? "this is not json" : JSON.stringify(typeof answer === "function" ? answer(body.messages[1].content) : answer);
+    return jsonResponse({ choices: [{ message: { content }, finish_reason: "stop" }], usage: { prompt_tokens: 500, completion_tokens: 100 } });
+  }, time.clock.now);
+  const ai = createGroqClient({ apiKey: KEY, fetcher: net.fetcher, clock: time.clock, ledger: new Ledger() });
+  return { ai, sent };
+}
+
+const facts = (claims: object[], notFound: object[] = []) => ({ claims, notFound });
+const supports = (...answers: string[]) => ({ checks: answers.map((answer, i) => ({ n: i + 1, answer })) });
+const input = (mode: "full" | "brief" = "full", pages = [home, pricing]) => ({ competitor: "Acme", domain: "acme.example.com", mode, pages });
+
+describe("numbering the lines of the saved pages", () => {
+  it("carries the numbers on from one page to the next, and finds the page of a number", () => {
+    const numbered = numberPages([home, pricing]);
+    expect(numbered.map((p) => [p.page.kind, p.first, p.lines.length])).toEqual([["home", 1, 5], ["pricing", 6, 11]]);
+    expect(pageOfLine(numbered, 3)?.page.kind).toBe("home");
+    expect(pageOfLine(numbered, 6)?.page.kind).toBe("pricing");
+    expect(pageOfLine(numbered, 16)?.page.kind).toBe("pricing");
+    expect(pageOfLine(numbered, 17)).toBeNull();
+    expect(pageOfLine(numbered, 0)).toBeNull();
+  });
+
+  it("shows each line with its number, and the number is the line's place in the saved text", () => {
+    const shown = showPages(numberPages([home, pricing]));
+    expect(shown).toContain("=== HOME PAGE (lines 1 to 5) ===");
+    expect(shown).toContain("=== PRICING PAGE (lines 6 to 16) ===");
+    expect(shown).toContain("[8] $19.99 per user per month, billed annually");
+    expect(shown).toContain("[3] Built for sales leaders and sales enablement teams");
+    for (const [, n, text] of shown.matchAll(/^\[(\d+)\] (.*)$/gm)) {
+      const page = pageOfLine(numberPages([home, pricing]), Number(n))!;
+      expect(page.lines[Number(n) - page.first].trim()).toBe(text);
+    }
+  });
+
+  it("leaves lines out when a page is longer than its allowance, and marks the gap", () => {
+    const long: PageRecord = { ...pricing, text: Array.from({ length: 400 }, (_, i) => `Line number ${i + 1} about nothing in particular at all`).join("\n") };
+    const shown = showPages(numberPages([long]));
+    expect(shown).toContain("[...]");
+    expect(shown.split("\n").length).toBeLessThan(120);
+  });
+});
+
+describe("numbers", () => {
+  it("are compared as plain digits: ₹1,100 is 1100 and $19.99 is 19.99", () => {
+    expect(numbersIn("costs ₹1,100 a month")).toEqual(["1100"]);
+    expect(numbersIn("Rs. 1,00,000 a year")).toEqual(["100000"]);
+    expect(numbersIn("$19.99 or $19.90 or 20%")).toEqual(["19.99", "19.9", "20"]);
+    expect(numbersIn("10-20 users, 24/7")).toEqual(["10", "20", "24", "7"]);
+    expect(canonicalNumber("1,100")).toBe("1100");
+  });
+
+  it("do not count digits stuck to letters, or the end of a sentence", () => {
+    expect(numbersIn("B2B tools for GPT4 and v10.5")).toEqual([]);
+    expect(numbersIn("It costs $19.")).toEqual(["19"]);
+    expect(numbersIn("From 2 to 3, then 4.")).toEqual(["2", "3", "4"]);
+  });
+});
+
+describe("the rules for a claim (part C3)", () => {
+  const numbered = numberPages([home, pricing]);
+  const judge = (text: string, first: number, last = first, over: { field?: "plan" | "audience" | "promise" | "free_tier" | "trial" | "sales_motion"; plan?: string } = {}) =>
+    judgeClaim({ field: over.field ?? "plan", text, first, last, plan: over.plan }, numbered);
+
+  it("keeps a claim whose quote holds its numbers and its plan, copying the quote from the lines given", () => {
+    const judged = judge("The Starter plan costs $19.99 per user per month when billed annually.", 7, 8, { plan: "Starter" });
+    expect(judged).toMatchObject({ kind: "kept", quote: "Starter $19.99 per user per month, billed annually", lines: [7, 8] });
+    if (judged.kind === "kept") {
+      expect(judged.page.page.kind).toBe("pricing");
+      // The quote stands in the saved text of its page, word for word (the verifier's own test).
+      expect(containsQuote(pricing.text, judged.quote)).toBe(true);
+    }
+  });
+
+  it("copies one line when the first and last line are the same, and reads lines the wrong way round", () => {
+    expect(judge("Viewers are free.", 13, 13, { field: "free_tier" })).toMatchObject({ kind: "kept", quote: "Always free for viewers" });
+    expect(judge("The Starter plan is $19.99.", 8, 7, { plan: "Starter" })).toMatchObject({ kind: "kept", lines: [7, 8] });
+  });
+
+  it("refuses the Day 0 claim us-c025: two prices, '$30' and '$19.99', and no plan named", () => {
+    // The quote is the lines that hold the prices; no plan is named by the claim, and a plan claim must name one.
+    const unnamed = judge("The Business plan price was cut from $30 to $19.99.", 10, 16);
+    expect(unnamed).toMatchObject({ kind: "refused", reason: "plan_not_named" });
+    // Naming the plan does not help when the lines do not hold its name.
+    const absent = judge("The Business plan price was cut from $30 to $19.99.", 10, 16, { plan: "Business" });
+    expect(absent).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // Pointing at the line before, which holds the name, makes it a claim that stands.
+    expect(judge("The Business plan costs $30.", 9, 10, { plan: "Business" })).toMatchObject({ kind: "kept", quote: "Business $30" });
+  });
+
+  it("refuses a claim with a number that its quote does not hold", () => {
+    expect(judge("The Starter plan costs $29.99 per user per month.", 7, 8, { plan: "Starter" })).toMatchObject({ kind: "refused", reason: "number_not_in_quote" });
+    expect(judge("There are 3 plans: Starter, Business and Enterprise.", 7, 11)).toMatchObject({ kind: "refused", reason: "number_not_in_quote" });
+  });
+
+  it("accepts a number written another way in the quote: 1100 for ₹1,100, 19.9 for 19.90", () => {
+    expect(judge("One shop pays 1100 rupees a month.", 15, 15, { plan: undefined, field: "plan" })).toMatchObject({ kind: "refused", reason: "plan_not_named" });
+    expect(judge("One shop pays 1100 rupees a month.", 15, 15, { field: "promise" })).toMatchObject({ kind: "kept" });
+    expect(judge("The Starter plan is 19.990 dollars.", 7, 8, { plan: "Starter" })).toMatchObject({ kind: "kept" });
+    expect(judge("Trusted by 5000 companies.", 5, 5, { field: "promise" })).toMatchObject({ kind: "kept" });
+  });
+
+  it("refuses a plan whose name is not in the quote, as a whole word", () => {
+    expect(planInQuote("Pro", "Professional $20")).toBe(false);
+    expect(planInQuote("Starter plan", "Starter $19.99")).toBe(true);
+    expect(planInQuote("Business", "BUSINESS - $30")).toBe(true);
+    expect(planInQuote("", "Starter")).toBe(false);
+    expect(judge("The Enterprise plan costs $19.99 per user per month.", 8, 8, { plan: "Enterprise" })).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("refuses a quote that is too short to prove anything, and lets a short quote with a number through", () => {
+    expect(judge("The product is for teams.", 4, 4, { field: "audience" })).toMatchObject({ kind: "refused", reason: "quote_too_short", quote: "Teams" });
+    expect(judge("Viewers pay $5.", 16, 16, { field: "promise" })).toMatchObject({ kind: "refused", reason: "number_not_in_quote" });
+    expect(judge("The price is 19.99 dollars.", 16, 16, { field: "promise" })).toMatchObject({ kind: "kept", quote: "$19.99" });
+  });
+
+  it("refuses lines that are not on the pages, or that are on two pages", () => {
+    expect(judge("A claim.", 99)).toMatchObject({ kind: "refused", reason: "lines_not_found" });
+    expect(judge("A claim.", 0, 2)).toMatchObject({ kind: "refused", reason: "lines_not_found" });
+    expect(judge("A claim about the home page and the pricing page.", 4, 7)).toMatchObject({ kind: "refused", reason: "lines_not_found" });
+  });
+
+  it("refuses a claim that says something is absent when its quote does not say so", () => {
+    expect(judge("Starter does not include phone support.", 7, 8, { field: "promise" })).toMatchObject({ kind: "refused", reason: "states_absence" });
+    expect(judge("There is no pricing published for Enterprise.", 11, 12, { field: "promise" })).toMatchObject({ kind: "refused", reason: "states_absence" });
+    // A page that says it itself is a fact: the quote holds the words.
+    expect(judge("No credit card is required for the trial.", 14, 14, { field: "trial" })).toMatchObject({ kind: "kept" });
+  });
+
+  it("turns a 'no free plan' or 'no free trial' claim into a not-found answer, whatever the quote", () => {
+    expect(judge("There is no free plan mentioned on the pricing page.", 12, 12, { field: "free_tier" })).toEqual({ kind: "not_found", what: ["a free plan"] });
+    expect(judge("There is no free trial mentioned on the provided pages.", 12, 12, { field: "trial" })).toEqual({ kind: "not_found", what: ["a free trial"] });
+    expect(judge("Gong has no free plan and no free trial.", 12, 12, { field: "free_tier" })).toEqual({ kind: "not_found", what: ["a free plan", "a free trial"] });
+    // The words of a claim that is not about absence are not taken for it.
+    expect(statesAbsence("Free for viewers, with no credit card needed")).toBe(false);
+    expect(statesAbsence("The product does not offer a free plan")).toBe(true);
+    expect(statesAbsence("Doesn't have a free tier")).toBe(true);
+    expect(statesAbsence("A free plan is not mentioned")).toBe(true);
+    expect(statesAbsence("A 14-day trial with no credit card needed")).toBe(false);
+  });
+});
+
+describe("the quote of a long span of lines", () => {
+  const line = (n: string, filler = 40) => `${n} ${"word ".repeat(filler)}`.trim();
+
+  it("is the lines joined, when they fit in 300 characters", () => {
+    expect(copyQuote(["Starter", "  $19.99 per user ", "", "billed annually"], "Starter $19.99")).toBe("Starter $19.99 per user billed annually");
+  });
+
+  it("is the line that holds the claim's numbers, when the lines together are longer", () => {
+    const lines = [line("First line with nothing"), line("Second line says $49.50 here"), line("Third line with nothing")];
+    const quote = copyQuote(lines, "The plan costs $49.50.");
+    expect(quote).toBe(lines[1]);
+    expect(quote.length).toBeLessThanOrEqual(MAX_QUOTE);
+  });
+
+  it("is the first line when the claim has no numbers, and a piece around the number when one line is too long", () => {
+    const lines = [line("Opening words of the page"), line("More words")];
+    expect(copyQuote(lines, "It has no numbers.")).toBe(lines[0]);
+    const long = `${"filler ".repeat(70)}the plan is $49.50 a month${" filler".repeat(70)}`;
+    const piece = copyQuote([long], "The plan costs $49.50.");
+    expect(piece.length).toBeLessThanOrEqual(MAX_QUOTE);
+    expect(piece).toContain("$49.50");
+    expect(containsQuote(long, piece)).toBe(true);
+  });
+});
+
+describe("finding the facts (part C2 to C4)", () => {
+  const claims = [
+    { field: "audience", text: "It is for sales leaders and sales enablement teams.", first: 3 },
+    { field: "plan", text: "The Starter plan costs $19.99 per user per month, billed annually.", first: 7, last: 8, plan: "Starter" },
+    { field: "plan", text: "The Business plan was cut from $30 to $19.99.", first: 10, last: 16 },
+    { field: "free_tier", text: "There is no free plan mentioned on the pricing page.", first: 12 },
+    { field: "trial", text: "There is no free trial mentioned on the provided pages.", first: 12 },
+    { field: "trial", text: "There is a 14-day trial with no credit card needed.", first: 14 },
+  ];
+
+  it("asks the larger model for the claims and the small one to check each quote, and files each answer where it belongs", async () => {
+    const { ai, sent } = setUp([facts(claims, [{ what: "a public price for Enterprise" }]), supports("yes", "partly", "no")]);
+    const outcome = await findFacts(input(), { ai });
+
+    // Two requests: the claims on Qwen, the support check on gpt-oss-20b.
+    expect(sent.map((s) => s.model)).toEqual(["qwen/qwen3.8-27b", "openai/gpt-oss-20b"]);
+    // The AI was shown the numbered lines and not told to copy anything.
+    expect(sent[0].user).toContain("[8] $19.99 per user per month, billed annually");
+    expect(sent[0].system).toContain("Copy no words from the pages except in \"text\"");
+    // The support check was given the claim and the quote that code copied, three of the six (the rest were refused or moved).
+    expect(sent[1].user).toContain("1. CLAIM: It is for sales leaders and sales enablement teams.");
+    expect(sent[1].user).toContain("QUOTE: Built for sales leaders and sales enablement teams");
+    expect(sent[1].user).toContain("QUOTE: Starter $19.99 per user per month, billed annually");
+    expect(sent[1].user).toContain("3. CLAIM: There is a 14-day trial with no credit card needed.");
+
+    // yes: a fact. partly: kept, as a reading. no: dropped and listed.
+    expect(outcome.claims.map((c) => [c.field, c.kind])).toEqual([["audience", "fact"], ["plan", "reading"]]);
+    expect(outcome.claims[1]).toMatchObject({ plan: "Starter", quote: "Starter $19.99 per user per month, billed annually", sourceUrl: pricing.url, page: "pricing", lines: [7, 8] });
+    expect(outcome.dropped.map((d) => [d.reason, d.text.slice(0, 24)])).toEqual([["plan_not_named", "The Business plan was cu"], ["not_supported", "There is a 14-day trial "]]);
+    expect(outcome.dropped[1].quote).toBe("Try all features for 14 days. No credit card required.");
+
+    // The two absence claims became "not found", with the AI's own "not found" answer after them.
+    expect(outcome.notFound.map((n) => n.what)).toEqual(["a free plan", "a free trial", "a public price for Enterprise"]);
+    expect(outcome.notFound[0].text).toBe("Not found on the pages read: a free plan (home page and pricing page, read on 6 December 2026).");
+
+    expect(outcome.counts).toEqual({ aiClaims: 6, refusedByCode: 1, movedToNotFound: 2, support: { yes: 1, partly: 1, no: 1, unanswered: 0 }, kept: 2 });
+  });
+
+  it("keeps every quote it shows in the saved page it names", async () => {
+    const { ai } = setUp([facts(claims), supports("yes", "yes", "yes")]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.claims.length).toBeGreaterThan(0);
+    for (const claim of outcome.claims) {
+      const page = [home, pricing].find((p) => p.url === claim.sourceUrl)!;
+      expect(containsQuote(page.text, claim.quote)).toBe(true);
+      expect(claim.capturedAt).toBe(page.capturedAt);
+    }
+  });
+
+  it("does not ask the support check when no claim stands, and says so when no page could be read", async () => {
+    const { ai, sent } = setUp([facts([claims[2]])]);
+    const outcome = await findFacts(input(), { ai });
+    expect(sent).toHaveLength(1);
+    expect(outcome.claims).toEqual([]);
+    expect(outcome.counts).toMatchObject({ aiClaims: 1, refusedByCode: 1, kept: 0 });
+
+    const none = setUp([facts([])]);
+    expect(await findFacts(input("full", []), { ai: none.ai })).toMatchObject({ claims: [], notes: ["No page could be read, so no facts were looked for."] });
+    expect(none.sent).toHaveLength(0);
+    // A page with no text is no page.
+    expect((await findFacts(input("full", [{ ...home, text: "  \n " }]), { ai: none.ai })).notes).toHaveLength(1);
+  });
+
+  it("shows a claim the support check did not answer as a reading, and counts it", async () => {
+    const { ai } = setUp([facts(claims.slice(0, 2)), { checks: [{ n: 1, answer: "yes" }] }]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.claims.map((c) => c.kind)).toEqual(["fact", "reading"]);
+    expect(outcome.counts.support).toEqual({ yes: 1, partly: 0, no: 0, unanswered: 1 });
+  });
+
+  it("keeps the claims as readings when the support check cannot be read, and says so", async () => {
+    const { ai } = setUp([facts(claims.slice(0, 2)), "unusable"]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.claims.map((c) => c.kind)).toEqual(["reading", "reading"]);
+    expect(outcome.notes).toContain(SUPPORT_UNUSABLE_NOTE);
+    expect(outcome.counts.support.unanswered).toBe(2);
+  });
+
+  it("uses the free brief's model for both requests in a brief", async () => {
+    const { ai, sent } = setUp([facts(claims.slice(0, 2)), supports("yes", "yes")]);
+    await findFacts(input("brief"), { ai });
+    expect(sent.map((s) => s.model)).toEqual(["openai/gpt-oss-120b", "openai/gpt-oss-120b"]);
+  });
+
+  it("checks no more than 16 claims, and says so", async () => {
+    const many = Array.from({ length: 20 }, () => claims[0]);
+    const { ai } = setUp([facts(many), supports(...Array(16).fill("yes"))]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.counts.aiClaims).toBe(MAX_CLAIMS);
+    expect(outcome.notes).toEqual(["The AI gave 20 claims; the first 16 were checked."]);
+  });
+
+  it("reads a claim without a 'last' line, and a number given as text, as the AI may write them", async () => {
+    const { ai } = setUp([{ claims: [{ field: "audience", text: "It is for sales leaders.", first: "3" }], notFound: "none" }, supports("yes")]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.claims).toHaveLength(1);
+    expect(outcome.claims[0].lines).toEqual([3, 3]);
+    expect(outcome.notFound).toEqual([]);
+  });
+
+  it("does not set down a 'not found' twice", async () => {
+    const { ai } = setUp([facts([claims[3]], [{ what: "A free plan." }, { what: "a free plan" }]), supports()]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.notFound.map((n) => n.what)).toEqual(["a free plan"]);
+  });
+});
+
+describe("the words of a 'not found' line", () => {
+  it("names the pages read and the day, and an archive copy says so", () => {
+    expect(dateInWords("2026-12-06T10:00:00.000Z")).toBe("6 December 2026");
+    expect(dateInWords("2026-01-31T23:59:59.000Z")).toBe("31 January 2026");
+    expect(pagesInWords([home])).toBe("home page");
+    expect(pagesInWords([home, pricing])).toBe("home page and pricing page");
+    expect(pagesInWords([home, { ...home, kind: "product" }, { ...pricing, fromArchive: true }])).toBe("home page, product page and pricing page (archive copy)");
+    expect(notFoundText("a free plan", [home, pricing])).toBe("Not found on the pages read: a free plan (home page and pricing page, read on 6 December 2026).");
+  });
+});

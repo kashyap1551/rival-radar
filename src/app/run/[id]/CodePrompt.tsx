@@ -1,0 +1,32 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { button, input } from "../../styles";
+import { RUN } from "../../wording";
+
+// A full report opened in a tab that does not have the access code asks for it (RR-02, answer 2). A code goes on as a full report; an
+// empty field continues as the free brief. The sentence that explains this is the page's status line, above.
+
+export function CodePrompt({ onCarryOn }: { onCarryOn: (code: string) => Promise<void> }) {
+  const [working, setWorking] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = String(new FormData(event.currentTarget).get("code") ?? "");
+    setWorking(true);
+    await onCarryOn(code);
+    setWorking(false);
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-8">
+      <label htmlFor="resume-code" className="block font-medium">
+        {RUN.codeLabel}
+      </label>
+      <input id="resume-code" name="code" type="password" autoComplete="off" className={`${input} mt-1`} />
+      <button type="submit" disabled={working} className={`${button} mt-3`}>
+        {RUN.carryOn}
+      </button>
+    </form>
+  );
+}

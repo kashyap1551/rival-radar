@@ -84,9 +84,13 @@ export function Confirm({ mode, proposals, onChange, onAdd, onConfirm }: Props) 
             </div>
             <p id={`why-${p.domain}`} className="mt-2 text-sm">
               {p.reason}
+              {/* A product the AI named that the App Store search found too. One only the App Store found says so in its reason. */}
+              {p.appStore && p.origin !== "app_store" ? ` ${CONFIRM.alsoInAppStore(p.appStore.ratingCount)}` : ""}
             </p>
             <p id={`detail-${p.domain}`} className={`mt-1 text-sm ${p.check.ok ? "text-muted" : "font-medium text-danger"}`}>
-              {p.check.ok ? `${CONFIRM.homeAndProductAnswer}${p.check.note ? ` ${p.check.note}` : ""}` : CONFIRM.unusable(failureText(p.check))}
+              {p.check.ok
+                ? `${p.check.fallback === "home" ? CONFIRM.homeAnswers : CONFIRM.homeAndProductAnswer}${p.check.note ? ` ${p.check.note}` : ""}`
+                : CONFIRM.unusable(failureText(p.check))}
             </p>
             <p className="mt-1 text-sm wrap-anywhere">
               <a href={p.productPage} target="_blank" rel="noopener noreferrer" className={link}>

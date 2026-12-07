@@ -1,6 +1,6 @@
 import { containsQuote, isLongEnough, normalize } from "../evidence/verify";
 import { pageOfLine, type NumberedPage } from "../facts/lines";
-import { copyQuote, hasAmount, isExactly, MAX_QUOTE, numbersIn, planInQuote } from "../facts/rules";
+import { copyQuote, HEADING_CHARS, MAX_QUOTE, NAME_LINES_UP, numbersIn, planHeadingAbove, planInQuote } from "../facts/rules";
 import type { PageKind } from "../facts/types";
 import type { ChangesAnswer } from "./answer";
 import { HISTORY_PAGES, type HeldChange, type HistoryChange, type HistoryDropReason, type HistoryPage } from "./types";
@@ -63,35 +63,9 @@ export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text)
  */
 export type AskedPair = { older: NumberedPage; newer: NumberedPage };
 
-// ── The plan's name above the price (RR-07, part B1) ──────────────────────────────────────────────────────────────
+// ── The plan's name above the price (RR-07, part B1; the rule itself lives in src/lib/facts/rules.ts since RR-08, part B2, so that the facts step uses the same one) ──
 
-/** How many lines up from the price a plan's name may stand, counting only lines with text. */
-export const NAME_LINES_UP = 3;
-/** A line that names a plan is a heading, not a sentence that mentions the plan: at most this many characters. */
-export const HEADING_CHARS = 60;
-/** Names that pricing tables use for a plan. A line between a plan's name and its price that is exactly one of these (other than the plan's own) is another plan's heading. */
-const COMMON_PLAN_NAMES = ["free", "starter", "basic", "essentials", "standard", "plus", "pro", "professional", "premium", "premier", "advanced", "business", "team", "teams", "growth", "scale", "enterprise", "ultimate", "unlimited", "individual", "personal", "solo", "lite"] as const;
-
-/**
- * The plan's name as a heading above the price (RR-07, part B1): the line index, in `lines`, of the nearest line that holds the plan's name, when it
- * stands at most `NAME_LINES_UP` lines above the first line of the price (blank lines do not count), is a heading (at most `HEADING_CHARS` characters,
- * no amount in it), and no line between it and the price holds an amount or is another plan's heading (a line that is exactly another plan's name, as
- * "Team" or "Team plan" is: "For teams" and "Free 14-day trial" are not). `others`: the names of other plans (the common ones are always added).
- * Returns null when there is no such line.
- */
-export function planHeadingAbove(lines: readonly string[], firstIndex: number, plan: string, others: readonly string[] = []): number | null {
-  const rivals = [...new Set([...others, ...COMMON_PLAN_NAMES])].filter((name) => name.trim() && !planInQuote(name, plan) && !planInQuote(plan, name));
-  const rival = (line: string) => rivals.some((name) => isExactly(name, line));
-  let seen = 0;
-  for (let k = firstIndex - 1; k >= 0 && seen < NAME_LINES_UP; k--) {
-    const line = lines[k].replace(/\s+/g, " ").trim();
-    if (!line) continue;
-    seen++;
-    if (planInQuote(plan, line)) return line.length <= HEADING_CHARS && !hasAmount(line) && !rival(line) ? k : null;
-    if (hasAmount(line) || rival(line)) return null;
-  }
-  return null;
-}
+export { HEADING_CHARS, NAME_LINES_UP, planHeadingAbove };
 
 /** The quote of one side with the plan's name: the quote as it is when it holds the name, otherwise (a price change only) from the heading above the price to the price. */
 function withHeading(copy: NumberedPage, lo: number, hi: number, quote: string, sideText: string, plan: string, others: readonly string[]): { quote: string; from: number } {

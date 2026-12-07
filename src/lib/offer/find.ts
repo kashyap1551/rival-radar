@@ -2,7 +2,7 @@ import { AiError, type GroqClient } from "../ai/groq";
 import { verifyClaims } from "../evidence/verify";
 import { askSupport, SUPPORT_UNUSABLE_NOTE, type FindLimits } from "../facts/find";
 import type { SupportAnswer } from "../facts/answer";
-import { numberPages, showPages } from "../facts/lines";
+import { citedRange, numberPages, showPages } from "../facts/lines";
 import { judgeClaim, type FactPage } from "../facts/rules";
 import { type Dropped, type DropReason, type FactsCounts, type PageKind } from "../facts/types";
 import type { Mode } from "../intake/types";
@@ -58,26 +58,27 @@ export async function findOffer(input: OfferInput, deps: { ai: Pick<GroqClient, 
   if (data.features.length > MAX_FEATURES) outcome.notes.push(MORE_THAN_MAX_NOTE(data.features.length));
   const counts = outcome.counts;
   counts.aiClaims = asked.length;
-  const refuse = (text: string, reason: DropReason, quote?: string) => {
+  const refuse = (text: string, reason: DropReason, quote?: string, cited?: [number, number]) => {
     counts.refusedByCode++;
-    outcome.dropped.push({ text, reason, ...(quote ? { quote } : {}) } satisfies Dropped);
+    outcome.dropped.push({ text, reason, ...(quote ? { quote } : {}), ...(cited ? { cited } : {}) } satisfies Dropped);
   };
 
   // The code's rules, the same as for a fact: the quote is copied from the cited lines, must say something, must hold every number of the claim, and must state an absence if the claim does.
   const seen = new Set<string>();
-  const standing: { draft: FeatureClaim; checked: { sourceUrl: string; quote: string } }[] = [];
+  const standing: { draft: FeatureClaim; checked: { sourceUrl: string; quote: string }; cited: [number, number] }[] = [];
   for (const feature of asked) {
     const name = tidyName(feature.name);
     const key = featureKey(name);
     if (!key || seen.has(key)) continue;
     const judged = judgeClaim({ field: "promise", text: feature.text, first: feature.first, last: feature.last ?? feature.first }, numbered);
-    if (judged.kind === "refused") refuse(feature.text, judged.reason, judged.quote);
+    if (judged.kind === "refused") refuse(feature.text, judged.reason, judged.quote, citedRange(feature.first, feature.last));
     else if (judged.kind === "kept") {
       seen.add(key);
       const { page } = judged.page;
       standing.push({
         draft: { name, text: feature.text, quote: judged.quote, sourceUrl: page.url, capturedAt: page.capturedAt, page: page.kind, fromArchive: page.fromArchive, lines: judged.lines, kind: "fact" },
         checked: { sourceUrl: page.url, quote: judged.quote },
+        cited: citedRange(feature.first, feature.last),
       });
     }
   }
@@ -87,8 +88,8 @@ export async function findOffer(input: OfferInput, deps: { ai: Pick<GroqClient, 
   const verified = verifyClaims(standing.map((s) => s.checked), sources);
   const kept = standing.filter((s) => verified.kept.includes(s.checked));
   for (const { claim } of verified.dropped) {
-    const draft = standing.find((s) => s.checked === claim)!.draft;
-    refuse(draft.text, "quote_not_found", draft.quote);
+    const { draft, cited } = standing.find((s) => s.checked === claim)!;
+    refuse(draft.text, "quote_not_found", draft.quote, cited);
   }
 
   // The support check: does the quote state the feature?
@@ -101,11 +102,11 @@ export async function findOffer(input: OfferInput, deps: { ai: Pick<GroqClient, 
       outcome.notes.push(SUPPORT_UNUSABLE_NOTE);
     }
   }
-  kept.forEach(({ draft }, i) => {
+  kept.forEach(({ draft, cited }, i) => {
     const answer = answers.get(i + 1);
     if (answer === "no") {
       counts.support.no++;
-      outcome.dropped.push({ text: draft.text, reason: "not_supported", quote: draft.quote });
+      outcome.dropped.push({ text: draft.text, reason: "not_supported", quote: draft.quote, cited });
       return;
     }
     if (answer === "yes") counts.support.yes++;

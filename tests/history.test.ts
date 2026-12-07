@@ -170,7 +170,7 @@ describe("the rules for each side of a change", () => {
   });
 
   it("refuses lines that are in no copy, in two pages, or in two copies that are not next to each other", () => {
-    expect(judgeChange(pro({ after_first: 9999, after_last: undefined }), numbered)).toMatchObject({ kind: "refused", reason: "lines_not_found" });
+    expect(judgeChange(pro({ after_first: 9999, after_last: undefined }), numbered)).toMatchObject({ kind: "refused", reason: "lines_not_found", cited: { after: [9999, 9999] } });
     // A line range that runs from one copy into the next.
     expect(judgeChange(pro({ after_first: lineOf(numbered, 2, "$12"), after_last: lineOf(numbered, 3, "Pro") }), numbered)).toMatchObject({ kind: "refused", reason: "lines_not_found" });
     // The home page's copy against the pricing page's.
@@ -387,6 +387,8 @@ describe("a competitor's history ends in a list, no change, or a reason", () => 
     expect(outcome.held).toHaveLength(1);
     expect(outcome.held[0].why).toBe(NEW_PRICE_LAST);
     expect(outcome.dropped).toEqual([expect.objectContaining({ reason: "number_not_in_quote" })]);
+    // The lines the AI cited for the two sides are kept on the refused change (RR-12, part D).
+    expect(outcome.dropped[0].cited).toEqual({ before: [lineOf(n, 1, "Pro"), lineOf(n, 1, "$10")], after: [lineOf(n, 2, "Pro"), lineOf(n, 2, "$12")] });
     expect(outcome.summary).toBe("Found 2 changes between 10 January 2025 and 10 January 2026. 1 price change was held back: the new price was not seen in two copies in a row.");
     // Each call saw its own pair only, with numbers, and none of the lines that never changed ("Plans" is context, the other pair's amounts are not there).
     expect(fake.calls[0].user).toContain("Company: Acme");

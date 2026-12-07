@@ -49,7 +49,9 @@ export const DROP_TEXT: Record<HistoryDropReason, string> = {
   quote_not_found: "a quote was not found in its saved copy",
 };
 
-export type RefusedChange = { text: string; reason: HistoryDropReason; before?: string; after?: string };
+/** `cited`: the lines the AI cited for the two sides of the change (first and last of each, in the numbers of the copies it was shown), kept since RR-12, part D; left out in an older record. Never shown to a user. */
+export type CitedLines = { before: [number, number]; after: [number, number] };
+export type RefusedChange = { text: string; reason: HistoryDropReason; before?: string; after?: string; cited?: CitedLines };
 
 /** The copies that were compared: the date and address of each, so that the report can say what it read. */
 export type CopyInfo = { page: HistoryPage; capturedAt: string; url: string; fromArchive: boolean };

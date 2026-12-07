@@ -24,7 +24,8 @@ export type PageRecord = {
 /** The longest text kept of one page. A page that is longer is cut at a line, and the report says so. */
 export const MAX_PAGE_CHARS = 40_000;
 
-export type Dropped = { text: string; reason: DropReason; quote?: string };
+/** `cited`: the first and last line the AI cited for the claim, in the numbers of the pages it was shown (RR-12, part D); left out in a record made before that. Never shown to a user. */
+export type Dropped = { text: string; reason: DropReason; quote?: string; cited?: [number, number] };
 
 /**
  * Why a claim was set aside. The first seven are code's own refusals (part C3); `not_supported` is the support check's "no" (part C4).

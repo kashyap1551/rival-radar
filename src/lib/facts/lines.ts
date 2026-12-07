@@ -43,6 +43,15 @@ export function showPages(numbered: readonly NumberedPage[], budget: Record<Page
 export const shownTokens = (numbered: readonly NumberedPage[]) => estimateTokens(showPages(numbered));
 
 /** The page a line belongs to, or null for a number that is on none. */
+/**
+ * The first and last line the AI cited for a claim, as it numbered them, the smaller first (a claim that cites one line has it twice). It is kept on the record of a refused claim
+ * (RR-12, part D), so that a check of why claims were refused can tell a line past the pages from two lines on two pages.
+ */
+export const citedRange = (first: number, last: number | undefined): [number, number] => {
+  const to = last ?? first;
+  return first <= to ? [first, to] : [to, first];
+};
+
 export function pageOfLine(numbered: readonly NumberedPage[], n: number): NumberedPage | null {
   return numbered.find((p) => n >= p.first && n < p.first + p.lines.length) ?? null;
 }

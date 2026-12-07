@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { askEntry, type AskEntry } from "../src/lib/ai/answers";
+import { askEntry, parseAsks, renderFailedAsks, type AskEntry } from "../src/lib/ai/answers";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
@@ -59,6 +59,7 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // npm run sample -- lessons2-fix      LESSONS-2, run 2: the same on the fix, only when the rule of LESSONS-2.md named one for run 1
 // npm run sample -- lessons2-results  writes docs/evals/LESSONS-2-results.md from the two runs (calls nothing)
 // Every full run also keeps the raw answers of its asks in .cache/samples/<id>.answers.jsonl (git-ignored, never published): the whole answer of a failed ask, and the numbers Groq gave for each.
+// npm run sample -- results4         writes docs/evals/SAMPLES-4-results.md from the runs saved so far (calls nothing). It refuses to write over a file that holds the reviewer's ratings, unless --force
 // npm run sample -- plan-layout     where the plan's name stands against the price, for each claim of the saved India run that was refused because the plan's name is not in its quote (no AI, no network: counts only)
 // LIVE (all but "results", "plan-layout" and "lessons2-results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
@@ -69,6 +70,7 @@ const DIR = ".cache/samples";
 const RESULTS = "docs/evals/SAMPLES-1-results.md";
 const RESULTS_2 = "docs/evals/SAMPLES-2-results.md";
 const RESULTS_3 = "docs/evals/SAMPLES-3-results.md";
+const RESULTS_4 = "docs/evals/SAMPLES-4-results.md";
 const RESULTS_LESSONS2 = "docs/evals/LESSONS-2-results.md";
 const LESSONS2_RUN = (which: 1 | 2) => `${DIR}/lessons2-${which}.json`;
 const VOICE4 = `${DIR}/voice4.json`;
@@ -78,7 +80,7 @@ const VOICE3 = `${DIR}/voice3.json`;
 const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results", "plan-layout"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results", "plan-layout", "results4"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
@@ -568,6 +570,33 @@ async function lessons2(which: 1 | 2): Promise<number> {
   return error ? 2 : 0;
 }
 
+/** docs/evals/SAMPLES-4-results.md (RR-09, part D), from the runs saved so far and the answers kept for them. Calls nothing. */
+function writeResults4(force = false): number {
+  if (holdsRatingsFile(RESULTS_4, force)) return 1;
+  const keys = ["in-gst-billing", "uk-mtd-bookkeeping"];
+  const { entries, notRun } = gather(keys);
+  // Each run beside the run of SAMPLES-1: the earliest saved run of the same key that made its report (it is now one of the earlier attempts).
+  const compared: Compared[] = [];
+  for (const entry of entries) {
+    const finished = attemptsOf(entry.key)
+      .map((file) => readJson<Saved>(`${DIR}/${file}`))
+      .filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report))
+      .sort((a, b) => a.run.createdAt - b.run.createdAt);
+    if (finished[0] && entry.run.report) compared.push({ title: entry.title, before: { key: entry.key, title: entry.title, run: finished[0].run, seconds: finished[0].seconds }, after: entry });
+  }
+  const extra: string[] = [];
+  if (compared.length > 0) extra.push(...renderComparison(compared));
+  if (entries.length > 0) extra.push(...renderLessonsDropped(entries), ...renderTaggedBy(entries));
+  const asks = keys.flatMap((key) => (existsSync(answersOf(key)) ? parseAsks(readFileSync(answersOf(key), "utf8")) : []));
+  extra.push(...renderFailedAsks("## Asks that failed in the runs of this check (RR-09, part B1)", asks));
+  extra.push("## India: why it was not run again", "", "The India run of RR-08 stands at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (results: [LESSONS-2-results.md](LESSONS-2-results.md)). By the rule of [SAMPLES-4](SAMPLES-4.md) a step whose answer cannot be used is reported at once and its command is not run again, so the India sample was not continued and its public file is not replaced.", "");
+  const title = "# The India and UK samples, finished: results (RR-09, part D)";
+  const intro = `Written by \`npm run sample -- results4\` on ${new Date().toISOString().slice(0, 10)}. The checks, the bars and the caps are in \`docs/evals/SAMPLES-4.md\`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of the check before this one are in [SAMPLES-3-results.md](SAMPLES-3-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`;
+  writeFileSync(RESULTS_4, renderSamplesResults(entries, new Date(), notRun, { title, intro, tags: false, extra }));
+  console.log(`Written: ${RESULTS_4} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}).`);
+  return 0;
+}
+
 /** RR-09, part C: for each claim or change of the saved India run that was refused because the plan's name is not in its quote, where does the plan's name stand against the price? Counts only. */
 function planLayoutCommand(): number {
   const saved = load(LESSONS2_SAMPLE);
@@ -606,6 +635,7 @@ async function main(): Promise<number> {
   if (key === "results") return writeResults(args.includes("--force"));
   if (key === "results2") return writeResults2(args.includes("--force"));
   if (key === "results3") return writeResults3(args.includes("--force"));
+  if (key === "results4") return writeResults4(args.includes("--force"));
   if (key === "plan-layout") return planLayoutCommand();
   if (key === "lessons2") return lessons2(1);
   if (key === "lessons2-fix") return lessons2(2);

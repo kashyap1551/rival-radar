@@ -250,9 +250,17 @@ export function renderRun(heading: string, run: Lessons2Run | null, notRun: stri
     const share = known ? `${guessed.toLocaleString("en-US")} of the ${run.tokens.toLocaleString("en-US")} tokens of this run are ${GUESSED}` : `the ${run.tokens.toLocaleString("en-US")} tokens of this run are ${GUESSED}`;
     lines.push(`**${uncounted} of the ${run.entries.length} requests came back with no token count from Groq, so ${share}** (the whole ask is counted for an answer that Groq refuses without a count, so that the caps stay on the safe side), not what Groq counted.`, "");
   }
-  lines.push(`**The rule reads this as ${verdict.rule}.** ${verdict.because} ${verdict.next}`, "");
+  // The "what is done next" of the rule belongs to run 1's reading; for the run on the fix, R4 says only that the failure did not repeat.
+  lines.push(`**The rule reads this as ${verdict.rule}.** ${verdict.because}${withBars ? "" : ` ${verdict.next}`}`, "");
+  const first = run.entries.find((e) => e.label === "lessons" && e.attempt === 1);
+  if (withBars && first && first.tokens.thinkingFrom === "estimated" && first.tokens.generated !== null) {
+    lines.push(`Groq reported no thinking apart for the first ask (thinking is off for it), so the thinking shown for it, ${n(first.tokens.thinking)}, is the client's estimate (what was generated, ${n(first.tokens.generated)}, less its own count of the visible words), which is within the error of that count; it is not a number from Groq. The finish reason and the tokens generated are Groq's.`, "");
+  }
   if (run.error) lines.push(`The step stopped: ${run.error}`, "");
-  else if (run.result) lines.push(`The step finished: ${run.result.lessons.length} lessons kept, ${run.result.rejected.length} dropped by the checks, ${run.result.written} written by the AI${run.result.rewritten ? ", a second ask was made for the lessons that failed" : ""}.`, "");
+  else if (run.result) {
+    lines.push(`The step finished: ${run.result.lessons.length} lessons kept, ${run.result.rejected.length} dropped by the checks, ${run.result.written} written by the AI${run.result.rewritten ? ", a second ask was made for the lessons that failed" : ""}.`, "");
+    if (run.result.rewriteNote) lines.push(`${run.result.rewriteNote}`, "");
+  }
   if (withBars) {
     const bars = barsOf(run);
     lines.push("| Bar | Result | What was found |", "|---|---|---|", ...bars.map((b) => `| ${b.name} | ${b.pass ? "PASS" : "FAIL"} | ${b.detail} |`), "", `**The bar of LESSONS-2: ${bars.every((b) => b.pass) ? "PASS" : "FAIL"}.**`, "");
@@ -280,7 +288,7 @@ export function renderAlsoSeen(seen: readonly AlsoSeen[]): string[] {
 /** The whole results file of LESSONS-2, from the runs kept so far. */
 export function renderLessons2(first: Lessons2Run | null, second: Lessons2Run | null, today: string, checkpoint?: AskCount, alsoSeen: readonly AlsoSeen[] = []): string[] {
   const lines = [
-    "# Lessons check 2: why the India lessons fail (RR-09, part B): results",
+    "# Lessons check 2: why the India lessons fail (RR-09, part B; run 2 in RR-10, part B): results",
     "",
     `Written by \`npm run sample -- lessons2-results\` on ${today}. The evidence, the cap, the rule and the bar are in \`docs/evals/LESSONS-2.md\`, written before any call. This file holds counts, finish reasons and tokens, never the words of an answer. The raw answers of a failed ask are kept in \`.cache/samples/\` on the builder's computer (git-ignored, never published). No keys.`,
     "",

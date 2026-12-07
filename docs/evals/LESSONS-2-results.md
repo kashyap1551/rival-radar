@@ -1,4 +1,4 @@
-# Lessons check 2: why the India lessons fail (RR-09, part B): results
+# Lessons check 2: why the India lessons fail (RR-09, part B; run 2 in RR-10, part B): results
 
 Written by `npm run sample -- lessons2-results` on 2026-12-07. The evidence, the cap, the rule and the bar are in `docs/evals/LESSONS-2.md`, written before any call. This file holds counts, finish reasons and tokens, never the words of an answer. The raw answers of a failed ask are kept in `.cache/samples/` on the builder's computer (git-ignored, never published). No keys.
 
@@ -27,15 +27,41 @@ The shape of each failed answer (counts, read from the raw answer kept on this c
 | 1 | 1 | 0 | no | no | 0 | no | 0 | 0 | not valid JSON |
 | 2 | 2 | 0 | no | no | 0 | no | 0 | 0 | not valid JSON |
 
-**2 of the 2 requests came back with no token count from Groq, so the 15,783 tokens of this run are the client's guess** (the whole ask is counted for an answer that Groq refuses without a count, so that the caps stay on the safe side), not what Groq counted.
+**2 of the 2 requests came back with no token count from Groq, so the 15,783 tokens of this run are guessed (Groq gave no count)** (the whole ask is counted for an answer that Groq refuses without a count, so that the caps stay on the safe side), not what Groq counted.
 
 **The rule reads this as R3.** The first ask ended with "json_validate_failed" and its answer could not be used. The answer was not cut off and could not be used. The shape is shown, nothing is built, and the reviewer decides (see the report).
 
 The step stopped: The AI step "lessons" failed: the answer was not valid JSON, also on the second try.
 
-## Run 2: on the fix
+## Run 2: on the fix (thinking off for the lessons step)
 
-Not run: the rule names no fix for run 1's reading.
+Run on 2026-12-07. Tokens: 7,896 of 20,000 (`qwen/qwen3.8-27b` 5,434, `openai/gpt-oss-20b` 2,462). Time: 1 min 11 s.
+
+| # | Step | Model | Try | Finish reason | Usable | Input tokens | Thinking tokens | Answer tokens | Generated in all | Characters of answer |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | lessons | `qwen/qwen3.8-27b` | 1 | stop | yes | 4,046 | 32 (estimated) | 1,356 | 1,388 | 4,741 |
+| 2 | lessons check | `openai/gpt-oss-20b` | 1 | stop | yes | 1,888 | 485 | 89 | 574 | 227 |
+
+Thinking: what Groq reports apart; failing that, what its total holds beyond the prompt and the completion; failing that, an estimate (marked). Answer: what was generated, less the thinking.
+
+**The rule reads this as R4.** The first ask ended with "stop" and its answer was used.
+
+Groq reported no thinking apart for the first ask (thinking is off for it), so the thinking shown for it, 32, is the client's estimate (what was generated, 1,388, less its own count of the visible words), which is within the error of that count; it is not a number from Groq. The finish reason and the tokens generated are Groq's.
+
+The step finished: 8 lessons kept, 2 dropped by the checks, 10 written by the AI.
+
+A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.
+
+| Bar | Result | What was found |
+|---|---|---|
+| The first ask gave a whole, usable answer | PASS | finish reason "stop", usable |
+| At least 5 lessons passed the code's checks | PASS | 8 kept, 10 written, 2 dropped |
+| The lessons check (the second check) ran | PASS | yes 5, partly 3, no 1, unanswered 0 |
+| Within the cap of 20,000 tokens | PASS | 7,896 tokens |
+
+**The bar of LESSONS-2: PASS.**
+
+Why run 2 was made: Run 1 reads as R3; the first lessons ask in the run "Making Tax Digital bookkeeping (United Kingdom)" reads as R1. The first ask was cut off at its limit, and thinking used 3,188 of its 3,500 tokens, more than half.
 
 ## The same step in the sample runs (not part of the run above)
 

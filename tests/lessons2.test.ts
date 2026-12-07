@@ -221,3 +221,24 @@ describe("the guard of the run on the fix (RR-10, answer to RR-09 question 1)", 
     expect(text).toContain("`qwen/qwen3.8-27b` 7,900 (of which 7,900 guessed (Groq gave no count))");
   });
 });
+
+describe("the results of the run on the fix, in words (RR-10)", () => {
+  const ok = entry({ finishReason: "stop", usable: true, usage: usageOf({ prompt_tokens: 4_046, completion_tokens: 1_388, total_tokens: 5_434 }), whole: "x".repeat(4_741) });
+  const result = { lessons: [], rejected: [{ text: "x", reasons: ["r"] }], written: 10, rewritten: false, rewriteNote: "A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.", players: [], summary: [], summaryDropped: 0, shownIds: [], checked: { yes: 5, partly: 3, no: 1, unanswered: 0 }, checkNote: null };
+  const run = { at: "2026-12-07T05:00:00Z", seconds: 71, entries: [ok], tokens: 7_896, usage: {}, result, error: null } as Lessons2Run;
+
+  it("does not tell run 2 to build nothing: that is the rule's next step for run 1's reading, and run 1 is not run 2", () => {
+    const withBars = renderLessons2(null, run, "2026-12-07").join("\n");
+    expect(withBars).toContain("**The rule reads this as R4.** The first ask ended with \"stop\" and its answer was used.");
+    expect(withBars).not.toContain("The failure did not repeat. It is recorded and nothing is built.");
+    const asRunOne = renderLessons2(run, null, "2026-12-07").join("\n");
+    expect(asRunOne).toContain("The failure did not repeat. It is recorded and nothing is built.");
+  });
+
+  it("says when a second ask was not made, and says that an estimated thinking is not Groq's number", () => {
+    const text = renderLessons2(null, run, "2026-12-07").join("\n");
+    expect(text).toContain("A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.");
+    expect(text).toContain("Groq reported no thinking apart for the first ask (thinking is off for it), so the thinking shown for it");
+    expect(text).toContain("it is not a number from Groq");
+  });
+});

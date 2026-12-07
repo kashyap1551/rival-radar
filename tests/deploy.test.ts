@@ -38,6 +38,20 @@ describe("docs/DEPLOY.md", () => {
     expect(doc).not.toMatch(/gsk_[A-Za-z0-9]{10,}/);
   });
 
+  it("gives the owner's part as steps to do one at a time, each with what to tell the reviewer, and no value of a setting (RR-10)", () => {
+    const part = doc.slice(doc.indexOf("## Your steps, one at a time"), doc.indexOf("## 0. Before you start"));
+    expect(part.length).toBeGreaterThan(500);
+    const rows = [...part.matchAll(/^\| (\d+) \| (.+) \| (.+) \| (.+) \|$/gm)];
+    expect(rows.map((r) => Number(r[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    // Every step says when it is done and what to tell the reviewer, and no step asks for a key or the code to be sent.
+    for (const row of rows) {
+      expect(row[3].trim().length, `step ${row[1]} has no "done when"`).toBeGreaterThan(5);
+      expect(row[4].trim().length, `step ${row[1]} has no "tell the reviewer"`).toBeGreaterThan(5);
+    }
+    expect(part).toContain("(never the code itself)");
+    expect(part).toContain("**do not press Deploy yet**");
+  });
+
   it("quotes Vercel with a link and the date it was read, and marks what it could not confirm", () => {
     expect(doc).toContain("read on **2026-12-07**");
     expect(doc).toContain("https://vercel.com/docs/functions/limitations");

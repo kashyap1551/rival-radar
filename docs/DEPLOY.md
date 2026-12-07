@@ -1,8 +1,26 @@
 # Deploying Rival Radar on Vercel's Hobby plan: the owner's checklist
 
-Written 2026-12-07 (RR-08, part D). Nothing was deployed by the builder. Vercel's documentation was read on **2026-12-07**; each quote below names its page, and the sources are listed at the end with the "last updated" date each page shows. A step that could not be confirmed in the documentation is marked **NOT CONFIRMED**, and all of them are listed in section 8.
+Written 2026-12-07 (RR-08, part D) and checked against the code on 2026-12-07 (RR-10, part D3): the route time limits, the access-code rule (at least 24 characters), the three setting names, the Node settings and the missing `vercel.json` are as the code has them now. Nothing was deployed by the builder. Vercel's documentation was read on **2026-12-07**; each quote below names its page, and the sources are listed at the end with the "last updated" date each page shows. A step that could not be confirmed in the documentation is marked **NOT CONFIRMED**, and all of them are listed in section 8.
 
 No key and no access code is written in this file, and none should ever be pasted into a chat, a commit or a screenshot.
+
+## Your steps, one at a time (do them with the reviewer)
+
+Do one row, then stop and tell the reviewer what you saw (or just "done"). Do not go on to the next row before the reviewer says so. The sections below hold the detail and Vercel's own words for each row.
+
+| Step | What you do | You are done when | Tell the reviewer |
+|---|---|---|---|
+| 1 | Make the access code: in Terminal, `openssl rand -base64 32`. Put it in your password manager. (Section 0.2) | The code is saved in your password manager | "Code made" (never the code itself) |
+| 2 | Open `kashyap1551/rival-radar` on GitHub and check that it sits under your own account, not an organization. (Section 0.3) | You can see your own name in the address | "Repository is mine" |
+| 3 | Sign in at vercel.com with GitHub. Choose "New Project" and import `rival-radar`. Leave everything it detects alone, and **do not press Deploy yet**. (Section 1, items 1 to 4) | The configure page is open and says Next.js | The framework name it shows |
+| 4 | On that page add `GROQ_API_KEY`, `ACCESS_CODE` and, only if you want it, `TAVILY_API_KEY`, each for **Production only**, each hidden after saving. Type each value yourself. The Groq key is in `.env.local` on your computer. (Section 2) | All the names are in the list and none shows its value | The names you added, and what the dashboard calls the "hide the value" option (Secret or Sensitive) |
+| 5 | Press Deploy. When it finishes, open the build log and find the Node.js version it prints. (Sections 1 and 5) | The build is green and you have the address | The address, and the Node version (22 or 24 is fine; if it is not, stop) |
+| 6 | Check 1 and check 2 of section 6: the home page, then the three samples. | Each one opens | What you saw, in light and dark and on your phone |
+| 7 | Check 3 of section 6: a free brief, with no code. | It ends in a report, or says "Today's free capacity is used up." | The total time and any step that said "Try again" |
+| 8 | Check 4 of section 6: a full report, with the code. Pick one country. It takes 10 to 13 minutes. | It ends in a report, or stops with a message that names the model's allowance | The total time, the time of "Read their history" and "Find the facts", any 504 or "Try again" |
+| 9 | Check 5 of section 6: find the function logs in the dashboard, if any step failed. | You know where the logs are, or that they are not where the page says | The step and the message |
+
+Two things to expect, so that they do not look like faults. First, a full report depends on **two** models' daily allowances, not one: if `qwen/qwen3.8-27b` is used up, the report stops at the facts, the offer or the lessons with a message that says how long to wait, and "Try again" carries on from there (RR-08 to RR-10 met this in five live runs). Second, nothing in this file has been timed on Vercel; your numbers in steps 7 and 8 are the first.
 
 ## 0. Before you start
 
@@ -87,7 +105,7 @@ Open the production address Vercel shows. For each check, write down what happen
 |---|---|---|---|
 | 1 | **The home page** | "Start a free brief", "Read a sample report" and a field for the access code of a full report. No error page. | Whether it loads in light and dark and on your phone |
 | 2 | **A sample** | Open each of the three samples from the home page. Each opens as a finished report, read-only. (In the browser's Network tab, no request to an address that starts with `/api/run/` should appear.) | Which opened, and one quote that opens to its words and address |
-| 3 | **The free brief** | Without any code: "Start a free brief", the US idea from the sample is fine. It asks for 3 competitors and runs to the report. On the builder's computer it took 4 to 5 minutes and about 27,000 tokens. If the page says "Today's free capacity is used up. Read a sample report, or come back tomorrow." the allowance of `openai/gpt-oss-120b` is gone for the day: that is the site working, not a fault | Total time, the time of each step, any step that ended in "Try again" or "Stopped for now" |
+| 3 | **The free brief** | Without any code: "Start a free brief", the US idea from the sample is fine. It asks for 3 competitors and runs to the report. On the builder's computer it took about 4 minutes (3 min 59 s in the last run, 5 min 26 s in the first) and about 27,000 tokens. If the page says "Today's free capacity is used up. Read a sample report, or come back tomorrow." the allowance of `openai/gpt-oss-120b` is gone for the day: that is the site working, not a fault | Total time, the time of each step, any step that ended in "Try again" or "Stopped for now" |
 | 4 | **A full report with the code** | On the home page or the start page type the access code (it is kept in the open page's memory only; a reload asks again). One country, 5 competitors. On the builder's computer a full report took 10 to 13 minutes and 78,000 to 109,000 tokens. A wrong code shows "That access code is not right." | Total time; the time of "Read their history" and "Find the facts" in particular (the two routes at 300 seconds); any 504 or "Try again" |
 | 5 | **Where a failure shows** | The dashboard's logs for the deployment. Which page of the dashboard shows the function logs is **NOT CONFIRMED** (its page was not read). | The step and the message the page showed |
 

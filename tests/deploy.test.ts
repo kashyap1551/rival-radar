@@ -91,5 +91,7 @@ describe("docs/DEPLOY.md", () => {
     // The counts in memory are a known limit, written plainly, and the access code is the guard.
     expect(doc).toContain("**they are not exact**");
     expect(doc).toContain("**The access code is the guard**");
+    // The button that waits, when Groq's wait is known (RR-12, part C).
+    expect(doc).toContain("Try again in {n} minutes");
   });
 });

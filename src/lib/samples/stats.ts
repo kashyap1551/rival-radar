@@ -38,14 +38,32 @@ export type RunStats = {
   seconds: number;
   /** Bar 1: the shown claims whose page the run kept (facts, features, and changes whose newer words stand on the page as read), and how many of them are found again in it. */
   quotes: { shown: number; checkable: number; found: number; notFound: string[]; onArchiveCopies: number };
-  /** Bar 2. `written` is what the AI wrote; `dropped` is what the checks took out (refused by code, support check "no", and set aside when the evidence was checked again). */
-  dropped: { written: number; dropped: number; setAside: number; share: number | null; byStep: DroppedTally[]; refusedByCodeShare: number | null };
+  /**
+   * Bar 2. `written` is what the AI wrote; `dropped` is what the checks took out (refused by code, support check "no", and set aside when the evidence was checked again).
+   * Bar 2 is also reported as two numbers (RR-12, part A, answer to RR-11 question 2): `planRefused`, the claims the plan rules refused (the plan's name not in the quote, or no plan
+   * named), and `rest`, every other drop. The bar itself is the share of all of them and has not changed.
+   */
+  dropped: { written: number; dropped: number; setAside: number; share: number | null; byStep: DroppedTally[]; refusedByCodeShare: number | null; planRefused: number; rest: number; planRefusedShare: number | null; restShare: number | null };
   /** Bar 5: the lessons check ran (its counts are kept and it left no note that it could not be made). Null when there is no lessons step result. */
   lessonsCheck: { ran: boolean; checked: { yes: number; partly: number; no: number; unanswered: number } | null; note: string | null; lessons: number } | null;
   bars: { quotes: boolean | null; dropped: boolean | null; tokens: boolean; time: boolean; lessonsCheck: boolean | null };
 };
 
 const share = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
+
+/** The reasons of the plan rules: the plan a claim names is not in its quote, or a plan claim names none. The same words in the facts step and the history step. */
+export const PLAN_RULES: readonly string[] = ["plan_not_in_quote", "plan_not_named"];
+
+/** How many claims of a saved run the plan rules refused (RR-12): the first of the two numbers of bar 2. Counted from the records of what was refused. */
+export function planRefusedCount(run: RunRecord): number {
+  let count = 0;
+  for (const c of run.confirmed ?? []) {
+    for (const d of run.evidence?.facts[c.domain]?.dropped ?? []) if (PLAN_RULES.includes(d.reason)) count++;
+    for (const d of run.evidence?.history?.[c.domain]?.dropped ?? []) if (PLAN_RULES.includes(d.reason)) count++;
+    for (const d of run.evidence?.offer?.[c.domain]?.dropped ?? []) if (PLAN_RULES.includes(d.reason)) count++;
+  }
+  return count;
+}
 
 /**
  * Whether a finished sample report may replace its public file (docs/evals/SAMPLES-3.md and SAMPLES-4.md, RR-10): only when every bar that could be tested is met. A bar that could not be
@@ -114,6 +132,7 @@ export function statsOf(run: RunRecord, seconds: Partial<Record<StepId, number>>
   const refused = tally.reduce((sum, t) => sum + t.refusedByCode, 0);
   const dropped = refused + tally.reduce((sum, t) => sum + t.supportNo, 0) + setAside;
   const droppedShare = share(dropped, written);
+  const planRefused = planRefusedCount(run);
 
   // Bar 5.
   const lessons = run.evidence?.lessons;
@@ -127,7 +146,7 @@ export function statsOf(run: RunRecord, seconds: Partial<Record<StepId, number>>
     byModel,
     seconds: total,
     quotes: { shown: report?.claims.length ?? 0, checkable, found, notFound, onArchiveCopies },
-    dropped: { written, dropped, setAside, share: droppedShare, byStep: tally, refusedByCodeShare: share(refused, written) },
+    dropped: { written, dropped, setAside, share: droppedShare, byStep: tally, refusedByCodeShare: share(refused, written), planRefused, rest: dropped - planRefused, planRefusedShare: share(planRefused, written), restShare: share(dropped - planRefused, written) },
     lessonsCheck,
     bars: {
       quotes: report && checkable > 0 ? found === checkable : null,

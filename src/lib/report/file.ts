@@ -38,7 +38,7 @@ const voiceCounts = z.object({
   sentiments: z.object(Object.fromEntries(SENTIMENTS.map((s) => [s, count])) as Record<(typeof SENTIMENTS)[number], typeof count>),
   topics: z.array(topicCount),
 });
-const usage = z.object({ calls: count, promptTokens: count, completionTokens: count });
+const usage = z.object({ calls: count, promptTokens: count, completionTokens: count, guessed: count.optional() });
 
 export const reportSchema = z.object({
   mode: z.enum(["full", "brief"]),

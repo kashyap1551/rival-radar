@@ -233,7 +233,7 @@ export function createGroqClient(options: {
           if (error instanceof Error && error.name === "TimeoutError") {
             stats.timeouts++;
             // The request reached Groq and may have been worked on: count the guess, so that caps stay on the safe side.
-            ledger.record(model, estimate, 0);
+            ledger.record(model, estimate, 0, true);
             options.onUsage?.(model, estimate, 0);
           }
           if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${label}" failed: Groq could not be reached.`);
@@ -273,7 +273,7 @@ export function createGroqClient(options: {
           options.onUsage?.(model, prompt, generated);
         } else if (response.status === 200 || isFailedJson(response.status, body)) {
           // Something was generated but not counted for us: count the guess, so that caps stay on the safe side.
-          ledger.record(model, estimate, 0);
+          ledger.record(model, estimate, 0, true);
           options.onUsage?.(model, estimate, 0);
         } else {
           reservation.settle(0);

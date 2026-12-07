@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renam
 import { askEntry, parseAsks, renderFailedAsks, type AskEntry } from "../src/lib/ai/answers";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient } from "../src/lib/ai/groq";
-import { Ledger, tokensOf } from "../src/lib/ai/ledger";
+import { GUESSED, guessedNote, Ledger, tokensOf } from "../src/lib/ai/ledger";
 import { MODEL_FOR_JOB, MODELS } from "../src/lib/ai/models";
 import { optionalSetting } from "../src/lib/config";
 import { cutPageText } from "../src/lib/facts/pages";
@@ -33,7 +33,7 @@ import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecisi
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
 import { renderVoice4, VOICE4_CAP } from "../src/lib/samples/voice4";
-import { countAsk, diagnose, LESSONS2_CAP, LESSONS2_SAMPLE, lessonsInputOf, renderLessons2, type Lessons2Run } from "../src/lib/samples/lessons2";
+import { countAsk, diagnose, fixReading, LESSONS2_CAP, LESSONS2_SAMPLE, lessonsInputOf, renderLessons2, type AlsoSeen, type Lessons2Run } from "../src/lib/samples/lessons2";
 import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
 import type { CopyInfo } from "../src/lib/history/types";
 import { handleSelling } from "../src/lib/selling/serve";
@@ -218,7 +218,7 @@ async function make(key: string, again: boolean): Promise<number> {
   const stats = statsOf(run, saved.seconds);
   console.log("");
   console.log(`Tokens used: ${n(stats.tokens)} of ${n(TOKEN_CAP[mode])}. Time: ${clock(stats.seconds)}.`);
-  for (const m of stats.byModel) console.log(`  ${m.model}: ${n(m.tokens)} tokens in ${m.calls} calls`);
+  for (const m of stats.byModel) console.log(`  ${m.model}: ${n(m.tokens)} tokens in ${m.calls} calls${m.guessed > 0 ? ` (of which ${n(m.guessed)} ${GUESSED})` : ""}`);
 
   if (run.report) {
     if (key !== BRIEF) {
@@ -371,7 +371,7 @@ async function tagFrozen(name: string, file: string, cap: number): Promise<numbe
   writeFileSync(file, `${JSON.stringify({ result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON(), model: MODEL_FOR_JOB.tagging })}\n`);
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
-  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))} of ${n(cap)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
+  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))}${guessedNote(ledger.total())} of ${n(cap)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
   if (result.stopped) {
     console.log(`STOPPED: ${result.stopped}. What is done is saved in ${file}. To go on: npm run sample -- ${name === "VOICE-3" ? "voice3" : "voice4"}`);
     return 2;
@@ -477,15 +477,19 @@ function writeResults3(force = false): number {
 // ── RR-09 (docs/evals/LESSONS-2.md): why the India lessons fail ──────────────────────────────────────────────────────────────────
 
 /** docs/evals/LESSONS-2-results.md, from the two runs kept so far. Calls nothing. */
+/** The lessons asks that the sample runs kept (RR-09, part B1): the same step in other runs, read by the same rule and shown apart. */
+function lessonsSeen(): AlsoSeen[] {
+  return ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes", BRIEF]
+    .filter((key) => existsSync(answersOf(key)))
+    .map((key) => ({ sample: key === BRIEF ? "free brief" : titleOf(key), entries: parseAsks(readFileSync(answersOf(key), "utf8")).filter((e) => e.label.startsWith("lessons")) }));
+}
+
 function writeLessons2Results(): number {
   const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
   const second = readJson<Lessons2Run>(LESSONS2_RUN(2));
   const saved = load(LESSONS2_SAMPLE);
   const counted = saved ? countAsk(lessonsInputOf(saved.run)) : undefined;
-  // The lessons asks that the sample runs kept (RR-09, part B1): the same step in other runs, read by the same rule and shown apart.
-  const alsoSeen = ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes", BRIEF]
-    .filter((key) => existsSync(answersOf(key)))
-    .map((key) => ({ sample: key === BRIEF ? "free brief" : titleOf(key), entries: parseAsks(readFileSync(answersOf(key), "utf8")).filter((e) => e.label.startsWith("lessons")) }));
+  const alsoSeen = lessonsSeen();
   writeFileSync(RESULTS_LESSONS2, `${renderLessons2(first, second, new Date().toISOString().slice(0, 10), counted, alsoSeen).join("\n")}\n`);
   console.log(`Written: ${RESULTS_LESSONS2}${first ? ", run 1" : ""}${second ? ", run 2" : ""}.`);
   return 0;
@@ -508,12 +512,13 @@ async function lessons2(which: 1 | 2): Promise<number> {
     return 0;
   }
   if (which === 2) {
-    const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
-    const verdict = first ? diagnose(first.entries) : null;
-    if (!verdict || verdict.rule !== "R1") {
-      console.error(`Run 2 is made only when the rule reads run 1 as R1; run 1 is read as ${verdict?.rule ?? "not run"}. Nothing was asked.`);
+    // Run 2 is made when the rule reads run 1 as R1, or (RR-10, answer to RR-09 question 1) the first lessons ask that a sample run kept as R1.
+    const reading = fixReading(readJson<Lessons2Run>(LESSONS2_RUN(1)), lessonsSeen());
+    if (!reading.allowed) {
+      console.error(`Run 2 is made only when the rule reads run 1, or a sample run's first lessons ask, as R1. ${reading.because} Nothing was asked.`);
       return 1;
     }
+    console.log(`Run 2 is made: ${reading.because}`);
   }
   const saved = load(LESSONS2_SAMPLE);
   if (!saved) {
@@ -562,7 +567,7 @@ async function lessons2(which: 1 | 2): Promise<number> {
   }
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
-  console.log(`Tokens used in all: ${n(run.tokens)} of ${n(LESSONS2_CAP)}. Time: ${clock(run.seconds)}.`);
+  console.log(`Tokens used in all: ${n(run.tokens)}${guessedNote(ledger.total())} of ${n(LESSONS2_CAP)}. Time: ${clock(run.seconds)}.`);
   if (entries.length === 0) {
     console.log(`No answer came back: ${error ?? "nothing was asked"}. Nothing was kept; the same command can be run again.`);
     return 2;

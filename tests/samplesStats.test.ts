@@ -22,7 +22,7 @@ describe("the numbers of a sample run", () => {
     const stats = statsOf(withLessons(), { propose: 12, facts: 100.5 });
     expect(stats.tokens).toBe(7_000);
     expect(stats.byModel.map((m) => m.model)).toEqual(["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]);
-    expect(stats.byModel.find((m) => m.model === "openai/gpt-oss-120b")).toEqual({ model: "openai/gpt-oss-120b", calls: 3, tokens: 3_000 });
+    expect(stats.byModel.find((m) => m.model === "openai/gpt-oss-120b")).toEqual({ model: "openai/gpt-oss-120b", calls: 3, tokens: 3_000, guessed: 0 });
     expect(stats.seconds).toBe(112.5);
     expect(stats.steps.find((s) => s.id === "facts")).toMatchObject({ tokens: 3_000, seconds: 100.5, status: "done" });
     expect(stats.bars.tokens).toBe(true);
@@ -135,8 +135,19 @@ describe("the results file", () => {
     const failed = { ...run, steps: { ...run.steps, lessons: { ...run.steps.lessons, status: "failed" as const, tokens: 47_038, usage: undefined } } };
     const file = renderSamplesResults([{ key: "us", title: "US", run: failed, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
     expect(file).toContain("tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.");
+    expect(file).toContain("that part is guessed (Groq gave no count), and a step that stopped does not record how much of its total it is.");
     expect(file).toMatch(/- Not in the lines above: [\d,]+ tokens of steps that failed/);
     expect(finished).not.toContain("- Not in the lines above");
+  });
+
+  it("labels the tokens of a model that the client guessed, in the numbers and in the results (RR-10)", () => {
+    const run = withLessons();
+    const guessedRun = { ...run, steps: { ...run.steps, lessons: { ...run.steps.lessons, usage: { "qwen/qwen3.8-27b": { calls: 2, promptTokens: 7_900, completionTokens: 400, guessed: 7_900 } } } } };
+    const stats = statsOf(guessedRun);
+    expect(stats.byModel.find((m) => m.model === "qwen/qwen3.8-27b")).toMatchObject({ guessed: 7_900 });
+    const file = renderSamplesResults([{ key: "us", title: "US", run: guessedRun, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
+    expect(file).toMatch(/- `qwen\/qwen3\.8-27b`: [\d,]+ tokens in \d+ calls \(of which 7,900 guessed \(Groq gave no count\)\)\./);
+    expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"))).not.toContain("of which");
   });
 
   it("shows the earlier attempts that stopped before the report, with their tokens", () => {

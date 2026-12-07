@@ -1,4 +1,4 @@
-import { mergeUsage, tokensOf, type LedgerData } from "../ai/ledger";
+import { guessedOf, mergeUsage, tokensOf, type LedgerData } from "../ai/ledger";
 import { cutAtWord } from "../day0/text";
 import type { SavedText, Tag } from "../day0/types";
 import { seededRandom } from "../eval/voice";
@@ -33,7 +33,8 @@ export type RunStats = {
   idea: string;
   steps: StepStats[];
   tokens: number;
-  byModel: { model: string; calls: number; tokens: number }[];
+  /** `guessed`: the tokens among them that the client counted itself because Groq gave no count (RR-10). */
+  byModel: { model: string; calls: number; tokens: number; guessed: number }[];
   seconds: number;
   /** Bar 1: the shown claims whose page the run kept (facts, features, and changes whose newer words stand on the page as read), and how many of them are found again in it. */
   quotes: { shown: number; checkable: number; found: number; notFound: string[]; onArchiveCopies: number };
@@ -52,7 +53,7 @@ export function statsOf(run: RunRecord, seconds: Partial<Record<StepId, number>>
   const tokens = steps.reduce((sum, step) => sum + step.tokens, 0);
   const usage: LedgerData = steps.reduce((all, step) => mergeUsage(all, run.steps[step.id].usage), {} as LedgerData);
   const byModel = Object.entries(usage)
-    .map(([model, u]) => ({ model, calls: u.calls, tokens: tokensOf(u) }))
+    .map(([model, u]) => ({ model, calls: u.calls, tokens: tokensOf(u), guessed: guessedOf(u) }))
     .sort((a, b) => b.tokens - a.tokens);
   const total = steps.reduce((sum, step) => sum + step.seconds, 0);
 

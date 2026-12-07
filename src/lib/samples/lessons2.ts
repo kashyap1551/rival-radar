@@ -1,6 +1,6 @@
 import { askFailed, renderFailedAsks, type AskEntry } from "../ai/answers";
 import { estimateTokens } from "../ai/groq";
-import { tokensOf, type LedgerData } from "../ai/ledger";
+import { GUESSED, guessedNote, tokensOf, type LedgerData } from "../ai/ledger";
 import { COUNTRY_NAMES } from "../intake/types";
 import { evidenceOf } from "../report/assemble";
 import { evidenceItems, evidenceLines, type EvidenceItem } from "../report/evidence";
@@ -130,6 +130,32 @@ export function diagnose(entries: readonly AskEntry[], limit: number = LESSONS_S
   return { rule: "R4", thinking: first.tokens.thinking, because: `The first ask ended with "${first.finishReason ?? "no reason"}" and its answer was used.`, next: NEXT.R4 };
 }
 
+/** The asks of the lessons step that a sample run kept (RR-09, part B1), read by the rule of LESSONS-2: the same step with the same settings, in a run that is not run 1. */
+export type AlsoSeen = { sample: string; entries: AskEntry[] };
+
+export type FixReading = {
+  /** Run 2 may be made. */
+  allowed: boolean;
+  /** Where the R1 reading comes from: run 1 (the rule's own input), or a sample run's kept answers (added in RR-10, answer to RR-09 question 1). Null when there is none. */
+  from: "run 1" | "a sample run" | null;
+  because: string;
+};
+
+/**
+ * The guard of the run on the fix (RR-10, part B; docs/evals/LESSONS-2.md, "Added in RR-10"). Run 2 is made when the rule reads run 1 as R1, as RR-09 wrote it, and now also when it reads the
+ * first lessons ask that a sample run kept as R1: the same step with the same settings, with Groq's own numbers. Run 1's own reading comes first; the sample run is looked at only when run 1
+ * did not read R1. Any other reading names no fix.
+ */
+export function fixReading(first: Lessons2Run | null, seen: readonly AlsoSeen[]): FixReading {
+  const own = first ? diagnose(first.entries) : null;
+  if (own?.rule === "R1") return { allowed: true, from: "run 1", because: `Run 1 reads as R1. ${own.because}` };
+  for (const s of seen) {
+    const verdict = diagnose(s.entries.filter((e) => e.label.startsWith("lessons")));
+    if (verdict.rule === "R1") return { allowed: true, from: "a sample run", because: `Run 1 reads as ${own?.rule ?? "not run"}; the first lessons ask in the run "${s.sample}" reads as R1. ${verdict.because}` };
+  }
+  return { allowed: false, from: null, because: `Run 1 reads as ${own?.rule ?? "not run"}, and no sample run kept a first lessons ask that reads as R1.` };
+}
+
 // ── The bar of the run on the fix ────────────────────────────────────────────────────────────────────────────────────────
 
 export type Lessons2Run = {
@@ -214,10 +240,16 @@ export function renderRun(heading: string, run: Lessons2Run | null, notRun: stri
   const lines = [heading, ""];
   if (!run) return [...lines, notRun, ""];
   const verdict = diagnose(run.entries);
-  lines.push(`Run on ${run.at.slice(0, 10)}. Tokens: ${run.tokens.toLocaleString("en-US")} of ${LESSONS2_CAP.toLocaleString("en-US")} (${Object.entries(run.usage).map(([model, u]) => `\`${model}\` ${tokensOf(u).toLocaleString("en-US")}`).join(", ") || "none"}). Time: ${clock(run.seconds)}.`, "");
+  lines.push(`Run on ${run.at.slice(0, 10)}. Tokens: ${run.tokens.toLocaleString("en-US")} of ${LESSONS2_CAP.toLocaleString("en-US")} (${Object.entries(run.usage).map(([model, u]) => `\`${model}\` ${tokensOf(u).toLocaleString("en-US")}${guessedNote(u)}`).join(", ") || "none"}). Time: ${clock(run.seconds)}.`, "");
   lines.push(...renderAsks(run.entries), ...renderRefusals(run.entries), ...renderShapes(run.entries));
   const uncounted = run.entries.filter((e) => e.tokens.generated === null).length;
-  if (uncounted > 0) lines.push(`**${uncounted} of the ${run.entries.length} requests came back with no token count from Groq, so the ${run.tokens.toLocaleString("en-US")} tokens of this run are the client's guess** (the whole ask is counted for an answer that Groq refuses without a count, so that the caps stay on the safe side), not what Groq counted.`, "");
+  if (uncounted > 0) {
+    // A run kept after RR-10 knows how many of its tokens were guessed; run 1 (kept before) had no separate count, and both of its requests came back with none.
+    const known = Object.values(run.usage).some((u) => u.guessed !== undefined);
+    const guessed = Object.values(run.usage).reduce((sum, u) => sum + (u.guessed ?? 0), 0);
+    const share = known ? `${guessed.toLocaleString("en-US")} of the ${run.tokens.toLocaleString("en-US")} tokens of this run are ${GUESSED}` : `the ${run.tokens.toLocaleString("en-US")} tokens of this run are ${GUESSED}`;
+    lines.push(`**${uncounted} of the ${run.entries.length} requests came back with no token count from Groq, so ${share}** (the whole ask is counted for an answer that Groq refuses without a count, so that the caps stay on the safe side), not what Groq counted.`, "");
+  }
   lines.push(`**The rule reads this as ${verdict.rule}.** ${verdict.because} ${verdict.next}`, "");
   if (run.error) lines.push(`The step stopped: ${run.error}`, "");
   else if (run.result) lines.push(`The step finished: ${run.result.lessons.length} lessons kept, ${run.result.rejected.length} dropped by the checks, ${run.result.written} written by the AI${run.result.rewritten ? ", a second ask was made for the lessons that failed" : ""}.`, "");
@@ -227,9 +259,6 @@ export function renderRun(heading: string, run: Lessons2Run | null, notRun: stri
   }
   return lines;
 }
-
-/** The asks of the lessons step that a sample run kept (RR-09, part B1), read by the rule of LESSONS-2: the same step with the same settings, in a run that is not run 1. */
-export type AlsoSeen = { sample: string; entries: AskEntry[] };
 
 export function renderAlsoSeen(seen: readonly AlsoSeen[]): string[] {
   const rows = seen.flatMap((s) => s.entries.filter((e) => e.label === "lessons" && e.attempt === 1).map((e) => ({ sample: s.sample, e, verdict: diagnose(s.entries) })));
@@ -258,7 +287,9 @@ export function renderLessons2(first: Lessons2Run | null, second: Lessons2Run | 
   ];
   if (checkpoint) lines.push(`Counted before any call (no AI): the lessons ask for the saved India evidence is made of ${checkpoint.ids.toLocaleString("en-US")} entries, of which ${checkpoint.shown.toLocaleString("en-US")} fit in the evidence given (${checkpoint.evidenceChars.toLocaleString("en-US")} characters). The instructions are about ${checkpoint.system.toLocaleString("en-US")} tokens and the request's words ${checkpoint.user.toLocaleString("en-US")}; with the answer limit of ${LESSONS_STEP.maxCompletionTokens.toLocaleString("en-US")} the ask is about ${checkpoint.askSize.toLocaleString("en-US")} tokens, against the 8,000 a minute of the free plan.`, "");
   lines.push(...renderRun("## Run 1: the step as RR-08 left it", first, "Not run yet.", false));
-  lines.push(...renderRun("## Run 2: on the fix", second, first && diagnose(first.entries).rule !== "R1" ? "Not run: the rule names no fix for run 1's reading." : "Not run yet.", true));
+  const reading = fixReading(first, alsoSeen);
+  lines.push(...renderRun("## Run 2: on the fix (thinking off for the lessons step)", second, first && !reading.allowed ? `Not run: the rule names no fix. ${reading.because}` : "Not run yet.", true));
+  if (second && reading.allowed) lines.push(`Why run 2 was made: ${reading.because}`, "");
   lines.push(...renderAlsoSeen(alsoSeen));
   lines.push(...renderFailedAsks("## Every ask that failed, from the answers kept", [...(first?.entries ?? []), ...(second?.entries ?? [])]));
   return lines;

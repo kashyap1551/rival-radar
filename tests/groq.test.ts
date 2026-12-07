@@ -216,9 +216,10 @@ describe("a record of each raw answer (RR-04, part C1)", () => {
     const { out, onAnswer } = answers();
     const { client } = setUp([() => reply('{"colour":7}', undefined, "length"), () => reply('{"colour":"blue"}')], { onAnswer });
     await client.chat(ask);
+    const usage = { prompt: 100, completion: 20, total: null, reasoning: null, numbers: { prompt_tokens: 100, completion_tokens: 20 } };
     expect(out).toEqual([
-      { label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "length", usable: false, content: '{"colour":7}' },
-      { label: "facts", model: MODELS.gptOss120b, attempt: 2, finishReason: "stop", usable: true, content: '{"colour":"blue"}' },
+      { label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "length", usable: false, content: '{"colour":7}', whole: '{"colour":7}', usage, refusal: null },
+      { label: "facts", model: MODELS.gptOss120b, attempt: 2, finishReason: "stop", usable: true, content: '{"colour":"blue"}', whole: '{"colour":"blue"}', usage, refusal: null },
     ]);
   });
 
@@ -229,6 +230,16 @@ describe("a record of each raw answer (RR-04, part C1)", () => {
     expect(out).toHaveLength(1);
     expect(out[0].content).toHaveLength(4_000);
     expect(out[0].usable).toBe(true);
+  });
+
+  it("also keeps the whole answer, uncut, and the numbers Groq counted for it, thinking apart when Groq gives it (RR-09, part B1)", async () => {
+    const { out, onAnswer } = answers();
+    const usage = { prompt_tokens: 4_400, completion_tokens: 3_500, total_tokens: 7_900, completion_tokens_details: { reasoning_tokens: 2_100 } };
+    const { client } = setUp([() => reply(`{"colour":"${"b".repeat(5_000)}"}`, usage as never, "length"), () => reply('{"colour":"blue"}')], { onAnswer });
+    await client.chat(ask);
+    expect(out[0].whole).toHaveLength(5_013);
+    expect(out[0].content).toHaveLength(4_000);
+    expect(out[0].usage).toEqual({ prompt: 4_400, completion: 3_500, total: 7_900, reasoning: 2_100, numbers: { prompt_tokens: 4_400, completion_tokens: 3_500, total_tokens: 7_900, "completion_tokens_details.reasoning_tokens": 2_100 } });
   });
 });
 
@@ -271,7 +282,18 @@ describe("an answer that was cut off but still reads (RR-04, part C)", () => {
     const out: import("@/lib/ai/groq").AnswerRecord[] = [];
     const { client } = setUp([() => jsonResponse({ error: { message: "Failed to generate JSON", code: "json_validate_failed", failed_generation: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans' } }, 400), () => reply(whole)], { onAnswer: (a) => void out.push(a) });
     await client.chat(askList);
-    expect(out[0]).toEqual({ label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "json_validate_failed", usable: false, content: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans' });
+    expect(out[0]).toEqual({
+      label: "facts",
+      model: MODELS.gptOss120b,
+      attempt: 1,
+      finishReason: "json_validate_failed",
+      usable: false,
+      content: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans',
+      whole: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans',
+      usage: null,
+      // Groq's own sentence is kept too (LESSONS-2 run 1 had only the code), with no account id.
+      refusal: { status: 400, code: "json_validate_failed", type: null, message: "Failed to generate JSON" },
+    });
     expect(out[1].usable).toBe(true);
   });
 });

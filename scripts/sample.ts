@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { askEntry, parseAsks, renderFailedAsks, type AskEntry } from "../src/lib/ai/answers";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
@@ -14,7 +15,8 @@ import { CONFIRM_RANGE, confirmedOf, TOKEN_CAP, type Mode } from "../src/lib/int
 import { handleOffer } from "../src/lib/offer/serve";
 import { createWaybackClient } from "../src/lib/sources/wayback";
 import { exportReportJson } from "../src/lib/report/file";
-import { handleLessons } from "../src/lib/report/serve";
+import { writeLessons } from "../src/lib/report/lessons";
+import { handleLessons, LESSONS_AI_LIMITS } from "../src/lib/report/serve";
 import { createApi } from "../src/lib/run/api";
 import { createExecutors } from "../src/lib/run/executors";
 import { MAX_WAIT_MS } from "../src/lib/run/executors";
@@ -26,10 +28,12 @@ import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSamp
 import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { statsOf } from "../src/lib/samples/stats";
+import { describeLayout, planLayout } from "../src/lib/samples/layout";
 import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
 import { renderVoice4, VOICE4_CAP } from "../src/lib/samples/voice4";
+import { countAsk, diagnose, LESSONS2_CAP, LESSONS2_SAMPLE, lessonsInputOf, renderLessons2, type Lessons2Run } from "../src/lib/samples/lessons2";
 import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
 import type { CopyInfo } from "../src/lib/history/types";
 import { handleSelling } from "../src/lib/selling/serve";
@@ -50,7 +54,14 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // npm run sample -- voice4            VOICE-4: the 30 texts tagged with RR-08 part B1 (the model of the job "tagging", cap 20,000 tokens)
 // npm run sample -- in-gst-billing --again, and npm run sample -- uk-mtd-bookkeeping --again     the India and UK samples again (the earlier runs stay as earlier attempts)
 // npm run sample -- results3          writes docs/evals/SAMPLES-3-results.md from the runs saved so far (calls nothing). It refuses to write over a file that holds the reviewer's ratings, unless --force
-// LIVE (all but "results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
+// RR-09 (docs/evals/LESSONS-2.md, part B), in this order:
+// npm run sample -- lessons2          LESSONS-2, run 1: the lessons step alone, on the saved India evidence, through the step's own code (cap 20,000 tokens). Keeps every answer, with its finish reason and tokens, in .cache/samples/
+// npm run sample -- lessons2-fix      LESSONS-2, run 2: the same on the fix, only when the rule of LESSONS-2.md named one for run 1
+// npm run sample -- lessons2-results  writes docs/evals/LESSONS-2-results.md from the two runs (calls nothing)
+// Every full run also keeps the raw answers of its asks in .cache/samples/<id>.answers.jsonl (git-ignored, never published): the whole answer of a failed ask, and the numbers Groq gave for each.
+// npm run sample -- results4         writes docs/evals/SAMPLES-4-results.md from the runs saved so far (calls nothing). It refuses to write over a file that holds the reviewer's ratings, unless --force
+// npm run sample -- plan-layout     where the plan's name stands against the price, for each claim of the saved India run that was refused because the plan's name is not in its quote (no AI, no network: counts only)
+// LIVE (all but "results", "plan-layout" and "lessons2-results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
 // printed. It needs no access code: a full run uses a random code that exists in this process only. Each run is saved in .cache/samples/ after every change, so a run that
 // stops (the free allowance of a model is used up, the token cap is near) is continued by the same command. It never switches model. It prints the tokens it used.
@@ -59,6 +70,9 @@ const DIR = ".cache/samples";
 const RESULTS = "docs/evals/SAMPLES-1-results.md";
 const RESULTS_2 = "docs/evals/SAMPLES-2-results.md";
 const RESULTS_3 = "docs/evals/SAMPLES-3-results.md";
+const RESULTS_4 = "docs/evals/SAMPLES-4-results.md";
+const RESULTS_LESSONS2 = "docs/evals/LESSONS-2-results.md";
+const LESSONS2_RUN = (which: 1 | 2) => `${DIR}/lessons2-${which}.json`;
 const VOICE4 = `${DIR}/voice4.json`;
 const TAGCOST = `${DIR}/tagcost.json`;
 const FROZEN = `${DIR}/voice3-texts.json`;
@@ -66,11 +80,17 @@ const VOICE3 = `${DIR}/voice3.json`;
 const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results", "plan-layout", "results4"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
 const fileOf = (key: string) => `${DIR}/${key}.json`;
+/** The raw answers of a run's asks, one line each (RR-09, part B1): local, git-ignored, never published. */
+const answersOf = (key: string) => `${DIR}/${key}.answers.jsonl`;
+function keepAnswer(file: string, entry: AskEntry): void {
+  mkdirSync(DIR, { recursive: true });
+  appendFileSync(file, `${JSON.stringify(entry)}\n`);
+}
 const load = (key: string): Saved | null => (existsSync(fileOf(key)) ? (JSON.parse(readFileSync(fileOf(key), "utf8")) as Saved) : null);
 const save = (key: string, saved: Saved) => {
   mkdirSync(DIR, { recursive: true });
@@ -129,6 +149,7 @@ async function make(key: string, again: boolean): Promise<number> {
     lessonsLimiter: undefined,
     offerLimiter: undefined,
     sellingLimiter: undefined,
+    onAnswer: (answer) => keepAnswer(answersOf(key), askEntry(answer, new Date())),
   });
   const fetcher: typeof fetch = async (input, init) => {
     const path = String(input);
@@ -453,6 +474,160 @@ function writeResults3(force = false): number {
   return 0;
 }
 
+// ── RR-09 (docs/evals/LESSONS-2.md): why the India lessons fail ──────────────────────────────────────────────────────────────────
+
+/** docs/evals/LESSONS-2-results.md, from the two runs kept so far. Calls nothing. */
+function writeLessons2Results(): number {
+  const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
+  const second = readJson<Lessons2Run>(LESSONS2_RUN(2));
+  const saved = load(LESSONS2_SAMPLE);
+  const counted = saved ? countAsk(lessonsInputOf(saved.run)) : undefined;
+  // The lessons asks that the sample runs kept (RR-09, part B1): the same step in other runs, read by the same rule and shown apart.
+  const alsoSeen = ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes", BRIEF]
+    .filter((key) => existsSync(answersOf(key)))
+    .map((key) => ({ sample: key === BRIEF ? "free brief" : titleOf(key), entries: parseAsks(readFileSync(answersOf(key), "utf8")).filter((e) => e.label.startsWith("lessons")) }));
+  writeFileSync(RESULTS_LESSONS2, `${renderLessons2(first, second, new Date().toISOString().slice(0, 10), counted, alsoSeen).join("\n")}\n`);
+  console.log(`Written: ${RESULTS_LESSONS2}${first ? ", run 1" : ""}${second ? ", run 2" : ""}.`);
+  return 0;
+}
+
+/**
+ * LESSONS-2: the lessons step alone, on the evidence that the saved India run kept, through the step's own code (`writeLessons`, as the lessons route calls it). One run, within 20,000 tokens, and the
+ * answers of every ask are kept with their finish reason and tokens. Run 2 is the same on the fix, and only when the rule named one.
+ */
+async function lessons2(which: 1 | 2): Promise<number> {
+  const apiKey = optionalSetting("GROQ_API_KEY");
+  if (!apiKey) {
+    console.error("GROQ_API_KEY is not set. Put it in .env.local (npm run sample loads that file).");
+    return 1;
+  }
+  const file = LESSONS2_RUN(which);
+  const earlier = readJson<Lessons2Run>(file);
+  if (earlier && earlier.entries.length > 0) {
+    console.log(`LESSONS-2 run ${which} was run already and its answers are kept in ${file}. Delete that file by hand to run it again.`);
+    return 0;
+  }
+  if (which === 2) {
+    const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
+    const verdict = first ? diagnose(first.entries) : null;
+    if (!verdict || verdict.rule !== "R1") {
+      console.error(`Run 2 is made only when the rule reads run 1 as R1; run 1 is read as ${verdict?.rule ?? "not run"}. Nothing was asked.`);
+      return 1;
+    }
+  }
+  const saved = load(LESSONS2_SAMPLE);
+  if (!saved) {
+    console.error(`The saved run ${fileOf(LESSONS2_SAMPLE)} is needed.`);
+    return 1;
+  }
+  const input = lessonsInputOf(saved.run);
+  const count = countAsk(input);
+  console.log(`LESSONS-2, run ${which}: ${input.items.length} entries (${count.shown} shown), the ask is about ${n(count.askSize)} tokens. Cap ${n(LESSONS2_CAP)}.`);
+
+  const ledger = new Ledger();
+  const used = (model: string) => () => tokensOf(ledger.usage(model));
+  // Qwen writes the lessons and the small model checks them; the larger model is not part of this step, so it is given no allowance.
+  const budget = createBudget([
+    { label: "LESSONS-2", limit: LESSONS2_CAP, used: () => tokensOf(ledger.total()) },
+    ...Object.values(MODELS).map((model) => ({ label: `LESSONS-2 on ${model}`, limit: model === MODELS.gptOss120b ? 0 : LESSONS2_CAP, used: used(model), model })),
+  ]);
+  const entries: AskEntry[] = [];
+  const started = Date.now();
+  const ai = createGroqClient({
+    apiKey,
+    ledger,
+    budget,
+    timeoutMs: LESSONS_AI_LIMITS.timeoutMs,
+    maxWaitMs: MAX_WAIT_MS,
+    onWait: (message) => console.log(message),
+    onAnswer: (answer) => {
+      const entry = askEntry(answer, new Date());
+      entries.push(entry);
+      const t = entry.tokens;
+      console.log(`  ask ${entries.length}: ${entry.label}, try ${entry.attempt}, finish reason ${entry.finishReason ?? "none"}, ${entry.usable ? "usable" : "not usable"}; input ${t.input ?? "?"}, thinking ${t.thinking ?? "?"}${t.thinkingFrom === "estimated" ? " (estimated)" : ""}, answer ${t.answer ?? "?"} tokens`);
+    },
+  });
+  let result: Lessons2Run["result"] = null;
+  let error: string | null = null;
+  try {
+    result = await writeLessons({ ai, mode: "full", idea: input.idea, countryNames: input.countryNames, names: input.names, items: input.items, limits: { timeoutMs: LESSONS_AI_LIMITS.timeoutMs } });
+  } catch (e) {
+    error = e instanceof Error ? e.message : "The step failed.";
+  }
+  const run: Lessons2Run = { at: new Date().toISOString(), seconds: (Date.now() - started) / 1000, entries, tokens: tokensOf(ledger.total()), usage: ledger.toJSON(), result, error };
+  // A run that got no answer at all (a network trouble, the day's allowance) is not kept, so that the same command can be run again.
+  if (entries.length > 0) {
+    mkdirSync(DIR, { recursive: true });
+    writeFileSync(file, `${JSON.stringify(run)}\n`);
+  }
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  console.log(`Tokens used in all: ${n(run.tokens)} of ${n(LESSONS2_CAP)}. Time: ${clock(run.seconds)}.`);
+  if (entries.length === 0) {
+    console.log(`No answer came back: ${error ?? "nothing was asked"}. Nothing was kept; the same command can be run again.`);
+    return 2;
+  }
+  const verdict = diagnose(entries);
+  console.log(`The rule reads run ${which} as ${verdict.rule}. ${verdict.because}`);
+  console.log(error ? `The step stopped: ${error}` : `The step finished: ${result?.lessons.length ?? 0} lessons kept, ${result?.rejected.length ?? 0} dropped.`);
+  writeLessons2Results();
+  return error ? 2 : 0;
+}
+
+/** docs/evals/SAMPLES-4-results.md (RR-09, part D), from the runs saved so far and the answers kept for them. Calls nothing. */
+function writeResults4(force = false): number {
+  if (holdsRatingsFile(RESULTS_4, force)) return 1;
+  const keys = ["in-gst-billing", "uk-mtd-bookkeeping"];
+  const { entries, notRun } = gather(keys);
+  // Each run beside the run of SAMPLES-1: the earliest saved run of the same key that made its report (it is now one of the earlier attempts).
+  const compared: Compared[] = [];
+  for (const entry of entries) {
+    const finished = attemptsOf(entry.key)
+      .map((file) => readJson<Saved>(`${DIR}/${file}`))
+      .filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report))
+      .sort((a, b) => a.run.createdAt - b.run.createdAt);
+    if (finished[0] && entry.run.report) compared.push({ title: entry.title, before: { key: entry.key, title: entry.title, run: finished[0].run, seconds: finished[0].seconds }, after: entry });
+  }
+  const extra: string[] = [];
+  if (compared.length > 0) extra.push(...renderComparison(compared));
+  if (entries.length > 0) extra.push(...renderLessonsDropped(entries), ...renderTaggedBy(entries));
+  const asks = keys.flatMap((key) => (existsSync(answersOf(key)) ? parseAsks(readFileSync(answersOf(key), "utf8")) : []));
+  extra.push(...renderFailedAsks("## Asks that failed in the runs of this check (RR-09, part B1)", asks));
+  extra.push("## India: why it was not run again", "", "The India run of RR-08 stands at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (results: [LESSONS-2-results.md](LESSONS-2-results.md)). By the rule of [SAMPLES-4](SAMPLES-4.md) a step whose answer cannot be used is reported at once and its command is not run again, so the India sample was not continued and its public file is not replaced.", "");
+  const title = "# The India and UK samples, finished: results (RR-09, part D)";
+  const intro = `Written by \`npm run sample -- results4\` on ${new Date().toISOString().slice(0, 10)}. The checks, the bars and the caps are in \`docs/evals/SAMPLES-4.md\`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of the check before this one are in [SAMPLES-3-results.md](SAMPLES-3-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`;
+  writeFileSync(RESULTS_4, renderSamplesResults(entries, new Date(), notRun, { title, intro, tags: false, extra }));
+  console.log(`Written: ${RESULTS_4} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}).`);
+  return 0;
+}
+
+/** RR-09, part C: for each claim or change of the saved India run that was refused because the plan's name is not in its quote, where does the plan's name stand against the price? Counts only. */
+function planLayoutCommand(): number {
+  const saved = load(LESSONS2_SAMPLE);
+  const evidence = saved?.run.evidence;
+  if (!evidence) {
+    console.error(`The saved run ${fileOf(LESSONS2_SAMPLE)} is needed.`);
+    return 1;
+  }
+  console.log("| Competitor | Where it was refused | Plan (as the AI named it) | Page | Quote at lines | Layout |");
+  console.log("|---|---|---|---|---|---|");
+  let rows = 0;
+  for (const [domain, facts] of Object.entries(evidence.facts)) {
+    const pages = evidence.pages[domain]?.pages ?? [];
+    const refused = [
+      ...facts.dropped.filter((d) => d.reason === "plan_not_in_quote").map((d) => ({ where: "facts", plan: /^The (.+?) plan/.exec(d.text)?.[1] ?? "", quote: d.quote ?? "" })),
+      ...(evidence.history?.[domain]?.dropped ?? []).filter((d) => d.reason === "plan_not_in_quote").map((d) => ({ where: "history (the new price)", plan: "plan", quote: d.after ?? "" })),
+    ];
+    for (const r of refused) {
+      const found = pages.map((p) => ({ page: p, layout: planLayout(p.text, r.quote, r.plan) })).find((x) => x.layout !== null);
+      rows++;
+      console.log(`| ${facts.competitor} | ${r.where} | ${r.where === "facts" ? r.plan : "the word \"plan\""} | ${found ? found.page.kind : "none"} | ${found?.layout ? found.layout.quoteAt.join("-") : "n/a"} | ${describeLayout(found?.layout ?? null)}${found?.layout?.lineAbove ? `; the line above the quote has ${found.layout.lineAbove.chars} characters${found.layout.lineAbove.amount ? " and an amount" : ", no amount"}` : ""} |`);
+    }
+  }
+  console.log(`\n${rows} refusals read. Tokens used: 0 (no AI, no network).`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const again = args.includes("--again");
@@ -464,6 +639,11 @@ async function main(): Promise<number> {
   if (key === "results") return writeResults(args.includes("--force"));
   if (key === "results2") return writeResults2(args.includes("--force"));
   if (key === "results3") return writeResults3(args.includes("--force"));
+  if (key === "results4") return writeResults4(args.includes("--force"));
+  if (key === "plan-layout") return planLayoutCommand();
+  if (key === "lessons2") return lessons2(1);
+  if (key === "lessons2-fix") return lessons2(2);
+  if (key === "lessons2-results") return writeLessons2Results();
   if (key === "count-tags") return countTags();
   if (key === "voice4") return voice4();
   if (key === "freeze-voice3") return freezeVoice3();

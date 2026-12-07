@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget, TokenCapError } from "../ai/budget";
 import { checkAccess } from "../access/check";
 import { ACCESS_HEADER } from "../access/header";
-import { AiError, createGroqClient } from "../ai/groq";
+import { AiError, createGroqClient, type AnswerRecord } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
@@ -63,6 +63,8 @@ export type ServeDeps = {
   offerLimiter?: RateLimiter;
   /** The same for the route that reads one competitor's careers page, which reads a website and uses the free AI allowance (RR-06). */
   sellingLimiter?: RateLimiter;
+  /** Called with the raw answer of every request that Groq answers, usable or not, so that a script can keep what a failed ask said (RR-09, part B1). Left out: nothing is kept. */
+  onAnswer?: (answer: AnswerRecord) => void;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
@@ -144,6 +146,7 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
     clock: deps.clock ?? realClock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    onAnswer: deps.onAnswer,
     ...ROUTE_AI_LIMITS,
   });
   const tavily = deps.tavilyKey ? createTavilyClient({ apiKey: deps.tavilyKey, fetcher: deps.fetcher }) : null;

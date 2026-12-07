@@ -47,7 +47,7 @@ export async function handleOffer(request: Request, deps: ServeDeps): Promise<Re
   const clock = deps.clock ?? realClock;
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
-  const ai = createGroqClient({ apiKey: deps.groqKey, fetcher: deps.fetcher, clock, ledger, budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]), ...OFFER_AI_LIMITS });
+  const ai = createGroqClient({ apiKey: deps.groqKey, fetcher: deps.fetcher, clock, ledger, budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]), onAnswer: deps.onAnswer, ...OFFER_AI_LIMITS });
   const started = clock.now();
   try {
     const outcome = await findOffer(

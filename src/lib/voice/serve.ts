@@ -110,6 +110,7 @@ export async function handleTags(request: Request, deps: ServeDeps): Promise<Res
     clock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    onAnswer: deps.onAnswer,
     ...ROUTE_AI_LIMITS,
   });
   try {

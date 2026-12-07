@@ -641,3 +641,19 @@ describe("a suggested price (RR-06, part B5)", () => {
     expect(LESSONS_PROMPT.system).toContain("between two prices of the same currency and period");
   });
 });
+
+describe("the answers of the lessons route are handed over (RR-09, part B1)", () => {
+  it("passes the raw answer of every request to the caller's onAnswer, with its finish reason and Groq's numbers", async () => {
+    const w = world();
+    const seen: import("@/lib/ai/groq").AnswerRecord[] = [];
+    const response = await handleLessons(post(body()), { ...w.deps, onAnswer: (answer) => void seen.push(answer) });
+    expect(response.status).toBe(200);
+    // One request for the lessons (Qwen) and one for their check (the small model).
+    expect(seen.map((a) => [a.label, a.model, a.finishReason, a.usable])).toEqual([
+      ["lessons", MODELS.qwen, "stop", true],
+      ["lessons check", MODELS.gptOss20b, "stop", true],
+    ]);
+    expect(seen[0].usage).toMatchObject({ prompt: 3_000, completion: 700 });
+    expect(seen[0].whole).toContain('"lessons"');
+  });
+});

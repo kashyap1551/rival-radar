@@ -59,7 +59,27 @@ export type ChatResult<T> = { data: T; model: ModelId; attempts: number };
  * stopped, and whether the schema accepted it. `content` is cut at 4,000 characters. It holds what the model wrote about invented or
  * public texts, never a key.
  */
-export type AnswerRecord = { label: string; model: ModelId; attempt: number; finishReason: string | null; usable: boolean; content: string };
+export type AnswerRecord = {
+  label: string;
+  model: ModelId;
+  attempt: number;
+  finishReason: string | null;
+  usable: boolean;
+  content: string;
+  /** The whole answer, not cut (RR-09, part B1). It is kept only in a run's local folder, which git ignores, and is never published. */
+  whole: string;
+  /** What Groq counted for this request, or null when the answer came without a count (RR-09, part B1). */
+  usage: AnswerUsage | null;
+  /** When Groq refused the request's answer itself (HTTP 400, "json_validate_failed"): its status, its error code and type, and its own sentence (shortened, no account id). Null otherwise. Added after LESSONS-2 run 1, which kept only the code. */
+  refusal: { status: number; code: string | null; type: string | null; message: string } | null;
+};
+
+/**
+ * The numbers Groq gave for one request (RR-09, part B1), each null when it was not given. `reasoning` is the thinking, when Groq reports it apart
+ * (`completion_tokens_details.reasoning_tokens` or `reasoning_tokens`). `numbers` lists every number the usage object holds, by its path, so that a
+ * check can show what Groq gives without guessing. Numbers only: no text from the answer.
+ */
+export type AnswerUsage = { prompt: number | null; completion: number | null; total: number | null; reasoning: number | null; numbers: Record<string, number> };
 
 /**
  * What one call to `chat` cost in time (RR-03, answer 6), for the check scripts: how long it took in all, how long the client held the
@@ -115,7 +135,7 @@ const DEFAULT_RETRY_AFTER_S = 10;
 
 type Body = {
   choices?: { message?: { content?: string | null }; finish_reason?: string }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; reasoning_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
   error?: { message?: string; code?: string; type?: string; failed_generation?: string };
 };
 
@@ -126,6 +146,19 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false } {
   } catch {
     return { ok: false };
   }
+}
+
+/** Every number in Groq's usage object, by its path ("completion_tokens_details.reasoning_tokens"), and the four that matter, or null when there is no usage. */
+export function usageOf(usage: unknown): AnswerUsage | null {
+  if (typeof usage !== "object" || usage === null) return null;
+  const numbers: Record<string, number> = {};
+  const walk = (value: unknown, path: string) => {
+    if (typeof value === "number" && Number.isFinite(value)) numbers[path] = value;
+    else if (typeof value === "object" && value !== null) for (const [key, inner] of Object.entries(value)) walk(inner, path ? `${path}.${key}` : key);
+  };
+  walk(usage, "");
+  const pick = (...paths: string[]) => paths.map((p) => numbers[p]).find((v) => v !== undefined) ?? null;
+  return { prompt: pick("prompt_tokens"), completion: pick("completion_tokens"), total: pick("total_tokens"), reasoning: pick("completion_tokens_details.reasoning_tokens", "reasoning_tokens"), numbers };
 }
 
 const isFailedJson = (status: number, body: Body) =>
@@ -305,7 +338,8 @@ export function createGroqClient(options: {
         const choice = body.choices?.[0];
         const read = parseJson(choice?.message?.content ?? "");
         const checked = read.ok ? request.schema.safeParse(read.value) : null;
-        options.onAnswer?.({ label: request.label, model, attempt, finishReason: choice?.finish_reason ?? null, usable: checked?.success === true, content: (choice?.message?.content ?? "").slice(0, 4_000) });
+        const whole = choice?.message?.content ?? "";
+        options.onAnswer?.({ label: request.label, model, attempt, finishReason: choice?.finish_reason ?? null, usable: checked?.success === true, content: whole.slice(0, 4_000), whole, usage: usageOf(body.usage), refusal: null });
         const cutOff = choice?.finish_reason === "length";
         if (checked?.success && !(cutOff && request.requireComplete)) return { data: checked.data, model, attempts: attempt };
         if (cutOff) {
@@ -319,7 +353,8 @@ export function createGroqClient(options: {
         }
       } else if (isFailedJson(status, body)) {
         // Groq refuses an answer it cannot read as JSON, and sends what the model wrote in `failed_generation`.
-        options.onAnswer?.({ label: request.label, model, attempt, finishReason: body.error?.code ?? "json_validate_failed", usable: false, content: (body.error?.failed_generation ?? "").slice(0, 4_000) });
+        const failed = body.error?.failed_generation ?? "";
+        options.onAnswer?.({ label: request.label, model, attempt, finishReason: body.error?.code ?? "json_validate_failed", usable: false, content: failed.slice(0, 4_000), whole: failed, usage: usageOf(body.usage), refusal: { status, code: body.error?.code ?? null, type: body.error?.type ?? null, message: why(body) } });
         problem = "the answer was not valid JSON";
       } else if (isModelGone(status, body)) {
         // Never a quiet switch to another model: the owner decides (docs/DECISIONS.md, RR-01 question 5).

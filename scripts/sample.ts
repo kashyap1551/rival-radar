@@ -28,6 +28,7 @@ import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSamp
 import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { statsOf } from "../src/lib/samples/stats";
+import { describeLayout, planLayout } from "../src/lib/samples/layout";
 import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
@@ -58,7 +59,8 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // npm run sample -- lessons2-fix      LESSONS-2, run 2: the same on the fix, only when the rule of LESSONS-2.md named one for run 1
 // npm run sample -- lessons2-results  writes docs/evals/LESSONS-2-results.md from the two runs (calls nothing)
 // Every full run also keeps the raw answers of its asks in .cache/samples/<id>.answers.jsonl (git-ignored, never published): the whole answer of a failed ask, and the numbers Groq gave for each.
-// LIVE (all but "results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
+// npm run sample -- plan-layout     where the plan's name stands against the price, for each claim of the saved India run that was refused because the plan's name is not in its quote (no AI, no network: counts only)
+// LIVE (all but "results", "plan-layout" and "lessons2-results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
 // printed. It needs no access code: a full run uses a random code that exists in this process only. Each run is saved in .cache/samples/ after every change, so a run that
 // stops (the free allowance of a model is used up, the token cap is near) is continued by the same command. It never switches model. It prints the tokens it used.
@@ -76,7 +78,7 @@ const VOICE3 = `${DIR}/voice3.json`;
 const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results", "plan-layout"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
@@ -566,6 +568,33 @@ async function lessons2(which: 1 | 2): Promise<number> {
   return error ? 2 : 0;
 }
 
+/** RR-09, part C: for each claim or change of the saved India run that was refused because the plan's name is not in its quote, where does the plan's name stand against the price? Counts only. */
+function planLayoutCommand(): number {
+  const saved = load(LESSONS2_SAMPLE);
+  const evidence = saved?.run.evidence;
+  if (!evidence) {
+    console.error(`The saved run ${fileOf(LESSONS2_SAMPLE)} is needed.`);
+    return 1;
+  }
+  console.log("| Competitor | Where it was refused | Plan (as the AI named it) | Page | Quote at lines | Layout |");
+  console.log("|---|---|---|---|---|---|");
+  let rows = 0;
+  for (const [domain, facts] of Object.entries(evidence.facts)) {
+    const pages = evidence.pages[domain]?.pages ?? [];
+    const refused = [
+      ...facts.dropped.filter((d) => d.reason === "plan_not_in_quote").map((d) => ({ where: "facts", plan: /^The (.+?) plan/.exec(d.text)?.[1] ?? "", quote: d.quote ?? "" })),
+      ...(evidence.history?.[domain]?.dropped ?? []).filter((d) => d.reason === "plan_not_in_quote").map((d) => ({ where: "history (the new price)", plan: "plan", quote: d.after ?? "" })),
+    ];
+    for (const r of refused) {
+      const found = pages.map((p) => ({ page: p, layout: planLayout(p.text, r.quote, r.plan) })).find((x) => x.layout !== null);
+      rows++;
+      console.log(`| ${facts.competitor} | ${r.where} | ${r.where === "facts" ? r.plan : "the word \"plan\""} | ${found ? found.page.kind : "none"} | ${found?.layout ? found.layout.quoteAt.join("-") : "n/a"} | ${describeLayout(found?.layout ?? null)}${found?.layout?.lineAbove ? `; the line above the quote has ${found.layout.lineAbove.chars} characters${found.layout.lineAbove.amount ? " and an amount" : ", no amount"}` : ""} |`);
+    }
+  }
+  console.log(`\n${rows} refusals read. Tokens used: 0 (no AI, no network).`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const again = args.includes("--again");
@@ -577,6 +606,7 @@ async function main(): Promise<number> {
   if (key === "results") return writeResults(args.includes("--force"));
   if (key === "results2") return writeResults2(args.includes("--force"));
   if (key === "results3") return writeResults3(args.includes("--force"));
+  if (key === "plan-layout") return planLayoutCommand();
   if (key === "lessons2") return lessons2(1);
   if (key === "lessons2-fix") return lessons2(2);
   if (key === "lessons2-results") return writeLessons2Results();

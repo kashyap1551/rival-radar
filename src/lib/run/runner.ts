@@ -73,7 +73,15 @@ const withEvidence = (run: RunRecord, found: Partial<Evidence> | undefined): Run
 
 const withSources = (known: SourceNote[], more: SourceNote[] | undefined): SourceNote[] => [...known, ...(more ?? []).filter((m) => !known.some((k) => k.url === m.url))];
 
-const with_ = (run: RunRecord, id: StepId, change: Partial<StepState>): RunRecord => ({ ...run, steps: { ...run.steps, [id]: { ...run.steps[id], ...change } } });
+const with_ = (run: RunRecord, id: StepId, change: Partial<StepState>): RunRecord => {
+  const next = { ...run.steps[id], ...change };
+  // No wait is the same as none known: the key is left out, not kept as undefined.
+  if (next.retryAt === undefined) delete next.retryAt;
+  return { ...run, steps: { ...run.steps, [id]: next } };
+};
+
+/** The longest wait the page will hold a button for: a day. A model's allowance comes back within a day, and a longer answer is not believed. */
+export const LONGEST_WAIT_MS = 24 * 60 * 60 * 1000;
 
 /** One advance at a time for each report in this tab, so that a second call (a re-render) cannot start a step twice. */
 const going = new Set<string>();
@@ -112,7 +120,7 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
           continue;
         }
 
-        run = await save(with_(run, def.id, { status: "running", startedAt: now(), finishedAt: null, message: "" }));
+        run = await save(with_(run, def.id, { status: "running", startedAt: now(), finishedAt: null, message: "", retryAt: undefined }));
         try {
           const tools: StepTools = {
             current: () => run,
@@ -128,12 +136,16 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
           const result = await executor(run, tools);
           run = settle(run, def.id, result);
         } catch (error) {
-          const stopped = error instanceof StepError ? error.options : { refused: false, tokens: 0 };
+          const stopped: StepError["options"] = error instanceof StepError ? error.options : { refused: false, tokens: 0 };
+          const stoppedAt = now();
+          // A step stopped for now, with the wait the server named (Groq's), is not to be tried again before the wait is over (RR-12, part C). No wait named: no time kept, and the button works at once.
+          const wait = stopped.refused && typeof stopped.retryAfterMs === "number" && stopped.retryAfterMs > 0 ? Math.min(stopped.retryAfterMs, LONGEST_WAIT_MS) : 0;
           run = with_(run, def.id, {
             status: stopped.refused ? "refused" : "failed",
             message: error instanceof Error ? error.message : "The step failed. Try again.",
             tokens: run.steps[def.id].tokens + stopped.tokens,
-            finishedAt: now(),
+            finishedAt: stoppedAt,
+            retryAt: wait > 0 ? stoppedAt + wait : undefined,
           });
         }
         run = await save(run);
@@ -165,7 +177,7 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
     async retry(run: RunRecord, id: StepId): Promise<RunRecord> {
       const status = run.steps[id].status;
       if (status !== "failed" && status !== "refused") return run;
-      return advance(await save(with_(run, id, { status: "waiting", message: "" })));
+      return advance(await save(with_(run, id, { status: "waiting", message: "", retryAt: undefined })));
     },
 
     /**

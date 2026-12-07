@@ -109,6 +109,17 @@ export const RUN = {
       : `The step "${label}" failed. Everything done so far is kept. You can try it again from the list below.`,
   retry: "Try again",
   retryLater: "Try again later",
+  // DRAFT (RR-12, part C): the button of a step that the free allowance stopped, while the wait that the server named is not over. It is greyed and says when. Rounded up, so that it never says too soon.
+  retryIn: (ms: number) => {
+    const seconds = Math.max(1, Math.ceil(ms / 1000));
+    if (seconds < 60) return `Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}`;
+    if (seconds <= 90 * 60) {
+      const minutes = Math.ceil(seconds / 60);
+      return `Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+    }
+    const hours = Math.ceil(seconds / 3600);
+    return `Try again in ${hours} ${hours === 1 ? "hour" : "hours"}`;
+  },
   readSample: "Read a sample report",
   codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
   codeLabel: "Access code",

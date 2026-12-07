@@ -8,7 +8,7 @@ import type { HistoryChange, HistoryOutcome } from "@/lib/history/types";
 import { createRateLimiter } from "@/lib/intake/rateLimit";
 import type { ServeDeps } from "@/lib/intake/serve";
 import { buildEvidence, claimsOf, evidenceItems, evidenceLines, type CompetitorInput } from "@/lib/report/evidence";
-import { amountsIn, CHECK_BUSY, CHECK_NO, CHECK_TOO_LATE, CHECK_UNUSABLE, judgeLessons, judgePlayers, judgeSummary, LESSONS_PROMPT, LESSONS_STEP, numbersIn, numbersNotCited, periodOf, priceBetweenCited, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
+import { amountsIn, CHECK_BUSY, CHECK_NO, CHECK_TOO_LATE, CHECK_UNUSABLE, dropRepeats, judgeLessons, judgePlayers, judgeSummary, LESSONS_PROMPT, LESSONS_STEP, numbersIn, numbersNotCited, periodOf, priceBetweenCited, REPEATS_ANOTHER, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
 import { entryLines, LESSON_CHECK } from "@/lib/report/lessonCheck";
 import { handleLessons, LESSONS_ROUTE_SECONDS } from "@/lib/report/serve";
 import type { VoiceCounts } from "@/lib/report/types";
@@ -247,7 +247,9 @@ describe("the checks on the lessons", () => {
 // ── The step, on an invented AI ─────────────────────────────────────────────────────────────────────────────────────────
 
 const WORDS = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
-const good = (n: number, over: Record<string, unknown> = {}) => ({ kind: "gap", text: `Acme's Pro plan is $19 and 16 of its reviews are about bugs, so the ${WORDS[n]} thing is to price below it.`, claim_ids: ["c001", "n002"], ...over });
+// RR-08, part B3: a lesson whose ids are all cited by another lesson of its kind is dropped, so each default lesson cites one id of its own besides c001 and n002.
+const OWN_ID = ["", "c002", "c003", "c004", "c005", "n001", "n003"];
+const good = (n: number, over: Record<string, unknown> = {}) => ({ kind: "gap", text: `Acme's Pro plan is $19 and 16 of its reviews are about bugs, so the ${WORDS[n]} thing is to price below it.`, claim_ids: ["c001", "n002", OWN_ID[n]], ...over });
 
 /** `checks`: what the second check (RR-06) answers, call by call; left out, it says "yes" to every lesson. */
 function fakeAi(answers: (unknown | Error)[], checks: (unknown | Error)[] = []) {
@@ -271,6 +273,66 @@ function fakeAi(answers: (unknown | Error)[], checks: (unknown | Error)[] = []) 
 
 const input = (ai: never, over: object = {}) => ({ ai, mode: "full" as const, idea: "An invoicing app for small shops.", countryNames: "India", names: ["Acme", "Bolt"], items: evidenceItems(buildEvidence([acme(), other()])), ...over });
 
+describe("one lesson for each complaint (RR-08, part B3)", () => {
+  const l = (text: string, kind: "gap" | "copy" | "avoid" | "pitch" | "price", claimIds: string[]) => ({ kind, text, claimIds });
+
+  it("drops a lesson whose cited ids are all among the ids another lesson of the same kind cites, and keeps the other (the US sample: n017 to n019 and n017 to n018)", () => {
+    const two = l("Gong users miss commenting on mobile.", "gap", ["n017", "n018", "n019"]);
+    const three = l("Gong users note that commenting is missing in the mobile app.", "gap", ["n017", "n018"]);
+    const { kept, dropped } = dropRepeats([two, three]);
+    expect(kept).toEqual([two]);
+    expect(dropped).toEqual([three]);
+    // The order does not matter for which one is dropped: the one that rests on fewer ids.
+    expect(dropRepeats([three, two])).toEqual({ kept: [two], dropped: [three] });
+  });
+
+  it("keeps the earlier of two lessons that cite exactly the same ids, and never drops both", () => {
+    const a = l("First.", "avoid", ["c001", "c002"]);
+    const b = l("Second.", "avoid", ["c002", "c001"]);
+    expect(dropRepeats([a, b])).toEqual({ kept: [a], dropped: [b] });
+    expect(dropRepeats([b, a])).toEqual({ kept: [b], dropped: [a] });
+  });
+
+  it("does not drop a lesson of another kind, or one that only shares some ids", () => {
+    const gap = l("A gap.", "gap", ["c001", "c002"]);
+    const copy = l("A thing to copy.", "copy", ["c001", "c002", "c003"]);
+    const overlap = l("Another gap.", "gap", ["c002", "c004"]);
+    expect(dropRepeats([gap, copy, overlap])).toEqual({ kept: [gap, copy, overlap], dropped: [] });
+  });
+
+  it("drops a chain: a lesson inside a lesson that is itself inside a third goes, and the widest stands", () => {
+    const small = l("Small.", "gap", ["c001", "c002"]);
+    const middle = l("Middle.", "gap", ["c001", "c002", "c003"]);
+    const wide = l("Wide.", "gap", ["c001", "c002", "c003", "c004"]);
+    expect(dropRepeats([small, middle, wide])).toEqual({ kept: [wide], dropped: [small, middle] });
+  });
+
+  it("is used by the step: the repeat is not asked about in the second check, is counted with the dropped lessons, and says why", async () => {
+    const w = fakeAi([{ lessons: [good(1, { claim_ids: ["c001", "n002", "n003"] }), good(2, { claim_ids: ["c001", "n002"] }), good(3), good(4, { kind: "avoid", claim_ids: ["c001", "n002"] })] }]);
+    const result = await writeLessons(input(w.ai));
+    expect(result.written).toBe(4);
+    // Lesson 2 rests on ids that lesson 1 also cites, and is of the same kind. Lesson 4 cites the same ids but is an "avoid".
+    expect(result.rejected).toEqual([{ text: expect.stringContaining("second thing"), reasons: [REPEATS_ANOTHER] }]);
+    expect(result.lessons.map((x) => x.text.match(/the (\w+) thing/)?.[1])).toEqual(["first", "third", "fourth"]);
+    // The second check was asked about the 3 that stand, not about the repeat.
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons check"]);
+    expect(w.calls[1].user.match(/^\d+\. LESSON:/gm)).toHaveLength(3);
+    expect(w.calls[1].user).not.toContain("second thing");
+  });
+
+  it("does not ask the AI again for a repeat: the second ask is for the lessons that failed the other checks only", async () => {
+    const w = fakeAi([{ lessons: [good(1, { claim_ids: ["c001", "n002", "n003"] }), good(2, { claim_ids: ["c001", "n002"] })] }]);
+    const result = await writeLessons(input(w.ai));
+    expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons check"]);
+    expect(result.rewritten).toBe(false);
+    expect(result.lessons).toHaveLength(1);
+  });
+
+  it("is told in the instructions that a feature two or more competitors list is table stakes", () => {
+    expect(LESSONS_PROMPT.system.split("\n")).toContain("A feature that two or more competitors list is table stakes, not a differentiator.");
+  });
+});
+
 describe("the step that writes the lessons", () => {
   it("asks once, checks every lesson, and gives each a number and the claims it cites, in the order of the kinds", async () => {
     const w = fakeAi([
@@ -285,7 +347,7 @@ describe("the step that writes the lessons", () => {
     expect(w.calls[0]).toMatchObject({ label: "lessons", job: "lessons" });
     expect(w.calls[1]).toMatchObject({ label: "lessons check", job: "fact_support" });
     expect(w.calls[0].user).toContain("Evidence (id [competitor] statement):\nc001 [Acme]");
-    expect(result.lessons.map((l) => [l.id, l.kind, l.claimIds])).toEqual([["l1", "gap", ["c001", "c005"]], ["l2", "price", ["c001", "n002"]]]);
+    expect(result.lessons.map((l) => [l.id, l.kind, l.claimIds])).toEqual([["l1", "gap", ["c001", "c005"]], ["l2", "price", ["c001", "n002", "c002"]]]);
     expect(result.players).toEqual([{ competitor: "Acme", role: "leader", claimIds: ["c001"] }, { competitor: "Bolt", role: null, claimIds: [] }]);
     expect(result.summary).toEqual([{ text: "Acme moved a price up.", claimIds: ["n001"] }]);
     expect(result.written).toBe(2);
@@ -434,7 +496,7 @@ describe("the route that writes the lessons", () => {
 
 describe("the second check of each lesson (RR-06, part B3)", () => {
   const lowest = { kind: "avoid", text: "Bolt's $9 plan is the lowest paid tier among the competitors read, so do not try to undercut it.", claim_ids: ["c001", "c005"] };
-  const plain = (n: number) => good(n, { claim_ids: ["c001", "n002"] });
+  const plain = (n: number) => good(n, { claim_ids: ["c001", "n002", OWN_ID[n]] });
   const checkAnswer = (...answers: ("yes" | "partly" | "no")[]) => ({ checks: answers.map((answer, i) => ({ n: i + 1, answer })) });
 
   it("asks a small model about each lesson with the entries it cites and their quotes, and drops a lesson that no entry states, counted", async () => {

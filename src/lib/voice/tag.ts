@@ -6,7 +6,7 @@ import { batchesOf, readTags } from "../day0/voice";
 import { taggingAnswerSchema, type VoiceSource } from "../report/types";
 import type { VoiceText } from "./types";
 
-// Tagging (RR-04, part D4): `openai/gpt-oss-20b` only tags each text (topics, tone, whether it is about the product). It never counts: the
+// Tagging (RR-04, part D4): one model (src/lib/ai/models.ts, job "tagging": `openai/gpt-oss-120b` since RR-08) only tags each text (topics, tone, whether it is about the product). It never counts: the
 // code counts (src/lib/day0/voice.ts, countVoice). One request tags one batch of texts of one source.
 
 /**

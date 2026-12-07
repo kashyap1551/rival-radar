@@ -44,6 +44,14 @@ describe("the tagging instructions (answer 2)", () => {
       "When a text praises and also asks for something, its tone is mixed.",
     ]) expect(TAGGING.system.split("\n")).toContain(`${sentence.replace(/^/, "")}`);
   });
+
+  it("carry the sentence of RR-08, part B1, as written, right after the one about praise that names no topic", () => {
+    // The fault of VOICE-3: the small model applied "other" too widely and dropped topics that the text does name.
+    const lines = TAGGING.system.split("\n");
+    const at = lines.indexOf("If the text names a topic, give that topic, even when the text is mostly praise.");
+    expect(at).toBeGreaterThan(0);
+    expect(lines[at - 1]).toBe("Praise or complaint that names no topic, such as 'amazing', 'best app' or 'game changer', is 'other'.");
+  });
 });
 
 describe("which texts are tagged (answer 3)", () => {

@@ -342,10 +342,16 @@ describe("the plan's name on the line above the cited lines (RR-04, answer 1c)",
     expect(claim("The Startup plan costs $29 per recorder seat per month.", "Startup", 6, 8)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
   });
 
-  it("does not take the line above when it says more than the plan's name", () => {
-    const text = ["Enterprise plan for large teams", "$39", "Per seat per month"].join("\n");
+  it("does not take the line above when it is a sentence that mentions the plan, not a heading (more than 60 characters, RR-08 part B2)", () => {
+    const text = ["Everything in Enterprise, plus the whole of the extra features that large teams ask for", "$39", "Per seat per month"].join("\n");
     const page = numberPages([{ ...avoma, text }]);
     expect(judgeClaim({ field: "plan", text: "The Enterprise plan costs $39 per seat per month.", first: 2, last: 3, plan: "Enterprise" }, page, ["Enterprise"])).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("takes a short line that names the plan as its heading, as the history step does (RR-08 part B2; before, only a line that was exactly the name)", () => {
+    const text = ["Enterprise plan for large teams", "$39", "Per seat per month"].join("\n");
+    const page = numberPages([{ ...avoma, text }]);
+    expect(judgeClaim({ field: "plan", text: "The Enterprise plan costs $39 per seat per month.", first: 2, last: 3, plan: "Enterprise" }, page, ["Enterprise"])).toMatchObject({ kind: "kept", quote: "Enterprise plan for large teams $39 Per seat per month", lines: [1, 3] });
   });
 
   it("does not take the plan below in a layout where the name follows its price", () => {
@@ -388,6 +394,64 @@ describe("the plan's name on the line above the cited lines (RR-04, answer 1c)",
     expect(enterprise?.quote).toBe('Enterprise $39 $39 Per "recorder" seat per month. Billed annually only. Viewers are free.');
     expect(outcome.counts.refusedByCode).toBe(0);
     expect(outcome.claims.find((c) => c.plan === "Organization")?.quote).toBe("Organization $29");
+  });
+});
+
+describe("the plan's name up to 3 lines above the price, in the facts step (RR-08, part B2: the heading rule of RR-07 part B1)", () => {
+  const page = (...lines: string[]): PageRecord => ({ kind: "pricing", url: "https://acme.example.com/pricing", capturedAt: AT, fromArchive: false, lang: "en", text: lines.join("\n") });
+  /** The AI cites the price line (and the line under it), the way it does when it leaves out the plan's name. */
+  const ask = (lines: readonly string[], plan: string, priceAt: number, known: readonly string[] = [plan], text = `The ${plan} plan costs $10 per user per month.`) =>
+    judgeClaim({ field: "plan", text, first: priceAt, last: priceAt + 1, plan }, numberPages([page(...lines)]), known);
+
+  it("lets a plan's name stand when it is a heading just above the price, even with lines between, and quotes from the name to the price", () => {
+    // Directly above: as before.
+    expect(ask(["Pro", "$10", "per user per month"], "Pro", 2)).toMatchObject({ kind: "kept", quote: "Pro $10 per user per month", lines: [1, 3] });
+    // Two lines between the name and the price: the new rule.
+    const judged = ask(["Pro", "For growing teams", "Most popular", "$10", "per user per month"], "Pro", 4);
+    expect(judged).toMatchObject({ kind: "kept", quote: "Pro For growing teams Most popular $10 per user per month", lines: [1, 5] });
+    if (judged.kind === "kept") expect(containsQuote(page("Pro", "For growing teams", "Most popular", "$10", "per user per month").text.replace(/\n/g, " "), judged.quote)).toBe(true);
+  });
+
+  it("looks at most 3 lines up for the name: the name 4 lines up is refused (blank lines do not count)", () => {
+    expect(ask(["Pro", "a", "b", "", "$10", "per user per month"], "Pro", 5)).toMatchObject({ kind: "kept" });
+    expect(ask(["Pro", "a", "b", "c", "$10", "per user per month"], "Pro", 5)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("never looks past another plan's price: that price belongs to the other plan's table row", () => {
+    expect(ask(["Pro", "£5 a month", "$10", "per user per month"], "Pro", 3)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("never looks past another plan's name, one the common list knows and one that only the AI named", () => {
+    expect(ask(["Pro", "Team", "$10", "per user per month"], "Pro", 3)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    // "Organization" is on no common list: it stops the search only because the AI named it for this competitor.
+    expect(ask(["Pro", "Organization", "$10", "per user per month"], "Pro", 3, ["Pro"])).toMatchObject({ kind: "kept" });
+    expect(ask(["Pro", "Organization", "$10", "per user per month"], "Pro", 3, ["Pro", "Organization"])).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("does not take a line that is a sentence or holds an amount for a heading, and a mention in the middle of a longer line is not one", () => {
+    expect(ask(["Everything in Pro, plus the whole of the extra features that teams ask for", "$10", "per user per month"], "Pro", 2)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+    expect(ask(["Pro $9", "$10", "per user per month"], "Pro", 2)).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("still refuses the layout where a plan's name follows its price, also with lines between (the guard of RR-04)", () => {
+    expect(ask(["$19", "Startup", "Billed annually", "$29", "Organization"], "Startup", 4, ["Startup", "Organization"], "The Startup plan costs $29 a month.")).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("is used only for a claim that names a plan, and only when the AI named the plan for this competitor", () => {
+    // A claim without a plan has no name to look for: its quote is the cited lines, as before.
+    const none = judgeClaim({ field: "audience", text: "It costs $10 a month.", first: 4, last: 5 }, numberPages([page("Pro", "a", "b", "$10", "per user per month")]), ["Pro"]);
+    expect(none).toMatchObject({ kind: "kept", quote: "$10 per user per month", lines: [4, 5] });
+    expect(ask(["Pro", "a", "b", "$10", "per user per month"], "Pro", 4, [])).toMatchObject({ kind: "refused", reason: "plan_not_in_quote" });
+  });
+
+  it("is used by the whole step: a plan 2 lines above its price is kept, with the heading in its quote and its lines", async () => {
+    const pricingPage = page("Plans", "Pro", "For growing teams", "$10", "per user per month, billed annually");
+    const answer = facts([{ field: "plan", text: "The Pro plan costs $10 per user per month, billed annually.", first: 4, last: 5, plan: "Pro" }]);
+    const { ai } = setUp([answer, supports("yes")]);
+    const outcome = await findFacts({ competitor: "Acme", domain: "acme.example.com", mode: "full", pages: [pricingPage] }, { ai });
+    expect(outcome.counts.refusedByCode).toBe(0);
+    expect(outcome.claims).toHaveLength(1);
+    expect(outcome.claims[0]).toMatchObject({ plan: "Pro", quote: "Pro For growing teams $10 per user per month, billed annually", lines: [2, 5] });
   });
 });
 

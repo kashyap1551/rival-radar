@@ -137,6 +137,36 @@ export function isExactly(plan: string, line: string): boolean {
   return wanted !== "" && planWords(line) === wanted;
 }
 
+// ── The plan's name above the price (RR-07, part B1, used by the facts step too since RR-08, part B2) ─────────────────
+
+/** How many lines up from the price a plan's name may stand, counting only lines with text. */
+export const NAME_LINES_UP = 3;
+/** A line that names a plan is a heading, not a sentence that mentions the plan: at most this many characters. */
+export const HEADING_CHARS = 60;
+/** Names that pricing tables use for a plan. A line between a plan's name and its price that is exactly one of these (other than the plan's own) is another plan's heading. */
+const COMMON_PLAN_NAMES = ["free", "starter", "basic", "essentials", "standard", "plus", "pro", "professional", "premium", "premier", "advanced", "business", "team", "teams", "growth", "scale", "enterprise", "ultimate", "unlimited", "individual", "personal", "solo", "lite"] as const;
+
+/**
+ * The plan's name as a heading above the price (RR-07, part B1): the line index, in `lines`, of the nearest line that holds the plan's name, when it
+ * stands at most `NAME_LINES_UP` lines above the first line of the price (blank lines do not count), is a heading (at most `HEADING_CHARS` characters,
+ * no amount in it), and no line between it and the price holds an amount or is another plan's heading (a line that is exactly another plan's name, as
+ * "Team" or "Team plan" is: "For teams" and "Free 14-day trial" are not). `others`: the names of other plans (the common ones are always added).
+ * Returns null when there is no such line.
+ */
+export function planHeadingAbove(lines: readonly string[], firstIndex: number, plan: string, others: readonly string[] = []): number | null {
+  const rivals = [...new Set([...others, ...COMMON_PLAN_NAMES])].filter((name) => name.trim() && !planInQuote(name, plan) && !planInQuote(plan, name));
+  const rival = (line: string) => rivals.some((name) => isExactly(name, line));
+  let seen = 0;
+  for (let k = firstIndex - 1; k >= 0 && seen < NAME_LINES_UP; k--) {
+    const line = lines[k].replace(/\s+/g, " ").trim();
+    if (!line) continue;
+    seen++;
+    if (planInQuote(plan, line)) return line.length <= HEADING_CHARS && !hasAmount(line) && !rival(line) ? k : null;
+    if (hasAmount(line) || rival(line)) return null;
+  }
+  return null;
+}
+
 /** The index of the nearest line above `index` that is not blank, or -1. */
 const lineAbove = (lines: readonly string[], index: number): number => {
   let at = index - 1;
@@ -145,16 +175,18 @@ const lineAbove = (lines: readonly string[], index: number): number => {
 };
 
 /**
- * The line directly above the cited lines (blank lines do not count), when it is exactly the claim's own plan name and that name is one of
- * the plan names the AI gave for this competitor (RR-04, answer 1c): the plan's name as a heading over its price. It is not used when a
- * line with an amount stands directly above the name itself: there the name follows its price ("$19", "Startup", "$29", "Organization"),
- * and the line above a price is the name of the plan before it. A name that comes after a price is never used. Returns the index of that
- * line in `lines`, or null when there is no such line.
+ * The plan's name as a heading above the cited lines (RR-04, answer 1c; the heading rule of RR-07 part B1 since RR-08, part B2): the nearest line
+ * above `firstIndex` that holds the claim's own plan name, at most 3 lines up (blank lines do not count), a heading of at most 60 characters with no
+ * amount in it, with no other plan's name or any amount between it and the cited lines (`planHeadingAbove`). The claim's plan must be one of the plan
+ * names the AI gave for this competitor (`plans`, which are also the other plans' names that stop the search). It is not used when a line with an
+ * amount stands directly above the name itself: there the name follows its price ("$19", "Startup", "$29", "Organization"), and the line above a
+ * price is the name of the plan before it. A name that comes after a price is never used. Returns the index of that line in `lines`, or null when
+ * there is no such line.
  */
 export function planLineAbove(lines: readonly string[], firstIndex: number, plan: string, plans: readonly string[]): number | null {
   if (!plan.trim() || !plans.some((name) => isExactly(name, plan))) return null;
-  const at = lineAbove(lines, firstIndex);
-  if (at < 0 || !isExactly(plan, lines[at])) return null;
+  const at = planHeadingAbove(lines, firstIndex, plan, plans);
+  if (at === null) return null;
   const before = lineAbove(lines, at);
   return before >= 0 && hasAmount(lines[before]) ? null : at;
 }
@@ -179,11 +211,12 @@ export function judgeClaim(draft: DraftClaim, numbered: readonly NumberedPage[],
   const cited = page.lines.slice(lo - page.first, hi - page.first + 1);
   let quote = copyQuote(cited, draft.text, draft.plan);
   let from = lo;
-  // The plan's name is a heading on the line above the lines the AI cited (RR-04, answer 1c): the quote takes it, still within 300 characters.
+  // The plan's name is a heading above the lines the AI cited, at most 3 lines up (RR-04, answer 1c; RR-08, part B2): the quote takes it, still within 300 characters.
   if (draft.plan?.trim() && !planInQuote(draft.plan, quote)) {
     const at = planLineAbove(page.lines, lo - page.first, draft.plan, plans);
     if (at !== null) {
-      const withName = copyQuote([page.lines[at], ...cited], draft.text, draft.plan);
+      // From the heading down to the last cited line, so that the quote is one unbroken piece of the page, also when lines stand between the name and the price.
+      const withName = copyQuote(page.lines.slice(at, hi - page.first + 1), draft.text, draft.plan);
       if (planInQuote(draft.plan, withName)) [quote, from] = [withName, page.first + at];
     }
   }

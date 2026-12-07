@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
-import { MODELS } from "../src/lib/ai/models";
+import { MODEL_FOR_JOB, MODELS } from "../src/lib/ai/models";
 import { optionalSetting } from "../src/lib/config";
 import { cutPageText } from "../src/lib/facts/pages";
 import { handleFacts, handlePages } from "../src/lib/facts/serve";
@@ -26,7 +26,10 @@ import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSamp
 import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { statsOf } from "../src/lib/samples/stats";
+import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
+import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
+import { renderVoice4, VOICE4_CAP } from "../src/lib/samples/voice4";
 import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
 import type { CopyInfo } from "../src/lib/history/types";
 import { handleSelling } from "../src/lib/selling/serve";
@@ -42,6 +45,11 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // npm run sample -- voice3            VOICE-3: the 30 texts tagged again with the sentences of RR-07, part B3 (gpt-oss-20b only, cap 20,000 tokens)
 // npm run sample -- us-meeting-notes --again, and npm run sample -- brief --again     the US sample and the free brief again (the earlier runs stay as earlier attempts)
 // npm run sample -- results2          writes docs/evals/SAMPLES-2-results.md from the runs saved so far (calls nothing)
+// RR-08 (docs/evals/SAMPLES-3.md), in this order:
+// npm run sample -- count-tags        counts what the tags step would send for the three saved full reports (no AI, no network) and keeps it in .cache/samples/tagcost.json, before the runs
+// npm run sample -- voice4            VOICE-4: the 30 texts tagged with RR-08 part B1 (the model of the job "tagging", cap 20,000 tokens)
+// npm run sample -- in-gst-billing --again, and npm run sample -- uk-mtd-bookkeeping --again     the India and UK samples again (the earlier runs stay as earlier attempts)
+// npm run sample -- results3          writes docs/evals/SAMPLES-3-results.md from the runs saved so far (calls nothing). It refuses to write over a file that holds the reviewer's ratings, unless --force
 // LIVE (all but "results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
 // printed. It needs no access code: a full run uses a random code that exists in this process only. Each run is saved in .cache/samples/ after every change, so a run that
@@ -50,12 +58,15 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 const DIR = ".cache/samples";
 const RESULTS = "docs/evals/SAMPLES-1-results.md";
 const RESULTS_2 = "docs/evals/SAMPLES-2-results.md";
+const RESULTS_3 = "docs/evals/SAMPLES-3-results.md";
+const VOICE4 = `${DIR}/voice4.json`;
+const TAGCOST = `${DIR}/tagcost.json`;
 const FROZEN = `${DIR}/voice3-texts.json`;
 const VOICE3 = `${DIR}/voice3.json`;
 const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
@@ -230,7 +241,15 @@ function gather(keys: readonly string[]): { entries: ResultRun[]; notRun: string
   return { entries, notRun };
 }
 
-function writeResults(): number {
+/** A results file that holds the reviewer's ratings is written by hand from then on: writing it again from the saved runs would erase them (RR-08, part A). */
+function holdsRatingsFile(file: string, force: boolean): boolean {
+  if (force || !existsSync(file) || !holdsRatings(readFileSync(file, "utf8"))) return false;
+  console.error(`${file} holds the reviewer's ratings, which writing it again would erase, so nothing was written. To write it anyway: add --force.`);
+  return true;
+}
+
+function writeResults(force = false): number {
+  if (holdsRatingsFile(RESULTS, force)) return 1;
   const { entries, notRun } = gather([BRIEF, ...SAMPLES.map((s) => s.id)]);
   if (entries.length === 0) {
     console.log("No run is saved yet, so there is nothing to write.");
@@ -296,8 +315,17 @@ async function recheckHistory(): Promise<number> {
   return 0;
 }
 
-/** VOICE-3: the frozen texts tagged again. Only gpt-oss-20b may be used (the other models are given no allowance), within 20,000 tokens. */
-async function voice3(): Promise<number> {
+/** A budget for a run that only tags texts: the cap goes to the model that the job "tagging" names, and the other models are given no allowance. */
+function taggingBudget(label: string, cap: number, ledger: Ledger) {
+  const used = (model: string) => () => tokensOf(ledger.usage(model));
+  return createBudget([
+    { label, limit: cap, used: () => tokensOf(ledger.total()) },
+    ...Object.values(MODELS).map((model) => ({ label: `${label} on ${model}`, limit: model === MODEL_FOR_JOB.tagging ? cap : 0, used: used(model), model })),
+  ]);
+}
+
+/** Tags the frozen texts with the step's own code: VOICE-3 (RR-07) and VOICE-4 (RR-08) are this, at two times. Saves the result in `file`. */
+async function tagFrozen(name: string, file: string, cap: number): Promise<number> {
   const apiKey = optionalSetting("GROQ_API_KEY");
   if (!apiKey) {
     console.error("GROQ_API_KEY is not set. Put it in .env.local (npm run sample loads that file).");
@@ -308,30 +336,60 @@ async function voice3(): Promise<number> {
     console.error("Run `npm run sample -- freeze-voice3` first.");
     return 1;
   }
+  const earlier = readJson<{ result: Voice3Result }>(file);
+  if (earlier && earlier.result.stopped === null) {
+    console.log(`${name} was run already and its result is kept in ${file}. Delete that file by hand to run it again.`);
+    return 0;
+  }
   const ledger = new Ledger();
-  const used = (model: string) => () => tokensOf(ledger.usage(model));
-  const budget = createBudget([
-    { label: "VOICE-3", limit: VOICE3_CAP, used: () => tokensOf(ledger.total()) },
-    { label: "VOICE-3 on openai/gpt-oss-20b", limit: VOICE3_CAP, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
-    { label: "VOICE-3 on qwen/qwen3.8-27b", limit: 0, used: used(MODELS.qwen), model: MODELS.qwen },
-    { label: "VOICE-3 on openai/gpt-oss-120b", limit: 0, used: used(MODELS.gptOss120b), model: MODELS.gptOss120b },
-  ]);
+  const budget = taggingBudget(name, cap, ledger);
   const ai = createGroqClient({ apiKey, ledger, budget, timeoutMs: ROUTE_AI_LIMITS.timeoutMs, maxWaitMs: MAX_WAIT_MS, onWait: (message) => console.log(message) });
+  console.log(`${name}: tagging on ${MODEL_FOR_JOB.tagging}, cap ${n(cap)} tokens.`);
   const result = await runVoice3(ai, frozen, () => Date.now(), (line) => console.log(`  ${line}`));
   mkdirSync(DIR, { recursive: true });
-  writeFileSync(VOICE3, `${JSON.stringify({ result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() })}\n`);
+  writeFileSync(file, `${JSON.stringify({ result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON(), model: MODEL_FOR_JOB.tagging })}\n`);
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
-  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))} of ${n(VOICE3_CAP)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
+  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))} of ${n(cap)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
   if (result.stopped) {
-    console.log(`STOPPED: ${result.stopped}. What is done is saved in ${VOICE3}. To go on: npm run sample -- voice3`);
+    console.log(`STOPPED: ${result.stopped}. What is done is saved in ${file}. To go on: npm run sample -- ${name === "VOICE-3" ? "voice3" : "voice4"}`);
     return 2;
   }
   return 0;
 }
 
+/** VOICE-3 (RR-07, docs/evals/SAMPLES-2.md): the frozen texts tagged again with the sentences of RR-07, part B3, within 20,000 tokens. It was run once, on gpt-oss-20b, and its result is kept. */
+const voice3 = (): Promise<number> => tagFrozen("VOICE-3", VOICE3, VOICE3_CAP);
+
+/** VOICE-4 (RR-08, docs/evals/SAMPLES-3.md): the same texts tagged with RR-08 part B1, on the model of the job "tagging", within 20,000 tokens. */
+const voice4 = (): Promise<number> => tagFrozen("VOICE-4", VOICE4, VOICE4_CAP);
+
+/** What the tags step would send for the three saved full reports, counted (no AI, no network), and kept before the runs of SAMPLES-3 change the saved runs. */
+function countTags(): number {
+  if (existsSync(TAGCOST)) {
+    console.log(`${TAGCOST} is there already: what the saved reports would cost was counted before the runs, and is kept.`);
+    return 0;
+  }
+  const entries: TagCostEntry[] = [];
+  for (const id of ["us-meeting-notes", "in-gst-billing", "uk-mtd-bookkeeping"]) {
+    const saved = load(id);
+    if (!saved || !saved.run.report) {
+      console.log(`${id}: no saved run that made its report.`);
+      continue;
+    }
+    const cost = countTagging(saved.run);
+    entries.push({ key: id, title: titleOf(id), cost, total: statsOf(saved.run, saved.seconds).tokens });
+    console.log(`${titleOf(id)}: ${n(cost.texts)} texts in ${n(cost.requests)} requests; counted ${n(cost.promptNow + cost.answer)} tokens (no thinking); the saved run measured ${cost.measured === null ? "nothing" : n(cost.measured)} for the tags step, of ${n(statsOf(saved.run, saved.seconds).tokens)} in all.`);
+  }
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(TAGCOST, `${JSON.stringify(entries)}\n`);
+  console.log("Tokens used: 0 (nothing was asked of the AI).");
+  return 0;
+}
+
 /** docs/evals/SAMPLES-2-results.md, from the runs saved so far, VOICE-3 and the re-check. Calls nothing. */
-function writeResults2(): number {
+function writeResults2(force = false): number {
+  if (holdsRatingsFile(RESULTS_2, force)) return 1;
   const { entries, notRun } = gather([BRIEF, "us-meeting-notes"]);
   const voice = readJson<{ result: Voice3Result; tokens: number }>(VOICE3);
   const recheck = readJson<RecheckSample[]>(RECHECK);
@@ -359,6 +417,42 @@ function writeResults2(): number {
   return 0;
 }
 
+/** The tokens and the texts tagged of a saved VOICE-3 or VOICE-4 run, for the rule. */
+const measureOf = (saved: { result: Voice3Result; tokens: number } | null): VoiceMeasure | null =>
+  saved ? { tokens: saved.tokens, tagged: saved.result.texts.filter((t) => t.now !== null).length, texts: saved.result.texts.length, stopped: saved.result.stopped } : null;
+
+/** docs/evals/SAMPLES-3-results.md, from the runs saved so far, the counted cost of tagging, VOICE-3 and VOICE-4. Calls nothing. */
+function writeResults3(force = false): number {
+  if (holdsRatingsFile(RESULTS_3, force)) return 1;
+  const { entries, notRun } = gather(["in-gst-billing", "uk-mtd-bookkeeping"]);
+  const voice3Saved = readJson<{ result: Voice3Result; tokens: number }>(VOICE3);
+  const voice4Saved = readJson<{ result: Voice3Result; tokens: number; model?: string }>(VOICE4);
+  const counted = readJson<TagCostEntry[]>(TAGCOST) ?? [];
+  // Each run beside the run of SAMPLES-1: the earliest saved run of the same key that made its report (it is now one of the earlier attempts).
+  const compared: Compared[] = [];
+  for (const entry of entries) {
+    const finished = attemptsOf(entry.key)
+      .map((f) => readJson<Saved>(`${DIR}/${f}`))
+      .filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report))
+      .sort((a, b) => a.run.createdAt - b.run.createdAt);
+    if (finished[0] && entry.run.report) compared.push({ title: entry.title, before: { key: entry.key, title: entry.title, run: finished[0].run, seconds: finished[0].seconds }, after: entry });
+  }
+  const extra: string[] = [];
+  if (compared.length > 0) extra.push(...renderComparison(compared));
+  if (entries.length > 0) extra.push(...renderLessonsDropped(entries), ...renderTaggedBy(entries));
+  if (counted.length > 0) extra.push(...renderTaggingDecision(counted, measureOf(voice3Saved), measureOf(voice4Saved), voice4Saved?.model ?? MODEL_FOR_JOB.tagging));
+  else extra.push("## The tagging model: what it costs, and whether the larger one fits", "", "Not counted yet.", "");
+  if (voice4Saved) {
+    extra.push(...renderVoice4(voice4Saved.result, voice3Saved?.result ?? null, voice4Saved.model ?? MODEL_FOR_JOB.tagging));
+    extra.push(`VOICE-4 used ${n(voice4Saved.tokens)} of ${n(VOICE4_CAP)} tokens, all on \`${voice4Saved.model ?? MODEL_FOR_JOB.tagging}\`.`, "");
+  } else extra.push("## VOICE-4: the 30 texts, tagged with RR-08 part B1", "", "Not run yet.", "");
+  const title = "# The India and UK samples again, and VOICE-4: results (RR-08, part C)";
+  const intro = `Written by \`npm run sample -- results3\` on ${new Date().toISOString().slice(0, 10)}. The checks, the bars and the caps are in \`docs/evals/SAMPLES-3.md\`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of that check are in [SAMPLES-1-results.md](SAMPLES-1-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`;
+  writeFileSync(RESULTS_3, renderSamplesResults(entries, new Date(), notRun, { title, intro, tags: false, extra }));
+  console.log(`Written: ${RESULTS_3} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}${voice4Saved ? ", VOICE-4" : ""}${counted.length ? ", the counted cost of tagging" : ""}).`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const again = args.includes("--again");
@@ -367,8 +461,11 @@ async function main(): Promise<number> {
     console.error(USAGE);
     return 1;
   }
-  if (key === "results") return writeResults();
-  if (key === "results2") return writeResults2();
+  if (key === "results") return writeResults(args.includes("--force"));
+  if (key === "results2") return writeResults2(args.includes("--force"));
+  if (key === "results3") return writeResults3(args.includes("--force"));
+  if (key === "count-tags") return countTags();
+  if (key === "voice4") return voice4();
   if (key === "freeze-voice3") return freezeVoice3();
   if (key === "recheck-history") return recheckHistory();
   if (key === "voice3") return voice3();

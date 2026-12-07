@@ -37,7 +37,8 @@ describe("the models", () => {
       history_changes: "openai/gpt-oss-120b",
       open_roles: "openai/gpt-oss-120b",
       free_brief: "openai/gpt-oss-120b",
-      tagging: "openai/gpt-oss-20b",
+      // RR-08, part B1: the tags are written by the larger model; the small one keeps the support checks.
+      tagging: "openai/gpt-oss-120b",
       fact_support: "openai/gpt-oss-20b",
     });
     for (const model of Object.values(MODELS)) {
@@ -387,7 +388,8 @@ describe("the ledger", () => {
     const { client, ledger } = setUp([() => reply('{"colour":"blue"}')]);
     await client.chat(ask);
     await client.chat({ ...ask, job: "lessons" });
-    await client.chat({ ...ask, job: "tagging" });
+    // The support check is the job that the small model keeps (the tags moved to the larger one in RR-08).
+    await client.chat({ ...ask, job: "fact_support" });
     expect(ledger.total()).toEqual({ calls: 3, promptTokens: 300, completionTokens: 60 });
     expect(Object.keys(ledger.toJSON()).sort()).toEqual(Object.values(MODELS).sort());
   });

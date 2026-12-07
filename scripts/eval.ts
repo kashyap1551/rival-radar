@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient, type AnswerRecord, type CallRecord } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
-import { MODELS } from "../src/lib/ai/models";
+import { MODEL_FOR_JOB, MODELS } from "../src/lib/ai/models";
 import type { MarketState } from "../src/lib/day0/types";
 import { CAPS, CAPS_2, day0Competitors, FACTS_2, renderFactsResults, runFactsEval, barsOf as factsBarsOf, survivalOf, type EvalCompetitor, type EvalMarket, type FactsEval } from "../src/lib/eval/facts";
 import { FACTS_AI_LIMITS, FACTS_DEADLINE_MS, SUPPORT_DEADLINE_MS, SUPPORT_TIMEOUT_MS } from "../src/lib/facts/serve";
@@ -323,9 +323,8 @@ async function runVoice(apiKey: string, check: VoiceCheck): Promise<number> {
   const used = (model: string) => () => tokensOf(ledger.usage(model));
   const budget = createBudget([
     { label: "the voice check", limit: check.cap, used: () => tokensOf(ledger.total()) },
-    { label: "the voice check on openai/gpt-oss-20b", limit: check.cap, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
-    { label: "the voice check on qwen/qwen3.8-27b", limit: 0, used: used(MODELS.qwen), model: MODELS.qwen },
-    { label: "the voice check on openai/gpt-oss-120b", limit: 0, used: used(MODELS.gptOss120b), model: MODELS.gptOss120b },
+    // Only the model of the job "tagging" may be used (openai/gpt-oss-20b when VOICE-1 and VOICE-2 were run; openai/gpt-oss-120b since RR-08): the other models are given no allowance.
+    ...Object.values(MODELS).map((model) => ({ label: `the voice check on ${model}`, limit: model === MODEL_FOR_JOB.tagging ? check.cap : 0, used: used(model), model })),
   ]);
   // A route may wait 20 seconds for a "busy" answer and the browser waits longer ones out (MAX_WAIT_MS): for a one-call route that is the same as waiting here.
   const ai = createGroqClient({ apiKey, ledger, budget, timeoutMs: ROUTE_AI_LIMITS.timeoutMs, maxWaitMs: MAX_WAIT_MS, onWait: (message) => console.log(message) });

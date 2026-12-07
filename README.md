@@ -16,7 +16,7 @@ Three full reports are saved in [public/samples/](public/samples/) as JSON, and 
 
 To open them: `npm install`, `npm run dev`, then open `http://localhost:3000/samples`. Each report has eight sections, and any claim opens to its quote, its page address and the date it was read. A report can be copied as Markdown, printed, or downloaded as JSON.
 
-A sample is a reading of public pages on one day, and it says so. The US sample was made on 6 December 2026, after the fixes of the round RR-07; the India and UK samples were made again on 7 December 2026, after the fixes of RR-07 to RR-10, and replaced the first ones. Each run is recorded in [the results files](docs/evals/), with its misses next to its passes. Each report says how many claims the checks set aside; a set-aside claim is never shown.
+A sample is a reading of public pages on one day, and it says so. The US sample was made on 6 December 2026, after the fixes of the round RR-07; the India and UK samples were made again on 7 December 2026, after the fixes of RR-07 to RR-10, and replaced the first ones. Each run is recorded in [the results files](docs/evals/), with its misses next to its passes. The finished report says how many claims the checks set aside and does not show them.
 
 ## How a report is made
 

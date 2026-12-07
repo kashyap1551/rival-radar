@@ -1,0 +1,48 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+// RR-08, part D: docs/DEPLOY.md is a checklist for the owner. Its table of function time limits must say what the routes say, and it must hold no key, no code and no value of any setting.
+
+const doc = readFileSync("docs/DEPLOY.md", "utf8");
+const ROUTES_DIR = "src/app/api/run";
+
+const limits = (): Record<string, number> =>
+  Object.fromEntries(
+    readdirSync(ROUTES_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => {
+        const source = readFileSync(`${ROUTES_DIR}/${entry.name}/route.ts`, "utf8");
+        return [entry.name, Number(/export const maxDuration = (\d+);/.exec(source)?.[1])];
+      }),
+  );
+
+describe("docs/DEPLOY.md", () => {
+  it("lists every route with the maxDuration it sets, and none is over Hobby's 300 seconds", () => {
+    const routes = limits();
+    expect(Object.keys(routes).length).toBeGreaterThanOrEqual(11);
+    for (const [name, seconds] of Object.entries(routes)) {
+      expect(Number.isFinite(seconds), `${name} sets no maxDuration`).toBe(true);
+      expect(seconds, `${name} is over Hobby's limit`).toBeLessThanOrEqual(300);
+      expect(doc, `${name} is missing or wrong in the table`).toContain(`| \`${name}\` | ${seconds} |`);
+    }
+    // The table has no row for a route that is not there.
+    const rows = [...doc.matchAll(/^\| `([a-z]+)` \| (\d+) \|/gm)].map((m) => m[1]);
+    expect(rows.sort()).toEqual(Object.keys(routes).sort());
+  });
+
+  it("names the three settings, and no value of any", () => {
+    for (const name of ["GROQ_API_KEY", "ACCESS_CODE", "TAVILY_API_KEY"]) expect(doc).toContain(`\`${name}\``);
+    expect(doc).toContain("at least 24 characters");
+    // No assignment of a value to a setting, and nothing that looks like a Groq key.
+    expect(doc).not.toMatch(/(?:GROQ_API_KEY|ACCESS_CODE|TAVILY_API_KEY)\s*=\s*\S/);
+    expect(doc).not.toMatch(/gsk_[A-Za-z0-9]{10,}/);
+  });
+
+  it("quotes Vercel with a link and the date it was read, and marks what it could not confirm", () => {
+    expect(doc).toContain("read on **2026-12-07**");
+    expect(doc).toContain("https://vercel.com/docs/functions/limitations");
+    expect(doc).toContain("https://vercel.com/docs/functions/configuring-functions/region");
+    expect(doc).toContain("## 8. What could not be confirmed");
+    expect(doc).toContain("**NOT CONFIRMED**");
+  });
+});

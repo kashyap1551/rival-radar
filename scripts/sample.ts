@@ -482,7 +482,11 @@ function writeLessons2Results(): number {
   const second = readJson<Lessons2Run>(LESSONS2_RUN(2));
   const saved = load(LESSONS2_SAMPLE);
   const counted = saved ? countAsk(lessonsInputOf(saved.run)) : undefined;
-  writeFileSync(RESULTS_LESSONS2, `${renderLessons2(first, second, new Date().toISOString().slice(0, 10), counted).join("\n")}\n`);
+  // The lessons asks that the sample runs kept (RR-09, part B1): the same step in other runs, read by the same rule and shown apart.
+  const alsoSeen = ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes", BRIEF]
+    .filter((key) => existsSync(answersOf(key)))
+    .map((key) => ({ sample: key === BRIEF ? "free brief" : titleOf(key), entries: parseAsks(readFileSync(answersOf(key), "utf8")).filter((e) => e.label.startsWith("lessons")) }));
+  writeFileSync(RESULTS_LESSONS2, `${renderLessons2(first, second, new Date().toISOString().slice(0, 10), counted, alsoSeen).join("\n")}\n`);
   console.log(`Written: ${RESULTS_LESSONS2}${first ? ", run 1" : ""}${second ? ", run 2" : ""}.`);
   return 0;
 }

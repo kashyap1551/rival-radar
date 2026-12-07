@@ -158,3 +158,15 @@ describe("tokens that Groq did not count", () => {
     expect(renderLessons2(finished(), null, "2026-12-07").join("\n")).not.toContain("no token count from Groq");
   });
 });
+
+describe("the same step in a sample run", () => {
+  it("is shown apart from run 1, read by the same rule, with Groq's numbers", () => {
+    const cut = entry({ usage: usageOf({ prompt_tokens: 3_798, completion_tokens: 3_500, total_tokens: 7_298, completion_tokens_details: { reasoning_tokens: 3_188 } }), usable: true, whole: "{}" });
+    const text = renderLessons2(null, null, "2026-12-07", undefined, [{ sample: "Bookkeeping (United Kingdom)", entries: [cut] }]).join("\n");
+    expect(text).toContain("## The same step in the sample runs (not part of the run above)");
+    expect(text).toContain("| Bookkeeping (United Kingdom) | length | yes | 3,798 | 3,188 | 312 | 3,500 | 2 | R1 |");
+    expect(text).toContain("thinking used 3,188 of the 3,500 tokens of the limit and the visible answer got 312");
+    expect(text).toContain("it does not change the reading of run 1");
+    expect(renderLessons2(null, null, "2026-12-07", undefined, []).join("\n")).not.toContain("The same step in the sample runs");
+  });
+});

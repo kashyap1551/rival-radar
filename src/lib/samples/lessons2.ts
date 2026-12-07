@@ -228,8 +228,28 @@ export function renderRun(heading: string, run: Lessons2Run | null, notRun: stri
   return lines;
 }
 
+/** The asks of the lessons step that a sample run kept (RR-09, part B1), read by the rule of LESSONS-2: the same step with the same settings, in a run that is not run 1. */
+export type AlsoSeen = { sample: string; entries: AskEntry[] };
+
+export function renderAlsoSeen(seen: readonly AlsoSeen[]): string[] {
+  const rows = seen.flatMap((s) => s.entries.filter((e) => e.label === "lessons" && e.attempt === 1).map((e) => ({ sample: s.sample, e, verdict: diagnose(s.entries) })));
+  if (rows.length === 0) return [];
+  return [
+    "## The same step in the sample runs (not part of the run above)",
+    "",
+    "The first ask of the lessons step, as a sample run made it through the step's own code, with its answers kept by RR-09 part B1. It is the same step with the same settings (thinking \"low\", an answer limit of 3,500 tokens), read by the same rule, but it is **not run 1 of LESSONS-2** (its input is a different report's evidence, and it was not asked for by this check), so it does not change the reading of run 1 above. The numbers are Groq's.",
+    "",
+    "| Sample run | Finish reason | Usable | Input tokens | Thinking tokens | Answer tokens | Generated in all | Characters of answer | The rule reads it as |",
+    "|---|---|---|---|---|---|---|---|---|",
+    ...rows.map(({ sample, e, verdict }) => `| ${sample} | ${e.finishReason ?? "none"} | ${e.usable ? "yes" : "no"} | ${n(e.tokens.input)} | ${n(e.tokens.thinking)}${e.tokens.thinkingFrom === "estimated" ? " (estimated)" : ""} | ${n(e.tokens.answer)} | ${n(e.tokens.generated)} | ${e.wholeChars.toLocaleString("en-US")} | ${verdict.rule} |`),
+    "",
+    ...rows.filter(({ verdict }) => verdict.rule === "R1").map(({ sample, e }) => `In ${sample}, thinking used ${n(e.tokens.thinking)} of the ${LESSONS_STEP.maxCompletionTokens.toLocaleString("en-US")} tokens of the limit and the visible answer got ${n(e.tokens.answer)}, so the answer was cut off; Groq reports the thinking apart (\`completion_tokens_details.reasoning_tokens\`).`),
+    "",
+  ];
+}
+
 /** The whole results file of LESSONS-2, from the runs kept so far. */
-export function renderLessons2(first: Lessons2Run | null, second: Lessons2Run | null, today: string, checkpoint?: AskCount): string[] {
+export function renderLessons2(first: Lessons2Run | null, second: Lessons2Run | null, today: string, checkpoint?: AskCount, alsoSeen: readonly AlsoSeen[] = []): string[] {
   const lines = [
     "# Lessons check 2: why the India lessons fail (RR-09, part B): results",
     "",
@@ -239,6 +259,7 @@ export function renderLessons2(first: Lessons2Run | null, second: Lessons2Run | 
   if (checkpoint) lines.push(`Counted before any call (no AI): the lessons ask for the saved India evidence is made of ${checkpoint.ids.toLocaleString("en-US")} entries, of which ${checkpoint.shown.toLocaleString("en-US")} fit in the evidence given (${checkpoint.evidenceChars.toLocaleString("en-US")} characters). The instructions are about ${checkpoint.system.toLocaleString("en-US")} tokens and the request's words ${checkpoint.user.toLocaleString("en-US")}; with the answer limit of ${LESSONS_STEP.maxCompletionTokens.toLocaleString("en-US")} the ask is about ${checkpoint.askSize.toLocaleString("en-US")} tokens, against the 8,000 a minute of the free plan.`, "");
   lines.push(...renderRun("## Run 1: the step as RR-08 left it", first, "Not run yet.", false));
   lines.push(...renderRun("## Run 2: on the fix", second, first && diagnose(first.entries).rule !== "R1" ? "Not run: the rule names no fix for run 1's reading." : "Not run yet.", true));
+  lines.push(...renderAlsoSeen(alsoSeen));
   lines.push(...renderFailedAsks("## Every ask that failed, from the answers kept", [...(first?.entries ?? []), ...(second?.entries ?? [])]));
   return lines;
 }

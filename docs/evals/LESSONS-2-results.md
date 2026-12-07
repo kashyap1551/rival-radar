@@ -37,6 +37,16 @@ The step stopped: The AI step "lessons" failed: the answer was not valid JSON, a
 
 Not run: the rule names no fix for run 1's reading.
 
+## The same step in the sample runs (not part of the run above)
+
+The first ask of the lessons step, as a sample run made it through the step's own code, with its answers kept by RR-09 part B1. It is the same step with the same settings (thinking "low", an answer limit of 3,500 tokens), read by the same rule, but it is **not run 1 of LESSONS-2** (its input is a different report's evidence, and it was not asked for by this check), so it does not change the reading of run 1 above. The numbers are Groq's.
+
+| Sample run | Finish reason | Usable | Input tokens | Thinking tokens | Answer tokens | Generated in all | Characters of answer | The rule reads it as |
+|---|---|---|---|---|---|---|---|---|
+| Making Tax Digital bookkeeping (United Kingdom) | length | yes | 3,798 | 3,188 | 312 | 3,500 | 842 | R1 |
+
+In Making Tax Digital bookkeeping (United Kingdom), thinking used 3,188 of the 3,500 tokens of the limit and the visible answer got 312, so the answer was cut off; Groq reports the thinking apart (`completion_tokens_details.reasoning_tokens`).
+
 ## Every ask that failed, from the answers kept
 
 Each row is one request that Groq answered and that gave no usable answer, or that was cut off at its limit. The raw answers are kept in the run's local folder (git-ignored) and are not shown. The thinking is what Groq reports apart, or else what its total holds beyond the prompt and the completion, or else an estimate (marked); the answer is what was generated, less the thinking.

@@ -135,7 +135,7 @@ describe("the results file", () => {
     const failed = { ...run, steps: { ...run.steps, lessons: { ...run.steps.lessons, status: "failed" as const, tokens: 47_038, usage: undefined } } };
     const file = renderSamplesResults([{ key: "us", title: "US", run: failed, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
     expect(file).toContain("tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.");
-    expect(file).toContain("that part is guessed (Groq gave no count), and a step that stopped does not record how much of its total it is.");
+    expect(file).toContain("and that part is guessed (Groq gave no count); a step that stopped does not record how much of its total that is");
     expect(file).toMatch(/- Not in the lines above: [\d,]+ tokens of steps that failed/);
     expect(finished).not.toContain("- Not in the lines above");
   });

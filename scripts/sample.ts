@@ -587,6 +587,18 @@ async function lessons2(which: 1 | 2): Promise<number> {
   return error ? 2 : 0;
 }
 
+/** What became of the India run since RR-08, read from the saved run (RR-10, part C): the lessons step now asks with thinking off ([LESSONS-2](LESSONS-2.md)), so the stopped run is carried on once. */
+function indiaNote(): string[] {
+  const saved = load("in-gst-billing");
+  const lines = ["## India: carried on in RR-10", ""];
+  if (!saved) return [...lines, "No saved India run.", ""];
+  const step = saved.run.steps.lessons;
+  lines.push("The India run of RR-08 stopped at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (run 1: both tries refused by Groq as not valid JSON, with no count). RR-10 turned thinking off for that step; [LESSONS-2 run 2](LESSONS-2-results.md) finished on the same evidence. By [SAMPLES-4](SAMPLES-4.md) (the section added in RR-10) the stopped run is carried on once by the same command, and a fresh run is made only if that fails.", "");
+  if (saved.run.report) lines.push(`The run was carried on and made its report. The lessons step: ${step.status}, ${step.message}`, "");
+  else lines.push(`**The run is not finished.** The lessons step is \`${step.status}\`: ${step.message || "no message"} The command to go on, when the allowance of \`qwen/qwen3.8-27b\` is back: \`npm run sample -- in-gst-billing\`. The India sample's public file is not replaced.`, "");
+  return lines;
+}
+
 /** docs/evals/SAMPLES-4-results.md (RR-09, part D), from the runs saved so far and the answers kept for them. Calls nothing. */
 function writeResults4(force = false): number {
   if (holdsRatingsFile(RESULTS_4, force)) return 1;
@@ -606,8 +618,8 @@ function writeResults4(force = false): number {
   if (entries.length > 0) extra.push(...renderLessonsDropped(entries), ...renderTaggedBy(entries));
   const asks = keys.flatMap((key) => (existsSync(answersOf(key)) ? parseAsks(readFileSync(answersOf(key), "utf8")) : []));
   extra.push(...renderFailedAsks("## Asks that failed in the runs of this check (RR-09, part B1)", asks));
-  extra.push("## India: why it was not run again", "", "The India run of RR-08 stands at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (results: [LESSONS-2-results.md](LESSONS-2-results.md)). By the rule of [SAMPLES-4](SAMPLES-4.md) a step whose answer cannot be used is reported at once and its command is not run again, so the India sample was not continued and its public file is not replaced.", "");
-  const title = "# The India and UK samples, finished: results (RR-09, part D)";
+  extra.push(...indiaNote());
+  const title = "# The India and UK samples, finished: results (RR-09, part D; carried on in RR-10, part C)";
   const intro = `Written by \`npm run sample -- results4\` on ${new Date().toISOString().slice(0, 10)}. The checks, the bars and the caps are in \`docs/evals/SAMPLES-4.md\`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of the check before this one are in [SAMPLES-3-results.md](SAMPLES-3-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`;
   writeFileSync(RESULTS_4, renderSamplesResults(entries, new Date(), notRun, { title, intro, tags: false, extra }));
   console.log(`Written: ${RESULTS_4} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}).`);

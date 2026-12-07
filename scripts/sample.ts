@@ -1,23 +1,34 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createBudget } from "../src/lib/ai/budget";
+import { createGroqClient } from "../src/lib/ai/groq";
+import { Ledger, tokensOf } from "../src/lib/ai/ledger";
+import { MODELS } from "../src/lib/ai/models";
 import { optionalSetting } from "../src/lib/config";
+import { cutPageText } from "../src/lib/facts/pages";
 import { handleFacts, handlePages } from "../src/lib/facts/serve";
 import { handleHistory } from "../src/lib/history/serve";
 import { realServeDeps } from "../src/lib/intake/deps";
 import { handleCheck, handleConfirm, handlePropose, type ServeDeps } from "../src/lib/intake/serve";
 import { CONFIRM_RANGE, confirmedOf, TOKEN_CAP, type Mode } from "../src/lib/intake/types";
 import { handleOffer } from "../src/lib/offer/serve";
+import { createWaybackClient } from "../src/lib/sources/wayback";
 import { exportReportJson } from "../src/lib/report/file";
 import { handleLessons } from "../src/lib/report/serve";
 import { createApi } from "../src/lib/run/api";
 import { createExecutors } from "../src/lib/run/executors";
+import { MAX_WAIT_MS } from "../src/lib/run/executors";
 import { createRunner, newRun, newRunId } from "../src/lib/run/runner";
 import type { RunStore } from "../src/lib/run/store";
 import { STEPS } from "../src/lib/run/steps";
 import type { RunRecord, StepId } from "../src/lib/run/types";
-import { renderSamplesResults, type ResultRun } from "../src/lib/samples/results";
+import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSample } from "../src/lib/samples/recheck";
+import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { statsOf } from "../src/lib/samples/stats";
+import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
+import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
+import type { CopyInfo } from "../src/lib/history/types";
 import { handleSelling } from "../src/lib/selling/serve";
 import { handleReviews, handleTags } from "../src/lib/voice/serve";
 
@@ -25,6 +36,12 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // npm run sample -- brief     makes the free brief on the US idea (3 competitors, no reviews, openai/gpt-oss-120b only). It is not published; its numbers go in the results.
 // npm run sample -- <id> --again   keeps the saved run as an earlier attempt (its tokens stay in the results) and starts the report again from the proposals
 // npm run sample -- results   writes docs/evals/SAMPLES-1-results.md from the runs saved so far (calls nothing)
+// RR-07 (docs/evals/SAMPLES-2.md), in this order:
+// npm run sample -- freeze-voice3     draws the 30 texts of SAMPLES-1 from its three saved reports and keeps them in .cache/samples/voice3-texts.json (calls nothing). Before the US sample is made again.
+// npm run sample -- recheck-history   the plan rule of RR-07 on the changes that SAMPLES-1 refused for a plan's name, in its US and UK runs (reads the web archive, no AI, no tokens)
+// npm run sample -- voice3            VOICE-3: the 30 texts tagged again with the sentences of RR-07, part B3 (gpt-oss-20b only, cap 20,000 tokens)
+// npm run sample -- us-meeting-notes --again, and npm run sample -- brief --again     the US sample and the free brief again (the earlier runs stay as earlier attempts)
+// npm run sample -- results2          writes docs/evals/SAMPLES-2-results.md from the runs saved so far (calls nothing)
 // LIVE (all but "results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
 // printed. It needs no access code: a full run uses a random code that exists in this process only. Each run is saved in .cache/samples/ after every change, so a run that
@@ -32,9 +49,13 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 
 const DIR = ".cache/samples";
 const RESULTS = "docs/evals/SAMPLES-1-results.md";
+const RESULTS_2 = "docs/evals/SAMPLES-2-results.md";
+const FROZEN = `${DIR}/voice3-texts.json`;
+const VOICE3 = `${DIR}/voice3.json`;
+const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
@@ -186,8 +207,8 @@ async function make(key: string, again: boolean): Promise<number> {
   return 2;
 }
 
-function writeResults(): number {
-  const keys = [BRIEF, ...SAMPLES.map((s) => s.id)];
+/** The runs saved under these keys, each with its earlier attempts, and the titles of the ones that were not run. */
+function gather(keys: readonly string[]): { entries: ResultRun[]; notRun: string[] } {
   const entries: ResultRun[] = [];
   const notRun: string[] = [];
   for (const key of keys) {
@@ -201,17 +222,140 @@ function writeResults(): number {
       for (const p of earlier.run.proposals) if (!p.check.ok) why.set(p.check.reason, (why.get(p.check.reason) ?? 0) + 1);
       const reasons = [...why].map(([reason, count]) => `${reason} (${count})`).join(", ");
       const message = earlier.run.steps[stopped?.id ?? "propose"].message;
-      return { tokens: stats.tokens, seconds: stats.seconds, note: stopped ? `"${stopped.label}" ${earlier.run.steps[stopped.id].status}: ${message || "too few proposals passed the checks"}${reasons ? `. Why the others did not pass: ${reasons}.` : ""}` : "not finished", competitors: earlier.run.proposals.filter((p) => p.check.ok).length };
+      return { finished: Boolean(earlier.run.report), tokens: stats.tokens, seconds: stats.seconds, note: stopped ? `"${stopped.label}" ${earlier.run.steps[stopped.id].status}: ${message || "too few proposals passed the checks"}${reasons ? `. Why the others did not pass: ${reasons}.` : ""}` : "not finished", competitors: earlier.run.proposals.filter((p) => p.check.ok).length };
     });
     if (saved) entries.push({ key, title: titleOf(key), run: saved.run, seconds: saved.seconds, attempts });
     else notRun.push(titleOf(key));
   }
+  return { entries, notRun };
+}
+
+function writeResults(): number {
+  const { entries, notRun } = gather([BRIEF, ...SAMPLES.map((s) => s.id)]);
   if (entries.length === 0) {
     console.log("No run is saved yet, so there is nothing to write.");
     return 1;
   }
   writeFileSync(RESULTS, renderSamplesResults(entries, new Date(), notRun));
   console.log(`Written: ${RESULTS} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}).`);
+  return 0;
+}
+
+// ── RR-07 (docs/evals/SAMPLES-2.md) ───────────────────────────────────────────────────────────────────────────────────
+
+const readJson = <T>(file: string): T | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null);
+
+/** The 30 texts of SAMPLES-1, kept before the US sample is made again. Calls nothing. */
+function freezeVoice3(): number {
+  if (existsSync(FROZEN)) {
+    console.log(`${FROZEN} is already there: the 30 texts are kept as they are.`);
+    return 0;
+  }
+  const runs = SAMPLES.map((s) => load(s.id)?.run).filter((run): run is RunRecord => run !== undefined && run.mode === "full" && Boolean(run.report));
+  if (runs.length !== 3) {
+    console.error(`The three saved reports of SAMPLES-1 are needed, and ${runs.length} were found.`);
+    return 1;
+  }
+  const frozen = freezeTexts(runs);
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(FROZEN, `${JSON.stringify(frozen)}\n`);
+  console.log(`Kept ${frozen.length} texts in ${FROZEN} (never committed).`);
+  return 0;
+}
+
+/** The plan rule of RR-07 on the changes that SAMPLES-1 refused for a plan's name, in its US and UK runs. Reads the web archive; no AI, no tokens. */
+async function recheckHistory(): Promise<number> {
+  const wayback = createWaybackClient({ timeoutMs: 25_000, retryDelaysMs: [3_000] });
+  const samples: RecheckSample[] = [];
+  for (const id of ["us-meeting-notes", "uk-mtd-bookkeeping"]) {
+    // The run of SAMPLES-1: the earliest saved run of this sample that made its report (after the US sample is made again, that is one of its earlier attempts).
+    const finished = [fileOf(id), ...attemptsOf(id).map((f) => `${DIR}/${f}`)].map((file) => readJson<Saved>(file)).filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report));
+    const saved = finished.sort((a, b) => a.run.createdAt - b.run.createdAt)[0];
+    if (!saved) {
+      console.log(`${id}: no saved run that made its report.`);
+      continue;
+    }
+    const run = saved.run;
+    const refused = refusedByPlan(run, id);
+    console.log(`${titleOf(id)}: ${refused.length} changes were refused because the plan's name is not in the quote.`);
+    const textOf = async (copy: CopyInfo, domain: string): Promise<string | null> => {
+      if (!copy.fromArchive) return run.evidence?.pages[domain]?.pages.find((page) => page.url === copy.url)?.text ?? null;
+      const match = /^https:\/\/web\.archive\.org\/web\/(\d{14})\/(https?:\/\/.+)$/.exec(copy.url);
+      if (!match) return null;
+      const got = await wayback.read({ timestamp: match[1], original: match[2], capturedAt: copy.capturedAt });
+      return got.ok && got.page.capturedAt === copy.capturedAt ? cutPageText(got.page.text).text : null;
+    };
+    const rechecked = await recheckRun(run, id, textOf);
+    for (const r of rechecked) console.log(`  ${r.competitor} (${r.page}, ${r.older.slice(0, 10)} to ${r.newer.slice(0, 10)}): ${r.outcome}. ${r.why}`);
+    samples.push({ sample: id, title: titleOf(id), rechecked, bar: barTwoAfter(run, id, rechecked) });
+  }
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(RECHECK, `${JSON.stringify(samples)}\n`);
+  for (const s of samples) console.log(`${s.title}: bar 2 was ${s.bar.dropped} of ${s.bar.written}; ${s.bar.standing} of ${s.rechecked.length} would now stand, so ${s.bar.droppedAfter} of ${s.bar.written} (post hoc).`);
+  console.log("Tokens used: 0 (the web archive was read; no AI).");
+  return 0;
+}
+
+/** VOICE-3: the frozen texts tagged again. Only gpt-oss-20b may be used (the other models are given no allowance), within 20,000 tokens. */
+async function voice3(): Promise<number> {
+  const apiKey = optionalSetting("GROQ_API_KEY");
+  if (!apiKey) {
+    console.error("GROQ_API_KEY is not set. Put it in .env.local (npm run sample loads that file).");
+    return 1;
+  }
+  const frozen = readJson<FrozenText[]>(FROZEN);
+  if (!frozen) {
+    console.error("Run `npm run sample -- freeze-voice3` first.");
+    return 1;
+  }
+  const ledger = new Ledger();
+  const used = (model: string) => () => tokensOf(ledger.usage(model));
+  const budget = createBudget([
+    { label: "VOICE-3", limit: VOICE3_CAP, used: () => tokensOf(ledger.total()) },
+    { label: "VOICE-3 on openai/gpt-oss-20b", limit: VOICE3_CAP, used: used(MODELS.gptOss20b), model: MODELS.gptOss20b },
+    { label: "VOICE-3 on qwen/qwen3.8-27b", limit: 0, used: used(MODELS.qwen), model: MODELS.qwen },
+    { label: "VOICE-3 on openai/gpt-oss-120b", limit: 0, used: used(MODELS.gptOss120b), model: MODELS.gptOss120b },
+  ]);
+  const ai = createGroqClient({ apiKey, ledger, budget, timeoutMs: ROUTE_AI_LIMITS.timeoutMs, maxWaitMs: MAX_WAIT_MS, onWait: (message) => console.log(message) });
+  const result = await runVoice3(ai, frozen, () => Date.now(), (line) => console.log(`  ${line}`));
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(VOICE3, `${JSON.stringify({ result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() })}\n`);
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))} of ${n(VOICE3_CAP)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
+  if (result.stopped) {
+    console.log(`STOPPED: ${result.stopped}. What is done is saved in ${VOICE3}. To go on: npm run sample -- voice3`);
+    return 2;
+  }
+  return 0;
+}
+
+/** docs/evals/SAMPLES-2-results.md, from the runs saved so far, VOICE-3 and the re-check. Calls nothing. */
+function writeResults2(): number {
+  const { entries, notRun } = gather([BRIEF, "us-meeting-notes"]);
+  const voice = readJson<{ result: Voice3Result; tokens: number }>(VOICE3);
+  const recheck = readJson<RecheckSample[]>(RECHECK);
+  const extra: string[] = [];
+  // Each run beside the run of SAMPLES-1: the earliest saved run of the same key that made its report (it is now one of the earlier attempts).
+  const compared: Compared[] = [];
+  for (const entry of entries) {
+    const finished = attemptsOf(entry.key)
+      .map((f) => readJson<Saved>(`${DIR}/${f}`))
+      .filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report))
+      .sort((a, b) => a.run.createdAt - b.run.createdAt);
+    if (finished[0] && entry.run.report) compared.push({ title: entry.title, before: { key: entry.key, title: entry.title, run: finished[0].run, seconds: finished[0].seconds }, after: entry, watch: entry.key === "us-meeting-notes" ? "Gong" : undefined });
+  }
+  if (compared.length > 0) extra.push(...renderComparison(compared));
+  if (voice) {
+    extra.push(...renderVoice3(voice.result));
+    extra.push(`VOICE-3 used ${n(voice.tokens)} of ${n(VOICE3_CAP)} tokens, all on \`openai/gpt-oss-20b\`.`, "");
+  } else extra.push("## VOICE-3: the 30 texts of SAMPLES-1, tagged again", "", "Not run yet.", "");
+  if (recheck) extra.push(...renderRecheck(recheck));
+  else extra.push("## The plan rule re-checked on the saved runs (post hoc, rule written after the results)", "", "Not run yet.", "");
+  const title = "# Sample reports and the free brief, again: results (RR-07, part C)";
+  const intro = `Written by \`npm run sample -- results2\` on ${new Date().toISOString().slice(0, 10)}. The checks, the bars and the caps are in \`docs/evals/SAMPLES-2.md\`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of that check are in [SAMPLES-1-results.md](SAMPLES-1-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`;
+  writeFileSync(RESULTS_2, renderSamplesResults(entries, new Date(), notRun, { title, intro, tags: false, extra }));
+  console.log(`Written: ${RESULTS_2} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}${voice ? ", VOICE-3" : ""}${recheck ? ", the re-check" : ""}).`);
   return 0;
 }
 
@@ -224,6 +368,10 @@ async function main(): Promise<number> {
     return 1;
   }
   if (key === "results") return writeResults();
+  if (key === "results2") return writeResults2();
+  if (key === "freeze-voice3") return freezeVoice3();
+  if (key === "recheck-history") return recheckHistory();
+  if (key === "voice3") return voice3();
   if (key === BRIEF || sampleById(key)) return make(key, again);
   console.error(USAGE);
   return 1;

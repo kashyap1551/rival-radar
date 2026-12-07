@@ -5,7 +5,7 @@ import { BARS, sampleTags, statsOf, TAGS_LISTED, TAGS_SEED, type RunStats } from
 // The results file of docs/evals/SAMPLES-1.md (RR-06, part E): per-step tokens and seconds for each report, the five bars, the lessons for the reviewer to rate and 30 random
 // tagged texts for the reviewer to judge. Counts, names and the report's own words only: no page text, no keys, no raw run data. Pure.
 
-export type Attempt = { tokens: number; seconds: number; note: string; competitors: number };
+export type Attempt = { tokens: number; seconds: number; note: string; competitors: number; /** The earlier run made its report (it was kept because the report was made again). */ finished?: boolean };
 /** `attempts`: runs of the same report that stopped before it was made and were started again (`npm run sample -- <id> --again`). Their tokens were spent, so they are shown. */
 export type ResultRun = { key: string; title: string; run: RunRecord; seconds: Partial<Record<StepId, number>>; attempts?: Attempt[] };
 
@@ -22,8 +22,8 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
 
   if (entry.attempts?.length) {
     const spent = entry.attempts.reduce((sum, a) => sum + a.tokens, 0);
-    lines.push(`Earlier attempts, stopped before the report was made and started again: ${entry.attempts.length} (${n(spent)} tokens in all, which are not in the table below).`, "");
-    for (const [i, a] of entry.attempts.entries()) lines.push(`- Attempt ${i + 1}: ${n(a.tokens)} tokens, ${a.seconds.toFixed(0)} s, ${a.competitors} proposals passed the checks. Stopped at ${cell(a.note)}`);
+    lines.push(`Earlier attempts, kept when the run was started again: ${entry.attempts.length} (${n(spent)} tokens in all, which are not in the table below).`, "");
+    for (const [i, a] of entry.attempts.entries()) lines.push(`- Attempt ${i + 1}: ${n(a.tokens)} tokens, ${a.seconds.toFixed(0)} s, ${a.competitors} proposals passed the checks. ${a.finished ? "The earlier run, which made its report (its results are in the file of the check before this one)." : `Stopped at ${cell(a.note)}`}`);
     lines.push("");
   }
   const stopped = stats.steps.find((s) => s.status === "failed" || s.status === "refused" || s.status === "needs_you");
@@ -67,13 +67,24 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
   return lines;
 }
 
+/** What differs in the results file of a later check. */
+export type ResultsOptions = {
+  title?: string;
+  /** The first paragraph, after the title. */
+  intro?: string;
+  /** List 30 tagged texts for the reviewer (SAMPLES-1). Left out for a check that has its own table of tagged texts. */
+  tags?: boolean;
+  /** Sections added at the end, as lines of Markdown. */
+  extra?: readonly string[];
+};
+
 /** The whole results file, from the runs on disk. `now`: the day it is written. */
-export function renderSamplesResults(entries: readonly ResultRun[], now: Date, notRun: readonly string[] = []): string {
+export function renderSamplesResults(entries: readonly ResultRun[], now: Date, notRun: readonly string[] = [], options: ResultsOptions = {}): string {
   const stats = entries.map((entry) => statsOf(entry.run, entry.seconds));
   const lines: string[] = [
-    "# Sample reports and the free brief: results (RR-06, part E)",
+    options.title ?? "# Sample reports and the free brief: results (RR-06, part E)",
     "",
-    `Written by \`npm run sample -- results\` on ${now.toISOString().slice(0, 10)}. The ideas, the bars and the caps are in \`docs/evals/SAMPLES-1.md\`, written before any call. This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`,
+    options.intro ?? `Written by \`npm run sample -- results\` on ${now.toISOString().slice(0, 10)}. The ideas, the bars and the caps are in \`docs/evals/SAMPLES-1.md\`, written before any call. This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`,
     "",
     "## Summary",
     "",
@@ -103,6 +114,10 @@ export function renderSamplesResults(entries: readonly ResultRun[], now: Date, n
   }
   lines.push("");
 
+  if (options.tags === false) {
+    lines.push(...(options.extra ?? []));
+    return lines.join("\n");
+  }
   const texts = sampleTags(entries.filter((e) => e.run.mode === "full").map((e) => e.run));
   lines.push(
     `## ${texts.length} tagged texts for the reviewer to judge`,
@@ -113,6 +128,51 @@ export function renderSamplesResults(entries: readonly ResultRun[], now: Date, n
     "|---|---|---|---|---|---|---|---|---|",
   );
   for (const [i, t] of texts.entries()) lines.push(`| ${i + 1} | ${cell(t.competitor)} | ${t.source === "appstore" ? `review, ${t.rating} stars` : "comment"} | ${t.date.slice(0, 10)} | ${cell(t.text)} ([link](${t.url})) | ${t.topics.join(", ")} | ${t.sentiment} | ${t.about ? "yes" : "no"} | |`);
-  lines.push("");
+  lines.push("", ...(options.extra ?? []));
   return lines.join("\n");
+}
+
+/** A run beside the run of the check before it (RR-07, part C): the same idea, made again. */
+export type Compared = {
+  title: string;
+  /** The run of SAMPLES-1. */
+  before: ResultRun;
+  /** The run now. */
+  after: ResultRun;
+  /** Not a bar: a name to look for among the competitors confirmed, in both runs (for example "Gong"). */
+  watch?: string;
+};
+
+const named = (run: RunRecord, name: string) => (run.confirmed ?? []).some((c) => `${c.product} ${c.domain}`.toLowerCase().includes(name.toLowerCase()));
+const quotesCell = (s: RunStats) => `${s.quotes.found} of ${s.quotes.checkable} found again; ${s.quotes.onArchiveCopies} on archive copies (${mark(s.bars.quotes)})`;
+const droppedCell = (s: RunStats) => `${s.dropped.dropped} of ${s.dropped.written} (${pct(s.dropped.share)}); refused by code alone ${pct(s.dropped.refusedByCodeShare)} (${mark(s.bars.dropped)})`;
+const lessonsCell = (s: RunStats) => (s.lessonsCheck?.checked ? `yes ${s.lessonsCheck.checked.yes}, partly ${s.lessonsCheck.checked.partly}, no ${s.lessonsCheck.checked.no} (${mark(s.bars.lessonsCheck)})` : "not kept");
+
+/** The runs of SAMPLES-1 and of this check side by side: tokens and seconds of each step, then the bars. Counts only. */
+export function renderComparison(items: readonly Compared[]): string[] {
+  const lines: string[] = ["## Compared with SAMPLES-1", "", "The same ideas, made again. Pages, prices, the web archive and the network change from day to day, so the proposals and the competitors can differ: the bars are compared, not the reports. The seconds are the time each step ran for, as the script measured it.", ""];
+  for (const item of items) {
+    const a = statsOf(item.before.run, item.before.seconds);
+    const b = statsOf(item.after.run, item.after.seconds);
+    lines.push(`### ${item.title}`, "", `Competitors confirmed in SAMPLES-1: ${(item.before.run.confirmed ?? []).map((c) => c.product).join(", ") || "none"}. Now: ${(item.after.run.confirmed ?? []).map((c) => c.product).join(", ") || "none"}.`, "");
+    if (item.watch) lines.push(`Not a bar, reported: ${item.watch} is among the competitors: in SAMPLES-1 ${named(item.before.run, item.watch) ? "yes" : "no"}, now ${named(item.after.run, item.watch) ? "yes" : "no"}. The competitors are still the first proposals that pass the checks, in the order the list gives them; nothing is chosen by hand.`, "");
+    lines.push("| Step | Tokens, SAMPLES-1 | Tokens, now | Seconds, SAMPLES-1 | Seconds, now |", "|---|---|---|---|---|");
+    for (const [i, step] of b.steps.entries()) lines.push(`| ${step.label} | ${n(a.steps[i].tokens)} | ${n(step.tokens)} | ${a.steps[i].seconds.toFixed(0)} | ${step.seconds.toFixed(0)} |`);
+    lines.push(`| **All** | **${n(a.tokens)}** | **${n(b.tokens)}** | **${a.seconds.toFixed(0)}** (${clock(a.seconds)}) | **${b.seconds.toFixed(0)}** (${clock(b.seconds)}) |`, "");
+    lines.push("| Bar | SAMPLES-1 | Now |", "|---|---|---|");
+    lines.push(`| 1. Every shown claim has a found quote | ${quotesCell(a)} | ${quotesCell(b)} |`);
+    lines.push(`| 2. At most ${BARS.maxDropped * 100}% of claims dropped | ${droppedCell(a)} | ${droppedCell(b)} |`);
+    lines.push(`| 3. At most ${n(TOKEN_CAP[item.after.run.mode])} tokens | ${n(a.tokens)} (${mark(a.bars.tokens)}) | ${n(b.tokens)} (${mark(b.bars.tokens)}) |`);
+    lines.push(`| 4. At most ${BARS.seconds[item.after.run.mode] / 60} minutes | ${clock(a.seconds)} (${mark(a.bars.time)}) | ${clock(b.seconds)} (${mark(b.bars.time)}) |`);
+    if (item.after.run.mode === "full") lines.push(`| 5. The lessons check ran | ${lessonsCell(a)} | ${lessonsCell(b)} |`);
+    lines.push("");
+    // Where the drops came from, per kind of text, so a changed share can be traced.
+    lines.push("| Dropped, by source | Written, SAMPLES-1 | Dropped, SAMPLES-1 | Written, now | Dropped, now |", "|---|---|---|---|---|");
+    for (const [i, t] of b.dropped.byStep.entries()) {
+      const o = a.dropped.byStep[i];
+      lines.push(`| ${t.source} | ${o.written} | ${o.refusedByCode + o.supportNo} | ${t.written} | ${t.refusedByCode + t.supportNo} |`);
+    }
+    lines.push(`| Set aside when the evidence was checked again | | ${a.dropped.setAside} | | ${b.dropped.setAside} |`, "");
+  }
+  return lines;
 }

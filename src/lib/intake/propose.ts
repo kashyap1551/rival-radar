@@ -131,7 +131,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
     },
     homeTitle: "",
   });
-  const checkAll = (list: RawCompetitor[]) => Promise.all(list.map((raw) => within(phase(), checkCompetitor(raw, deps.web), late(raw))));
+  const checkAll = (list: RawCompetitor[]) => Promise.all(list.map((raw) => within(phase(), checkCompetitor(raw, deps.web, deps.clock), late(raw))));
 
   // The App Store is searched while the AI's own proposals are being checked: both take time, and neither needs the other.
   const terms = tidyTerms(first.data.searchTerms ?? []);

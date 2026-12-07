@@ -47,7 +47,7 @@ export const reportSchema = z.object({
   createdAt: text.min(1),
   competitors: z.array(z.object({ name: text.min(1), domain: text.min(1), reason: text })),
   claims: z.array(claimSchema),
-  counted: z.array(z.object({ id: z.string().regex(/^n\d{3}$/), competitor: text.nullable(), text: text.min(1) })),
+  counted: z.array(z.object({ id: z.string().regex(/^n\d{3}$/), competitor: text.nullable(), text: text.min(1), example: z.literal(true).optional() })),
   market: z.object({
     players: z.array(z.object({ competitor: text, role: z.enum(PLAYER_ROLES).nullable(), claimIds: z.array(text) })),
     summary: z.array(z.object({ text: text.min(1), claimIds: z.array(text) })),

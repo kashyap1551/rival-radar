@@ -1,4 +1,5 @@
 import { containsQuote } from "../evidence/verify";
+import { cutAtWord } from "../day0/text";
 import { dateInWords } from "../facts/words";
 import type { FactClaim, FactsOutcome } from "../facts/types";
 import type { ChangeKind, HistoryChange, HistoryOutcome } from "../history/types";
@@ -6,7 +7,7 @@ import { featureKey } from "../offer/key";
 import type { OfferOutcome } from "../offer/types";
 import { rolesCountText } from "../selling/count";
 import type { CareersPage, OpenRole, SellingOutcome } from "../selling/types";
-import type { Change, ChangeField, Claim, FactField, VoiceCounts } from "./types";
+import type { Change, ChangeField, Claim, FactField, VoiceCounts, VoiceSource } from "./types";
 
 // What the lessons and the report are built from (RR-05, part C): every kept claim with an id (c001, c002, ...), and every number that code counted with an id of its own
 // (n001, n002, ...). Pure: the same inputs give the same ids, so the step that writes the lessons and the step that puts the report together agree without saving them.
@@ -23,9 +24,14 @@ export type CompetitorInput = {
   offer?: OfferOutcome;
   /** Its careers page and open roles (RR-06, part C2). Each role's quote is found again in the saved careers page. */
   selling?: SellingOutcome;
+  /** The texts it was tagged on, each with the topics and tone the AI gave (RR-07, part B2): the most recent texts of a counted topic are shown to the lessons. */
+  recentTexts?: readonly TaggedText[];
 };
 
-export type CountEntry = { id: string; competitor: string | null; text: string };
+/** A review or comment that was tagged: what it says, when, and the tags it got. */
+export type TaggedText = { id: string; source: VoiceSource; date: string; rating: number | null; text: string; topics: readonly string[]; about: boolean };
+
+export type CountEntry = { id: string; competitor: string | null; text: string; /** A recent text picked as an example, not a count. */ example?: true };
 
 export type FactEntry = { claim: Claim; field: FactField; plan?: string; domain: string };
 export type ChangeEntry = { claim: Change; kind: ChangeKind; plan?: string; domain: string };
@@ -49,7 +55,7 @@ export type BuiltEvidence = {
 };
 
 /** What the lessons are shown, and what a rule is checked against: an id, the competitor it is about (or none), the statement, and the words it rests on. */
-export type EvidenceItem = { id: string; competitor: string | null; text: string; support: string; kind: "fact" | "reading" | "count" };
+export type EvidenceItem = { id: string; competitor: string | null; text: string; support: string; kind: "fact" | "reading" | "count"; /** A recent text picked as an example, not a count (RR-07, part B2). */ example?: true };
 
 const FIELD_OF_CHANGE: Record<ChangeKind, ChangeField> = { price: "price", plan: "plans", free_tier: "free_tier", trial: "trial", promise: "headline", audience: "audience" };
 
@@ -57,9 +63,42 @@ const pad = (n: number, letter: string) => `${letter}${String(n).padStart(3, "0"
 
 const SOURCE_WORDS = { appstore: "App Store reviews", hn: "Hacker News comments" } as const;
 
-/** A count built on fewer texts than this carries a note, and the lessons are told never to draw a conclusion about a market from it (RR-06, part B4). DRAFT wording. */
+/** A count built on fewer texts than this carries a note, and the lessons are told never to draw a conclusion about a market from it (RR-06, part B4). Wording approved by the reviewer, 2026-12-07. */
 export const SMALL_SAMPLE = 10;
 export const onlyTexts = (n: number) => (n < SMALL_SAMPLE ? ` (only ${n} ${n === 1 ? "text" : "texts"})` : "");
+
+/** A counted topic with at least this many texts gives the lessons its most recent texts (RR-07, part B2). */
+export const EXAMPLE_TOPIC_MIN = 5;
+export const EXAMPLES_PER_TOPIC = 2;
+/** An example text is cut at this many characters. */
+export const EXAMPLE_CHARS = 200;
+
+const byNewest = (a: TaggedText, b: TaggedText) => {
+  const [x, y] = [Date.parse(a.date), Date.parse(b.date)];
+  return (Number.isNaN(y) ? 0 : y) - (Number.isNaN(x) ? 0 : x) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id);
+};
+
+/**
+ * For each counted topic of a competitor with at least `EXAMPLE_TOPIC_MIN` texts (the topic "other" says nothing, so it is left out), the `EXAMPLES_PER_TOPIC` most recent
+ * texts that were tagged with it, each as one sentence cut at `EXAMPLE_CHARS` characters. A text is used once. Pure.
+ */
+export function exampleTexts(name: string, counts: readonly VoiceCounts[], texts: readonly TaggedText[]): string[] {
+  const out: string[] = [];
+  const used = new Set<string>();
+  for (const count of counts) {
+    for (const topic of count.topics) {
+      if (topic.topic === "other" || topic.count < EXAMPLE_TOPIC_MIN) continue;
+      const matching = texts.filter((t) => t.source === count.source && t.about && t.topics.includes(topic.topic) && !used.has(t.id)).sort(byNewest);
+      for (const t of matching.slice(0, EXAMPLES_PER_TOPIC)) {
+        used.add(t.id);
+        const what = t.source === "appstore" ? `${t.rating === null ? "" : `${t.rating}-star `}App Store review` : "Hacker News comment";
+        const said = cutAtWord(t.text.replace(/\s+/g, " ").trim(), EXAMPLE_CHARS);
+        out.push(`${name}: a recent ${what} about ${topic.topic}, ${t.date.slice(0, 10)}: "${said}"`);
+      }
+    }
+  }
+  return out;
+}
 
 /** "Mixed and positive": the topic is already a lower-case phrase. */
 const topicsLine = (counts: VoiceCounts) =>
@@ -74,7 +113,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
   let claimNumber = 0;
   let countNumber = 0;
   const nextClaim = () => pad(++claimNumber, "c");
-  const addCount = (competitor: string | null, text: string) => out.counts.push({ id: pad(++countNumber, "n"), competitor, text });
+  const addCount = (competitor: string | null, text: string, example = false) => out.counts.push({ id: pad(++countNumber, "n"), competitor, text, ...(example ? { example: true as const } : {}) });
 
   const withPagesRead: string[] = [];
   const withFreePlan: string[] = [];
@@ -168,15 +207,18 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
     addCount(null, `${withFreePlan.length} of ${withPagesRead.length} competitors show a free plan on the pages read${names(withFreePlan)}.`);
     addCount(null, `${withTrial.length} of ${withPagesRead.length} competitors show a free trial on the pages read${names(withTrial)}.`);
   }
+
+  // 5. What the complaint or the praise is (RR-07, part B2): the most recent texts of each counted topic. They come last, so that the ids of the counts above do not move.
+  for (const c of competitors) for (const text of exampleTexts(c.name, c.voice ?? [], c.recentTexts ?? [])) addCount(c.name, text, true);
   return out;
 }
 
 const FEATURE_SHARED_MAX = 3;
-const FEATURE_ONLY_MAX = 6;
 
 /**
- * Counted numbers about the features across competitors, written as sentences (at most 2): the features listed on the most competitors' pages, and the features that only one
- * competitor's pages list. Nothing is said when fewer than 2 competitors had features to compare. Pure.
+ * Counted numbers about the features across competitors, written as sentences (at most 1): the features listed on the most competitors' pages. The count of features that only one
+ * competitor's pages list is not given to the lessons (RR-07, part B2): names are matched as written, so that count is inflated by the same feature named two ways. The grid keeps its
+ * mark. Nothing is said when fewer than 2 competitors had features to compare. Pure.
  */
 export function featureCounts(features: readonly FeatureEntry[], withFeatures: readonly string[]): string[] {
   if (withFeatures.length < 2) return [];
@@ -191,10 +233,8 @@ export function featureCounts(features: readonly FeatureEntry[], withFeatures: r
     .filter((r) => r.who.length >= 2)
     .sort((a, b) => b.who.length - a.who.length || a.name.localeCompare(b.name))
     .slice(0, FEATURE_SHARED_MAX);
-  const only = rows.filter((r) => r.who.length === 1).sort((a, b) => a.who[0].localeCompare(b.who[0]) || a.name.localeCompare(b.name));
   const out: string[] = [];
   if (shared.length > 0) out.push(`Features listed on the most competitors' pages, among ${withFeatures.length} competitors with features found: ${shared.map((r) => `${r.name} (${r.who.length}: ${r.who.join(", ")})`).join("; ")}.`);
-  if (only.length > 0) out.push(`${only.length} ${only.length === 1 ? "feature is" : "features are"} listed on the pages of one competitor only, among ${withFeatures.length} competitors with features found${only.length > FEATURE_ONLY_MAX ? `. The first ${FEATURE_ONLY_MAX}` : ""}: ${only.slice(0, FEATURE_ONLY_MAX).map((r) => `${r.name} (${r.who[0]})`).join("; ")}.`);
   return out;
 }
 
@@ -209,7 +249,7 @@ export function evidenceItems(built: BuiltEvidence): EvidenceItem[] {
     ...built.changes.map((c): EvidenceItem => ({ id: c.claim.id, competitor: c.claim.competitor, text: c.claim.text, support: `${c.claim.before.quote} ${c.claim.quote}`, kind: c.claim.kind })),
     ...built.features.map((f): EvidenceItem => ({ id: f.claim.id, competitor: f.claim.competitor, text: f.claim.text, support: f.claim.quote, kind: f.claim.kind })),
   ].sort((a, b) => a.id.localeCompare(b.id));
-  return [...claims, ...built.counts.map((n): EvidenceItem => ({ id: n.id, competitor: n.competitor, text: n.text, support: "", kind: "count" }))];
+  return [...claims, ...built.counts.map((n): EvidenceItem => ({ id: n.id, competitor: n.competitor, text: n.text, support: "", kind: "count", ...(n.example ? { example: true as const } : {}) }))];
 }
 
 /** The claims of the report, in id order (the ids run competitor by competitor: its facts, then its changes), as plain claims: a change keeps its two quotes in positioning and pricing. */

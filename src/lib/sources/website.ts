@@ -226,7 +226,21 @@ export function createWebsiteReader(options: Options = {}) {
     return second.ok ? second : first;
   }
 
-  return { read, find, readHome, allowed };
+  /**
+   * The home page once more after "no answer" (RR-07, part B5). A robots.txt that could not be reached is remembered like any other (so that one slow site does not cost
+   * every page 10 seconds), and that memory would answer the second try without asking the site again: it is forgotten first, for the bare domain and its "www." form.
+   */
+  async function readHomeAgain(domain: string): Promise<PageResult> {
+    for (const origin of [`https://${domain}`, `https://www.${domain}`]) {
+      const known = robotsByOrigin.get(origin);
+      if (!known) continue;
+      const robots = await known;
+      if (robots.kind === "unreachable" && (robots.reason === "timeout" || robots.reason === "network")) robotsByOrigin.delete(origin);
+    }
+    return readHome(domain);
+  }
+
+  return { read, find, readHome, readHomeAgain, allowed };
 }
 
 export type WebsiteReader = ReturnType<typeof createWebsiteReader>;

@@ -1,5 +1,6 @@
 import { mergeUsage, tokensOf, type LedgerData } from "../ai/ledger";
 import { cutAtWord } from "../day0/text";
+import type { SavedText, Tag } from "../day0/types";
 import { seededRandom } from "../eval/voice";
 import { containsQuote } from "../evidence/verify";
 import { TOKEN_CAP, type Mode } from "../intake/types";
@@ -131,24 +132,42 @@ export function statsOf(run: RunRecord, seconds: Partial<Record<StepId, number>>
 
 export type SampledTag = { competitor: string; source: "appstore" | "hn"; date: string; url: string; rating: number | null; text: string; topics: string[]; sentiment: string; about: boolean };
 
-/** `n` of the texts that got a tag, drawn at random with a fixed seed from all of them (as src/lib/eval/voice.ts does), each cut at a word. The builder does not judge them. */
-export function sampleTags(runs: readonly RunRecord[], n = TAGS_LISTED, seed = TAGS_SEED): (SampledTag & { sample: string })[] {
-  const pool: (SampledTag & { sample: string })[] = [];
+/** A text that got a tag, with the text as it was read (RR-07: VOICE-3 tags the same texts again). */
+export type TaggedPick = { sample: string; competitor: string; domain: string; text: SavedText & { source: "appstore" | "hn" }; tag: Tag };
+
+/** `n` of the texts that got a tag, drawn at random with a fixed seed from all of them (as src/lib/eval/voice.ts does). The same draw for the same runs, whatever it is used for. */
+export function drawTagged(runs: readonly RunRecord[], n = TAGS_LISTED, seed = TAGS_SEED): TaggedPick[] {
+  const pool: TaggedPick[] = [];
   for (const run of runs) {
     for (const c of run.confirmed ?? []) {
       const read = run.evidence?.reviews?.[c.domain];
       const tagOf = new Map((run.evidence?.voice?.[c.domain]?.tags ?? []).map((tag) => [tag.textId, tag]));
       for (const text of read?.texts ?? []) {
         const tag = tagOf.get(text.id);
-        if (!tag) continue;
-        pool.push({ sample: run.idea, competitor: c.product, source: text.source, date: text.date, url: text.url, rating: text.rating, text: cutAtWord(text.text.replace(/\s+/g, " ").trim(), TEXT_CHARS), topics: tag.topics, sentiment: tag.sentiment, about: tag.about });
+        if (tag) pool.push({ sample: run.idea, competitor: c.product, domain: c.domain, text, tag });
       }
     }
   }
   const random = seededRandom(seed);
   return pool
-    .map((text, index) => ({ text, index, key: random() }))
+    .map((pick, index) => ({ pick, index, key: random() }))
     .sort((a, b) => a.key - b.key || a.index - b.index)
     .slice(0, n)
-    .map((s) => s.text);
+    .map((s) => s.pick);
+}
+
+/** `n` of the texts that got a tag, drawn at random with a fixed seed from all of them (as src/lib/eval/voice.ts does), each cut at a word. The builder does not judge them. */
+export function sampleTags(runs: readonly RunRecord[], n = TAGS_LISTED, seed = TAGS_SEED): (SampledTag & { sample: string })[] {
+  return drawTagged(runs, n, seed).map(({ sample, competitor, text, tag }) => ({
+    sample,
+    competitor,
+    source: text.source,
+    date: text.date,
+    url: text.url,
+    rating: text.rating,
+    text: cutAtWord(text.text.replace(/\s+/g, " ").trim(), TEXT_CHARS),
+    topics: tag.topics,
+    sentiment: tag.sentiment,
+    about: tag.about,
+  }));
 }

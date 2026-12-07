@@ -152,7 +152,7 @@ export type SourcesAndLimits = {
 export const REPORT_VERSION = 1;
 
 /** A number that code counted (a voice count, a price move with its dates, a tally of free plans), written as one sentence. */
-export type CountedNumber = { id: string; competitor: string | null; text: string };
+export type CountedNumber = { id: string; competitor: string | null; text: string; /** True for a recent review or comment that code picked as an example of a counted topic (RR-07, part B2): it is not a count. */ example?: true };
 
 export type Report = {
   mode: Mode;

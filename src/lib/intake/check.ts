@@ -1,5 +1,6 @@
 import { domainToUnicode } from "node:url";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
+import { realClock, type Clock } from "../sources/http";
 import { FAILURE_REASON, NOT_A_USABLE_DOMAIN } from "../sources/reasons";
 import { looksMissing, type Page, type PageResult, type WebsiteReader } from "../sources/website";
 import type { PageCheck, Proposal, SourceNote } from "./types";
@@ -121,8 +122,15 @@ export function sameLanguage(a: string, b: string): boolean {
 /** How many links of the home page are tried as the product page. Each is one more request, so only the best few. */
 const LINKS_TRIED = 2;
 
-/** Checks one competitor and returns it with the result. A product page is not asked for twice when it is the home page. */
-export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader): Promise<{ proposal: Proposal; homeTitle: string }> {
+/** How long to wait before the home page is asked for once more, after "no answer within 10 seconds" (RR-07, part B5). */
+export const HOME_RETRY_AFTER_MS = 5_000;
+
+/**
+ * Checks one competitor and returns it with the result. A product page is not asked for twice when it is the home page. A home page that gave "no answer within 10 seconds"
+ * is asked for once more after 5 seconds, for everyone (RR-07, part B5): in the first live run of the US sample 7 of 8 home pages failed that way in a slow minute.
+ * Any other failure is final.
+ */
+export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, clock: Pick<Clock, "sleep"> = realClock): Promise<{ proposal: Proposal; homeTitle: string }> {
   const domain = normalizeDomain(raw.domain);
   const base = { company: raw.company.trim(), product: raw.product.trim() || raw.company.trim(), reason: raw.reason.trim(), origin: raw.origin, ticked: false };
   const failed = (domainText: string, productPage: string, check: PageCheck, homeTitle = ""): { proposal: Proposal; homeTitle: string } => ({
@@ -135,7 +143,11 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader): P
   if (!page) return failed(domain, raw.productPage.trim(), { ok: false, reason: NO_PRODUCT_PAGE, where: "product page" });
   const productPage = page.toString();
 
-  const home = await web.readHome(domain);
+  let home = await web.readHome(domain);
+  if (!home.ok && home.reason === "timeout") {
+    await clock.sleep(HOME_RETRY_AFTER_MS);
+    home = await web.readHomeAgain(domain);
+  }
   const homeTitle = home.ok ? home.page.title : "";
   if (!answered(home)) return failed(domain, productPage, { ok: false, reason: whyNot(home), where: "home page" }, homeTitle);
 

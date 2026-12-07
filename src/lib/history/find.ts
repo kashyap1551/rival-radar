@@ -259,7 +259,8 @@ async function askPlanned(planned: Planned, key: string, ctx: { competitor: stri
     const id = [c.kind, (c.plan ?? "").toLowerCase(), c.before_first, c.after_first, numbersIn(c.before_text).join(","), numbersIn(c.after_text).join(",")].join("|");
     return seen.has(id) ? false : (seen.add(id), true);
   });
-  return { key, note: null, tooSlow: false, items: unique.map((draft) => ({ text: draft.text, judged: judgeChange(draft, planned.numbered, { older: pair.older, newer: pair.newer }) })) };
+  const names = unique.map((draft) => draft.plan?.trim() ?? "").filter(Boolean);
+  return { key, note: null, tooSlow: false, items: unique.map((draft) => ({ text: draft.text, judged: judgeChange(draft, planned.numbered, { older: pair.older, newer: pair.newer }, names) })) };
 }
 
 /** One request's work: the plan again from the copies read now, and one call for the pair `key` of the plan the browser holds. Throws `StalePlanError` when the pair is not found. */

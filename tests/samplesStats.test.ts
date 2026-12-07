@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assembleReport } from "@/lib/report/assemble";
 import type { RunRecord } from "@/lib/run/types";
-import { renderSamplesResults } from "@/lib/samples/results";
+import { renderComparison, renderSamplesResults } from "@/lib/samples/results";
 import { BARS, sampleTags, statsOf } from "@/lib/samples/stats";
 import { LESSONS, readRunWithOfferAndSelling } from "./helpers/reportRun";
 import type { VoiceText } from "@/lib/voice/types";
@@ -132,9 +132,28 @@ describe("the results file", () => {
   it("shows the earlier attempts that stopped before the report, with their tokens", () => {
     const run = withLessons();
     const file = renderSamplesResults([{ key: "us", title: "US", run, seconds: {}, attempts: [{ tokens: 792, seconds: 42, competitors: 0, note: '"Confirm competitors" needs_you: The App Store search took too long.' }] }], new Date("2026-12-07T00:00:00Z"));
-    expect(file).toContain("Earlier attempts, stopped before the report was made and started again: 1 (792 tokens in all, which are not in the table below).");
+    expect(file).toContain("Earlier attempts, kept when the run was started again: 1 (792 tokens in all, which are not in the table below).");
     expect(file).toContain("- Attempt 1: 792 tokens, 42 s, 0 proposals passed the checks. Stopped at");
     expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"))).not.toContain("Earlier attempts");
+  });
+
+  it("puts a run beside the run of the check before it, step by step, and says whether a named competitor is among them", () => {
+    const run = withLessons();
+    const names = (run.confirmed ?? []).map((c) => c.product);
+    const before = { ...run, confirmed: (run.confirmed ?? []).map((c) => ({ ...c, product: "Acme", domain: "acme.example.com" })) };
+    const lines = renderComparison([{ title: "US", before: { key: "us", title: "US", run: before, seconds: { facts: 100, history: 200 } }, after: { key: "us", title: "US", run, seconds: { facts: 60 } }, watch: "Bolt" }]).join("\n");
+    expect(lines).toContain("## Compared with SAMPLES-1");
+    expect(lines).toContain("| Step | Tokens, SAMPLES-1 | Tokens, now | Seconds, SAMPLES-1 | Seconds, now |");
+    expect(lines).toContain("| Find the facts | 3,000 | 3,000 | 100 | 60 |");
+    expect(lines).toContain("| Read their history | 1,000 | 1,000 | 200 | 0 |");
+    expect(names).toContain("Bolt");
+    expect(lines).toContain("Not a bar, reported: Bolt is among the competitors: in SAMPLES-1 no, now yes.");
+    expect(lines).toContain("| 2. At most 10% of claims dropped |");
+    expect(lines).toContain("| 5. The lessons check ran | yes 1, partly 1, no 0 (pass) | yes 1, partly 1, no 0 (pass) |");
+    expect(lines).toContain("| Facts |");
+    // A free brief has no lessons-check bar.
+    const brief = { ...run, mode: "brief" as const };
+    expect(renderComparison([{ title: "Brief", before: { key: "b", title: "Brief", run: brief, seconds: {} }, after: { key: "b", title: "Brief", run: brief, seconds: {} } }]).join("\n")).not.toContain("5. The lessons check ran");
   });
 
   it("checks that a free brief used one model only", () => {

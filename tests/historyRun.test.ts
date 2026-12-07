@@ -5,7 +5,7 @@ import { GROQ_URL } from "@/lib/ai/groq";
 import { numberPages } from "@/lib/facts/lines";
 import { signPage, signingKey, PAGE_CHANGED } from "@/lib/facts/sign";
 import type { PageRecord } from "@/lib/facts/types";
-import { COPY_INTERVAL_MONTHS, COPY_YEARS, NO_ARCHIVE_NOTE, NO_PAGE_NOTE, originalOf, ROBOTS_NOTE } from "@/lib/history/copies";
+import { BRIEF_COPY_INTERVAL_MONTHS, COPY_INTERVAL_MONTHS, COPY_YEARS, copyIntervalMonths, NO_ARCHIVE_NOTE, NO_PAGE_NOTE, originalOf, ROBOTS_NOTE } from "@/lib/history/copies";
 import { finishHistory, PLAN_CHANGED, type HistoryPlan, type PairResult } from "@/lib/history/find";
 import { handleHistory, HISTORY_ROUTE_SECONDS, HISTORY_TOO_SLOW_NOTE } from "@/lib/history/serve";
 import type { ServeDeps } from "@/lib/intake/serve";
@@ -107,6 +107,19 @@ describe("the history route", () => {
     expect(COPY_YEARS).toBe(2);
     // The home page had no copy: that is said, and does not stop the pricing page.
     expect(result.outcome.notes).toContain("home page: the web archive has no copy of it in the last two years.");
+  });
+
+  it("reads one archived copy for each half-year for a free brief, and one for each quarter for a full report (RR-07, part B4)", async () => {
+    expect([copyIntervalMonths("full"), copyIntervalMonths("brief")]).toEqual([3, 6]);
+    expect(BRIEF_COPY_INTERVAL_MONTHS).toBe(6);
+    const brief = world();
+    const first = await (await handleHistory(post(body(), null), brief.deps)).json();
+    expect(first).toMatchObject({ ok: true, mode: "brief" });
+    expect(brief.asked.length).toBeGreaterThan(0);
+    for (const asked of brief.asked) expect(asked.options).toMatchObject({ intervalMonths: 6, years: COPY_YEARS });
+    const full = world();
+    await handleHistory(post(body()), full.deps);
+    for (const asked of full.asked) expect(asked.options).toMatchObject({ intervalMonths: 3, years: COPY_YEARS });
   });
 
   it("answers the first request with a plan and uses no AI: which pairs of copies are worth asking about, and the day the copies were read", async () => {

@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { printPageCss } from "@/lib/brief/print";
+import { motionShown } from "@/lib/brief/profile";
 import { dateInWords } from "@/lib/facts/words";
 import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import type { Change, Claim, Report } from "@/lib/report/types";
 import { button, card, link, quietButton } from "../../styles";
-import { REPORT_VIEW, VOICE_VIEW } from "../../wording";
+import { BRIEF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
+import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { VoiceBody } from "./VoiceList";
 
-// The finished report (RR-05, part D): a contents list, then the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
+// The finished report (RR-05, part D; RR-14): the brief first, then the evidence: a contents list and the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
 // A reading carries the reading mark. All wording is in src/app/wording.ts (DRAFT).
 
 const SECTIONS = [
@@ -39,9 +42,9 @@ function Source({ url, capturedAt, fromArchive }: { url: string; capturedAt: str
 }
 
 /** One claim: what it says, the reading mark if it is one, and its quote and source when opened. */
-export function ClaimLine({ claim }: { claim: Claim }) {
+export function ClaimLine({ claim, anchor }: { claim: Claim; anchor?: string }) {
   return (
-    <div>
+    <div id={anchor}>
       <p className="wrap-anywhere">
         {claim.text}
         {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
@@ -56,9 +59,9 @@ export function ClaimLine({ claim }: { claim: Claim }) {
 }
 
 /** A change over time: both quotes and both addresses when opened. */
-function ChangeLine({ change }: { change: Change }) {
+function ChangeLine({ change, anchor }: { change: Change; anchor?: string }) {
   return (
-    <div>
+    <div id={anchor}>
       <p className="wrap-anywhere">{change.text}</p>
       <details className="mt-1 text-sm">
         <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
@@ -111,6 +114,24 @@ export function ReportView({ report }: { report: Report }) {
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
   const known: Known = { claims, counted, changes };
 
+  // The brief and the battlecards link to a claim in the evidence. Each claim carries its name in the first place it stands, and only there, so that no name is on the page twice.
+  const anchored = new Set<string>();
+  const anchor = (id: string) => {
+    if (anchored.has(id)) return undefined;
+    anchored.add(id);
+    return claimAnchor(id);
+  };
+
+  // Following such a link opens the claim's words.
+  useEffect(() => {
+    const open = () => {
+      const id = window.location.hash.slice(1);
+      if (id.startsWith("claim-")) document.getElementById(id)?.querySelector("details")?.setAttribute("open", "");
+    };
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+
   // Print or "Save as PDF": every closed quote is opened for the print and closed again afterwards, so that the document shows what the page hides.
   useEffect(() => {
     const opened = new Set<HTMLDetailsElement>();
@@ -137,7 +158,8 @@ export function ReportView({ report }: { report: Report }) {
   const name = `rival-radar-report-${day}`;
 
   return (
-    <article aria-label="Report" className="mt-8">
+    <article aria-label="Report" className="mt-8 print:mt-0">
+      <style>{printPageCss(report.idea)}</style>
       <div className="no-print rounded-xl border border-edge bg-surface p-4 sm:p-5">
         <h2 className="text-lg font-semibold">{REPORT_VIEW.exportTitle}</h2>
         <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
@@ -154,10 +176,18 @@ export function ReportView({ report }: { report: Report }) {
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
+      <Brief report={report} />
+
+      <h2 className="mt-12 text-2xl font-semibold">{BRIEF_VIEW.evidence}</h2>
+      <p className="mt-2 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
       <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
       <nav aria-label={REPORT_VIEW.contents} className="no-print mt-4">
         <h2 className="text-lg font-semibold">{REPORT_VIEW.contents}</h2>
+        <p className="mt-2">
+          <a href="#brief" className={link}>
+            {BRIEF_VIEW.brief}
+          </a>
+        </p>
         <ol className="mt-2 list-inside list-decimal space-y-1">
           {SECTIONS.map(([id, title]) => (
             <li key={id}>
@@ -219,9 +249,9 @@ export function ReportView({ report }: { report: Report }) {
             <li key={row.competitor} className={card}>
               <h3 className="font-medium">{row.competitor}</h3>
               <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.audience}</h4>
-              <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+              <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} anchor={anchor(row.audience.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
               <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.promise}</h4>
-              <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+              <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} anchor={anchor(row.promise.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
               <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
               {row.changes.length === 0 ? (
                 <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
@@ -229,7 +259,7 @@ export function ReportView({ report }: { report: Report }) {
                 <List>
                   {row.changes.map((c) => (
                     <li key={c.id}>
-                      <ChangeLine change={c} />
+                      <ChangeLine change={c} anchor={anchor(c.id)} />
                     </li>
                   ))}
                 </List>
@@ -267,7 +297,7 @@ export function ReportView({ report }: { report: Report }) {
                       const claim = claims.get(plan.claimId);
                       return claim ? (
                         <li key={plan.claimId}>
-                          <ClaimLine claim={claim} />
+                          <ClaimLine claim={claim} anchor={anchor(claim.id)} />
                         </li>
                       ) : null;
                     })}
@@ -278,7 +308,7 @@ export function ReportView({ report }: { report: Report }) {
                     <h4 className="text-sm font-semibold">
                       {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
                     </h4>
-                    {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} /></div> : null}
+                    {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} anchor={anchor(claim.id)} /></div> : null}
                     {value !== "yes" ? <p className="mt-1 text-sm text-muted">{row.notFound.find((t) => find.test(t)) ?? ""}{older ? ` ${REPORT_VIEW.olderCopy(dateInWords(older))}` : ""}</p> : null}
                   </div>
                 ))}
@@ -289,7 +319,7 @@ export function ReportView({ report }: { report: Report }) {
                   <List>
                     {row.priceMoves.map((c) => (
                       <li key={c.id}>
-                        <ChangeLine change={c} />
+                        <ChangeLine change={c} anchor={anchor(c.id)} />
                       </li>
                     ))}
                   </List>
@@ -336,7 +366,7 @@ export function ReportView({ report }: { report: Report }) {
                       {report.competitors.map((c) => {
                         const claim = claims.get(feature.claimIdByCompetitor[c.name] ?? "");
                         return (
-                          <td key={c.domain} className="max-w-xs px-3 py-2">
+                          <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs px-3 py-2">
                             {claim ? (
                               <details>
                                 <summary className="min-h-6 cursor-pointer">
@@ -384,15 +414,15 @@ export function ReportView({ report }: { report: Report }) {
                   <li key={row.competitor} className={card}>
                     <h3 className="font-medium">{row.competitor}</h3>
                     <h4 className="mt-3 text-sm font-semibold">
-                      {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[row.motion]}
+                      {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[motionShown(row, claims)]}
                     </h4>
-                    {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} /></div> : null}
+                    {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} anchor={anchor(row.motionClaimId!)} /></div> : null}
                     {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
                       <div key={key} className="mt-3">
                         <h4 className="text-sm font-semibold">
                           {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
                         </h4>
-                        {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} /></div> : null}
+                        {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} anchor={anchor(claim.id)} /></div> : null}
                       </div>
                     ))}
                     <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.rolesTitle}</h4>
@@ -467,7 +497,7 @@ export function ReportView({ report }: { report: Report }) {
               {report.lessons.map((lesson) => {
                 const reading = lesson.claimIds.some((id) => claims.get(id)?.kind === "reading");
                 return (
-                  <li key={lesson.id} className={card}>
+                  <li key={lesson.id} id={lessonAnchor(lesson.id)} className={card}>
                     <p className="text-sm font-medium text-muted">
                       {REPORT_VIEW.lessonKind[lesson.kind]}
                       {reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.restsOnReading}</span> : null}

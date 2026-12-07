@@ -185,25 +185,32 @@ export function RunView({ id }: { id: string }) {
 
   return (
     <main className={`mx-auto px-4 py-10 sm:py-16 ${run.report ? "max-w-3xl" : "max-w-2xl"}`}>
-      <h1 className="text-3xl font-semibold">{RUN.title}</h1>
-      <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
-      <p className="mt-1 text-lg">{run.idea}</p>
-      <p className="mt-2 text-sm text-muted">
-        {run.mode === "brief" ? RUN.brief : RUN.full} · {run.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
-      </p>
-      {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
+      {/* Once the report is made, its first page says the idea, the kind and the countries, and none of this is printed: the print starts with that page. */}
+      <div className={run.report ? "no-print" : undefined}>
+        <h1 className="text-3xl font-semibold">{RUN.title}</h1>
+        {!run.report ? (
+          <>
+            <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
+            <p className="mt-1 text-lg">{run.idea}</p>
+            <p className="mt-2 text-sm text-muted">
+              {run.mode === "brief" ? RUN.brief : RUN.full} · {run.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
+            </p>
+          </>
+        ) : null}
+        {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
-      <p role="status" className="mt-6 font-medium">
-        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused") : ""}
-      </p>
-      {run.openedFromFile ? (
-        <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
-      ) : (
-        <p className="mt-1 text-sm text-muted">
-          {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
-          {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
+        <p role="status" className="mt-6 font-medium">
+          {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused") : ""}
         </p>
-      )}
+        {run.openedFromFile ? (
+          <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
+        ) : (
+          <p className="mt-1 text-sm text-muted">
+            {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
+            {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
+          </p>
+        )}
+      </div>
 
       {askForCode ? <CodePrompt onCarryOn={carryOn} /> : null}
       {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
@@ -277,7 +284,7 @@ export function RunView({ id }: { id: string }) {
       </Fold>
 
       {run.confirmed ? (
-        <section aria-labelledby="chosen" className="mt-10">
+        <section aria-labelledby="chosen" className={run.report ? "no-print mt-10" : "mt-10"}>
           <h2 id="chosen" className="text-xl font-semibold">
             {CONFIRM.confirmedTitle}
           </h2>

@@ -90,7 +90,9 @@ function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Repor
 }
 
 /** The sales motion a fact's sentence states, read by code. Anything it does not say plainly is "unknown", which the report shows as "not found on the pages read". */
-export function motionOf(text: string): SalesMotion {
+export function motionOf(sentence: string): SalesMotion {
+  // "talk-to-sales" is "talk to sales" (RR-14: the US sample's Gong fact said so and was read as nothing).
+  const text = sentence.replace(/(?<=\p{L})-(?=\p{L})/gu, " ");
   const selfServe = /self[- ]?serv|sign up (and|&|or) (pay|buy|start)|sign up online|buy online/i.test(text);
   const talk = /talk to (our )?sales|contact (our )?sales|speak (to|with) (our |a )?sales|sales team|book a call|request a (quote|demo)/i.test(text);
   if (/\bboth\b/i.test(text) || (selfServe && talk)) return "both";

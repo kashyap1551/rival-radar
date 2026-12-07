@@ -1,4 +1,5 @@
 import { REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
+import { motionShown } from "../brief/profile";
 import { dateInWords } from "../facts/words";
 import { COUNTRY_NAMES } from "../intake/types";
 import type { Change, Claim, Report, VoiceCounts } from "./types";
@@ -122,7 +123,7 @@ export function reportToMarkdown(report: Report): string {
   else {
     out.push("", REPORT_VIEW.sellingNote);
     for (const row of report.selling) {
-      out.push("", `### ${escape(row.competitor)}`, "", `- **${REPORT_VIEW.motionTitle}:** ${REPORT_VIEW.motion[row.motion]}`);
+      out.push("", `### ${escape(row.competitor)}`, "", `- **${REPORT_VIEW.motionTitle}:** ${REPORT_VIEW.motion[motionShown(row, new Map(report.claims.map((c) => [c.id, c])))]}`);
       const motion = row.motionClaimId ? report.claims.find((c) => c.id === row.motionClaimId) : undefined;
       if (motion) out.push(...claimLines(motion, "  "));
       for (const [label, value, id] of [[REPORT_VIEW.trial, row.freeTrial, row.trialClaimId], [REPORT_VIEW.demoCall, row.demoCall, row.demoClaimId]] as const) {

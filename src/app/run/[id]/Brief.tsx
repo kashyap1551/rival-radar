@@ -1,0 +1,350 @@
+import { buildBrief, type Brief as BriefData, type Corner, type Ladder, type LessonShown, type MarketMap } from "@/lib/brief/brief";
+import { money } from "@/lib/brief/money";
+import { footerText } from "@/lib/brief/print";
+import { shortAudience, type Profile } from "@/lib/brief/profile";
+import { dateInWords } from "@/lib/facts/words";
+import { COUNTRY_NAMES } from "@/lib/intake/types";
+import type { Report } from "@/lib/report/types";
+import { BRIEF_VIEW as WORDS, REPORT_VIEW, RUN, UI } from "../../wording";
+
+// The brief (RR-14, part B): two pages before everything else, on the page and in the PDF. What they say is worked out in src/lib/brief; this file only draws it. The look is in
+// globals.css under "The brief". Every line links to the claim in the evidence below that it rests on.
+
+export const claimAnchor = (id: string) => `claim-${id}`;
+export const lessonAnchor = (id: string) => `lesson-${id}`;
+
+const Mark = ({ show }: { show: boolean }) => (show ? <span className="b-mark">{WORDS.readingMark}</span> : null);
+
+const Source = ({ id, children }: { id: string | null | undefined; children: React.ReactNode }) =>
+  id ? (
+    <a href={`#${claimAnchor(id)}`} className="b-link">
+      {children}
+    </a>
+  ) : (
+    <>{children}</>
+  );
+
+export function SheetFooter({ idea, page }: { idea: string; page: number }) {
+  return (
+    <p className="sheet-footer" aria-hidden="true">
+      {footerText(idea)} {page}
+    </p>
+  );
+}
+
+function Head({ report, brief }: { report: Report; brief: BriefData }) {
+  return (
+    <header className="b-head">
+      <p className="b-product">{UI.title}</p>
+      <ul className="b-pills">
+        <li>{report.mode === "brief" ? RUN.brief : RUN.full}</li>
+        <li>{report.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}</li>
+        <li>{dateInWords(report.createdAt)}</li>
+      </ul>
+      <p className="b-idea">{report.idea}</p>
+      <p className="b-headline">{brief.headline}</p>
+      {brief.second ? <p className="b-second">{brief.second}</p> : null}
+    </header>
+  );
+}
+
+function Cards({ brief }: { brief: BriefData }) {
+  if (brief.cards.length === 0) return null;
+  return (
+    <ul className="b-cards">
+      {brief.cards.map((card) => (
+        <li key={card.id} className="b-card" data-card={card.id}>
+          <h3 className="b-label">{card.title}</h3>
+          <p>
+            <span className={card.id === "change" ? "b-number b-number-name" : "b-number"}>{card.value}</span> <span className="b-caption">{card.caption}</span>
+          </p>
+          <p className="b-source">
+            {card.source}{" "}
+            {card.links.map((link, i) => (
+              <span key={`${link.claimId}-${i}`}>
+                {i > 0 ? ", " : ""}
+                <Source id={link.claimId}>{link.label}</Source>
+              </span>
+            ))}
+            {card.note ? `. ${card.note}` : ""}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function entryCell(row: Profile) {
+  if (!row.entry) return <Dash />;
+  const { entry } = row;
+  return (
+    <>
+      <Source id={entry.claimId}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
+      <Mark show={entry.reading} />
+    </>
+  );
+}
+
+const Dash = () => (
+  <>
+    <span aria-hidden="true">—</span>
+    <span className="sr-only">{WORDS.notFound}</span>
+  </>
+);
+
+function Field({ rows }: { rows: Profile[] }) {
+  return (
+    <section aria-labelledby="brief-field">
+      <h3 id="brief-field" className="b-label">
+        {WORDS.fieldTitle}
+      </h3>
+      <p className="b-note">{WORDS.fieldNote}</p>
+      <div role="region" aria-label={WORDS.fieldTitle} tabIndex={0} className="b-scroll">
+        <table className="b-table">
+          <caption className="sr-only">{WORDS.fieldTitle}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{WORDS.columns.competitor}</th>
+              <th scope="col">{WORDS.columns.audience}</th>
+              <th scope="col">{WORDS.columns.entry}</th>
+              <th scope="col">{WORDS.columns.freePlan}</th>
+              <th scope="col">{WORDS.columns.freeTrial}</th>
+              <th scope="col">{WORDS.columns.buy}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.domain}>
+                <th scope="row">{row.name}</th>
+                <td className="b-audience">
+                  {row.audience ? (
+                    <span className="b-one">
+                      <span className="b-clip">
+                        <Source id={row.audience.id}>{shortAudience(row.audience.text)}</Source>
+                      </span>
+                      <Mark show={row.audience.kind === "reading"} />
+                    </span>
+                  ) : (
+                    <Dash />
+                  )}
+                </td>
+                <td>{entryCell(row)}</td>
+                <td>{row.freePlan ? <Source id={row.freePlan}>{WORDS.yes}</Source> : <Dash />}</td>
+                <td>{row.freeTrial ? <Source id={row.freeTrial}>{WORDS.yes}</Source> : <Dash />}</td>
+                <td>
+                  {row.buy ? (
+                    <>
+                      <span className={`b-way b-way-${row.buy.way}`}>
+                        <Source id={row.buy.claimId}>{WORDS.ways[row.buy.way]}</Source>
+                      </span>
+                      <Mark show={row.buy.reading} />
+                    </>
+                  ) : (
+                    <Dash />
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function LessonText({ shown }: { shown: LessonShown }) {
+  return (
+    <>
+      <span className="b-clamp">{shown.text}</span>
+      <Mark show={shown.reading} />
+      <a href={`#${lessonAnchor(shown.lesson.id)}`} className="b-link b-more">
+        {WORDS.lessonLink}
+      </a>
+    </>
+  );
+}
+
+const SCALE = { 1: "b-lane-1", [-1]: "b-lane-m1", 2: "b-lane-2", [-2]: "b-lane-m2" } as const;
+
+const Names = ({ names, claimIds }: { names: string[]; claimIds: string[] }) => (
+  <>
+    {names.map((name, i) => (
+      <span key={name}>
+        {i > 0 ? ", " : ""}
+        <Source id={claimIds[i]}>{name}</Source>
+      </span>
+    ))}
+  </>
+);
+
+function PriceLadder({ ladder }: { ladder: Ladder }) {
+  const { currency } = ladder;
+  return (
+    <section aria-labelledby="brief-ladder" className="b-panel">
+      <h3 id="brief-ladder" className="b-label">
+        {WORDS.ladderTitle}
+      </h3>
+      <p className="b-note">{ladder.note ?? WORDS.ladderNote}</p>
+      {currency && ladder.points.length > 0 ? (
+        <>
+          {/* A picture on a wide screen and in print, and the same prices as a plain list on a narrow screen: one of the two is shown, and read out. */}
+          <ul className="b-ladder" aria-label={WORDS.ladderLabel}>
+            <li className="b-line" aria-hidden="true" />
+            {ladder.gap ? <li className="b-gap" aria-hidden="true" style={{ left: `${ladder.gap.from}%`, width: `${ladder.gap.to - ladder.gap.from}%` }} /> : null}
+            {ladder.points.map((point) => (
+              <li key={point.value}>
+                <span className="b-dot" aria-hidden="true" style={{ left: `${point.left}%` }} />
+                <span className={`b-tag ${SCALE[point.lane]}`} style={{ left: `${point.label}%` }}>
+                  <span>
+                    <Names names={point.names} claimIds={point.claimIds} />
+                  </span>
+                  <b>{money(currency, point.value)}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <ul className="b-ladder-list" aria-label={WORDS.ladderLabel}>
+            {ladder.points.map((point) => (
+              <li key={point.value}>
+                <b>{money(currency, point.value)}</b> <Names names={point.names} claimIds={point.claimIds} />
+              </li>
+            ))}
+          </ul>
+          {ladder.gap ? <p className="b-gap-line">{WORDS.ladderGap(money(currency, ladder.gap.low), money(currency, ladder.gap.high))}</p> : null}
+        </>
+      ) : null}
+      {ladder.onRequest.length > 0 ? (
+        <p className="b-note">
+          {WORDS.ladderOnRequest}: {ladder.onRequest.join(", ")}
+        </p>
+      ) : null}
+      {ladder.noPeriod.length > 0 ? (
+        <p className="b-note">
+          {WORDS.ladderNoPeriod}:{" "}
+          {ladder.noPeriod.map((item, i) => (
+            <span key={item.name}>
+              {i > 0 ? ", " : ""}
+              <Source id={item.claimId}>
+                {item.name} ({item.shown})
+              </Source>
+            </span>
+          ))}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+const CORNER_CLASS: Record<Corner, string> = { "large-self": "b-open-tl", "large-sales": "b-open-tr", "small-self": "b-open-bl", "small-sales": "b-open-br" };
+
+const ACROSS = [WORDS.mapSelfServe, WORDS.mapBoth, WORDS.mapSales];
+const UP = [WORDS.mapLarge, null, WORDS.mapSmall];
+const placeWords = (x: number, y: number) => [ACROSS[x], UP[y]].filter(Boolean).join(", ");
+const PLACES = ([0, 1, 2] as const).flatMap((y) => ([0, 1, 2] as const).map((x) => ({ x, y })));
+const CORNER_WORDS: Record<Corner, string> = { "large-self": placeWords(0, 0), "large-sales": placeWords(2, 0), "small-self": placeWords(0, 2), "small-sales": placeWords(2, 2) };
+
+function MapPicture({ map }: { map: MarketMap }) {
+  return (
+    <section aria-labelledby="brief-map" className="b-panel">
+      <h3 id="brief-map" className="b-label">
+        {WORDS.mapTitle}
+      </h3>
+      {map.points.length === 0 ? (
+        <p className="b-note">{WORDS.mapEmpty}</p>
+      ) : (
+        <div className="b-map-wrap">
+          <p className="b-axis">{WORDS.mapLarge}</p>
+          <div className="b-map">
+            {map.opening ? (
+              <div className={`b-open ${CORNER_CLASS[map.opening]}`}>
+                <span>{WORDS.mapOpening}</span>
+                <span className="sr-only">: {CORNER_WORDS[map.opening]}</span>
+              </div>
+            ) : null}
+            {PLACES.map(({ x, y }) => {
+              const here = map.points.filter((p) => p.x === x && p.y === y);
+              if (here.length === 0) return null;
+              return (
+                <ul key={`${x}-${y}`} className="b-cell" style={{ gridColumn: x + 1, gridRow: y + 1 }} aria-label={placeWords(x, y)}>
+                  {here.map((p) => (
+                    <li key={p.name} className="b-chip">
+                      <span className={p.hollow ? "b-pin b-pin-hollow" : "b-pin"} aria-hidden="true" />
+                      {p.name}
+                    </li>
+                  ))}
+                </ul>
+              );
+            })}
+          </div>
+          <p className="b-axis">{WORDS.mapSmall}</p>
+          <p className="b-axis b-axis-x">
+            <span>{WORDS.mapSelfServe}</span>
+            <span>{WORDS.mapBoth}</span>
+            <span>{WORDS.mapSales}</span>
+          </p>
+        </div>
+      )}
+      <p className="b-note">{WORDS.mapNote}</p>
+      {map.points.some((p) => p.hollow) ? <p className="b-note">{WORDS.mapHollow}</p> : null}
+      {map.unplaced.length > 0 ? <p className="b-note">{WORDS.mapUnplaced(map.unplaced.join(", "))}</p> : null}
+    </section>
+  );
+}
+
+export function Brief({ report }: { report: Report }) {
+  const brief = buildBrief(report);
+  return (
+    <section aria-labelledby="h-brief" id="brief" className="b-brief">
+      <div className="sheet b-sheet" data-sheet="brief-1">
+        <div className="sheet-body">
+          <h2 id="h-brief" className="b-eyebrow">
+            {WORDS.brief}
+          </h2>
+          <Head report={report} brief={brief} />
+          <Cards brief={brief} />
+          <Field rows={brief.rows} />
+          {brief.todo.length > 0 ? (
+            <section aria-labelledby="brief-todo">
+              <h3 id="brief-todo" className="b-label">
+                {WORDS.todoTitle}
+              </h3>
+              <ul className="b-todo">
+                {brief.todo.map((shown) => (
+                  <li key={shown.lesson.id}>
+                    <span className={`b-kind b-kind-${shown.lesson.kind}`}>{REPORT_VIEW.lessonKind[shown.lesson.kind]}</span>
+                    <LessonText shown={shown} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {brief.hasReading ? <p className="b-note">{WORDS.readingNote}</p> : null}
+        </div>
+        <SheetFooter idea={report.idea} page={1} />
+      </div>
+
+      <div className="sheet b-sheet" data-sheet="brief-2">
+        <div className="sheet-body">
+          <PriceLadder ladder={brief.ladder} />
+          <MapPicture map={brief.map} />
+          {brief.lessons.length > 0 ? (
+            <section aria-labelledby="brief-lessons">
+              <h3 id="brief-lessons" className="b-label">
+                {WORDS.lessonsTitle}
+              </h3>
+              <ul className="b-three">
+                {brief.lessons.map((shown) => (
+                  <li key={shown.lesson.id} className="b-card">
+                    <span className={`b-kind b-kind-${shown.lesson.kind}`}>{REPORT_VIEW.lessonKind[shown.lesson.kind]}</span>
+                    <LessonText shown={shown} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+        <SheetFooter idea={report.idea} page={2} />
+      </div>
+    </section>
+  );
+}

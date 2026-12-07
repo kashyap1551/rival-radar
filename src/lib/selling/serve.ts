@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, modeOf, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, WRONG_CODE, type ServeDeps } from "../intake/serve";
+import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { within } from "../intake/within";
 import { normalizeDomain } from "../sources/address";
@@ -29,11 +29,12 @@ const sellingBody = z.object({
 });
 
 export async function handleSelling(request: Request, deps: ServeDeps): Promise<Response> {
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
   // This route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
   const turned = tooMany(request, deps.sellingLimiter);
   if (turned) return turned;
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
   if (mode === "brief") return fail("invalid", SELLING_NOT_IN_BRIEF);
   const body = await bodyOf(request, sellingBody);
   if (!body) return fail("invalid", NOT_USABLE);

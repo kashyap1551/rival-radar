@@ -108,13 +108,13 @@ export function renderSamplesResults(entries: readonly ResultRun[], now: Date, n
   lines.push(
     "## The lessons, for the reviewer to rate",
     "",
-    "The bar is **7 of 10 lessons specific** (a lesson is specific when it names a competitor or a number and says what to do about it), as in [LESSONS-1](LESSONS-1.md). The builder has not rated them. Each lesson cites claims or counted numbers by id; the report file holds the words they rest on.",
+    "The bar is **7 of 10 lessons specific** (a lesson is specific when it names a competitor or a number and says what to do about it), as in [LESSONS-1](LESSONS-1.md). The builder has not rated them: the last column is for the reviewer. Each lesson is listed with its id, its kind and the ids it cites (claims and counted numbers); the report file holds the words they rest on.",
     "",
-    "| Report | # | Kind | Lesson | Cites | Specific? (reviewer: yes or no) |",
+    "| Report | Id | Kind | Lesson | Cites | Reviewer (specific or not) |",
     "|---|---|---|---|---|---|",
   );
   for (const entry of entries) {
-    for (const [i, lesson] of (entry.run.report?.lessons ?? []).entries()) lines.push(`| ${cell(entry.title)} | ${i + 1} | ${lesson.kind}${lesson.reading ? " (reading)" : ""} | ${cell(lesson.text)} | ${lesson.claimIds.join(", ")} | |`);
+    for (const lesson of entry.run.report?.lessons ?? []) lines.push(`| ${cell(entry.title)} | ${lesson.id} | ${lesson.kind}${lesson.reading ? " (reading)" : ""} | ${cell(lesson.text)} | ${lesson.claimIds.join(", ")} | |`);
   }
   lines.push("");
 

@@ -5,6 +5,7 @@ import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_RETRY_AFTER_MS, HOME_USED_NOT
 import { NO_TERMS_NOTE, NOT_ASKED_AGAIN_NOTE } from "@/lib/intake/propose";
 import type { AppInfo } from "@/lib/sources/appstore";
 import { readHtml } from "@/lib/sources/html";
+import { createDailyCap, DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP, reportsDailyCap } from "@/lib/intake/dailyCap";
 import { createRateLimiter, visitorOf, CHECK_LIMIT } from "@/lib/intake/rateLimit";
 import { handleCheck, handleConfirm, handlePropose, FREE_CAPACITY_USED_UP, NOT_SET_UP, TOO_MANY_CHECKS, WRONG_CODE, type ServeDeps } from "@/lib/intake/serve";
 import { CONFIRM_RANGE, confirmProblem, countriesProblem, failureText, ideaProblem, TOKEN_CAP } from "@/lib/intake/types";
@@ -993,5 +994,65 @@ describe("the confirm step", () => {
   it("refuses a request that is far too large", async () => {
     const big = new Request("http://localhost/x", { method: "POST", headers: { "content-length": "5000000", [ACCESS_HEADER]: CODE }, body: "{}" });
     expect((await ask(handleConfirm, big, setUp().deps)).status).toBe(400);
+  });
+});
+
+// RR-11, part C4: the day's number of full reports. Counted in the server's memory; a report counts once its first step has worked.
+describe("the day's number of full reports", () => {
+  const capped = (limit: number, over: Partial<ServeDeps> = {}) => ({ dailyCap: createDailyCap(), reportsDailyCap: limit, ...over });
+
+  it("stops starting full reports once the day's number is reached, with the words of the page, before any call to the AI", async () => {
+    const { deps, sent } = setUp({ deps: capped(2) });
+    for (const n of [1, 2]) {
+      const started = await ask(handlePropose, post(proposeBody()), deps);
+      expect(started.status, `report ${n}`).toBe(200);
+    }
+    expect(deps.dailyCap!.started()).toBe(2);
+    const asked = sent(GROQ_URL).length;
+    const third = await ask(handlePropose, post(proposeBody()), deps);
+    expect(third.status).toBe(429);
+    expect(third.answer).toMatchObject({ ok: false, kind: "daily_cap", message: REPORTS_USED_UP });
+    expect(REPORTS_USED_UP).toBe("Today's free reports are used up. Try again tomorrow, or open a sample report.");
+    expect(sent(GROQ_URL).length).toBe(asked);
+  });
+
+  it("does not cut off a report that is going on, and does not count or refuse the free brief", async () => {
+    const { deps } = setUp({ deps: capped(0) });
+    // The number is 0: no full report may start, but one that has used tokens is going on and a brief is another thing.
+    expect((await ask(handlePropose, post(proposeBody()), deps)).status).toBe(429);
+    expect((await ask(handlePropose, post(proposeBody({ usedTokens: 1_200 })), deps)).status).toBe(200);
+    expect((await ask(handlePropose, post(proposeBody(), null), deps)).status).toBe(200);
+    expect(deps.dailyCap!.started()).toBe(0);
+  });
+
+  it("counts a report only when its first step worked", async () => {
+    const used = () => jsonResponse({ error: { message: "rate limit" } }, 429, { "retry-after": "7200" });
+    const { deps } = setUp({ groq: used, deps: capped(4) });
+    expect((await ask(handlePropose, post(proposeBody()), deps)).answer.kind).toBe("capacity");
+    // A refused idea and a site that is not set up use none of the day's number either.
+    expect((await ask(handlePropose, post(proposeBody({ idea: "short" })), deps)).status).toBe(400);
+    expect((await ask(handlePropose, post(proposeBody()), { ...deps, groqKey: undefined })).answer.kind).toBe("not_set_up");
+    expect(deps.dailyCap!.started()).toBe(0);
+  });
+
+  it("starts again on the next UTC day", () => {
+    let now = Date.parse("2026-12-07T23:59:00Z");
+    const cap = createDailyCap(() => now);
+    cap.count();
+    cap.count();
+    expect(cap.isFull(2)).toBe(true);
+    expect(cap.started()).toBe(2);
+    now = Date.parse("2026-12-08T00:00:01Z");
+    expect(cap.isFull(2)).toBe(false);
+    expect(cap.started()).toBe(0);
+  });
+
+  it("reads REPORTS_DAILY_CAP as a whole number, and any other value is the default of 4", () => {
+    expect(DEFAULT_REPORTS_DAILY_CAP).toBe(4);
+    expect(reportsDailyCap({})).toBe(4);
+    expect(reportsDailyCap({ REPORTS_DAILY_CAP: "10" })).toBe(10);
+    expect(reportsDailyCap({ REPORTS_DAILY_CAP: " 2 " })).toBe(2);
+    expect(reportsDailyCap({ REPORTS_DAILY_CAP: "0" })).toBe(0);
+    for (const bad of ["", "abc", "-1", "2.5", "1e3", "99999999"]) expect(reportsDailyCap({ REPORTS_DAILY_CAP: bad }), bad).toBe(4);
   });
 });

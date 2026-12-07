@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
 import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
@@ -726,6 +727,68 @@ for (const theme of ["light", "dark"] as const) {
       // Another report would meet the same message: the link opens the list of samples.
       expect(seen.outside, "requests to other hosts").toEqual([]);
       // The refusal itself is a 429 answer, which the browser reports as a console message.
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("a step in the middle that the free allowance stops is named, what was done is kept, and Try again later carries on from it (RR-11, part C3)", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      const message = "Groq's limit for openai/gpt-oss-120b is used up for now (it asks to wait about 2 hours). Stopped at \"finding the facts\". Try again later.";
+      // The third request to find facts is stopped, and no wait is offered: the step stops for now.
+      await fakeSteps(page, calls, undefined, (n) => (n === 3 ? { status: 429, body: { ok: false, kind: "capacity", message, tokens: 150 } } : null));
+      await startReport(page);
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await page.getByRole("button", { name: CONFIRM.submit }).click();
+
+      const row = stepRow(page, "Find the facts");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible({ timeout: 30_000 });
+      // The page says which step stopped and that what was done is kept; the step shows the server's words and offers Try again later.
+      await expect(page.getByText(RUN.stoppedAt("Find the facts", true))).toBeVisible();
+      await expect(row.getByText(message, { exact: true })).toBeVisible();
+      await expect(row.getByText(RUN.stepTokens(150 + 2 * 3100))).toBeVisible();
+      await expect(row.getByRole("button", { name: RUN.retryLater, exact: true })).toBeVisible();
+      await expect(stepRow(page, "Propose competitors").getByText(RUN.status.done)).toBeVisible();
+      await expect(page.getByText(RUN.ready, { exact: true })).toHaveCount(0);
+      // Never a blank page or a stack.
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("body")).not.toContainText(/node_modules|\.tsx?:\d|TypeError|undefined/);
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-11/stopped-at-facts-${info.project.name}-${theme}.png`, fullPage: true });
+
+      // Try again later carries on from the competitor that was stopped: the two that were done are not asked again.
+      await row.getByRole("button", { name: RUN.retryLater, exact: true }).click();
+      await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible({ timeout: 30_000 });
+      expect(calls.facts, "6 competitors, and the one that was stopped asked again").toBe(7);
+      expect(new Set(calls.factsBody.map((b) => b.competitor)).size).toBe(6);
+      expect(calls.lessons).toBe(1);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("when the day's number of full reports is used up, the page says so in the server's words, points to the samples, and goes on when it is tried again (RR-11, part C4)", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      let tries = 0;
+      const usedUp = { ok: false, kind: "daily_cap", message: REPORTS_USED_UP, tokens: 0 };
+      await fakeSteps(page, calls, () => (++tries === 1 ? usedUp : { ok: true, mode: "full", proposals: PROPOSALS, sources: [], notes: [], tokens: 2000, usage: {} }));
+      await startReport(page);
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(row.getByText(REPORTS_USED_UP, { exact: true })).toBeVisible();
+      await expect(row.getByRole("link", { name: RUN.readSample })).toHaveAttribute("href", "/samples");
+      await expect(page.getByText(RUN.stoppedAt("Propose competitors", true))).toBeVisible();
+      await expect(row.getByRole("button", { name: RUN.retryLater, exact: true })).toBeVisible();
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-11/daily-cap-${info.project.name}-${theme}.png`, fullPage: true });
+
+      await row.getByRole("button", { name: RUN.retryLater, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(page.getByText(REPORTS_USED_UP)).toHaveCount(0);
+      expect(calls.propose).toBe(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
     });
 

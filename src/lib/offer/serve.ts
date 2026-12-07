@@ -4,7 +4,7 @@ import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { pageBody, FACTS_MAX_BODY_BYTES } from "../facts/serve";
 import { PAGE_CHANGED, pagesAreAsRead, signingKey } from "../facts/sign";
-import { bodyOf, fail, modeOf, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, WRONG_CODE, type ServeDeps } from "../intake/serve";
+import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { realClock } from "../sources/http";
 import { findOffer } from "./find";
@@ -32,10 +32,11 @@ const offerBody = z.object({
 });
 
 export async function handleOffer(request: Request, deps: ServeDeps): Promise<Response> {
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
   const turned = tooMany(request, deps.offerLimiter);
   if (turned) return turned;
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
   if (mode === "brief") return fail("invalid", OFFER_NOT_IN_BRIEF);
   const body = await bodyOf(request, offerBody, FACTS_MAX_BODY_BYTES);
   if (!body) return fail("invalid", NOT_USABLE);

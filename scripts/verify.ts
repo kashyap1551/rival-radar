@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { GATES, lastLines } from "./verifySummary";
 
-// npm run verify: the four checks before a commit, in order, ONE line each. On the first failure it prints the end of that check's output
+// npm run verify: the five checks before a commit, in order, ONE line each. On the first failure it prints the end of that check's output
 // and exits non-zero. The checks run with every key set to empty, whatever the shell or a local settings file says.
 
 const env = { ...process.env, FORCE_COLOR: "0", GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: "", NEXT_TELEMETRY_DISABLED: "1" };

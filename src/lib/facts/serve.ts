@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, modeOf, NOT_USABLE, send, stopped, tooMany, WRONG_CODE, NOT_SET_UP, type ServeDeps } from "../intake/serve";
+import { bodyOf, fail, guard, NOT_USABLE, send, stopped, tooMany, NOT_SET_UP, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { COUNTRIES } from "../report/types";
 import { within } from "../intake/within";
@@ -47,11 +47,12 @@ const pagesBody = z.object({
 });
 
 export async function handlePages(request: Request, deps: ServeDeps): Promise<Response> {
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
   // This route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
   const turned = tooMany(request, deps.pagesLimiter);
   if (turned) return turned;
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
   const body = await bodyOf(request, pagesBody);
   if (!body) return fail("invalid", NOT_USABLE);
   const domain = normalizeDomain(body.domain);
@@ -94,10 +95,11 @@ const factsBody = z.object({
 export const FACTS_MAX_BODY_BYTES = 3 * MAX_PAGE_CHARS * 3 + 10_000;
 
 export async function handleFacts(request: Request, deps: ServeDeps): Promise<Response> {
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
   const turned = tooMany(request, deps.factsLimiter);
   if (turned) return turned;
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
   const body = await bodyOf(request, factsBody, FACTS_MAX_BODY_BYTES);
   if (!body) return fail("invalid", NOT_USABLE);
   if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);

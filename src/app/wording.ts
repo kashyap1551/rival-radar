@@ -24,6 +24,17 @@ export const HOME = {
   plans: "See the plans",
 } as const;
 
+// DRAFT (RR-11, part C5): the 404 page and the general error page. Plain words, no cause shown: a visitor never sees an error message or a stack trace.
+export const ERROR_PAGES = {
+  notFoundTitle: "This page was not found",
+  notFoundBody: "The address may have a typing mistake, or the page may have moved. The sample reports are still here.",
+  errorTitle: "Something went wrong",
+  errorBody: "This page could not be shown. You can try again, or open a sample report, which needs no AI and no work on the server.",
+  retry: "Try again",
+  samples: "Open a sample report",
+  home: "Go to the home page",
+} as const;
+
 export const PLANS = {
   title: "Plans",
   intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",
@@ -91,7 +102,13 @@ export const RUN = {
   evidenceNote: "What each step found, in detail",
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
+  // DRAFT (RR-11, part C3): which step stopped, and that what was done is kept. "For now" is a wait (the free allowance, a limit, a cap, a lock); otherwise the step failed.
+  stoppedAt: (label: string, forNow: boolean) =>
+    forNow
+      ? `The step "${label}" stopped for now. Everything done so far is kept. Try again later: the button in the list below carries on from this step.`
+      : `The step "${label}" failed. Everything done so far is kept. You can try it again from the list below.`,
   retry: "Try again",
+  retryLater: "Try again later",
   readSample: "Read a sample report",
   codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
   codeLabel: "Access code",

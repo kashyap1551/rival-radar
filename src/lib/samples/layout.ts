@@ -1,6 +1,6 @@
 // Where a plan's name stands in a saved page, relative to the price a claim cites (RR-09, part C). Counts and layout only: nothing here returns a word of the page. Pure; no network, no AI.
 
-const AMOUNT = /(?:₹|rs\.?|inr|\$|£|€)\s?\d|\d[\d,]*\s?(?:\/|per)\s?(?:year|month|\d+ days)/i;
+export const AMOUNT = /(?:₹|rs\.?|inr|\$|£|€)\s?\d|\d[\d,]*\s?(?:\/|per)\s?(?:year|month|\d+ days)/i;
 const norm = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -25,7 +25,7 @@ export type PlanLayout = {
 };
 
 /** The first window of up to 5 lines that holds the quote and starts where the quote starts; null when the page does not hold it. */
-function findQuote(lines: readonly string[], quote: string): [number, number] | null {
+export function findQuote(lines: readonly string[], quote: string): [number, number] | null {
   const want = norm(quote);
   if (!want) return null;
   const clean = lines.map(norm);

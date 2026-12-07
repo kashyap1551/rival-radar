@@ -29,6 +29,7 @@ import { renderComparison, renderSamplesResults, type Compared, type ResultRun }
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { publishDecision, statsOf } from "../src/lib/samples/stats";
 import { describeLayout, planLayout } from "../src/lib/samples/layout";
+import { renderDrops1, type DropsInput } from "../src/lib/samples/drops";
 import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
@@ -61,7 +62,9 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // Every full run also keeps the raw answers of its asks in .cache/samples/<id>.answers.jsonl (git-ignored, never published): the whole answer of a failed ask, and the numbers Groq gave for each.
 // npm run sample -- results4         writes docs/evals/SAMPLES-4-results.md from the runs saved so far (calls nothing). It refuses to write over a file that holds the reviewer's ratings, unless --force
 // npm run sample -- plan-layout     where the plan's name stands against the price, for each claim of the saved India run that was refused because the plan's name is not in its quote (no AI, no network: counts only)
-// LIVE (all but "results", "plan-layout" and "lessons2-results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
+// RR-11 (docs/evals/DROPS-1.md, part B):
+// npm run sample -- drops1          writes docs/evals/DROPS-1.md: the cause of every claim the checks dropped in the saved UK and India reports (and the bar 2 of every saved full report), from the saved runs (no AI, no network: counts only)
+// LIVE (all but "results", "plan-layout", "drops1" and "lessons2-results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
 // printed. It needs no access code: a full run uses a random code that exists in this process only. Each run is saved in .cache/samples/ after every change, so a run that
 // stops (the free allowance of a model is used up, the token cap is near) is continued by the same command. It never switches model. It prints the tokens it used.
@@ -72,6 +75,7 @@ const RESULTS_2 = "docs/evals/SAMPLES-2-results.md";
 const RESULTS_3 = "docs/evals/SAMPLES-3-results.md";
 const RESULTS_4 = "docs/evals/SAMPLES-4-results.md";
 const RESULTS_LESSONS2 = "docs/evals/LESSONS-2-results.md";
+const DROPS_1 = "docs/evals/DROPS-1.md";
 const LESSONS2_RUN = (which: 1 | 2) => `${DIR}/lessons2-${which}.json`;
 const VOICE4 = `${DIR}/voice4.json`;
 const TAGCOST = `${DIR}/tagcost.json`;
@@ -80,7 +84,7 @@ const VOICE3 = `${DIR}/voice3.json`;
 const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results", "plan-layout", "results4"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results", "plan-layout", "results4", "drops1"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
@@ -626,6 +630,29 @@ function writeResults4(force = false): number {
   return 0;
 }
 
+/** RR-11, part B: docs/evals/DROPS-1.md from every saved full report that made its report (the SAMPLES-1 run of each idea and the newest run). Calls nothing. */
+function writeDrops1(): number {
+  const inputs: DropsInput[] = [];
+  const prefixes: Record<string, string> = { "us-meeting-notes": "us", "in-gst-billing": "in", "uk-mtd-bookkeeping": "uk" };
+  for (const info of SAMPLES) {
+    const finished = attemptsOf(info.id)
+      .map((file) => readJson<Saved>(`${DIR}/${file}`))
+      .filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report))
+      .sort((a, b) => a.run.createdAt - b.run.createdAt);
+    const now = load(info.id);
+    const first = finished[0];
+    if (first) inputs.push({ key: info.id, title: info.title, label: "first run, SAMPLES-1", prefix: `${prefixes[info.id]}-old`, run: first.run, listed: false });
+    if (now?.run.report) inputs.push({ key: info.id, title: info.title, label: "newest run", prefix: prefixes[info.id], run: now.run, listed: info.id !== "us-meeting-notes" });
+  }
+  if (inputs.length === 0) {
+    console.error(`No saved full report was found in ${DIR}.`);
+    return 1;
+  }
+  writeFileSync(DROPS_1, renderDrops1(inputs, new Date().toISOString().slice(0, 10)));
+  console.log(`Written: ${DROPS_1} (${inputs.length} saved reports read). Tokens used: 0 (no AI, no network).`);
+  return 0;
+}
+
 /** RR-09, part C: for each claim or change of the saved India run that was refused because the plan's name is not in its quote, where does the plan's name stand against the price? Counts only. */
 function planLayoutCommand(): number {
   const saved = load(LESSONS2_SAMPLE);
@@ -666,6 +693,7 @@ async function main(): Promise<number> {
   if (key === "results3") return writeResults3(args.includes("--force"));
   if (key === "results4") return writeResults4(args.includes("--force"));
   if (key === "plan-layout") return planLayoutCommand();
+  if (key === "drops1") return writeDrops1();
   if (key === "lessons2") return lessons2(1);
   if (key === "lessons2-fix") return lessons2(2);
   if (key === "lessons2-results") return writeLessons2Results();

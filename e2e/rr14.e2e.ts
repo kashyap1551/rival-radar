@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { BRIEF_VIEW } from "../src/app/wording";
+import { parseReportFile } from "../src/lib/report/file";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
 import { fullReportFile } from "./briefFixture";
 import { accessible, watch } from "./helpers";
@@ -79,11 +80,20 @@ for (const theme of ["light", "dark"] as const) {
         expect(ids.length, "names on the page are not repeated").toBe(new Set(ids).size);
         await accessible(page);
         for (const sheet of ["brief-1", "brief-2"]) await page.locator(`[data-sheet="${sheet}"]`).screenshot({ path: `screenshots/rr-14/${found.name}-${sheet}-${info.project.name}-${theme}.png` });
+        // One battlecard for each competitor, two to a page, and every link of a card leads to its claim.
+        const opened = parseReportFile(found.body);
+        if (!opened.ok) throw new Error(opened.message);
+        const competitors = opened.report.competitors.length;
+        await expect(page.locator("#battlecards .b-battle")).toHaveCount(competitors);
+        await expect(page.locator("#battlecards .sheet")).toHaveCount(Math.ceil(competitors / 2));
+        const dead = await page.locator("#battlecards a[href^='#']").evaluateAll((links) => links.map((a) => a.getAttribute("href")!.slice(1)).filter((id) => !document.getElementById(id)));
+        expect(dead, "links of the battlecards that lead nowhere").toEqual([]);
+        await page.locator('[data-sheet="cards-1"]').screenshot({ path: `screenshots/rr-14/${found.name}-cards-1-${info.project.name}-${theme}.png` });
         expect(seen.outside, "requests to other hosts").toEqual([]);
         expect(seen.problems, "console errors and page errors").toEqual([]);
       });
 
-      test(`each page of the brief of ${found.name} fits one A4 page in print`, async ({ page }, info) => {
+      test(`each page of the brief and the battlecards of ${found.name} fits one A4 page in print`, async ({ page }, info) => {
         test.skip(info.project.name !== "desktop", "print has one size, whatever the screen is");
         await open(page, found);
         await page.setViewportSize(A4);
@@ -91,7 +101,7 @@ for (const theme of ["light", "dark"] as const) {
         expect(await misfits(page)).toEqual([]);
         // Print is light whatever the screen is.
         expect(await page.locator('[data-sheet="brief-1"]').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");
-        for (const sheet of ["brief-1", "brief-2"]) await page.locator(`[data-sheet="${sheet}"]`).screenshot({ path: `screenshots/rr-14/${found.name}-${sheet}-print-${theme}.png` });
+        for (const sheet of ["brief-1", "brief-2", "cards-1"]) await page.locator(`[data-sheet="${sheet}"]`).screenshot({ path: `screenshots/rr-14/${found.name}-${sheet}-print-${theme}.png` });
       });
     }
 

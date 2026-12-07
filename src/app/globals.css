@@ -741,3 +741,76 @@
     display: block;
   }
 }
+
+/* The battlecards (RR-14, part D). */
+.b-battles {
+  display: grid;
+  gap: 0.875rem;
+}
+.b-battle h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.b-battle h3 span {
+  color: var(--b-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.b-battle dl {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+.b-row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.3125rem 0;
+  border-top: 1px solid var(--b-line);
+}
+.b-row dt {
+  color: var(--b-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.b-row dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.b-dates {
+  display: block;
+  color: var(--b-muted);
+  font-size: 0.6875rem;
+}
+.b-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.b-features li {
+  padding: 0 0.4375rem;
+  border: 1px solid var(--b-line);
+  border-radius: 999px;
+}
+@media screen and (max-width: 40rem) {
+  .b-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media print {
+  .b-battles {
+    gap: 5mm;
+  }
+  .b-battle {
+    padding: 4mm 5mm;
+  }
+  .b-battle .b-clamp {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}

@@ -13,9 +13,9 @@ import { BRIEF_VIEW as WORDS, REPORT_VIEW, RUN, UI } from "../../wording";
 export const claimAnchor = (id: string) => `claim-${id}`;
 export const lessonAnchor = (id: string) => `lesson-${id}`;
 
-const Mark = ({ show }: { show: boolean }) => (show ? <span className="b-mark">{WORDS.readingMark}</span> : null);
+export const Mark = ({ show }: { show: boolean }) => (show ? <span className="b-mark">{WORDS.readingMark}</span> : null);
 
-const Source = ({ id, children }: { id: string | null | undefined; children: React.ReactNode }) =>
+export const Source = ({ id, children }: { id: string | null | undefined; children: React.ReactNode }) =>
   id ? (
     <a href={`#${claimAnchor(id)}`} className="b-link">
       {children}

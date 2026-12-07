@@ -397,9 +397,9 @@ export const BRIEF_VIEW = {
   lessonsTitle: "Three lessons",
   // Battlecards
   card: { audience: "Who it is for", promise: "Its promise", entry: "Entry price", free: "Free way in", buy: "How you buy", change: "Newest change", features: "Features others do not list" },
-  freeBoth: "Free plan and free trial",
-  freePlanOnly: "Free plan",
-  freeTrialOnly: "Free trial",
+  freePlanWords: "Free plan",
+  freeTrialWords: "Free trial",
+  changeDates: (from: string, to: string) => `Seen on ${from}, then on ${to}.`,
   nothingFound: "Nothing for this card was found on the pages read.",
   pageFooter: (idea: string) => `Rival Radar · ${idea} · page`,
 } as const;

@@ -10,6 +10,7 @@ import type { Change, Claim, Report } from "@/lib/report/types";
 import { button, card, link, quietButton } from "../../styles";
 import { BRIEF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
+import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { VoiceBody } from "./VoiceList";
 
@@ -180,6 +181,7 @@ export function ReportView({ report }: { report: Report }) {
       </div>
 
       <Brief report={report} />
+      <Battlecards report={report} />
 
       {/* Everything from here on is the appendix of the print: it starts a new page, and flows with a footer on each (src/lib/brief/print.ts). */}
       <div className="evidence">
@@ -188,11 +190,18 @@ export function ReportView({ report }: { report: Report }) {
         <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
         <nav aria-label={REPORT_VIEW.contents} className="no-print mt-4">
           <h2 className="text-lg font-semibold">{REPORT_VIEW.contents}</h2>
-          <p className="mt-2">
-            <a href="#brief" className={link}>
-              {BRIEF_VIEW.brief}
-            </a>
-          </p>
+          <ul className="mt-2 space-y-1">
+            <li>
+              <a href="#brief" className={link}>
+                {BRIEF_VIEW.brief}
+              </a>
+            </li>
+            <li>
+              <a href="#battlecards" className={link}>
+                {BRIEF_VIEW.battlecards}
+              </a>
+            </li>
+          </ul>
           <ol className="mt-2 list-inside list-decimal space-y-1">
             {SECTIONS.map(([id, title]) => (
               <li key={id}>

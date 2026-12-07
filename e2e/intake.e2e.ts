@@ -890,9 +890,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.progressNote, { exact: true })).toBeVisible();
       await expect(page.getByText(RUN.evidenceNote, { exact: true })).toBeVisible();
 
-      // The contents list has a link to the brief and one to each of the eight sections.
+      // The contents list has a link to the brief, one to the battlecards and one to each of the eight sections.
       const contents = page.getByRole("navigation", { name: REPORT_VIEW.contents });
-      await expect(contents.getByRole("link")).toHaveCount(9);
+      await expect(contents.getByRole("link")).toHaveCount(10);
       const titles = Object.values(REPORT_VIEW.sections);
       for (const [i, title] of titles.entries()) await expect(article.getByRole("heading", { level: 2, name: `${i + 1}. ${title}` })).toBeVisible();
       await contents.getByRole("link", { name: REPORT_VIEW.sections.voice }).click();

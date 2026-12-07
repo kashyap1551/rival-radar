@@ -129,6 +129,16 @@ describe("the results file", () => {
     expect(file).not.toContain("Call recording for every call\nTeam folders");
   });
 
+  it("says how many tokens it cannot give to a model when a step failed (RR-08: the India lessons step)", () => {
+    const run = withLessons();
+    const finished = renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
+    const failed = { ...run, steps: { ...run.steps, lessons: { ...run.steps.lessons, status: "failed" as const, tokens: 47_038, usage: undefined } } };
+    const file = renderSamplesResults([{ key: "us", title: "US", run: failed, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
+    expect(file).toContain("tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.");
+    expect(file).toMatch(/- Not in the lines above: [\d,]+ tokens of steps that failed/);
+    expect(finished).not.toContain("- Not in the lines above");
+  });
+
   it("shows the earlier attempts that stopped before the report, with their tokens", () => {
     const run = withLessons();
     const file = renderSamplesResults([{ key: "us", title: "US", run, seconds: {}, attempts: [{ tokens: 792, seconds: 42, competitors: 0, note: '"Confirm competitors" needs_you: The App Store search took too long.' }] }], new Date("2026-12-07T00:00:00Z"));

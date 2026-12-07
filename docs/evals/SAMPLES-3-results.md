@@ -42,6 +42,7 @@ Tokens by model:
 - `openai/gpt-oss-120b`: 46,924 tokens in 30 calls.
 - `qwen/qwen3.8-27b`: 29,578 tokens in 10 calls.
 - `openai/gpt-oss-20b`: 8,463 tokens in 9 calls.
+- Not in the lines above: 47,038 tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.
 
 ### The bars
 

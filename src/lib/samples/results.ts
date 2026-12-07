@@ -39,6 +39,9 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
   lines.push("Tokens by model:", "");
   for (const m of stats.byModel) lines.push(`- \`${m.model}\`: ${n(m.tokens)} tokens in ${m.calls} calls.`);
   if (stats.byModel.length === 0) lines.push("- none recorded.");
+  // A step that failed or was refused records its tokens but not the lines of each model, so they are not in the list above (RR-08: the India lessons step, 47,038 tokens).
+  const listed = stats.byModel.reduce((sum, m) => sum + m.tokens, 0);
+  if (stats.tokens > listed) lines.push(`- Not in the lines above: ${n(stats.tokens - listed)} tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.`);
   lines.push("");
   // The free brief may use one model only (docs/evals/SAMPLES-1.md).
   if (run.mode === "brief") {

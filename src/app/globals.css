@@ -93,6 +93,31 @@
   summary::-webkit-details-marker {
     display: none;
   }
+  /* The appendix (RR-14, part C): its own page name, so that its pages have margins and a numbered footer (src/lib/brief/print.ts). */
+  .evidence {
+    page: evidence;
+    break-before: page;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  /* The whole grid on the width of the paper; the words of each cell are in the list under it. */
+  .offer-grid {
+    overflow: visible;
+  }
+  .offer-grid table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 8.5pt;
+  }
+  .offer-grid th,
+  .offer-grid td {
+    padding: 1mm;
+    overflow-wrap: anywhere;
+  }
+  .offer-grid details > :not(summary) {
+    display: none;
+  }
 }
 
 /*
@@ -607,7 +632,11 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    break-after: page;
+    /* A break before each sheet but the first, never after one: a break after the last would print an empty page. */
+    break-before: page;
+  }
+  .sheet[data-sheet="brief-1"] {
+    break-before: auto;
   }
   .sheet-body {
     gap: 3.5mm;

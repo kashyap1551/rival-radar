@@ -6,10 +6,21 @@ import { fullReportFile } from "./briefFixture";
 import { accessible, watch } from "./helpers";
 
 // RR-14: the brief in a real browser, on the three published samples and on an invented full report that is as full as one can be. On the screen: readable, accessible, no sideways
-// scroll, light and dark. In print: each of its two pages fits one A4 page, with its footer. Screenshots go to screenshots/rr-14/ (not kept in git).
+// scroll, light and dark. In print: each of its two pages fits one A4 page, with its footer; the appendix starts a new page, keeps to the width of the paper and carries a numbered
+// footer. Screenshots and the printed files go to screenshots/rr-14/ (not kept in git).
 
-// A4 at 96 dots an inch, the browser's own measure of a printed page.
+// A4 at 96 dots an inch, the browser's own measure of a printed page. The appendix has 12 mm margins at the sides, so it is 704 dots wide.
 const A4 = { width: 794, height: 1123 };
+const APPENDIX_WIDTH = 704;
+
+/** How many pages a printed file has. */
+const pagesOf = (pdf: Buffer) => pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+
+/** What the browser's own print does: it says so first (the page opens every quote), then prints with the page rules the page gives. */
+async function print(page: Page, path?: string) {
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  return page.pdf({ path, preferCSSPageSize: true, printBackground: true });
+}
 
 type Case = { name: string; sample: string; body: string };
 
@@ -81,6 +92,33 @@ for (const theme of ["light", "dark"] as const) {
         // Print is light whatever the screen is.
         expect(await page.locator('[data-sheet="brief-1"]').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");
         for (const sheet of ["brief-1", "brief-2"]) await page.locator(`[data-sheet="${sheet}"]`).screenshot({ path: `screenshots/rr-14/${found.name}-${sheet}-print-${theme}.png` });
+      });
+    }
+
+    for (const found of CASES) {
+      test(`the printed ${found.name} is the brief on pages of its own, then the appendix`, async ({ page }, info) => {
+        test.skip(info.project.name !== "desktop" || theme === "dark", "print has one look and one size");
+        await open(page, found);
+        const whole = await print(page, `screenshots/rr-14/${found.name}.pdf`);
+        // The appendix: its quotes are open, nothing in it is wider than the paper, and its pages carry the footer with a number.
+        await page.setViewportSize({ width: APPENDIX_WIDTH, height: A4.height });
+        await page.emulateMedia({ media: "print" });
+        await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+        await expect(page.locator(".evidence details:not([open])")).toHaveCount(0);
+        const wide = await page.locator(".evidence").evaluate((root) => {
+          const edge = root.getBoundingClientRect().right + 0.5;
+          return [...root.querySelectorAll("*")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > edge).map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`);
+        });
+        expect(wide, "things wider than the paper").toEqual([]);
+        const rules = await page.locator("article > style").textContent();
+        expect(rules).toContain("@page evidence");
+        expect(rules).toContain("counter(page)");
+        // Without the appendix, what is left is the pages before it, each exactly one page.
+        const sheets = await page.locator(".sheet").count();
+        await page.addStyleTag({ content: ".evidence { display: none !important; }" });
+        const front = await print(page);
+        expect(pagesOf(front)).toBe(sheets);
+        expect(pagesOf(whole)).toBeGreaterThan(sheets);
       });
     }
 

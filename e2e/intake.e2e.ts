@@ -1133,7 +1133,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.exportTitle })).toBeHidden();
       await expect(page.getByRole("navigation", { name: REPORT_VIEW.contents })).toBeHidden();
       await expect(page.getByRole("button", { name: REPORT_VIEW.print })).toBeHidden();
-      await expect(page.getByRole("heading", { level: 2, name: `1. ${REPORT_VIEW.sections.market}` })).toBeVisible();
+      // The print is the brief, then the appendix. The market section is left out of it (the brief says it), and the sections of the appendix are not numbered.
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.market })).toBeHidden();
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.positioning, exact: true })).toBeVisible();
       await linksShowTheirAddress(page);
       // The print is light whatever the screen is.
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");

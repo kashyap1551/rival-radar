@@ -123,10 +123,29 @@ describe("the results file", () => {
     expect(file).toContain("| Find the facts | done | 3,000 | 90 |");
     expect(file).toContain("| 1. Every shown claim has a found quote |");
     expect(file).toContain("| 5. The lessons check ran | yes 1, partly 1, no 0, not answered 0 | pass |");
-    expect(file).toContain("Specific? (reviewer: yes or no)");
+    expect(file).toContain("| Report | Id | Kind | Lesson | Cites | Reviewer (specific or not) |");
+    expect(file).not.toContain("Specific? (reviewer: yes or no)");
     expect(file).toContain("Acme's Pro plan is $19");
     expect(file).toContain("| Reviewer |");
     expect(file).not.toContain("Call recording for every call\nTeam folders");
+  });
+
+  it("lists every lesson of every report with its id, its kind and the ids it cites, and a blank column for the reviewer (RR-11, part D)", () => {
+    const run = withLessons();
+    const second = { ...run, report: { ...run.report!, lessons: run.report!.lessons.map((l) => ({ ...l, id: `${l.id}-b` })) } };
+    const file = renderSamplesResults([{ key: "a", title: "First report", run, seconds: {} }, { key: "b", title: "Second report", run: second, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
+    const table = file.split("## The lessons, for the reviewer to rate")[1].split("\n## ")[0];
+    const rows = table.split("\n").filter((line) => /^\| (First|Second) report \|/.test(line));
+    expect(run.report!.lessons.length).toBeGreaterThan(0);
+    expect(rows).toHaveLength(2 * run.report!.lessons.length);
+    for (const lesson of run.report!.lessons) {
+      const own = rows.find((row) => row.startsWith(`| First report | ${lesson.id} | ${lesson.kind}`));
+      expect(own, `lesson ${lesson.id}`).toBeDefined();
+      // The cited ids are in the row, in order, and the last cell (the reviewer's) is empty.
+      expect(own).toContain(`| ${lesson.claimIds.join(", ")} | |`);
+      expect(own!.endsWith("| |")).toBe(true);
+      expect(rows.some((row) => row.startsWith(`| Second report | ${lesson.id}-b |`))).toBe(true);
+    }
   });
 
   it("says how many tokens it cannot give to a model when a step failed (RR-08: the India lessons step)", () => {

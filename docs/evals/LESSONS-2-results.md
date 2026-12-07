@@ -65,11 +65,13 @@ Why run 2 was made: Run 1 reads as R3; the first lessons ask in the run "Making 
 
 ## The same step in the sample runs (not part of the run above)
 
-The first ask of the lessons step, as a sample run made it through the step's own code, with its answers kept by RR-09 part B1. It is the same step with the same settings (thinking "low", an answer limit of 3,500 tokens), read by the same rule, but it is **not run 1 of LESSONS-2** (its input is a different report's evidence, and it was not asked for by this check), so it does not change the reading of run 1 above. The numbers are Groq's.
+The first ask of the lessons step, as a sample run made it through the step's own code, with its answers kept by RR-09 part B1. It is the same step with an answer limit of 3,500 tokens (thinking "low" in an ask made before RR-10, thinking off in an ask made after it, which is the fix), read by the same rule, but it is **not run 1 of LESSONS-2** (its input is a different report's evidence, and it was not asked for by this check), so it does not change the reading of run 1 above. The numbers are Groq's.
 
 | Sample run | Finish reason | Usable | Input tokens | Thinking tokens | Answer tokens | Generated in all | Characters of answer | The rule reads it as |
 |---|---|---|---|---|---|---|---|---|
+| GST billing for small shops (India) | stop | yes | 4,046 | 72 (estimated) | 1,249 | 1,321 | 4,367 | R4 |
 | Making Tax Digital bookkeeping (United Kingdom) | length | yes | 3,798 | 3,188 | 312 | 3,500 | 842 | R1 |
+| Making Tax Digital bookkeeping (United Kingdom) | stop | yes | 3,774 | 69 (estimated) | 1,375 | 1,444 | 4,801 | R4 |
 
 In Making Tax Digital bookkeeping (United Kingdom), thinking used 3,188 of the 3,500 tokens of the limit and the visible answer got 312, so the answer was cut off; Groq reports the thinking apart (`completion_tokens_details.reasoning_tokens`).
 

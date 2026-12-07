@@ -1,4 +1,4 @@
-# The India and UK samples, finished: results (RR-09, part D)
+# The India and UK samples, finished: results (RR-09, part D; carried on in RR-10, part C)
 
 Written by `npm run sample -- results4` on 2026-12-07. The checks, the bars and the caps are in `docs/evals/SAMPLES-4.md`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of the check before this one are in [SAMPLES-3-results.md](SAMPLES-3-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.
 
@@ -6,8 +6,8 @@ Written by `npm run sample -- results4` on 2026-12-07. The checks, the bars and 
 
 | Run | Mode | Tokens | Time | Bar 1 | Bar 2 | Bar 3 | Bar 4 | Bar 5 | State |
 |---|---|---|---|---|---|---|---|---|---|
-| GST billing for small shops (India) | full | 132,003 | 13 min 22 s | not tested | FAIL | pass | pass | not tested | not finished |
-| Making Tax Digital bookkeeping (United Kingdom) | full | 79,421 | 11 min 43 s | not tested | FAIL | pass | pass | not tested | not finished |
+| GST billing for small shops (India) | full | 139,806 | 14 min 44 s | pass | FAIL | pass | pass | pass | report made |
+| Making Tax Digital bookkeeping (United Kingdom) | full | 87,540 | 11 min 48 s | pass | FAIL | pass | pass | pass | report made |
 
 ## GST billing for small shops (India)
 
@@ -18,8 +18,6 @@ Mode: full report. Countries: IN. Competitors confirmed: ClearTax GST, Zoho Book
 Earlier attempts, kept when the run was started again: 1 (82,158 tokens in all, which are not in the table below).
 
 - Attempt 1: 82,158 tokens, 614 s, 14 proposals passed the checks. The earlier run, which made its report (its results are in the file of the check before this one).
-
-**Not finished.** "Write the lessons" is failed: The AI step "lessons" failed: the answer was cut off before its end, also on the second try. The report is saved; the bars below are for what exists so far.
 
 | Step | Status | Tokens | Seconds |
 |---|---|---|---|
@@ -33,26 +31,26 @@ Earlier attempts, kept when the run was started again: 1 (82,158 tokens in all, 
 | Find their offer | done | 18,382 | 94 |
 | Find how they sell | done | 8,674 | 26 |
 | Check the evidence | done | 0 | 0 |
-| Write the lessons | failed | 47,038 | 241 |
-| Put the report together | waiting | 0 | 0 |
-| **All** | | **132,003** | **802** (13 min 22 s) |
+| Write the lessons | done | 54,841 | 323 |
+| Put the report together | done | 0 | 0 |
+| **All** | | **139,806** | **884** (14 min 44 s) |
 
 Tokens by model:
 
 - `openai/gpt-oss-120b`: 46,924 tokens in 30 calls.
-- `qwen/qwen3.8-27b`: 29,578 tokens in 10 calls.
-- `openai/gpt-oss-20b`: 8,463 tokens in 9 calls.
-- Not in the lines above: 47,038 tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.
+- `qwen/qwen3.8-27b`: 34,945 tokens in 11 calls.
+- `openai/gpt-oss-20b`: 10,899 tokens in 10 calls.
+- Not in the lines above: 47,038 tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it. If Groq gave no count for an answer it refused, the client counted the whole ask for it, and that part is guessed (Groq gave no count); a step that stopped does not record how much of its total that is (the failed asks table below shows which asks came back with a count).
 
 ### The bars
 
 | Bar | Measured | Result |
 |---|---|---|
-| 1. Every shown claim has a found quote | 0 of 0 claims found again in the page the run kept; 0 more rest on a web archive copy that the run does not keep (shown claims: 0) | not tested |
+| 1. Every shown claim has a found quote | 72 of 72 claims found again in the page the run kept; 4 more rest on a web archive copy that the run does not keep (shown claims: 76) | pass |
 | 2. At most 10% of claims dropped | 10 of 98 written by the AI (10.2%); refused by code alone: 6.1% | FAIL |
-| 3. At most 150,000 tokens | 132,003 | pass |
-| 4. At most 25 minutes | 13 min 22 s | pass |
-| 5. The lessons check ran | the lessons step has not run | not tested |
+| 3. At most 150,000 tokens | 139,806 | pass |
+| 4. At most 25 minutes | 14 min 44 s | pass |
+| 5. The lessons check ran | yes 5, partly 3, no 1, not answered 0 | pass |
 
 What the checks took out of what the AI wrote:
 
@@ -74,8 +72,6 @@ Earlier attempts, kept when the run was started again: 1 (108,911 tokens in all,
 
 - Attempt 1: 108,911 tokens, 802 s, 16 proposals passed the checks. The earlier run, which made its report (its results are in the file of the check before this one).
 
-**Not finished.** "Write the lessons" is refused: Groq's limit for qwen/qwen3.8-27b is used up for now (it asks to wait about 28 minutes). Stopped at "lessons". Try again later. The report is saved; the bars below are for what exists so far.
-
 | Step | Status | Tokens | Seconds |
 |---|---|---|---|
 | Propose competitors | done | 855 | 18 |
@@ -88,26 +84,26 @@ Earlier attempts, kept when the run was started again: 1 (108,911 tokens in all,
 | Find their offer | done | 16,309 | 85 |
 | Find how they sell | done | 7,004 | 65 |
 | Check the evidence | done | 0 | 0 |
-| Write the lessons | refused | 7,298 | 60 |
-| Put the report together | waiting | 0 | 0 |
-| **All** | | **79,421** | **703** (11 min 43 s) |
+| Write the lessons | done | 15,417 | 65 |
+| Put the report together | done | 0 | 0 |
+| **All** | | **87,540** | **708** (11 min 48 s) |
 
 Tokens by model:
 
 - `openai/gpt-oss-120b`: 37,349 tokens in 24 calls.
-- `qwen/qwen3.8-27b`: 29,029 tokens in 10 calls.
-- `openai/gpt-oss-20b`: 5,745 tokens in 8 calls.
-- Not in the lines above: 7,298 tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.
+- `qwen/qwen3.8-27b`: 34,247 tokens in 11 calls.
+- `openai/gpt-oss-20b`: 8,646 tokens in 9 calls.
+- Not in the lines above: 7,298 tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it. If Groq gave no count for an answer it refused, the client counted the whole ask for it, and that part is guessed (Groq gave no count); a step that stopped does not record how much of its total that is (the failed asks table below shows which asks came back with a count).
 
 ### The bars
 
 | Bar | Measured | Result |
 |---|---|---|
-| 1. Every shown claim has a found quote | 0 of 0 claims found again in the page the run kept; 0 more rest on a web archive copy that the run does not keep (shown claims: 0) | not tested |
+| 1. Every shown claim has a found quote | 53 of 53 claims found again in the page the run kept; 6 more rest on a web archive copy that the run does not keep (shown claims: 59) | pass |
 | 2. At most 10% of claims dropped | 11 of 70 written by the AI (15.7%); refused by code alone: 11.4% | FAIL |
-| 3. At most 150,000 tokens | 79,421 | pass |
-| 4. At most 25 minutes | 11 min 43 s | pass |
-| 5. The lessons check ran | the lessons step has not run | not tested |
+| 3. At most 150,000 tokens | 87,540 | pass |
+| 4. At most 25 minutes | 11 min 48 s | pass |
+| 5. The lessons check ran | yes 6, partly 2, no 2, not answered 0 | pass |
 
 What the checks took out of what the AI wrote:
 
@@ -125,6 +121,98 @@ The bar is **7 of 10 lessons specific** (a lesson is specific when it names a co
 
 | Report | # | Kind | Lesson | Cites | Specific? (reviewer: yes or no) |
 |---|---|---|---|---|---|
+| GST billing for small shops (India) | 1 | gap (reading) | Address the specific complaint in Zoho Books reviews that e-way bills can be generated on mobile but cannot be printed, by ensuring print-ready e-way bill outputs are a core feature. | n013, c012 | |
+| GST billing for small shops (India) | 2 | gap (reading) | Resolve the lack of journal entry functionality cited in Busy GST reviews by including robust double-entry accounting capabilities that support journal vouchers. | n017, c034 | |
+| GST billing for small shops (India) | 3 | gap (reading) | Differentiate from Zoho Books by ensuring second-language translation is available, as users have rated the lack of this feature poorly in recent reviews. | n014, c011 | |
+| GST billing for small shops (India) | 4 | gap | Focus on ease of use as a primary selling point, since Zoho Books reviews frequently praise its simple operation, suggesting this is a key driver for small business adoption. | n011, n012 | |
+| GST billing for small shops (India) | 5 | copy | Copy TallyPrime's approach to sharing invoices and orders instantly via WhatsApp, as this aligns with the founder's idea and is a listed feature in the evidence. | c032, c033 | |
+| GST billing for small shops (India) | 6 | copy | Adopt myBillBook's strategy of offering a free plan to lower the barrier to entry, as three of the five competitors listed in the evidence provide free tiers. | n009, c061 | |
+| GST billing for small shops (India) | 7 | avoid | Avoid aggressive sales tactics such as spam calling on Sundays, which users explicitly complain about in Busy GST reviews, by implementing opt-in communication channels only. | n015, c036 | |
+| GST billing for small shops (India) | 8 | avoid | Do not rely solely on desktop-first workflows, as Zoho Books users complain about missing mobile printing options, indicating a need for full mobile parity. | n013, c019 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 1 | gap (reading) | Position the product explicitly for Making Tax Digital (MTD) compliance, as Xero users praise its MTD support in reviews, while competitors like QuickBooks and FreeAgent focus on general Self Assessment or end-of-year filing without highlighting quarterly HMRC updates. | n017, c002, c029 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 2 | gap (reading) | Target sole traders and small landlords specifically, as QuickBooks Self-Employed is designed for sole traders but lacks landlord-specific features, and Xero's broad small business focus leads to complaints about missing basic features for specific user needs. | c001, n013 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 3 | gap | Offer a free plan for users with specific bank accounts, as FreeAgent is the only competitor among the four listed to offer a £0.00 plan, creating a distinct acquisition channel that others lack. | c020, c021, n009 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 4 | copy | Include a 30-day free trial, as this is a standard expectation among major competitors like QuickBooks Self-Employed, FreeAgent, and Xero, ensuring low-friction onboarding for new users. | c003, c019, c032 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 5 | copy | Implement smart document capture for receipts and invoices, as this feature is listed by QuickBooks, FreeAgent, and Xero, making it a table-stake expectation for digital record-keeping. | c005, c024, c039 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 6 | avoid | Avoid frequent, disruptive UI changes that remove familiar features, as Xero users complain in reviews that new home screens and removed search functions make the software less intuitive and harder to use. | n011, n012 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 7 | avoid | Ensure bank reconciliation and balance visibility are stable and prominent, as Xero users report bugs where total bank balances are removed or reconciliation fails to refresh, leading to frustration and negative reviews. | n014, n006 | |
+| Making Tax Digital bookkeeping (United Kingdom) | 8 | avoid | Do not neglect basic formatting and setup capabilities, as Xero users criticize the inability to format addresses properly during setup, which undermines professional trust in the software. | n016, n013 | |
+
+## Compared with SAMPLES-1
+
+The same ideas, made again. Pages, prices, the web archive and the network change from day to day, so the proposals and the competitors can differ: the bars are compared, not the reports. The seconds are the time each step ran for, as the script measured it.
+
+### GST billing for small shops (India)
+
+Competitors confirmed in SAMPLES-1: Zoho Books, ClearTax GST, Tally.ERP 9, Busy Accounting, QuickBooks Online. Now: ClearTax GST, Zoho Books, TallyPrime, Busy GST, myBillBook GST.
+
+| Step | Tokens, SAMPLES-1 | Tokens, now | Seconds, SAMPLES-1 | Seconds, now |
+|---|---|---|---|---|
+| Propose competitors | 876 | 801 | 29 | 49 |
+| Confirm competitors | 0 | 0 | 0 | 0 |
+| Read their pages | 0 | 0 | 22 | 23 |
+| Read their history | 19,129 | 23,936 | 190 | 182 |
+| Find the facts | 15,971 | 19,659 | 90 | 83 |
+| Read reviews and comments | 0 | 0 | 25 | 31 |
+| Tag reviews and comments | 9,802 | 13,513 | 63 | 72 |
+| Find their offer | 12,645 | 18,382 | 59 | 94 |
+| Find how they sell | 10,939 | 8,674 | 72 | 26 |
+| Check the evidence | 0 | 0 | 0 | 0 |
+| Write the lessons | 12,796 | 54,841 | 63 | 323 |
+| Put the report together | 0 | 0 | 0 | 0 |
+| **All** | **82,158** | **139,806** | **614** (10 min 14 s) | **884** (14 min 44 s) |
+
+| Bar | SAMPLES-1 | Now |
+|---|---|---|
+| 1. Every shown claim has a found quote | 44 of 44 found again; 6 on archive copies (pass) | 72 of 72 found again; 4 on archive copies (pass) |
+| 2. At most 10% of claims dropped | 3 of 77 (3.9%); refused by code alone 2.6% (pass) | 10 of 98 (10.2%); refused by code alone 6.1% (FAIL) |
+| 3. At most 150,000 tokens | 82,158 (pass) | 139,806 (pass) |
+| 4. At most 25 minutes | 10 min 14 s (pass) | 14 min 44 s (pass) |
+| 5. The lessons check ran | yes 6, partly 0, no 4 (pass) | yes 5, partly 3, no 1 (pass) |
+
+| Dropped, by source | Written, SAMPLES-1 | Dropped, SAMPLES-1 | Written, now | Dropped, now |
+|---|---|---|---|---|
+| Facts | 27 | 2 | 37 | 8 |
+| Changes over time | 9 | 0 | 6 | 1 |
+| Features | 20 | 1 | 43 | 1 |
+| Open roles | 21 | 0 | 12 | 0 |
+| Set aside when the evidence was checked again | | 0 | | 0 |
+
+### Making Tax Digital bookkeeping (United Kingdom)
+
+Competitors confirmed in SAMPLES-1: QuickBooks Self-Employed, Xero Accounting, FreeAgent, Sage Business Cloud Accounting, KashFlow Accounting. Now: QuickBooks Self-Employed, FreeAgent Accounting, Xero Accounting, Sage Business Cloud Accounting, KashFlow Accounting.
+
+| Step | Tokens, SAMPLES-1 | Tokens, now | Seconds, SAMPLES-1 | Seconds, now |
+|---|---|---|---|---|
+| Propose competitors | 871 | 855 | 17 | 18 |
+| Confirm competitors | 0 | 0 | 0 | 0 |
+| Read their pages | 0 | 0 | 23 | 21 |
+| Read their history | 32,720 | 21,848 | 332 | 303 |
+| Find the facts | 20,711 | 18,465 | 107 | 97 |
+| Read reviews and comments | 0 | 0 | 30 | 44 |
+| Tag reviews and comments | 10,411 | 7,642 | 64 | 11 |
+| Find their offer | 17,883 | 16,309 | 71 | 85 |
+| Find how they sell | 9,708 | 7,004 | 36 | 65 |
+| Check the evidence | 0 | 0 | 0 | 0 |
+| Write the lessons | 16,607 | 15,417 | 122 | 65 |
+| Put the report together | 0 | 0 | 0 | 0 |
+| **All** | **108,911** | **87,540** | **802** (13 min 22 s) | **708** (11 min 48 s) |
+
+| Bar | SAMPLES-1 | Now |
+|---|---|---|
+| 1. Every shown claim has a found quote | 54 of 54 found again; 6 on archive copies (pass) | 53 of 53 found again; 6 on archive copies (pass) |
+| 2. At most 10% of claims dropped | 17 of 86 (19.8%); refused by code alone 17.4% (FAIL) | 11 of 70 (15.7%); refused by code alone 11.4% (FAIL) |
+| 3. At most 150,000 tokens | 108,911 (pass) | 87,540 (pass) |
+| 4. At most 25 minutes | 13 min 22 s (pass) | 11 min 48 s (pass) |
+| 5. The lessons check ran | yes 7, partly 0, no 2 (pass) | yes 6, partly 2, no 2 (pass) |
+
+| Dropped, by source | Written, SAMPLES-1 | Dropped, SAMPLES-1 | Written, now | Dropped, now |
+|---|---|---|---|---|
+| Facts | 25 | 6 | 28 | 9 |
+| Changes over time | 17 | 11 | 8 | 1 |
+| Features | 35 | 0 | 34 | 1 |
+| Open roles | 9 | 0 | 0 | 0 |
+| Set aside when the evidence was checked again | | 0 | | 0 |
 
 ## Lessons dropped for making the same point (RR-08, part B3)
 
@@ -132,8 +220,8 @@ A lesson is dropped when every id it cites is also cited by another lesson of th
 
 | Report | Written by the AI | Kept | Dropped by the checks | Of them, for making the same point |
 |---|---|---|---|---|
-| GST billing for small shops (India) | 0 | 0 | 0 | 0 |
-| Making Tax Digital bookkeeping (United Kingdom) | 0 | 0 | 0 | 0 |
+| GST billing for small shops (India) | 10 | 8 | 2 | 0 |
+| Making Tax Digital bookkeeping (United Kingdom) | 10 | 8 | 2 | 0 |
 
 ## Which model tagged each report
 
@@ -152,6 +240,8 @@ Each row is one request that Groq answered and that gave no usable answer, or th
 |---|---|---|---|---|---|---|---|---|
 | lessons | `qwen/qwen3.8-27b` | 1 | length | yes (refused: cut off) | 3,798 | 3,188 | 312 | 842 |
 
-## India: why it was not run again
+## India: carried on in RR-10
 
-The India run of RR-08 stands at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (results: [LESSONS-2-results.md](LESSONS-2-results.md)). By the rule of [SAMPLES-4](SAMPLES-4.md) a step whose answer cannot be used is reported at once and its command is not run again, so the India sample was not continued and its public file is not replaced.
+The India run of RR-08 stopped at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (run 1: both tries refused by Groq as not valid JSON, with no count). RR-10 turned thinking off for that step; [LESSONS-2 run 2](LESSONS-2-results.md) finished on the same evidence. By [SAMPLES-4](SAMPLES-4.md) (the section added in RR-10) the stopped run is carried on once by the same command, and a fresh run is made only if that fails.
+
+The run was carried on and made its report. The lessons step: done, 8 lessons kept. 2 lessons dropped by the checks. A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.

@@ -31,7 +31,7 @@ A sample is a reading of public pages on one day, and it says so. The India and 
 ## How quality is kept
 
 - **The evals.** Every live check wrote its question, bars and token cap into a file in [docs/evals/](docs/evals/) before any call, and the bars were not changed after the runs. They cover finding competitors (PROPOSE), facts (FACTS), the support check (SUPPORT), price history (HISTORY), customer voice and tags (VOICE-1 to VOICE-4), the lessons (LESSONS-1, LESSONS-2) and the whole reports (SAMPLES-1 to SAMPLES-4). Each results file keeps the failures next to the passes.
-- **Tests that never call the network or the AI.** `npm run verify` runs the linter, the type check, the unit tests and the build; `npm run e2e` runs the browser tests (desktop and phone, light and dark, with accessibility checks). The last run of both was green: 1,041 unit tests and 92 browser tests.
+- **Tests that never call the network or the AI.** `npm run verify` runs the linter, the type check, the unit tests and the build; `npm run e2e` runs the browser tests (desktop and phone, light and dark, with accessibility checks). The last run of both was green: 1,045 unit tests and 92 browser tests.
 - **Live calls are in three scripts only** (`day0`, `sample`, `eval`), and each prints the tokens it used. A free Groq account is all they need.
 - **People rate what a machine cannot.** Whether a lesson is specific and whether a tag is right are rated by a person and recorded beside the numbers. The builder never rates its own output.
 - **Every round leaves a report** in [docs/rounds/](docs/rounds/): what was done, the checks, the tokens, the new wording and the questions.

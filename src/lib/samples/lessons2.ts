@@ -269,12 +269,12 @@ export function renderRun(heading: string, run: Lessons2Run | null, notRun: stri
 }
 
 export function renderAlsoSeen(seen: readonly AlsoSeen[]): string[] {
-  const rows = seen.flatMap((s) => s.entries.filter((e) => e.label === "lessons" && e.attempt === 1).map((e) => ({ sample: s.sample, e, verdict: diagnose(s.entries) })));
+  const rows = seen.flatMap((s) => s.entries.filter((e) => e.label === "lessons" && e.attempt === 1).map((e) => ({ sample: s.sample, e, verdict: diagnose([e]) })));
   if (rows.length === 0) return [];
   return [
     "## The same step in the sample runs (not part of the run above)",
     "",
-    "The first ask of the lessons step, as a sample run made it through the step's own code, with its answers kept by RR-09 part B1. It is the same step with the same settings (thinking \"low\", an answer limit of 3,500 tokens), read by the same rule, but it is **not run 1 of LESSONS-2** (its input is a different report's evidence, and it was not asked for by this check), so it does not change the reading of run 1 above. The numbers are Groq's.",
+    "The first ask of the lessons step, as a sample run made it through the step's own code, with its answers kept by RR-09 part B1. It is the same step with an answer limit of 3,500 tokens (thinking \"low\" in an ask made before RR-10, thinking off in an ask made after it, which is the fix), read by the same rule, but it is **not run 1 of LESSONS-2** (its input is a different report's evidence, and it was not asked for by this check), so it does not change the reading of run 1 above. The numbers are Groq's.",
     "",
     "| Sample run | Finish reason | Usable | Input tokens | Thinking tokens | Answer tokens | Generated in all | Characters of answer | The rule reads it as |",
     "|---|---|---|---|---|---|---|---|---|",

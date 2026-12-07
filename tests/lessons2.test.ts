@@ -168,6 +168,15 @@ describe("the same step in a sample run", () => {
     expect(text).toContain("thinking used 3,188 of the 3,500 tokens of the limit and the visible answer got 312");
     expect(text).toContain("it does not change the reading of run 1");
     expect(renderLessons2(null, null, "2026-12-07", undefined, []).join("\n")).not.toContain("The same step in the sample runs");
+    expect(text).toContain("thinking \"low\" in an ask made before RR-10, thinking off in an ask made after it");
+  });
+
+  it("reads each first ask of the sample by itself: a later ask with thinking off is not read as the cut-off one before it (RR-10)", () => {
+    const cut = entry({ usage: usageOf({ prompt_tokens: 3_798, completion_tokens: 3_500, total_tokens: 7_298, completion_tokens_details: { reasoning_tokens: 3_188 } }), usable: true, whole: "{}" });
+    const whole = entry({ finishReason: "stop", usable: true, usage: usageOf({ prompt_tokens: 3_774, completion_tokens: 1_444, total_tokens: 5_218 }), whole: "{}" });
+    const text = renderLessons2(null, null, "2026-12-07", undefined, [{ sample: "Bookkeeping (United Kingdom)", entries: [cut, whole] }]).join("\n");
+    expect(text).toContain("| Bookkeeping (United Kingdom) | length | yes | 3,798 | 3,188 | 312 | 3,500 | 2 | R1 |");
+    expect(text).toMatch(/\| Bookkeeping \(United Kingdom\) \| stop \| yes \| 3,774 \| [^|]+ \| [^|]+ \| 1,444 \| 2 \| R4 \|/);
   });
 });
 

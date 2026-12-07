@@ -80,3 +80,20 @@ Run 2 is made once. If it misses the bar, part B is reported as **not solved**, 
 ## Where the result goes
 
 `docs/evals/LESSONS-2-results.md`, written by the script (`npm run sample -- lessons2-results`, which also runs at the end of each run): the asks of each run with finish reason and tokens, the shapes of the failed answers, the reading of the rule, the bar of run 2, the tokens by model and the time. No words of an answer, no keys.
+
+## Added in RR-10, before any call of run 2
+
+Written on 2026-12-07 after the reviewer's answers to RR-09's questions, and before `lessons2-fix` was run. Nothing above is changed.
+
+**What run 1 gave.** The rule read run 1 as R3 (both tries of the first ask were refused by Groq, with no count). The first lessons ask of the UK sample run, which is the same step with the same settings, was cut off at its limit with thinking at 3,188 of 3,500 tokens: R1 by the same rule. RR-09 did not choose between the two readings and asked.
+
+**The reviewer's answer: build (a) now, on the UK measurement.**
+
+1. **The guard.** `lessons2-fix` is made when the rule reads run 1 as R1, as before, and now also when it reads the first lessons ask that a sample run kept as R1 (`fixReading` in `src/lib/samples/lessons2.ts`, with tests). Run 1's own reading comes first; the sample run is looked at only when run 1 did not read R1. Any other reading (R0, R2, R3, R4) names no fix. The results file says which of the two the run was made on.
+2. **The fix (a).** `reasoningEffort: "none"` on both asks of `writeLessons` (the first ask and the second ask for the lessons that failed), `LESSONS_STEP.reasoningEffort` in `src/lib/report/lessons.ts`. Groq's docs allow it for this model (quoted above: "will not use any reasoning tokens"). The answer limits (3,500 and 3,000), the instructions and the evidence are unchanged. The free brief's model, `openai/gpt-oss-120b`, has no `"none"`: the client gives it its smallest setting, `"low"`, which is what it used before, so nothing changes for a free brief. A fixture test checks the request that is sent.
+3. **Run 2.** `npm run sample -- lessons2-fix`, once, on India's saved evidence, through the step's own code, **cap 20,000 tokens**, as in run 1. It records, for each ask, the finish reason, the thinking tokens and the answer tokens, and Groq's own sentence when it refuses an answer.
+4. **The bar is the bar written above** (valid lessons that pass the lessons check, within the cap): the first ask gave a whole usable answer; at least 5 lessons passed the code's checks; the lessons check ran; at most 20,000 tokens.
+5. **Tokens that Groq did not count** are shown as **"guessed (Groq gave no count)"** wherever a total includes them (the ledger now counts them apart; the printed lines and the results files show them). The guess itself stays, so that the caps stay safe.
+6. **If run 2 misses the bar,** the round file says: (b) the step is split into smaller asks, each well under the per-minute limit, with fixture tests, and run 3 is made once with the same cap and the same bar. The design of (b) is written in this file, before run 3, if it is needed. If run 3 also misses, no third design is tried: part B and the samples stop and the report says so.
+
+**What this still cannot show.** Run 2 is one run on one market's evidence. RR-08 once saw a repair with thinking `"none"` cut off again, so `"none"` may not be enough, and a model's answer is not the same twice. A pass shows that the step can finish on this evidence now, not that it will every time.

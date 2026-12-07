@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renam
 import { askEntry, parseAsks, renderFailedAsks, type AskEntry } from "../src/lib/ai/answers";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient } from "../src/lib/ai/groq";
-import { Ledger, tokensOf } from "../src/lib/ai/ledger";
+import { GUESSED, guessedNote, Ledger, tokensOf } from "../src/lib/ai/ledger";
 import { MODEL_FOR_JOB, MODELS } from "../src/lib/ai/models";
 import { optionalSetting } from "../src/lib/config";
 import { cutPageText } from "../src/lib/facts/pages";
@@ -27,13 +27,13 @@ import type { RunRecord, StepId } from "../src/lib/run/types";
 import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSample } from "../src/lib/samples/recheck";
 import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
-import { statsOf } from "../src/lib/samples/stats";
+import { publishDecision, statsOf } from "../src/lib/samples/stats";
 import { describeLayout, planLayout } from "../src/lib/samples/layout";
 import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
 import { renderVoice4, VOICE4_CAP } from "../src/lib/samples/voice4";
-import { countAsk, diagnose, LESSONS2_CAP, LESSONS2_SAMPLE, lessonsInputOf, renderLessons2, type Lessons2Run } from "../src/lib/samples/lessons2";
+import { countAsk, diagnose, fixReading, LESSONS2_CAP, LESSONS2_SAMPLE, lessonsInputOf, renderLessons2, type AlsoSeen, type Lessons2Run } from "../src/lib/samples/lessons2";
 import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
 import type { CopyInfo } from "../src/lib/history/types";
 import { handleSelling } from "../src/lib/selling/serve";
@@ -122,7 +122,7 @@ function titleOf(key: string): string {
   return key === BRIEF ? `Free brief: ${sampleById(BRIEF_IDEA)!.title}` : sampleById(key)!.title;
 }
 
-async function make(key: string, again: boolean): Promise<number> {
+async function make(key: string, again: boolean, publish: boolean): Promise<number> {
   const info = sampleById(key === BRIEF ? BRIEF_IDEA : key)!;
   const mode: Mode = key === BRIEF ? "brief" : "full";
   if (!optionalSetting("GROQ_API_KEY")) {
@@ -218,13 +218,21 @@ async function make(key: string, again: boolean): Promise<number> {
   const stats = statsOf(run, saved.seconds);
   console.log("");
   console.log(`Tokens used: ${n(stats.tokens)} of ${n(TOKEN_CAP[mode])}. Time: ${clock(stats.seconds)}.`);
-  for (const m of stats.byModel) console.log(`  ${m.model}: ${n(m.tokens)} tokens in ${m.calls} calls`);
+  for (const m of stats.byModel) console.log(`  ${m.model}: ${n(m.tokens)} tokens in ${m.calls} calls${m.guessed > 0 ? ` (of which ${n(m.guessed)} ${GUESSED})` : ""}`);
 
   if (run.report) {
     if (key !== BRIEF) {
-      mkdirSync("public/samples", { recursive: true });
-      writeFileSync(`public/samples/${key}.json`, exportReportJson(run.report, new Date()));
-      console.log(`Written: public/samples/${key}.json (${run.report.claims.length} claims, ${run.report.lessons.length} lessons).`);
+      // The rule of SAMPLES-3 and SAMPLES-4: the public file is replaced only by a run that met its bars. Otherwise the report is kept in the git-ignored folder and the reviewer decides (`--publish`).
+      const decision = publishDecision(stats.bars);
+      if (decision.publish || publish) {
+        mkdirSync("public/samples", { recursive: true });
+        writeFileSync(`public/samples/${key}.json`, exportReportJson(run.report, new Date()));
+        console.log(`Written: public/samples/${key}.json (${run.report.claims.length} claims, ${run.report.lessons.length} lessons).${decision.publish ? "" : ` Published with --publish although it missed: ${decision.missed.join("; ")}.`}`);
+      } else {
+        mkdirSync(DIR, { recursive: true });
+        writeFileSync(`${DIR}/${key}.report.json`, exportReportJson(run.report, new Date()));
+        console.log(`NOT published: the run missed ${decision.missed.join("; ")}. The report is in ${DIR}/${key}.report.json (git-ignored); public/samples/${key}.json is unchanged. The reviewer decides; to publish it anyway: npm run sample -- ${key} --publish`);
+      }
     } else console.log(`The free brief is made (${run.report.claims.length} claims, ${run.report.lessons.length} lessons). It is not published; its numbers go in the results.`);
     console.log(`Bars: quotes ${stats.bars.quotes}, dropped ${stats.bars.dropped} (${stats.dropped.share === null ? "n/a" : `${(stats.dropped.share * 100).toFixed(1)}%`}), tokens ${stats.bars.tokens}, time ${stats.bars.time}${mode === "full" ? `, lessons check ${stats.bars.lessonsCheck}` : ""}.`);
     return 0;
@@ -371,7 +379,7 @@ async function tagFrozen(name: string, file: string, cap: number): Promise<numbe
   writeFileSync(file, `${JSON.stringify({ result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON(), model: MODEL_FOR_JOB.tagging })}\n`);
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
-  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))} of ${n(cap)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
+  console.log(`Tokens used in all: ${n(tokensOf(ledger.total()))}${guessedNote(ledger.total())} of ${n(cap)}. Time: ${clock(result.seconds)}. ${result.texts.filter((t) => t.now).length} of ${result.texts.length} texts tagged.`);
   if (result.stopped) {
     console.log(`STOPPED: ${result.stopped}. What is done is saved in ${file}. To go on: npm run sample -- ${name === "VOICE-3" ? "voice3" : "voice4"}`);
     return 2;
@@ -477,15 +485,19 @@ function writeResults3(force = false): number {
 // ── RR-09 (docs/evals/LESSONS-2.md): why the India lessons fail ──────────────────────────────────────────────────────────────────
 
 /** docs/evals/LESSONS-2-results.md, from the two runs kept so far. Calls nothing. */
+/** The lessons asks that the sample runs kept (RR-09, part B1): the same step in other runs, read by the same rule and shown apart. */
+function lessonsSeen(): AlsoSeen[] {
+  return ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes", BRIEF]
+    .filter((key) => existsSync(answersOf(key)))
+    .map((key) => ({ sample: key === BRIEF ? "free brief" : titleOf(key), entries: parseAsks(readFileSync(answersOf(key), "utf8")).filter((e) => e.label.startsWith("lessons")) }));
+}
+
 function writeLessons2Results(): number {
   const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
   const second = readJson<Lessons2Run>(LESSONS2_RUN(2));
   const saved = load(LESSONS2_SAMPLE);
   const counted = saved ? countAsk(lessonsInputOf(saved.run)) : undefined;
-  // The lessons asks that the sample runs kept (RR-09, part B1): the same step in other runs, read by the same rule and shown apart.
-  const alsoSeen = ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes", BRIEF]
-    .filter((key) => existsSync(answersOf(key)))
-    .map((key) => ({ sample: key === BRIEF ? "free brief" : titleOf(key), entries: parseAsks(readFileSync(answersOf(key), "utf8")).filter((e) => e.label.startsWith("lessons")) }));
+  const alsoSeen = lessonsSeen();
   writeFileSync(RESULTS_LESSONS2, `${renderLessons2(first, second, new Date().toISOString().slice(0, 10), counted, alsoSeen).join("\n")}\n`);
   console.log(`Written: ${RESULTS_LESSONS2}${first ? ", run 1" : ""}${second ? ", run 2" : ""}.`);
   return 0;
@@ -508,12 +520,13 @@ async function lessons2(which: 1 | 2): Promise<number> {
     return 0;
   }
   if (which === 2) {
-    const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
-    const verdict = first ? diagnose(first.entries) : null;
-    if (!verdict || verdict.rule !== "R1") {
-      console.error(`Run 2 is made only when the rule reads run 1 as R1; run 1 is read as ${verdict?.rule ?? "not run"}. Nothing was asked.`);
+    // Run 2 is made when the rule reads run 1 as R1, or (RR-10, answer to RR-09 question 1) the first lessons ask that a sample run kept as R1.
+    const reading = fixReading(readJson<Lessons2Run>(LESSONS2_RUN(1)), lessonsSeen());
+    if (!reading.allowed) {
+      console.error(`Run 2 is made only when the rule reads run 1, or a sample run's first lessons ask, as R1. ${reading.because} Nothing was asked.`);
       return 1;
     }
+    console.log(`Run 2 is made: ${reading.because}`);
   }
   const saved = load(LESSONS2_SAMPLE);
   if (!saved) {
@@ -562,7 +575,7 @@ async function lessons2(which: 1 | 2): Promise<number> {
   }
   console.log("Tokens used:");
   for (const line of ledger.lines()) console.log(`  ${line}`);
-  console.log(`Tokens used in all: ${n(run.tokens)} of ${n(LESSONS2_CAP)}. Time: ${clock(run.seconds)}.`);
+  console.log(`Tokens used in all: ${n(run.tokens)}${guessedNote(ledger.total())} of ${n(LESSONS2_CAP)}. Time: ${clock(run.seconds)}.`);
   if (entries.length === 0) {
     console.log(`No answer came back: ${error ?? "nothing was asked"}. Nothing was kept; the same command can be run again.`);
     return 2;
@@ -572,6 +585,18 @@ async function lessons2(which: 1 | 2): Promise<number> {
   console.log(error ? `The step stopped: ${error}` : `The step finished: ${result?.lessons.length ?? 0} lessons kept, ${result?.rejected.length ?? 0} dropped.`);
   writeLessons2Results();
   return error ? 2 : 0;
+}
+
+/** What became of the India run since RR-08, read from the saved run (RR-10, part C): the lessons step now asks with thinking off ([LESSONS-2](LESSONS-2.md)), so the stopped run is carried on once. */
+function indiaNote(): string[] {
+  const saved = load("in-gst-billing");
+  const lines = ["## India: carried on in RR-10", ""];
+  if (!saved) return [...lines, "No saved India run.", ""];
+  const step = saved.run.steps.lessons;
+  lines.push("The India run of RR-08 stopped at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (run 1: both tries refused by Groq as not valid JSON, with no count). RR-10 turned thinking off for that step; [LESSONS-2 run 2](LESSONS-2-results.md) finished on the same evidence. By [SAMPLES-4](SAMPLES-4.md) (the section added in RR-10) the stopped run is carried on once by the same command, and a fresh run is made only if that fails.", "");
+  if (saved.run.report) lines.push(`The run was carried on and made its report. The lessons step: ${step.status}, ${step.message}`, "");
+  else lines.push(`**The run is not finished.** The lessons step is \`${step.status}\`: ${step.message || "no message"} The command to go on, when the allowance of \`qwen/qwen3.8-27b\` is back: \`npm run sample -- in-gst-billing\`. The India sample's public file is not replaced.`, "");
+  return lines;
 }
 
 /** docs/evals/SAMPLES-4-results.md (RR-09, part D), from the runs saved so far and the answers kept for them. Calls nothing. */
@@ -593,8 +618,8 @@ function writeResults4(force = false): number {
   if (entries.length > 0) extra.push(...renderLessonsDropped(entries), ...renderTaggedBy(entries));
   const asks = keys.flatMap((key) => (existsSync(answersOf(key)) ? parseAsks(readFileSync(answersOf(key), "utf8")) : []));
   extra.push(...renderFailedAsks("## Asks that failed in the runs of this check (RR-09, part B1)", asks));
-  extra.push("## India: why it was not run again", "", "The India run of RR-08 stands at the lessons step, which failed again on the saved evidence in [LESSONS-2](LESSONS-2.md) (results: [LESSONS-2-results.md](LESSONS-2-results.md)). By the rule of [SAMPLES-4](SAMPLES-4.md) a step whose answer cannot be used is reported at once and its command is not run again, so the India sample was not continued and its public file is not replaced.", "");
-  const title = "# The India and UK samples, finished: results (RR-09, part D)";
+  extra.push(...indiaNote());
+  const title = "# The India and UK samples, finished: results (RR-09, part D; carried on in RR-10, part C)";
   const intro = `Written by \`npm run sample -- results4\` on ${new Date().toISOString().slice(0, 10)}. The checks, the bars and the caps are in \`docs/evals/SAMPLES-4.md\`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of the check before this one are in [SAMPLES-3-results.md](SAMPLES-3-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.`;
   writeFileSync(RESULTS_4, renderSamplesResults(entries, new Date(), notRun, { title, intro, tags: false, extra }));
   console.log(`Written: ${RESULTS_4} (${entries.length} runs${notRun.length ? `, not run: ${notRun.length}` : ""}).`);
@@ -649,7 +674,7 @@ async function main(): Promise<number> {
   if (key === "freeze-voice3") return freezeVoice3();
   if (key === "recheck-history") return recheckHistory();
   if (key === "voice3") return voice3();
-  if (key === BRIEF || sampleById(key)) return make(key, again);
+  if (key === BRIEF || sampleById(key)) return make(key, again, args.includes("--publish"));
   console.error(USAGE);
   return 1;
 }

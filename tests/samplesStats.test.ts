@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assembleReport } from "@/lib/report/assemble";
 import type { RunRecord } from "@/lib/run/types";
 import { renderComparison, renderSamplesResults } from "@/lib/samples/results";
-import { BARS, sampleTags, statsOf } from "@/lib/samples/stats";
+import { BARS, publishDecision, sampleTags, statsOf } from "@/lib/samples/stats";
 import { LESSONS, readRunWithOfferAndSelling } from "./helpers/reportRun";
 import type { VoiceText } from "@/lib/voice/types";
 
@@ -22,7 +22,7 @@ describe("the numbers of a sample run", () => {
     const stats = statsOf(withLessons(), { propose: 12, facts: 100.5 });
     expect(stats.tokens).toBe(7_000);
     expect(stats.byModel.map((m) => m.model)).toEqual(["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]);
-    expect(stats.byModel.find((m) => m.model === "openai/gpt-oss-120b")).toEqual({ model: "openai/gpt-oss-120b", calls: 3, tokens: 3_000 });
+    expect(stats.byModel.find((m) => m.model === "openai/gpt-oss-120b")).toEqual({ model: "openai/gpt-oss-120b", calls: 3, tokens: 3_000, guessed: 0 });
     expect(stats.seconds).toBe(112.5);
     expect(stats.steps.find((s) => s.id === "facts")).toMatchObject({ tokens: 3_000, seconds: 100.5, status: "done" });
     expect(stats.bars.tokens).toBe(true);
@@ -135,8 +135,19 @@ describe("the results file", () => {
     const failed = { ...run, steps: { ...run.steps, lessons: { ...run.steps.lessons, status: "failed" as const, tokens: 47_038, usage: undefined } } };
     const file = renderSamplesResults([{ key: "us", title: "US", run: failed, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
     expect(file).toContain("tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.");
+    expect(file).toContain("and that part is guessed (Groq gave no count); a step that stopped does not record how much of its total that is");
     expect(file).toMatch(/- Not in the lines above: [\d,]+ tokens of steps that failed/);
     expect(finished).not.toContain("- Not in the lines above");
+  });
+
+  it("labels the tokens of a model that the client guessed, in the numbers and in the results (RR-10)", () => {
+    const run = withLessons();
+    const guessedRun = { ...run, steps: { ...run.steps, lessons: { ...run.steps.lessons, usage: { "qwen/qwen3.8-27b": { calls: 2, promptTokens: 7_900, completionTokens: 400, guessed: 7_900 } } } } };
+    const stats = statsOf(guessedRun);
+    expect(stats.byModel.find((m) => m.model === "qwen/qwen3.8-27b")).toMatchObject({ guessed: 7_900 });
+    const file = renderSamplesResults([{ key: "us", title: "US", run: guessedRun, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
+    expect(file).toMatch(/- `qwen\/qwen3\.8-27b`: [\d,]+ tokens in \d+ calls \(of which 7,900 guessed \(Groq gave no count\)\)\./);
+    expect(renderSamplesResults([{ key: "us", title: "US", run, seconds: {} }], new Date("2026-12-07T00:00:00Z"))).not.toContain("of which");
   });
 
   it("shows the earlier attempts that stopped before the report, with their tokens", () => {
@@ -184,5 +195,26 @@ describe("the results file", () => {
     const file = renderSamplesResults([{ key: "x", title: "Stopped one", run: stopped, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
     expect(file).toContain('**Not finished.** "Write the lessons" is refused: Groq\'s limit for qwen is used up for now.');
     expect(file).toContain("| not finished |");
+  });
+});
+
+describe("when a finished sample may replace its public file (RR-10)", () => {
+  const bars = { quotes: true, dropped: true, tokens: true, time: true, lessonsCheck: true };
+
+  it("publishes a run that met every bar it could be tested on, and does not block on a bar that could not be tested", () => {
+    expect(publishDecision(bars)).toEqual({ publish: true, missed: [] });
+    expect(publishDecision({ ...bars, quotes: null, lessonsCheck: null })).toEqual({ publish: true, missed: [] });
+  });
+
+  it("does not publish a run that missed a bar, and says which (the UK run of RR-10: 15.7% dropped)", () => {
+    const decision = publishDecision({ ...bars, dropped: false });
+    expect(decision.publish).toBe(false);
+    expect(decision.missed).toEqual(["bar 2 (at most 10% dropped)"]);
+    expect(publishDecision({ ...bars, tokens: false, time: false }).missed).toHaveLength(2);
+  });
+
+  it("is what a real run's numbers give: the saved run's own bars", () => {
+    const stats = statsOf(withLessons(), { facts: 100 });
+    expect(publishDecision(stats.bars).publish).toBe(Object.values(stats.bars).every((bar) => bar !== false));
   });
 });

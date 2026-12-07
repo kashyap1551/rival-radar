@@ -457,6 +457,26 @@ describe("the route that writes the lessons", () => {
     expect(JSON.parse(String(w.calls[1].init?.body)).model).toBe(MODELS.gptOss20b);
   });
 
+  it("asks Qwen for the lessons with thinking off, in the first ask and in the second (RR-10, part B1)", async () => {
+    // The first answer has a lesson that cites one id only, so a second ask for it follows.
+    const w = world({ answers: [{ lessons: [good(1), good(2, { claim_ids: ["c001"] })] }, { lessons: [good(5)] }] });
+    const response = await handleLessons(post(body()), w.deps);
+    expect(response.status).toBe(200);
+    const sent = w.calls.map((c) => JSON.parse(String(c.init?.body)) as Record<string, unknown>);
+    expect(sent.map((r) => r.model)).toEqual([MODELS.qwen, MODELS.qwen, MODELS.gptOss20b]);
+    for (const r of sent.slice(0, 2)) expect(r).toMatchObject({ reasoning_effort: "none", reasoning_format: "hidden", response_format: { type: "json_object" } });
+    // The answer limits are unchanged: only the thinking is off.
+    expect(sent.slice(0, 2).map((r) => r.max_completion_tokens)).toEqual([LESSONS_STEP.maxCompletionTokens, LESSONS_STEP.rewriteMaxCompletionTokens]);
+    expect(LESSONS_STEP.reasoningEffort).toBe("none");
+  });
+
+  it("gives the free brief's model its smallest thinking, which is what it had before, because it has no 'none'", async () => {
+    const w = world();
+    await handleLessons(post(body(), null), w.deps);
+    const lessons = JSON.parse(String(w.calls[0].init?.body)) as Record<string, unknown>;
+    expect(lessons).toMatchObject({ model: MODELS.gptOss120b, reasoning_effort: "low", include_reasoning: false });
+  });
+
   it("uses openai/gpt-oss-120b for a free brief, so that the public never uses up Qwen", async () => {
     const w = world();
     const response = await handleLessons(post(body(), null), w.deps);

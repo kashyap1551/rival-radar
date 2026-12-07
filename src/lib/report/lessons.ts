@@ -22,6 +22,12 @@ export const LESSONS_STEP = {
   rewriteMaxCompletionTokens: 3_000,
   /** The evidence shown is cut to about 3,000 tokens (four characters a token). */
   evidenceChars: 12_000,
+  /**
+   * No thinking (RR-10, part B1; docs/evals/LESSONS-2.md). With "low", `qwen/qwen3.8-27b` spent 3,188 of the 3,500 tokens of the limit on thinking in one ask and 0 characters of answer were
+   * returned in another, so the answer was cut off or refused. Groq's docs allow "none" for this model ("will not use any reasoning tokens"). The free brief's model has no "none": the client
+   * gives it its smallest setting, "low", which is what it used before.
+   */
+  reasoningEffort: "none",
 } as const;
 
 export const lessonsJob = (mode: Mode): Job => (mode === "brief" ? "free_brief" : "lessons");
@@ -304,7 +310,7 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
     user: LESSONS_PROMPT.user(input.idea, input.countryNames, evidence),
     schema: lessonsStepAnswerSchema,
     maxCompletionTokens: LESSONS_STEP.maxCompletionTokens,
-    reasoningEffort: "low",
+    reasoningEffort: LESSONS_STEP.reasoningEffort,
     requireComplete: true,
     timeoutMs: limits.timeoutMs,
     deadlineAt: limits.firstDeadlineAt,
@@ -329,7 +335,7 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
         user,
         schema: lessonsAnswerSchema,
         maxCompletionTokens: LESSONS_STEP.rewriteMaxCompletionTokens,
-        reasoningEffort: "low",
+        reasoningEffort: LESSONS_STEP.reasoningEffort,
         requireComplete: true,
         timeoutMs: limits.timeoutMs,
         deadlineAt: limits.rewriteDeadlineAt,

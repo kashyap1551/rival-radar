@@ -1,3 +1,4 @@
+import { GUESSED } from "../ai/ledger";
 import type { RunRecord, StepId } from "../run/types";
 import { TOKEN_CAP } from "../intake/types";
 import { BARS, sampleTags, statsOf, TAGS_LISTED, TAGS_SEED, type RunStats } from "./stats";
@@ -37,11 +38,11 @@ function renderOne(entry: ResultRun, stats: RunStats): string[] {
   lines.push(`| **All** | | **${n(stats.tokens)}** | **${stats.seconds.toFixed(0)}** (${clock(stats.seconds)}) |`, "");
 
   lines.push("Tokens by model:", "");
-  for (const m of stats.byModel) lines.push(`- \`${m.model}\`: ${n(m.tokens)} tokens in ${m.calls} calls.`);
+  for (const m of stats.byModel) lines.push(`- \`${m.model}\`: ${n(m.tokens)} tokens in ${m.calls} calls${m.guessed > 0 ? ` (of which ${n(m.guessed)} ${GUESSED})` : ""}.`);
   if (stats.byModel.length === 0) lines.push("- none recorded.");
   // A step that failed or was refused records its tokens but not the lines of each model, so they are not in the list above (RR-08: the India lessons step, 47,038 tokens).
   const listed = stats.byModel.reduce((sum, m) => sum + m.tokens, 0);
-  if (stats.tokens > listed) lines.push(`- Not in the lines above: ${n(stats.tokens - listed)} tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it.`);
+  if (stats.tokens > listed) lines.push(`- Not in the lines above: ${n(stats.tokens - listed)} tokens of steps that failed or were refused. They record their tokens, not the model; the job of the step names it. If Groq gave no count for an answer it refused, the client counted the whole ask for it, and that part is ${GUESSED}; a step that stopped does not record how much of its total that is (the failed asks table below shows which asks came back with a count).`);
   lines.push("");
   // The free brief may use one model only (docs/evals/SAMPLES-1.md).
   if (run.mode === "brief") {

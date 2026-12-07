@@ -406,6 +406,33 @@ describe("the ledger", () => {
     expect(ledger.lines()).toContain("total: 3 calls, 1510 prompt + 301 completion = 1811 tokens");
   });
 
+  it("counts the tokens it guessed apart, and says so wherever a total includes them (RR-10, answer to RR-09 question 2)", async () => {
+    const ledger = new Ledger();
+    ledger.record(MODELS.qwen, 3_798, 3_500);
+    expect(ledger.usage(MODELS.qwen)).toEqual({ calls: 1, promptTokens: 3_798, completionTokens: 3_500 });
+    expect(ledger.lines().join("\n")).not.toContain("guessed");
+    ledger.record(MODELS.qwen, 7_900, 0, true);
+    ledger.record(MODELS.gptOss120b, 100, 20);
+    expect(ledger.usage(MODELS.qwen)).toEqual({ calls: 2, promptTokens: 11_698, completionTokens: 3_500, guessed: 7_900 });
+    expect(ledger.total()).toEqual({ calls: 3, promptTokens: 11_798, completionTokens: 3_520, guessed: 7_900 });
+    expect(ledger.lines()).toContain("total: 3 calls, 11798 prompt + 3520 completion = 15318 tokens (of which 7,900 guessed (Groq gave no count))");
+    expect(ledger.lines().find((line) => line.startsWith(MODELS.gptOss120b))).not.toContain("guessed");
+    // It survives saving and adding up, and a ledger saved before the field existed still reads.
+    expect(new Ledger(JSON.parse(JSON.stringify(ledger))).total()).toEqual(ledger.total());
+    expect(new Ledger({ [MODELS.qwen]: { calls: 1, promptTokens: 5, completionTokens: 6 } }).total()).toEqual({ calls: 1, promptTokens: 5, completionTokens: 6 });
+  });
+
+  it("writes a guess when Groq refuses an answer without a count, or sends none, and never when it counted", async () => {
+    const refused = setUp([() => jsonResponse({ error: { code: "json_validate_failed", message: "Failed to generate JSON." } }, 400), () => reply('{"colour":"blue"}')]);
+    await refused.client.chat(ask);
+    // The refused request is a guess; the second one was counted by Groq (100 + 20).
+    expect(refused.ledger.total().guessed).toBeGreaterThan(0);
+    expect(refused.ledger.total().guessed).toBe(tokensOf(refused.ledger.total()) - 120);
+    const counted = setUp([() => reply('{"colour":"blue"}')]);
+    await counted.client.chat(ask);
+    expect(counted.ledger.total()).toEqual({ calls: 1, promptTokens: 100, completionTokens: 20 });
+  });
+
   it("collects what several requests used", async () => {
     const { client, ledger } = setUp([() => reply('{"colour":"blue"}')]);
     await client.chat(ask);

@@ -1,4 +1,4 @@
-import { mergeUsage, tokensOf, type LedgerData } from "../ai/ledger";
+import { guessedOf, mergeUsage, tokensOf, type LedgerData } from "../ai/ledger";
 import { cutAtWord } from "../day0/text";
 import type { SavedText, Tag } from "../day0/types";
 import { seededRandom } from "../eval/voice";
@@ -33,7 +33,8 @@ export type RunStats = {
   idea: string;
   steps: StepStats[];
   tokens: number;
-  byModel: { model: string; calls: number; tokens: number }[];
+  /** `guessed`: the tokens among them that the client counted itself because Groq gave no count (RR-10). */
+  byModel: { model: string; calls: number; tokens: number; guessed: number }[];
   seconds: number;
   /** Bar 1: the shown claims whose page the run kept (facts, features, and changes whose newer words stand on the page as read), and how many of them are found again in it. */
   quotes: { shown: number; checkable: number; found: number; notFound: string[]; onArchiveCopies: number };
@@ -46,13 +47,23 @@ export type RunStats = {
 
 const share = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
 
+/**
+ * Whether a finished sample report may replace its public file (docs/evals/SAMPLES-3.md and SAMPLES-4.md, RR-10): only when every bar that could be tested is met. A bar that could not be
+ * tested (null) does not block; a bar that is missed does, and the reviewer decides. `--publish` on the command overrides this, for the reviewer's decision.
+ */
+export function publishDecision(bars: RunStats["bars"]): { publish: boolean; missed: string[] } {
+  const names: Record<keyof RunStats["bars"], string> = { quotes: "bar 1 (every shown claim has a found quote)", dropped: "bar 2 (at most 10% dropped)", tokens: "bar 3 (tokens)", time: "bar 4 (time)", lessonsCheck: "bar 5 (the lessons check ran)" };
+  const missed = (Object.keys(names) as (keyof RunStats["bars"])[]).filter((key) => bars[key] === false).map((key) => names[key]);
+  return { publish: missed.length === 0, missed };
+}
+
 /** The numbers of a run. `seconds`: the time each step ran for, as the script measured it (a step that was continued after a stop adds up). */
 export function statsOf(run: RunRecord, seconds: Partial<Record<StepId, number>> = {}): RunStats {
   const steps: StepStats[] = STEPS.map((def) => ({ id: def.id, label: def.label, status: run.steps[def.id].status, tokens: run.steps[def.id].tokens, seconds: seconds[def.id] ?? 0 }));
   const tokens = steps.reduce((sum, step) => sum + step.tokens, 0);
   const usage: LedgerData = steps.reduce((all, step) => mergeUsage(all, run.steps[step.id].usage), {} as LedgerData);
   const byModel = Object.entries(usage)
-    .map(([model, u]) => ({ model, calls: u.calls, tokens: tokensOf(u) }))
+    .map(([model, u]) => ({ model, calls: u.calls, tokens: tokensOf(u), guessed: guessedOf(u) }))
     .sort((a, b) => b.tokens - a.tokens);
   const total = steps.reduce((sum, step) => sum + step.seconds, 0);
 

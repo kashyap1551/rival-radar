@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { askEntry, type AskEntry } from "@/lib/ai/answers";
 import { usageOf, type AnswerRecord } from "@/lib/ai/groq";
-import { barsOf, countAsk, diagnose, LESSONS2_CAP, lessonsInputOf, renderLessons2, shapeOf, THINKING_HALF, type Lessons2Run } from "@/lib/samples/lessons2";
+import { barsOf, countAsk, diagnose, fixReading, LESSONS2_CAP, lessonsInputOf, renderLessons2, shapeOf, THINKING_HALF, type Lessons2Run } from "@/lib/samples/lessons2";
 import { LESSONS, readRun } from "./helpers/reportRun";
 
 // RR-09, part B: LESSONS-2 (docs/evals/LESSONS-2.md). The rule is read the same way every time; the results show counts and tokens, never the words of an answer. Invented answers; no network, no AI.
@@ -154,7 +154,7 @@ describe("tokens that Groq did not count", () => {
   it("says so when a request came back with no count, because the run's total is then a guess", () => {
     const refused = entry({ finishReason: "json_validate_failed", usable: false, usage: null });
     const text = renderLessons2(finished({ entries: [refused, refused], tokens: 15_783, result: null, error: "stopped" }), null, "2026-12-07").join("\n");
-    expect(text).toContain("2 of the 2 requests came back with no token count from Groq, so the 15,783 tokens of this run are the client's guess");
+    expect(text).toContain("2 of the 2 requests came back with no token count from Groq, so the 15,783 tokens of this run are guessed (Groq gave no count)");
     expect(renderLessons2(finished(), null, "2026-12-07").join("\n")).not.toContain("no token count from Groq");
   });
 });
@@ -168,5 +168,86 @@ describe("the same step in a sample run", () => {
     expect(text).toContain("thinking used 3,188 of the 3,500 tokens of the limit and the visible answer got 312");
     expect(text).toContain("it does not change the reading of run 1");
     expect(renderLessons2(null, null, "2026-12-07", undefined, []).join("\n")).not.toContain("The same step in the sample runs");
+    expect(text).toContain("thinking \"low\" in an ask made before RR-10, thinking off in an ask made after it");
+  });
+
+  it("reads each first ask of the sample by itself: a later ask with thinking off is not read as the cut-off one before it (RR-10)", () => {
+    const cut = entry({ usage: usageOf({ prompt_tokens: 3_798, completion_tokens: 3_500, total_tokens: 7_298, completion_tokens_details: { reasoning_tokens: 3_188 } }), usable: true, whole: "{}" });
+    const whole = entry({ finishReason: "stop", usable: true, usage: usageOf({ prompt_tokens: 3_774, completion_tokens: 1_444, total_tokens: 5_218 }), whole: "{}" });
+    const text = renderLessons2(null, null, "2026-12-07", undefined, [{ sample: "Bookkeeping (United Kingdom)", entries: [cut, whole] }]).join("\n");
+    expect(text).toContain("| Bookkeeping (United Kingdom) | length | yes | 3,798 | 3,188 | 312 | 3,500 | 2 | R1 |");
+    expect(text).toMatch(/\| Bookkeeping \(United Kingdom\) \| stop \| yes \| 3,774 \| [^|]+ \| [^|]+ \| 1,444 \| 2 \| R4 \|/);
+  });
+});
+
+describe("the guard of the run on the fix (RR-10, answer to RR-09 question 1)", () => {
+  const cutAsk = (thinking: number | null) => entry({ usage: thinking === null ? null : usage(thinking), usable: true, whole: "{}" });
+  const run1 = (entries: AskEntry[]): Lessons2Run => ({ at: "2026-12-07T05:00:00Z", seconds: 68, entries, tokens: 15_783, usage: {}, result: null, error: "stopped" });
+  const refused = entry({ finishReason: "json_validate_failed", usable: false, usage: null });
+
+  it("allows run 2 when run 1 itself reads R1, as before", () => {
+    const r = fixReading(run1([cutAsk(3_188)]), []);
+    expect(r).toMatchObject({ allowed: true, from: "run 1" });
+  });
+
+  it("allows run 2 when run 1 reads R3 and a sample run's first lessons ask reads R1 (the UK ask: thinking 3,188 of 3,500)", () => {
+    const r = fixReading(run1([refused, refused]), [{ sample: "Bookkeeping (United Kingdom)", entries: [cutAsk(3_188)] }]);
+    expect(r.allowed).toBe(true);
+    expect(r.from).toBe("a sample run");
+    expect(r.because).toContain("Run 1 reads as R3");
+    expect(r.because).toContain("Bookkeeping (United Kingdom)");
+    // Also when run 1 was not made at all.
+    expect(fixReading(null, [{ sample: "UK", entries: [cutAsk(3_188)] }])).toMatchObject({ allowed: true, from: "a sample run" });
+  });
+
+  it("does not allow it when nothing reads R1: R2 (thinking at most half), R3, R4 (used), R0 (no count) or no answer", () => {
+    for (const ask of [cutAsk(1_750), refused, entry({ finishReason: "stop", usable: true, usage: usage(0, 900) }), cutAsk(null)]) {
+      expect(fixReading(run1([refused]), [{ sample: "UK", entries: [ask] }]).allowed).toBe(false);
+    }
+    expect(fixReading(null, [])).toMatchObject({ allowed: false, from: null });
+    expect(fixReading(null, [{ sample: "UK", entries: [] }]).allowed).toBe(false);
+  });
+
+  it("reads only the first lessons ask of a sample run, not its repair or another step", () => {
+    const repair = entry({ attempt: 2, usage: usage(3_188), usable: true, whole: "{}" });
+    const facts = entry({ label: "facts for Acme", usage: usage(3_188), usable: true, whole: "{}" });
+    expect(fixReading(null, [{ sample: "UK", entries: [repair, facts] }]).allowed).toBe(false);
+  });
+
+  it("says in the results file why run 2 was made, and why it was not", () => {
+    const seen = [{ sample: "Bookkeeping (United Kingdom)", entries: [cutAsk(3_188)] }];
+    const second = run1([cutAsk(null)]);
+    const made = renderLessons2(run1([refused, refused]), second, "2026-12-07", undefined, seen).join("\n");
+    expect(made).toContain("## Run 2: on the fix (thinking off for the lessons step)");
+    expect(made).toContain("Why run 2 was made: Run 1 reads as R3; the first lessons ask in the run \"Bookkeeping (United Kingdom)\" reads as R1.");
+    const notMade = renderLessons2(run1([refused, refused]), null, "2026-12-07", undefined, []).join("\n");
+    expect(notMade).toContain("Not run: the rule names no fix. Run 1 reads as R3, and no sample run kept a first lessons ask that reads as R1.");
+  });
+
+  it("labels run 2's guessed tokens when a request came back with no count", () => {
+    const text = renderLessons2(run1([refused]), { ...run1([refused]), usage: { "qwen/qwen3.8-27b": { calls: 1, promptTokens: 7_900, completionTokens: 0, guessed: 7_900 } }, tokens: 7_900 }, "2026-12-07").join("\n");
+    expect(text).toContain("7,900 of the 7,900 tokens of this run are guessed (Groq gave no count)");
+    expect(text).toContain("`qwen/qwen3.8-27b` 7,900 (of which 7,900 guessed (Groq gave no count))");
+  });
+});
+
+describe("the results of the run on the fix, in words (RR-10)", () => {
+  const ok = entry({ finishReason: "stop", usable: true, usage: usageOf({ prompt_tokens: 4_046, completion_tokens: 1_388, total_tokens: 5_434 }), whole: "x".repeat(4_741) });
+  const result = { lessons: [], rejected: [{ text: "x", reasons: ["r"] }], written: 10, rewritten: false, rewriteNote: "A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.", players: [], summary: [], summaryDropped: 0, shownIds: [], checked: { yes: 5, partly: 3, no: 1, unanswered: 0 }, checkNote: null };
+  const run = { at: "2026-12-07T05:00:00Z", seconds: 71, entries: [ok], tokens: 7_896, usage: {}, result, error: null } as Lessons2Run;
+
+  it("does not tell run 2 to build nothing: that is the rule's next step for run 1's reading, and run 1 is not run 2", () => {
+    const withBars = renderLessons2(null, run, "2026-12-07").join("\n");
+    expect(withBars).toContain("**The rule reads this as R4.** The first ask ended with \"stop\" and its answer was used.");
+    expect(withBars).not.toContain("The failure did not repeat. It is recorded and nothing is built.");
+    const asRunOne = renderLessons2(run, null, "2026-12-07").join("\n");
+    expect(asRunOne).toContain("The failure did not repeat. It is recorded and nothing is built.");
+  });
+
+  it("says when a second ask was not made, and says that an estimated thinking is not Groq's number", () => {
+    const text = renderLessons2(null, run, "2026-12-07").join("\n");
+    expect(text).toContain("A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment.");
+    expect(text).toContain("Groq reported no thinking apart for the first ask (thinking is off for it), so the thinking shown for it");
+    expect(text).toContain("it is not a number from Groq");
   });
 });

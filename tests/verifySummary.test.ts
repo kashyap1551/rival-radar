@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { GATES, lastLines, lintGate, plainGate, testGate } from "../scripts/verifySummary";
+import { bundleGate, GATES, lastLines, lintGate, plainGate, testGate } from "../scripts/verifySummary";
 
 describe("npm run verify: reading the tools", () => {
-  it("runs tsc, lint, test and build in that order", () => {
-    expect(GATES.map((g) => g.name)).toEqual(["tsc", "lint", "test", "build"]);
+  it("runs tsc, lint, test and build in that order, and then looks in the built site for a key", () => {
+    expect(GATES.map((g) => g.name)).toEqual(["tsc", "lint", "test", "build", "bundle"]);
+    expect(GATES.at(-1)!.commands).toEqual([["npx", "tsx", "scripts/scanBundle.ts"]]);
+  });
+
+  it("reads the scan of the built site", () => {
+    expect(bundleGate("bundle OK 164 files\n", 0)).toEqual({ ok: true, line: "bundle OK 164 files" });
+    expect(bundleGate("bundle FAILED: 2 hits in 164 files\n  .next/static/a.js: the setting name GROQ_API_KEY\n", 1)).toEqual({ ok: false, line: "bundle FAILED: 2 hits in 164 files" });
+    // A scan that printed nothing, or that exited with 1 after saying OK, is not a pass.
+    expect(bundleGate("", 0).ok).toBe(false);
+    expect(bundleGate("bundle OK 3 files", 1).ok).toBe(false);
+    expect(bundleGate("There is no build to look at: run npm run build first.", 1)).toEqual({ ok: false, line: "bundle FAILED" });
   });
 
   it("reads tsc and build from the exit code", () => {

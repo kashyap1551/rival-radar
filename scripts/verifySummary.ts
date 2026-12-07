@@ -45,12 +45,20 @@ export function testGate(output: string, exitCode: number | null): GateResult {
   };
 }
 
-export type Gate = { name: "tsc" | "lint" | "test" | "build"; commands: string[][]; read: (output: string, exitCode: number | null) => GateResult };
+// The scan of the built site (scripts/scanBundle.ts, RR-11 part C2) prints "bundle OK 164 files", or "bundle FAILED: 2 hits in 164 files" and names the files (never a value).
+export function bundleGate(output: string, exitCode: number | null): GateResult {
+  const text = stripColour(output);
+  const ok = exitCode === 0 && /^bundle OK \d+ files$/m.test(text);
+  return { ok, line: ok ? /^bundle OK \d+ files$/m.exec(text)![0] : (/^bundle FAILED.*$/m.exec(text)?.[0] ?? "bundle FAILED") };
+}
 
-// The four gates, in order. `next typegen` writes the route types that `next build` would write, so tsc also passes on a fresh checkout.
+export type Gate = { name: "tsc" | "lint" | "test" | "build" | "bundle"; commands: string[][]; read: (output: string, exitCode: number | null) => GateResult };
+
+// The five gates, in order: the last one looks in what the build made for a key. `next typegen` writes the route types that `next build` would write, so tsc also passes on a fresh checkout.
 export const GATES: Gate[] = [
   { name: "tsc", commands: [["npx", "next", "typegen"], ["npx", "tsc", "--noEmit"]], read: (_, code) => plainGate("tsc", code) },
   { name: "lint", commands: [["npm", "run", "lint"]], read: lintGate },
   { name: "test", commands: [["npm", "test"]], read: testGate },
   { name: "build", commands: [["npm", "run", "build"]], read: (_, code) => plainGate("build", code) },
+  { name: "bundle", commands: [["npx", "tsx", "scripts/scanBundle.ts"]], read: bundleGate },
 ];

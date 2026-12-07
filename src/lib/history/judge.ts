@@ -3,7 +3,7 @@ import { pageOfLine, type NumberedPage } from "../facts/lines";
 import { copyQuote, HEADING_CHARS, MAX_QUOTE, NAME_LINES_UP, numbersIn, planHeadingAbove, planInQuote } from "../facts/rules";
 import type { PageKind } from "../facts/types";
 import type { ChangesAnswer } from "./answer";
-import { HISTORY_PAGES, type HeldChange, type HistoryChange, type HistoryDropReason, type HistoryPage } from "./types";
+import { HISTORY_PAGES, type CitedLines, type HeldChange, type HistoryChange, type HistoryDropReason, type HistoryPage } from "./types";
 
 // The rules that decide whether a change of the AI is kept (RR-03, parts D2 and D3). Code, not AI. The AI points at lines of two copies in a row;
 // code copies both quotes, applies the number and plan rules of RR-02 to each side, and then Rule 5 for prices (PRD section 9, rule 5).
@@ -14,7 +14,7 @@ export type Judged =
   | { kind: "kept"; change: HistoryChange }
   /** A price change that Rule 5 does not count yet. */
   | { kind: "held"; change: HeldChange }
-  | { kind: "refused"; reason: HistoryDropReason; before?: string; after?: string };
+  | { kind: "refused"; reason: HistoryDropReason; before?: string; after?: string; cited?: CitedLines };
 
 const currencyOf = (text: string) => new Set(text.match(/[$€£₹¥]|\b(?:usd|eur|gbp|inr|rs)\b/gi)?.map((c) => c.toLowerCase().replace(/^rs$|^inr$/, "₹").replace(/^usd$/, "$")) ?? []);
 
@@ -84,17 +84,19 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
   const ordered = (a: number, b: number | undefined): [number, number] => (b === undefined || a <= b ? [a, b ?? a] : [b, a]);
   const [bLo, bHi] = ordered(draft.before_first, draft.before_last);
   const [aLo, aHi] = ordered(draft.after_first, draft.after_last);
+  // The lines the AI cited, kept on a refusal (RR-12, part D).
+  const cited: CitedLines = { before: [bLo, bHi], after: [aLo, aHi] };
 
   // 1. Each side is in one copy.
   const older = pageOfLine(numbered, bLo);
   const newer = pageOfLine(numbered, aLo);
-  if (!older || !newer || pageOfLine(numbered, bHi) !== older || pageOfLine(numbered, aHi) !== newer) return { kind: "refused", reason: "lines_not_found" };
+  if (!older || !newer || pageOfLine(numbered, bHi) !== older || pageOfLine(numbered, aHi) !== newer) return { kind: "refused", reason: "lines_not_found", cited };
 
   // 2. The two copies are of one page and next to each other in time.
   const at = numbered.indexOf(older);
-  if (numbered[at + 1] !== newer || older.page.kind !== newer.page.kind) return { kind: "refused", reason: "not_consecutive" };
+  if (numbered[at + 1] !== newer || older.page.kind !== newer.page.kind) return { kind: "refused", reason: "not_consecutive", cited };
   // ...and, when the AI was shown one pair, they are that pair: lines of any other copy are not what it was asked about.
-  if (asked && (older !== asked.older || newer !== asked.newer)) return { kind: "refused", reason: "not_consecutive" };
+  if (asked && (older !== asked.older || newer !== asked.newer)) return { kind: "refused", reason: "not_consecutive", cited };
 
   const plan = draft.plan?.trim() ?? "";
   let beforeQuote = copyQuote(older.lines.slice(bLo - older.first, bHi - older.first + 1), draft.before_text, plan || undefined);
@@ -105,7 +107,7 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
     ({ quote: beforeQuote, from: bFrom } = withHeading(older, bLo, bHi, beforeQuote, draft.before_text, plan, others));
     ({ quote: afterQuote, from: aFrom } = withHeading(newer, aLo, aHi, afterQuote, draft.after_text, plan, others));
   }
-  const refuse = (reason: HistoryDropReason): Judged => ({ kind: "refused", reason, before: beforeQuote, after: afterQuote });
+  const refuse = (reason: HistoryDropReason): Judged => ({ kind: "refused", reason, before: beforeQuote, after: afterQuote, cited });
 
   // 3. Both quotes must say something.
   if (!isLongEnough(beforeQuote) || !isLongEnough(afterQuote)) return refuse("quote_too_short");

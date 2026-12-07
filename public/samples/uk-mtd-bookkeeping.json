@@ -1,58 +1,58 @@
 {
   "app": "rival-radar",
   "version": 1,
-  "exportedAt": "2026-12-06T22:16:34.007Z",
+  "exportedAt": "2026-12-07T06:56:38.939Z",
   "report": {
     "mode": "full",
     "idea": "Bookkeeping software for UK sole traders and small landlords that keeps digital records and sends quarterly updates to HMRC for Making Tax Digital for Income Tax.",
     "countries": [
       "GB"
     ],
-    "createdAt": "2026-12-06T22:03:12.130Z",
+    "createdAt": "2026-12-07T01:22:10.435Z",
     "competitors": [
       {
         "name": "QuickBooks Self-Employed",
-        "domain": "quickbooks.intuit.com",
-        "reason": "Tailored for UK sole traders with MTD filing support"
+        "domain": "intuit.com",
+        "reason": "Tailored for UK sole traders with MTD filing."
+      },
+      {
+        "name": "FreeAgent Accounting",
+        "domain": "freeagent.com",
+        "reason": "Popular UK accounting software for freelancers and landlords."
       },
       {
         "name": "Xero Accounting",
         "domain": "xero.com",
-        "reason": "Popular cloud accounting with HMRC integration for small businesses"
-      },
-      {
-        "name": "FreeAgent",
-        "domain": "freeagent.com",
-        "reason": "Designed for freelancers and sole traders, includes quarterly tax updates"
+        "reason": "Cloud‑based accounting with MTD support for small businesses."
       },
       {
         "name": "Sage Business Cloud Accounting",
         "domain": "sage.com",
-        "reason": "Comprehensive UK accounting solution with MTD compliance"
+        "reason": "Established UK provider offering MTD‑compliant bookkeeping."
       },
       {
         "name": "KashFlow Accounting",
         "domain": "kashflow.com",
-        "reason": "UK‑focused bookkeeping software with automatic HMRC submissions"
+        "reason": "UK‑focused accounting software with HMRC integration."
       }
     ],
     "claims": [
       {
         "id": "c001",
-        "text": "The software is designed for sole traders and the self-employed.",
+        "text": "The product is designed for sole traders and the self-employed.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
         "quote": "Looking for self-employed accounting software? QuickBooks helps sole traders & the self-employed to prepare for their Self Assessment tax return.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c002",
-        "text": "QuickBooks helps self-employed individuals prepare for their Self Assessment tax return.",
+        "text": "QuickBooks helps sole traders and the self-employed to prepare for their Self Assessment tax return.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
         "quote": "Looking for self-employed accounting software? QuickBooks helps sole traders & the self-employed to prepare for their Self Assessment tax return.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
@@ -61,608 +61,642 @@
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
         "quote": "Free trial for 30 days Free trial for 30 days",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c004",
-        "text": "The main headline changed from “Take control of your business finances with QuickBooks.” to “ONE PLACE TO MANAGE YOUR BUSINESS.” Seen on 1 December 2024, then on 3 March 2025.",
+        "text": "The main headline changed from \"Everything you need to power your business\" to \"Your AI and expert team for financial confidence\" Seen on 1 September 2026, then on 7 December 2026.",
         "competitor": "QuickBooks Self-Employed",
-        "sourceUrl": "https://web.archive.org/web/20250303040725/https://quickbooks.intuit.com/uk/",
-        "quote": "ONE PLACE TO MANAGE YOUR BUSINESS",
-        "capturedAt": "2025-03-03T04:07:25Z",
+        "sourceUrl": "https://www.intuit.com/",
+        "quote": "Your AI and expert team for financial confidence",
+        "capturedAt": "2026-12-07T01:22:33.250Z",
         "kind": "fact"
       },
       {
         "id": "c005",
-        "text": "The audience description changed from “your complete business bookkeeping solution” to “made for growing businesses.” Seen on 1 December 2024, then on 3 March 2025.",
-        "competitor": "QuickBooks Self-Employed",
-        "sourceUrl": "https://web.archive.org/web/20250303040725/https://quickbooks.intuit.com/uk/",
-        "quote": "Discover our most powerful plan yet, made for growing businesses",
-        "capturedAt": "2025-03-03T04:07:25Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c006",
         "text": "Lists receipt scanning: The software extracts data from receipt photos and uploads the details to your account.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
         "quote": "We’ll extract data from receipt photos and upload the details while also auto-tracking your mileage so you can easily separate business and personal trips to maximise tax deductions.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
-        "id": "c007",
+        "id": "c006",
         "text": "Lists mileage tracking: The system auto-tracks your mileage so you can easily separate business and personal trips to maximise tax deductions.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
         "quote": "We’ll extract data from receipt photos and upload the details while also auto-tracking your mileage so you can easily separate business and personal trips to maximise tax deductions.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c007",
+        "text": "Lists invoice creation: You can create invoices and accept credit cards and bank transfers with QuickBooks Payments.",
+        "competitor": "QuickBooks Self-Employed",
+        "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
+        "quote": "Invoice and get paid** Accept credit cards and bank transfers in the invoice with QuickBooks Payments, get status updates and reminders.**",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c008",
-        "text": "Lists online payments: You can accept credit cards and bank transfers directly in the invoice with QuickBooks Payments.",
+        "text": "Lists ai assistant: You can ask questions about your business and get instant, contextual answers in clear, concise language.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Accept credit cards and bank transfers in the invoice with QuickBooks Payments, get status updates and reminders.**",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Ask anything—from “What’s driving my profit?” to “What invoices am I waiting on?”—and get instant, contextual answers in clear, concise language.**",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c009",
-        "text": "Lists recurring invoices: The software allows you to automatically invoice clients who have regularly-scheduled orders.",
+        "text": "Lists bill tracking: You can organise and track your business bills online.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Automatically invoice clients who have regularly-scheduled orders.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Organise and track your business bills online.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c010",
-        "text": "Lists cash flow forecasting: You can see your historical cash flow based on past bank transactions and plan for future events.",
+        "text": "Lists estimate management: You can customise estimates, accept mobile signatures, see estimate status, and convert estimates into invoices.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "See your historical cash flow based on your past bank transactions and plan for future events.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Customise estimates, accept mobile signatures, see estimate status, and convert estimates into invoices.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c011",
-        "text": "Lists budgeting: The platform enables you to create budgets with real-time data that you can collaborate with your team on.",
+        "text": "Lists recurring invoices: The software automatically invoices clients who have regularly-scheduled orders.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Create budgets with real-time data you can collaborate with your team on.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Automatically invoice clients who have regularly-scheduled orders.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c012",
-        "text": "Lists custom reports: You can build and save reports that are tailored to your specific business needs.",
+        "text": "Lists lead tracking: You can track new leads and existing customer opportunities in one place and view their status in the sales cycle.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Build and save reports that are tailored to your business needs.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Track new leads and existing customer opportunities in one place—and view their status in the sales cycle.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c013",
-        "text": "Lists excel integration: Data can be seamlessly sent back and forth between QuickBooks Online Advanced and Excel for more accurate business data.",
+        "text": "Lists time tracking: You can enter employee time by client or project and automatically add it to invoices.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Seamlessly send data back and forth between QuickBooks Online Advanced and Excel for more accurate business data and custom insights.",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Enter employee time by client/project and automatically add it to invoices.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c014",
-        "text": "Lists accountant access: You can invite your accountant to access your books and share reports without sharing a log-in.",
+        "text": "Lists cash flow analysis: You can see your historical cash flow based on your past bank transactions and plan for future events.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Invite your accountant to access your books, control user-access levels, and share reports without sharing a log-in.**",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "See your historical cash flow based on your past bank transactions and plan for future events.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c015",
-        "text": "Lists ai chat: You can ask questions about your business and get instant, contextual answers in clear, concise language.",
+        "text": "Lists budgeting: You can create budgets with real-time data that you can collaborate with your team on.",
         "competitor": "QuickBooks Self-Employed",
         "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
-        "quote": "Ask anything—from “What’s driving my profit?” to “What invoices am I waiting on?”—and get instant, contextual answers in clear, concise language.**",
-        "capturedAt": "2026-12-06T22:03:32.700Z",
+        "quote": "Create budgets with real-time data you can collaborate with your team on.",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c016",
-        "text": "The software is designed for small businesses, including sole proprietors and larger businesses with staff.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Small businesses choose Xero’s cloud accounting software, whether you’re a sole proprietor or a larger business with staff.",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "Lists accountant access: You can invite your accountant to access your books, control user-access levels, and share reports without sharing a log-in.",
+        "competitor": "QuickBooks Self-Employed",
+        "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
+        "quote": "Invite your accountant to access your books, control user-access levels, and share reports without sharing a log-in.**",
+        "capturedAt": "2026-12-07T01:22:37.886Z",
         "kind": "fact"
       },
       {
         "id": "c017",
-        "text": "Xero cloud accounting software helps you stay on top of VAT and MTD for Income Tax with seamless submissions to HMRC.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Xero cloud accounting software helps you stay on top of VAT and MTD for Income Tax with seamless submissions to HMRC. Automate your financial admin and send VAT returns directly to HMRC. Try Xero for free!",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "The software is designed for every small business.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/",
+        "quote": "Accounting software for every small business - FreeAgent",
+        "capturedAt": "2026-12-07T01:22:32.975Z",
         "kind": "fact"
       },
       {
         "id": "c018",
-        "text": "The Ultimate plan costs £7 per month excl. VAT for the first 6 months, then £70 per month.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
-        "quote": "Ultimate £7 per month excl. VAT for the first 6 months Then £70 per month",
-        "capturedAt": "2026-12-06T22:03:36.686Z",
+        "text": "FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/",
+        "quote": "If you’re starting out, rapidly growing or running a well-oiled machine, FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
+        "capturedAt": "2026-12-07T01:22:32.975Z",
         "kind": "fact"
       },
       {
         "id": "c019",
-        "text": "You can get one month free if you want to try before you buy.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
-        "quote": "See the latest promotion or get one month free if you want to try before you buy.",
-        "capturedAt": "2026-12-06T22:03:36.686Z",
+        "text": "There is a 30-day free trial available.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "FreeAgent helps you manage your business finances with confidence. Take a 30-day free trial. Cancel at any time. Making Tax Digital-compatible.",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
         "kind": "fact"
       },
       {
         "id": "c020",
-        "text": "The main headline changed from \"Xero's new plans give you all the tools you need to control your business finances like a pro.\" to \"Discover this year’s updates designed to help you save time, featuring powerful new tools and features you might’ve missed.\" Seen on 4 March 2025, then on 12 June 2025.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://web.archive.org/web/20250612123225/https://www.xero.com/uk/",
-        "quote": "Discover this year’s updates designed to help you save time, featuring powerful new tools and features you might’ve missed.",
-        "capturedAt": "2025-06-12T12:32:25Z",
+        "text": "There is a free plan available for businesses with specific bank accounts.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Free Introductory price £0.00 If you have a business current account with NatWest, Royal Bank of Scotland, Ulster Bank, for as long as you retain the account - or have a Mettle bank account and make at least one transaction a month. Optional add-ons may be chargeable.",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
         "kind": "fact"
       },
       {
         "id": "c021",
-        "text": "Lists bank reconciliation: Connect your business bank accounts to Xero so transaction data flows in automatically and the system suggests matches to keep records accurate.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Want less time in front of a screen? Connect your business bank accounts to Xero so your transaction data flows in automatically. Then, let Xero suggest matches and click OK to keep your bank records accurate and up to date.",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "The introductory price for the free plan is £0.00.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Free Introductory price £0.00",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
         "kind": "fact"
       },
       {
         "id": "c022",
-        "text": "Lists online invoicing: Create digital invoices in seconds using templates, track who owes you what, and use automated reminders to nudge late payers.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Xero online accounting software gives you a powerful invoicing system. Use Xero's templates to create digital invoices in seconds, easily track who owes you what, and ask Xero to nudge your late payers for you. Chances are, the money will land in your bank that bit sooner!",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
-        "kind": "fact"
+        "text": "Users can start a free trial and subscribe directly.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Start your 30-day free trial",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
+        "kind": "reading"
       },
       {
         "id": "c023",
-        "text": "Lists online payroll: Pay your team faster with an online payroll system.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Pay your team faster with an online payroll system.",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "The main headline changed from “Don’t leave your business performance to the winds of chance - take the wheel.” to “Don’t worry, we’re with you every step of the way!” Seen on 16 June 2026, then on 12 September 2026.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://web.archive.org/web/20260912091521/https://www.freeagent.com/",
+        "quote": "Don’t worry, we’re with you every step of the way! We have detailed help articles, guides, and webinar recordings - plus a UK-based support team ready to help you if you get stuck. Read up on MTD Get your MTD calendar",
+        "capturedAt": "2026-09-12T09:15:21Z",
         "kind": "fact"
       },
       {
         "id": "c024",
-        "text": "Lists vat submission: Send VAT returns directly to HMRC and stay on top of VAT obligations with seamless submissions.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Xero cloud accounting software helps you stay on top of VAT and MTD for Income Tax with seamless submissions to HMRC. Automate your financial admin and send VAT returns directly to HMRC. Try Xero for free!",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "Lists smart capture: The Smart Capture tool offers automatic data extraction, transaction matching and categorisation for receipt and bill images and files.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Unlock unlimited use of the Smart Capture tool, which offers automatic data extraction, transaction matching and categorisation for receipt and bill images and files. Ideal for anyone who processes more than 10 files a month. (Price excl. 20% VAT).",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
         "kind": "fact"
       },
       {
         "id": "c025",
-        "text": "Lists app integrations: Connect specialist apps like Shopify, Stripe, and HubSpot to do more with Xero as your business grows.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Do more with Xero by connecting Shopify, Stripe, HubSpot, and other specialist apps as your business grows.",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "Lists cashflow management: Users can master their cashflow and make more confident business decisions with smart suggestions to guide them through any shortfalls.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/",
+        "quote": "Master your cashflow and make more confident business decisions. Track cashflow in real time on your dashboard and see your 90-day projection. Plan ahead with smart suggestions to guide you through any shortfalls.",
+        "capturedAt": "2026-12-07T01:22:32.975Z",
         "kind": "fact"
       },
       {
         "id": "c026",
-        "text": "Lists expense tracking: Claim expenses and mileage for users included in your plan.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Claim expenses and mileage for 1 user",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
-        "kind": "reading"
+        "text": "Lists invoicing: The software provides smart invoicing tools to create automated invoices and reminders and set up easy online payments.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Get paid faster with smart invoicing tools. Create automated invoices and reminders and set up easy online payments.",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
+        "kind": "fact"
       },
       {
         "id": "c027",
-        "text": "Lists project tracking: Track time and costs for projects for users included in your plan.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
-        "quote": "Track time and costs for projects for 10 users",
-        "capturedAt": "2026-12-06T22:03:36.686Z",
-        "kind": "reading"
+        "text": "Lists mobile app: The mobile app allows users to record expenses, track time, and manage invoices on the go.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Nail your admin on the go. Record expenses, track time, manage invoices and more.",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
+        "kind": "fact"
       },
       {
         "id": "c028",
-        "text": "Lists online payments: Accept online invoice payments directly through the platform.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Accept online invoice payments^",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "text": "Lists business insights: The platform provides unique insights into business performance with tailored trend-spotting and tips.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "Get unique insights into your business performance with tailored trend-spotting and tips.",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
         "kind": "fact"
       },
       {
         "id": "c029",
-        "text": "Lists financial reporting: Visualise performance with basic graphs to understand your business metrics.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
-        "quote": "Visualise performance with basic graphs",
-        "capturedAt": "2026-12-06T22:03:36.686Z",
+        "text": "Lists tax filing: The software supports end-of-year filing for business taxes.",
+        "competitor": "FreeAgent Accounting",
+        "sourceUrl": "https://www.freeagent.com/pricing/",
+        "quote": "End-of-year filing",
+        "capturedAt": "2026-12-07T01:22:36.200Z",
         "kind": "fact"
       },
       {
         "id": "c030",
-        "text": "Lists company accounts: Prepare company accounts and tax returns as an optional add-on service.",
+        "text": "The software is designed for small businesses.",
         "competitor": "Xero Accounting",
-        "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-        "quote": "Company accounts and tax (optional £120 excl. Vat billed annually)",
-        "capturedAt": "2026-12-06T22:03:35.516Z",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Software & Solutions for Small Businesses | Xero UK",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c031",
-        "text": "The software is designed for every small business.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/",
-        "quote": "Accounting software for every small business - FreeAgent",
-        "capturedAt": "2026-12-06T22:03:33.232Z",
+        "text": "Xero software connects you to your bank, accountant, bookkeeper, and other business apps.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Xero software for your business connects you to your bank, accountant, bookkeeper, and other business apps. Start a free trial today.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c032",
-        "text": "FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/",
-        "quote": "If you’re starting out, rapidly growing or running a well-oiled machine, FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
-        "capturedAt": "2026-12-06T22:03:33.232Z",
+        "text": "Users can start a free trial of the software.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Xero software for your business connects you to your bank, accountant, bookkeeper, and other business apps. Start a free trial today.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c033",
-        "text": "There is a 30-day free trial available.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "FreeAgent helps you manage your business finances with confidence. Take a 30-day free trial. Cancel at any time. Making Tax Digital-compatible.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Ignite price increased from £1.60 to £16. Seen on 9 December 2024, then on 4 March 2025.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+        "quote": "Ignite £16 GBP per month Accounting basics for businesses starting out. Learn more",
+        "capturedAt": "2025-03-04T00:26:23Z",
         "kind": "fact"
       },
       {
         "id": "c034",
-        "text": "There is a free plan available for businesses with specific bank accounts.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "Free Introductory price £0.00 If you have a business current account with NatWest, Royal Bank of Scotland, Ulster Bank, for as long as you retain the account - or have a Mettle bank account and make at least one transaction a month. Optional add-ons may be chargeable.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Grow price increased from £3.30 to £33. Seen on 9 December 2024, then on 4 March 2025.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+        "quote": "Grow £33 GBP per month Accounting tools for the self-employed and growing businesses. Learn more",
+        "capturedAt": "2025-03-04T00:26:23Z",
         "kind": "fact"
       },
       {
         "id": "c035",
-        "text": "The service is self-serve, allowing users to start a free trial and subscribe directly.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "Start your 30-day free trial",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
-        "kind": "reading"
+        "text": "Comprehensive price increased from £4.70 to £47. Seen on 9 December 2024, then on 4 March 2025.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+        "quote": "Comprehensive £47 GBP per month Streamlined accounting and payroll for businesses with employees. Learn more",
+        "capturedAt": "2025-03-04T00:26:23Z",
+        "kind": "fact"
       },
       {
         "id": "c036",
-        "text": "The headline changed from focusing on daily admin and tax filing to emphasizing leaving admin behind and gaining confidence in finances. Seen on 1 March 2025, then on 2 June 2025.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://web.archive.org/web/20250602092915/https://www.freeagent.com/",
-        "quote": "Leave admin in your wake and bring focus to any financial fuzziness. Nine out of 10 business owners feel more confident about their finances when using FreeAgent.*",
-        "capturedAt": "2025-06-02T09:29:15Z",
+        "text": "Ultimate price increased from £5.90 to £59. Seen on 9 December 2024, then on 4 March 2025.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+        "quote": "Ultimate £59 GBP per month",
+        "capturedAt": "2025-03-04T00:26:23Z",
         "kind": "fact"
       },
       {
         "id": "c037",
-        "text": "The described audience shifted from “customers” and “scaling up or seasoned pros” to “business owners”. Seen on 1 March 2025, then on 2 June 2025.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://web.archive.org/web/20250602092915/https://www.freeagent.com/",
-        "quote": "Leave admin in your wake and bring focus to any financial fuzziness. Nine out of 10 business owners feel more confident about their finances when using FreeAgent.*",
-        "capturedAt": "2025-06-02T09:29:15Z",
+        "text": "The main headline changed from \"Xero's new plans give you all the tools you need to control your business finances like a pro.\" to \"Plans to suit your business\". Seen on 4 March 2025, then on 12 June 2025.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://web.archive.org/web/20250612123225/https://www.xero.com/uk/",
+        "quote": "Plans to suit your business",
+        "capturedAt": "2025-06-12T12:32:25Z",
         "kind": "fact"
       },
       {
         "id": "c038",
-        "text": "Lists smart capture: The Smart Capture tool offers automatic data extraction, transaction matching and categorisation for receipt and bill images and files.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "Unlock unlimited use of the Smart Capture tool, which offers automatic data extraction, transaction matching and categorisation for receipt and bill images and files. Ideal for anyone who processes more than 10 files a month. (Price excl. 20% VAT).",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Lists online invoice payments: Users can accept card or direct debit payments through Stripe and GoCardless.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Simply switch on online invoice payments to accept card or direct debit through Stripe and GoCardless.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c039",
-        "text": "Lists cashflow management: Users can master their cashflow and make more confident business decisions with smart suggestions to guide them through any shortfalls.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/",
-        "quote": "Master your cashflow and make more confident business decisions. Track cashflow in real time on your dashboard and see your 90-day projection. Plan ahead with smart suggestions to guide you through any shortfalls.",
-        "capturedAt": "2026-12-06T22:03:33.232Z",
+        "text": "Lists smart document capture: The system automatically reads details from receipts and invoices uploaded via photo.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Just snap a photo, upload and carry on. Xero's smart document capture automatically reads the details from receipts and invoices, so you never have to.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c040",
-        "text": "Lists invoicing: The software provides smart invoicing tools to create automated invoices and reminders and set up easy online payments.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "Get paid faster with smart invoicing tools. Create automated invoices and reminders and set up easy online payments.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Lists online payroll: The software includes an online payroll system to pay teams faster.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Pay your team faster with an online payroll system.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c041",
-        "text": "Lists mobile app: The mobile app allows users to record expenses, track time, and manage invoices on the go.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "Nail your admin on the go. Record expenses, track time, manage invoices and more.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Lists project tracking: The platform allows users to track time and costs for projects.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
+        "quote": "Track time and costs for projects for 10 users",
+        "capturedAt": "2026-12-07T01:22:35.608Z",
         "kind": "fact"
       },
       {
         "id": "c042",
-        "text": "Lists business insights: The platform provides unique insights into business performance with tailored trend-spotting and tips.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "Get unique insights into your business performance with tailored trend-spotting and tips.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Lists bank connection: The software connects the business directly to its bank.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Xero software for your business connects you to your bank, accountant, bookkeeper, and other business apps. Start a free trial today.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c043",
-        "text": "Lists tax filing: The software supports end-of-year filing and is compatible with Making Tax Digital.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "FreeAgent helps you manage your business finances with confidence. Take a 30-day free trial. Cancel at any time. Making Tax Digital-compatible.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Lists app integration: Users can find and buy business apps that connect with the platform.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Find, try and buy business apps that connect with Xero once you sign up.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c044",
-        "text": "Lists financial reports: Users can see the big picture for their business including cashflow, profit and loss, invoice and tax timelines.",
-        "competitor": "FreeAgent",
-        "sourceUrl": "https://www.freeagent.com/pricing/",
-        "quote": "See the big picture for your business including cashflow, profit and loss, invoice and tax timelines.",
-        "capturedAt": "2026-12-06T22:03:36.399Z",
+        "text": "Lists mobile access: Invoices, expenses, and cash flow can be managed from anywhere using the mobile interface.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Manage invoices, expenses and cash flow from one place, wherever work takes you.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c045",
-        "text": "The stated years of experience increased from more than 40 years to more than 45 years. Seen on 1 November 2025, then on 2 March 2026.",
-        "competitor": "Sage Business Cloud Accounting",
-        "sourceUrl": "https://web.archive.org/web/20260302055021/https://www.sage.com/de-de/",
-        "quote": "45 Seit mehr als 45 Jahren unterstützen wir kleine und mittelständische Unternehmen bei ihrer täglichen Arbeit.",
-        "capturedAt": "2026-03-02T05:50:21Z",
+        "text": "Lists performance graphs: Basic graphs are available to visualise business performance.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
+        "quote": "Visualise performance with basic graphs",
+        "capturedAt": "2026-12-07T01:22:35.608Z",
         "kind": "fact"
       },
       {
         "id": "c046",
-        "text": "The software is designed for small businesses, sole traders, and contractors.",
-        "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/",
-        "quote": "Running a small business is tough enough without the distraction of complicated accounting. IRIS KashFlow small business accounting software has been designed to save you time and effort by letting you manage your accounts on your terms anytime, anywhere.",
-        "capturedAt": "2026-12-06T22:03:41.235Z",
+        "text": "Lists vat reporting: The software brings VAT reporting together with invoicing and payroll.",
+        "competitor": "Xero Accounting",
+        "sourceUrl": "https://www.xero.com/uk/",
+        "quote": "Xero brings invoicing, VAT, payroll and reporting together, so you can get back to the work you love.",
+        "capturedAt": "2026-12-07T01:22:34.362Z",
         "kind": "fact"
       },
       {
         "id": "c047",
-        "text": "It is easy to use accounting software that takes the hassle out of small business accounts.",
+        "text": "The software is designed for small businesses, sole traders, and contractors.",
         "competitor": "KashFlow Accounting",
         "sourceUrl": "https://www.kashflow.com/",
-        "quote": "Easy to use accounting software to take the hassle out of your small business accounts. Try our cloud software for accounting, bookkeeping, and payroll.",
-        "capturedAt": "2026-12-06T22:03:41.235Z",
-        "kind": "fact"
+        "quote": "Running a small business is tough enough without the distraction of complicated accounting. IRIS KashFlow small business accounting software has been designed to save you time and effort by letting you manage your accounts on your terms anytime, anywhere.",
+        "capturedAt": "2026-12-07T01:22:42.874Z",
+        "kind": "reading"
       },
       {
         "id": "c048",
-        "text": "The Starter plan costs £13.50.",
+        "text": "It offers easy to use accounting software to take the hassle out of small business accounts.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Starter £13.50",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "sourceUrl": "https://www.kashflow.com/",
+        "quote": "Easy to use accounting software to take the hassle out of your small business accounts. Try our cloud software for accounting, bookkeeping, and payroll.",
+        "capturedAt": "2026-12-07T01:22:42.874Z",
         "kind": "fact"
       },
       {
         "id": "c049",
-        "text": "The Business plan costs £27.50.",
+        "text": "The Starter plan costs £13.50 per month.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Business Recommended £27.50",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "sourceUrl": "https://www.kashflow.com/",
+        "quote": "Starter £13.50",
+        "capturedAt": "2026-12-07T01:22:42.874Z",
         "kind": "fact"
       },
       {
         "id": "c050",
-        "text": "The annual Starter plan costs £97/year + VAT.",
+        "text": "The Business plan costs £27.50 per month.",
         "competitor": "KashFlow Accounting",
         "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Starter RRP: £162 £97/year + VAT",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "quote": "Business Recommended £27.50",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       },
       {
         "id": "c051",
-        "text": "The annual Business plan costs £178/year + VAT.",
+        "text": "The annual Starter plan costs £97 per year plus VAT, with an RRP of £162.",
         "competitor": "KashFlow Accounting",
         "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Business Recommended RRP: £291.50 £178/year + VAT",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "quote": "Starter RRP: £162 £97/year + VAT",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       },
       {
         "id": "c052",
-        "text": "The service is self-serve, allowing users to take a trial and buy plans directly.",
+        "text": "The annual Business plan costs £178 per year plus VAT, with an RRP of £291.50.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/",
-        "quote": "Start Trial - No credit card required Buy an Annual Plan Now and save",
-        "capturedAt": "2026-12-06T22:03:41.235Z",
+        "sourceUrl": "https://www.kashflow.com/pricing/",
+        "quote": "Business Recommended RRP: £291.50 £178/year + VAT",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       },
       {
         "id": "c053",
-        "text": "Lists cloud accounting: KashFlow’s cloud-based accounting software keeps bookkeeping easy to understand and even easier to manage.",
+        "text": "The product is self-serve, allowing users to start a trial and buy an annual plan directly.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/kashflow-accounting-software-free-demo/",
-        "quote": "KashFlow’s cloud-based accounting software keeps bookkeeping easy to understand and even easier to manage.",
-        "capturedAt": "2026-12-06T22:03:44.959Z",
+        "sourceUrl": "https://www.kashflow.com/",
+        "quote": "Start Trial - No credit card required Buy an Annual Plan Now and save",
+        "capturedAt": "2026-12-07T01:22:42.874Z",
         "kind": "fact"
       },
       {
         "id": "c054",
-        "text": "Lists mobile app: The software includes a free mobile app for users.",
+        "text": "Lists invoicing: The software allows users to convert quotes to invoices and automatically send them to customers with custom branding.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Free Mobile App",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "sourceUrl": "https://www.kashflow.com/",
+        "quote": "Use your accounting software to convert quotes to invoices and automatically send them to customers, complete with your own logo and branding.",
+        "capturedAt": "2026-12-07T01:22:42.874Z",
         "kind": "fact"
       },
       {
         "id": "c055",
-        "text": "Lists hmrc compliance: KashFlow links directly to HMRC so you can get your data to the right place and right on time.",
+        "text": "Lists bank reconciliation: Users can link their bank accounts to the software to easily match actual bank statements to business accounts.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/kashflow-accounting-software-free-demo/",
-        "quote": "Missing compliance deadlines or not understanding obligations is one of the main worries of small businesses taking on their own bookkeeping. KashFlow links directly to HMRC, so you can get your data to the right place and right on time.",
-        "capturedAt": "2026-12-06T22:03:44.959Z",
+        "sourceUrl": "https://www.kashflow.com/",
+        "quote": "Link your bank accounts to your accounting software to easily match your actual bank statements to your IRIS KashFlow business accounts.",
+        "capturedAt": "2026-12-07T01:22:42.874Z",
         "kind": "fact"
       },
       {
         "id": "c056",
-        "text": "Lists online payments: Integrated payment systems and pay online invoice buttons help you get paid on time and chase late payments.",
+        "text": "Lists payroll: The accounting packages include payroll functionality for up to five employees.",
         "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/kashflow-accounting-software-free-demo/",
-        "quote": "Features like our integrated payment systems and “pay online” invoice buttons help you get paid on time and chase late payments.",
-        "capturedAt": "2026-12-06T22:03:44.959Z",
+        "sourceUrl": "https://www.kashflow.com/pricing/",
+        "quote": "Payroll up to 5 employees",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       },
       {
         "id": "c057",
-        "text": "Lists payroll: The software supports payroll for up to 5 employees.",
+        "text": "Lists mobile app: A free mobile app is included with the accounting plans.",
         "competitor": "KashFlow Accounting",
         "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Payroll up to 5 employees",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "quote": "Free Mobile App",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       },
       {
         "id": "c058",
-        "text": "Lists bank reconciliation: Users can reconcile up to 25 bank transactions.",
+        "text": "Lists reports: Users have access to over fifty reports within the software.",
         "competitor": "KashFlow Accounting",
         "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Reconcile up to 25 bank transactions",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "quote": "Access to over 50 reports",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       },
       {
         "id": "c059",
-        "text": "Lists reporting: The software provides access to over 50 reports.",
+        "text": "Lists repeat invoices: The software supports the creation of repeat invoices and purchases.",
         "competitor": "KashFlow Accounting",
         "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Access to over 50 reports",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c060",
-        "text": "Lists invoicing: Users can send unlimited quotes and invoices.",
-        "competitor": "KashFlow Accounting",
-        "sourceUrl": "https://www.kashflow.com/pricing/",
-        "quote": "Send unlimited quotes & invoices",
-        "capturedAt": "2026-12-06T22:03:48.610Z",
+        "quote": "Repeat invoices & purchases",
+        "capturedAt": "2026-12-07T01:22:46.528Z",
         "kind": "fact"
       }
     ],
     "counted": [
       {
         "id": "n001",
-        "competitor": "QuickBooks Self-Employed",
-        "text": "QuickBooks Self-Employed lists 9 open roles on its careers page (read on 6 December 2026): Data Exchange 1, Intuit Data Exchange 1, Intuit Foresight 1, Intuit Futures 1, Intuit Intelligence 1, New and Emerging Transformative Technolo 1, QuickBooks 1, QuickBooks AI Acceleration 1, Small Business Group AI 1."
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting moved a price: Ignite price increased from £1.60 to £16. It was seen on 9 December 2024 and again on 4 March 2025."
       },
       {
         "id": "n002",
         "competitor": "Xero Accounting",
-        "text": "Xero Accounting: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 19 about ease of use, 15 about bugs, 6 about missing features. By tone: 30 negative, 2 mixed and 18 positive."
+        "text": "Xero Accounting moved a price: Grow price increased from £3.30 to £33. It was seen on 9 December 2024 and again on 4 March 2025."
       },
       {
         "id": "n003",
         "competitor": "Xero Accounting",
-        "text": "Xero Accounting: 14 of the 15 App Store reviews about bugs gave 1 or 2 stars."
+        "text": "Xero Accounting moved a price: Comprehensive price increased from £4.70 to £47. It was seen on 9 December 2024 and again on 4 March 2025."
       },
       {
         "id": "n004",
         "competitor": "Xero Accounting",
-        "text": "Xero Accounting: 3 Hacker News comments about the product were tagged (only 3 texts). By topic: 2 about ease of use, 1 about integrations. By tone: 0 negative, 0 mixed and 3 positive."
+        "text": "Xero Accounting moved a price: Ultimate price increased from £5.90 to £59. It was seen on 9 December 2024 and again on 4 March 2025."
       },
       {
         "id": "n005",
-        "competitor": "FreeAgent",
-        "text": "FreeAgent: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 13 about ease of use, 13 about bugs, 12 about missing features. By tone: 23 negative, 3 mixed and 24 positive."
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 21 about ease of use, 15 about bugs, 10 about missing features. By tone: 29 negative, 6 mixed and 15 positive."
       },
       {
         "id": "n006",
-        "competitor": "FreeAgent",
-        "text": "FreeAgent: 9 of the 13 App Store reviews about bugs gave 1 or 2 stars."
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: 14 of the 15 App Store reviews about bugs gave 1 or 2 stars."
       },
       {
         "id": "n007",
-        "competitor": "FreeAgent",
-        "text": "FreeAgent: 4 Hacker News comments about the product were tagged (only 4 texts). By topic: 2 about integrations, 1 about ease of use, 1 about accuracy. By tone: 0 negative, 0 mixed and 4 positive."
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: 4 Hacker News comments about the product were tagged (only 4 texts). By topic: 2 about other, 1 about ease of use, 1 about integrations. By tone: 1 negative, 0 mixed and 3 positive."
       },
       {
         "id": "n008",
         "competitor": null,
-        "text": "Features listed on the most competitors' pages, among 4 competitors with features found: online payments (3: KashFlow Accounting, QuickBooks Self-Employed, Xero Accounting); bank reconciliation (2: KashFlow Accounting, Xero Accounting); invoicing (2: FreeAgent, KashFlow Accounting)."
+        "text": "Features listed on the most competitors' pages, among 4 competitors with features found: invoicing (2: FreeAgent Accounting, KashFlow Accounting); mobile app (2: FreeAgent Accounting, KashFlow Accounting)."
       },
       {
         "id": "n009",
         "competitor": null,
-        "text": "26 features are listed on the pages of one competitor only, among 4 competitors with features found. The first 6: business insights (FreeAgent); cashflow management (FreeAgent); financial reports (FreeAgent); smart capture (FreeAgent); tax filing (FreeAgent); cloud accounting (KashFlow Accounting)."
+        "text": "1 of 4 competitors show a free plan on the pages read: FreeAgent Accounting."
       },
       {
         "id": "n010",
         "competitor": null,
-        "text": "1 of 4 competitors show a free plan on the pages read: FreeAgent."
+        "text": "3 of 4 competitors show a free trial on the pages read: QuickBooks Self-Employed, FreeAgent Accounting, Xero Accounting."
       },
       {
         "id": "n011",
-        "competitor": null,
-        "text": "3 of 4 competitors show a free trial on the pages read: QuickBooks Self-Employed, Xero Accounting, FreeAgent."
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 1-star App Store review about ease of use, 2026-11-23: \"Not Intuitive No general search function, have to click into different headings just to find a search function and even then you are limited to only searching within the heading. For example to search\"",
+        "example": true
+      },
+      {
+        "id": "n012",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 1-star App Store review about ease of use, 2026-11-17: \"Pointless changes New Home Screen now takes me longer to see which accounts need reconciling.\"",
+        "example": true
+      },
+      {
+        "id": "n013",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 1-star App Store review about bugs, 2026-12-02: \"Missing VAT We don’t understand how on earth the HMRC has even approved this software for SMEs to use because XERO has many bugs and issues and even lacks some basic features like entering VAT by\"",
+        "example": true
+      },
+      {
+        "id": "n014",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 1-star App Store review about bugs, 2026-11-20: \"Awful update Total bank balance removed, have to scroll left to right through bank account, reconcile does not refresh when you have clicked ok, search removed… Please roll it back, the app was so\"",
+        "example": true
+      },
+      {
+        "id": "n015",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 1-star App Store review about missing features, 2026-12-04: \"No iPhone Duo support Still no iPhone Duo support?? Every other app maker seems capable of doing it…\"",
+        "example": true
+      },
+      {
+        "id": "n016",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 1-star App Store review about missing features, 2026-09-20: \"Over rated Downloaded this based upon all the reviews but whilst setting it up you can't even format an address properly to look professional. Attempted to log in via desktop which means downloading\"",
+        "example": true
+      },
+      {
+        "id": "n017",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 5-star App Store review about support, 2026-07-13: \"Great App! Fantastic App to use for MTD. Very helpful customer services. Easy to follow webinars. Very informative and clear to follow and use.\"",
+        "example": true
+      },
+      {
+        "id": "n018",
+        "competitor": "Xero Accounting",
+        "text": "Xero Accounting: a recent 5-star App Store review about support, 2026-05-07: \"Great Accounting program Recommend by my accountant, got the hang of it fairly quickly, help option is great. Got a free 1:1 for support which I found very useful.\"",
+        "example": true
       }
     ],
     "market": {
       "players": [
         {
           "competitor": "QuickBooks Self-Employed",
-          "role": "leader",
+          "role": "challenger",
           "claimIds": [
             "c001",
-            "c006",
-            "n001"
+            "c003",
+            "c008"
+          ]
+        },
+        {
+          "competitor": "FreeAgent Accounting",
+          "role": "challenger",
+          "claimIds": [
+            "c017",
+            "c020",
+            "c024"
           ]
         },
         {
           "competitor": "Xero Accounting",
           "role": "leader",
           "claimIds": [
-            "c016",
-            "c017",
-            "c018",
-            "n002"
-          ]
-        },
-        {
-          "competitor": "FreeAgent",
-          "role": "challenger",
-          "claimIds": [
-            "c031",
+            "c033",
             "c034",
-            "c043",
+            "c035",
+            "c036",
             "n005"
           ]
         },
@@ -673,34 +707,36 @@
         },
         {
           "competitor": "KashFlow Accounting",
-          "role": "challenger",
+          "role": "newcomer",
           "claimIds": [
-            "c046",
-            "c048",
-            "c055"
+            "c047",
+            "c049",
+            "c050"
           ]
         }
       ],
       "summary": [
         {
-          "text": "QuickBooks Self-Employed changed its headline from 'Take control of your business finances' to 'ONE PLACE TO MANAGE YOUR BUSINESS' and its audience from 'complete business bookkeeping solution' to 'made for growing businesses' between December 2024 and March 2025.",
+          "text": "Xero significantly increased its pricing across all four tiers in early 2025, raising the entry-level Ignite plan from £1.60 to £16 and the top-tier Ultimate plan from £5.90 to £59.",
+          "claimIds": [
+            "c033",
+            "c036",
+            "n001",
+            "n004"
+          ]
+        },
+        {
+          "text": "User sentiment for Xero is mixed, with 29 of the 50 recent App Store reviews tagged as negative, primarily citing bugs and ease-of-use issues.",
+          "claimIds": [
+            "n005",
+            "n006"
+          ]
+        },
+        {
+          "text": "Competitors are shifting their marketing focus towards AI and confidence, with QuickBooks changing its headline to emphasize an 'AI and expert team' and FreeAgent adopting a supportive 'we're with you' tone.",
           "claimIds": [
             "c004",
-            "c005"
-          ]
-        },
-        {
-          "text": "FreeAgent shifted its headline from daily admin and tax filing to 'leaving admin behind' and its audience from 'customers' and 'scaling up or seasoned pros' to 'business owners' between March and June 2025.",
-          "claimIds": [
-            "c036",
-            "c037"
-          ]
-        },
-        {
-          "text": "Xero changed its headline from 'new plans give you all the tools' to 'this year's updates designed to help you save time', and Sage increased its stated experience from more than 40 years to more than 45 years, both signalling a move toward time-saving and longevity messaging.",
-          "claimIds": [
-            "c020",
-            "c045"
+            "c023"
           ]
         }
       ]
@@ -710,51 +746,75 @@
         "competitor": "QuickBooks Self-Employed",
         "audience": {
           "id": "c001",
-          "text": "The software is designed for sole traders and the self-employed.",
+          "text": "The product is designed for sole traders and the self-employed.",
           "competitor": "QuickBooks Self-Employed",
           "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
           "quote": "Looking for self-employed accounting software? QuickBooks helps sole traders & the self-employed to prepare for their Self Assessment tax return.",
-          "capturedAt": "2026-12-06T22:03:32.700Z",
+          "capturedAt": "2026-12-07T01:22:37.886Z",
           "kind": "fact"
         },
         "promise": {
           "id": "c002",
-          "text": "QuickBooks helps self-employed individuals prepare for their Self Assessment tax return.",
+          "text": "QuickBooks helps sole traders and the self-employed to prepare for their Self Assessment tax return.",
           "competitor": "QuickBooks Self-Employed",
           "sourceUrl": "https://quickbooks.intuit.com/uk/self-employed/",
           "quote": "Looking for self-employed accounting software? QuickBooks helps sole traders & the self-employed to prepare for their Self Assessment tax return.",
-          "capturedAt": "2026-12-06T22:03:32.700Z",
+          "capturedAt": "2026-12-07T01:22:37.886Z",
           "kind": "fact"
         },
         "changes": [
           {
             "id": "c004",
-            "text": "The main headline changed from “Take control of your business finances with QuickBooks.” to “ONE PLACE TO MANAGE YOUR BUSINESS.” Seen on 1 December 2024, then on 3 March 2025.",
+            "text": "The main headline changed from \"Everything you need to power your business\" to \"Your AI and expert team for financial confidence\" Seen on 1 September 2026, then on 7 December 2026.",
             "competitor": "QuickBooks Self-Employed",
-            "sourceUrl": "https://web.archive.org/web/20250303040725/https://quickbooks.intuit.com/uk/",
-            "quote": "ONE PLACE TO MANAGE YOUR BUSINESS",
-            "capturedAt": "2025-03-03T04:07:25Z",
+            "sourceUrl": "https://www.intuit.com/",
+            "quote": "Your AI and expert team for financial confidence",
+            "capturedAt": "2026-12-07T01:22:33.250Z",
             "kind": "fact",
             "field": "headline",
             "before": {
-              "sourceUrl": "https://web.archive.org/web/20241201182631/https://quickbooks.intuit.com/uk/",
-              "quote": "Take control of your business finances with QuickBooks. Buy QuickBooks by 3 December to get 90% off for 6 months—don’t miss out.",
-              "capturedAt": "2024-12-01T18:26:31Z"
+              "sourceUrl": "https://web.archive.org/web/20260901190316/https://www.intuit.com/",
+              "quote": "Everything you need to power your business",
+              "capturedAt": "2026-09-01T19:03:16Z"
             }
-          },
+          }
+        ],
+        "notFound": []
+      },
+      {
+        "competitor": "FreeAgent Accounting",
+        "audience": {
+          "id": "c017",
+          "text": "The software is designed for every small business.",
+          "competitor": "FreeAgent Accounting",
+          "sourceUrl": "https://www.freeagent.com/",
+          "quote": "Accounting software for every small business - FreeAgent",
+          "capturedAt": "2026-12-07T01:22:32.975Z",
+          "kind": "fact"
+        },
+        "promise": {
+          "id": "c018",
+          "text": "FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
+          "competitor": "FreeAgent Accounting",
+          "sourceUrl": "https://www.freeagent.com/",
+          "quote": "If you’re starting out, rapidly growing or running a well-oiled machine, FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
+          "capturedAt": "2026-12-07T01:22:32.975Z",
+          "kind": "fact"
+        },
+        "changes": [
           {
-            "id": "c005",
-            "text": "The audience description changed from “your complete business bookkeeping solution” to “made for growing businesses.” Seen on 1 December 2024, then on 3 March 2025.",
-            "competitor": "QuickBooks Self-Employed",
-            "sourceUrl": "https://web.archive.org/web/20250303040725/https://quickbooks.intuit.com/uk/",
-            "quote": "Discover our most powerful plan yet, made for growing businesses",
-            "capturedAt": "2025-03-03T04:07:25Z",
+            "id": "c023",
+            "text": "The main headline changed from “Don’t leave your business performance to the winds of chance - take the wheel.” to “Don’t worry, we’re with you every step of the way!” Seen on 16 June 2026, then on 12 September 2026.",
+            "competitor": "FreeAgent Accounting",
+            "sourceUrl": "https://web.archive.org/web/20260912091521/https://www.freeagent.com/",
+            "quote": "Don’t worry, we’re with you every step of the way! We have detailed help articles, guides, and webinar recordings - plus a UK-based support team ready to help you if you get stuck. Read up on MTD Get your MTD calendar",
+            "capturedAt": "2026-09-12T09:15:21Z",
             "kind": "fact",
-            "field": "audience",
+            "field": "headline",
             "before": {
-              "sourceUrl": "https://web.archive.org/web/20241201182631/https://quickbooks.intuit.com/uk/",
-              "quote": "Discover QuickBooks online accounting software, your complete business bookkeeping solution. Get 90% off for 6 months in our Black Friday deal",
-              "capturedAt": "2024-12-01T18:26:31Z"
+              "sourceUrl": "https://web.archive.org/web/20260616124632/https://www.freeagent.com/",
+              "quote": "Don’t leave your business performance to the winds of chance - take the wheel.",
+              "capturedAt": "2026-06-16T12:46:32Z"
             }
           }
         ],
@@ -763,30 +823,30 @@
       {
         "competitor": "Xero Accounting",
         "audience": {
-          "id": "c016",
-          "text": "The software is designed for small businesses, including sole proprietors and larger businesses with staff.",
+          "id": "c030",
+          "text": "The software is designed for small businesses.",
           "competitor": "Xero Accounting",
-          "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-          "quote": "Small businesses choose Xero’s cloud accounting software, whether you’re a sole proprietor or a larger business with staff.",
-          "capturedAt": "2026-12-06T22:03:35.516Z",
+          "sourceUrl": "https://www.xero.com/uk/",
+          "quote": "Software & Solutions for Small Businesses | Xero UK",
+          "capturedAt": "2026-12-07T01:22:34.362Z",
           "kind": "fact"
         },
         "promise": {
-          "id": "c017",
-          "text": "Xero cloud accounting software helps you stay on top of VAT and MTD for Income Tax with seamless submissions to HMRC.",
+          "id": "c031",
+          "text": "Xero software connects you to your bank, accountant, bookkeeper, and other business apps.",
           "competitor": "Xero Accounting",
-          "sourceUrl": "https://www.xero.com/uk/accounting-software/",
-          "quote": "Xero cloud accounting software helps you stay on top of VAT and MTD for Income Tax with seamless submissions to HMRC. Automate your financial admin and send VAT returns directly to HMRC. Try Xero for free!",
-          "capturedAt": "2026-12-06T22:03:35.516Z",
+          "sourceUrl": "https://www.xero.com/uk/",
+          "quote": "Xero software for your business connects you to your bank, accountant, bookkeeper, and other business apps. Start a free trial today.",
+          "capturedAt": "2026-12-07T01:22:34.362Z",
           "kind": "fact"
         },
         "changes": [
           {
-            "id": "c020",
-            "text": "The main headline changed from \"Xero's new plans give you all the tools you need to control your business finances like a pro.\" to \"Discover this year’s updates designed to help you save time, featuring powerful new tools and features you might’ve missed.\" Seen on 4 March 2025, then on 12 June 2025.",
+            "id": "c037",
+            "text": "The main headline changed from \"Xero's new plans give you all the tools you need to control your business finances like a pro.\" to \"Plans to suit your business\". Seen on 4 March 2025, then on 12 June 2025.",
             "competitor": "Xero Accounting",
             "sourceUrl": "https://web.archive.org/web/20250612123225/https://www.xero.com/uk/",
-            "quote": "Discover this year’s updates designed to help you save time, featuring powerful new tools and features you might’ve missed.",
+            "quote": "Plans to suit your business",
             "capturedAt": "2025-06-12T12:32:25Z",
             "kind": "fact",
             "field": "headline",
@@ -800,100 +860,33 @@
         "notFound": []
       },
       {
-        "competitor": "FreeAgent",
-        "audience": {
-          "id": "c031",
-          "text": "The software is designed for every small business.",
-          "competitor": "FreeAgent",
-          "sourceUrl": "https://www.freeagent.com/",
-          "quote": "Accounting software for every small business - FreeAgent",
-          "capturedAt": "2026-12-06T22:03:33.232Z",
-          "kind": "fact"
-        },
-        "promise": {
-          "id": "c032",
-          "text": "FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
-          "competitor": "FreeAgent",
-          "sourceUrl": "https://www.freeagent.com/",
-          "quote": "If you’re starting out, rapidly growing or running a well-oiled machine, FreeAgent gives you confidence in your numbers and streamlines admin so you can make it count.",
-          "capturedAt": "2026-12-06T22:03:33.232Z",
-          "kind": "fact"
-        },
-        "changes": [
-          {
-            "id": "c036",
-            "text": "The headline changed from focusing on daily admin and tax filing to emphasizing leaving admin behind and gaining confidence in finances. Seen on 1 March 2025, then on 2 June 2025.",
-            "competitor": "FreeAgent",
-            "sourceUrl": "https://web.archive.org/web/20250602092915/https://www.freeagent.com/",
-            "quote": "Leave admin in your wake and bring focus to any financial fuzziness. Nine out of 10 business owners feel more confident about their finances when using FreeAgent.*",
-            "capturedAt": "2025-06-02T09:29:15Z",
-            "kind": "fact",
-            "field": "headline",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20250301130333/https://www.freeagent.com/",
-              "quote": "Nail the daily admin, take care of tax and file directly to HMRC. Nine out of 10 customers say FreeAgent has made them more confident about their business finances.",
-              "capturedAt": "2025-03-01T13:03:33Z"
-            }
-          },
-          {
-            "id": "c037",
-            "text": "The described audience shifted from “customers” and “scaling up or seasoned pros” to “business owners”. Seen on 1 March 2025, then on 2 June 2025.",
-            "competitor": "FreeAgent",
-            "sourceUrl": "https://web.archive.org/web/20250602092915/https://www.freeagent.com/",
-            "quote": "Leave admin in your wake and bring focus to any financial fuzziness. Nine out of 10 business owners feel more confident about their finances when using FreeAgent.*",
-            "capturedAt": "2025-06-02T09:29:15Z",
-            "kind": "fact",
-            "field": "audience",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20250301130333/https://www.freeagent.com/",
-              "quote": "Whether you’re scaling up or seasoned pros, FreeAgent helps you manage your business finances with clarity and confidence.",
-              "capturedAt": "2025-03-01T13:03:33Z"
-            }
-          }
-        ],
-        "notFound": []
-      },
-      {
         "competitor": "Sage Business Cloud Accounting",
         "audience": null,
         "promise": null,
-        "changes": [
-          {
-            "id": "c045",
-            "text": "The stated years of experience increased from more than 40 years to more than 45 years. Seen on 1 November 2025, then on 2 March 2026.",
-            "competitor": "Sage Business Cloud Accounting",
-            "sourceUrl": "https://web.archive.org/web/20260302055021/https://www.sage.com/de-de/",
-            "quote": "45 Seit mehr als 45 Jahren unterstützen wir kleine und mittelständische Unternehmen bei ihrer täglichen Arbeit.",
-            "capturedAt": "2026-03-02T05:50:21Z",
-            "kind": "fact",
-            "field": "headline",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20251101100824/https://www.sage.com/de-de/",
-              "quote": "40+ Mehr als 40 Jahre unterstützen wir kleine und mittelständische Unternehmen bei ihrer täglichen Arbeit.",
-              "capturedAt": "2025-11-01T10:08:24Z"
-            }
-          }
-        ],
-        "notFound": []
+        "changes": [],
+        "notFound": [
+          "Not found on the pages read: a promise (home page, read on 7 December 2026).",
+          "Not found on the pages read: a sales motion (home page, read on 7 December 2026)."
+        ]
       },
       {
         "competitor": "KashFlow Accounting",
         "audience": {
-          "id": "c046",
+          "id": "c047",
           "text": "The software is designed for small businesses, sole traders, and contractors.",
           "competitor": "KashFlow Accounting",
           "sourceUrl": "https://www.kashflow.com/",
           "quote": "Running a small business is tough enough without the distraction of complicated accounting. IRIS KashFlow small business accounting software has been designed to save you time and effort by letting you manage your accounts on your terms anytime, anywhere.",
-          "capturedAt": "2026-12-06T22:03:41.235Z",
-          "kind": "fact"
+          "capturedAt": "2026-12-07T01:22:42.874Z",
+          "kind": "reading"
         },
         "promise": {
-          "id": "c047",
-          "text": "It is easy to use accounting software that takes the hassle out of small business accounts.",
+          "id": "c048",
+          "text": "It offers easy to use accounting software to take the hassle out of small business accounts.",
           "competitor": "KashFlow Accounting",
           "sourceUrl": "https://www.kashflow.com/",
           "quote": "Easy to use accounting software to take the hassle out of your small business accounts. Try our cloud software for accounting, bookkeeping, and payroll.",
-          "capturedAt": "2026-12-06T22:03:41.235Z",
+          "capturedAt": "2026-12-07T01:22:42.874Z",
           "kind": "fact"
         },
         "changes": [],
@@ -910,41 +903,100 @@
         "trialClaimId": "c003",
         "priceMoves": [],
         "notFound": [
-          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026).",
-          "Not found on the pages read: published prices (home page, product page and pricing page, read on 6 December 2026)."
+          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 7 December 2026).",
+          "Not found on the pages read: published plan prices (home page, product page and pricing page, read on 7 December 2026)."
         ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "FreeAgent Accounting",
+        "plans": [
+          {
+            "name": "Free",
+            "claimId": "c021"
+          }
+        ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c020",
+        "trial": "yes",
+        "trialClaimId": "c019",
+        "priceMoves": [],
+        "notFound": [],
         "olderFreeTier": null,
         "olderTrial": null
       },
       {
         "competitor": "Xero Accounting",
-        "plans": [
-          {
-            "name": "Ultimate",
-            "claimId": "c018"
-          }
-        ],
+        "plans": [],
         "freeTier": "unknown",
         "freeTierClaimId": null,
         "trial": "yes",
-        "trialClaimId": "c019",
-        "priceMoves": [],
-        "notFound": [
-          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026)."
+        "trialClaimId": "c032",
+        "priceMoves": [
+          {
+            "id": "c033",
+            "text": "Ignite price increased from £1.60 to £16. Seen on 9 December 2024, then on 4 March 2025.",
+            "competitor": "Xero Accounting",
+            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+            "quote": "Ignite £16 GBP per month Accounting basics for businesses starting out. Learn more",
+            "capturedAt": "2025-03-04T00:26:23Z",
+            "kind": "fact",
+            "field": "price",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
+              "quote": "Ignite Usually £16 Now £1.60 GBP per month Save £43.20 over 3 months",
+              "capturedAt": "2024-12-09T17:22:10Z"
+            }
+          },
+          {
+            "id": "c034",
+            "text": "Grow price increased from £3.30 to £33. Seen on 9 December 2024, then on 4 March 2025.",
+            "competitor": "Xero Accounting",
+            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+            "quote": "Grow £33 GBP per month Accounting tools for the self-employed and growing businesses. Learn more",
+            "capturedAt": "2025-03-04T00:26:23Z",
+            "kind": "fact",
+            "field": "price",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
+              "quote": "Grow Usually £33 Now £3.30 GBP per month Save £89.10 over 3 months Learn more",
+              "capturedAt": "2024-12-09T17:22:10Z"
+            }
+          },
+          {
+            "id": "c035",
+            "text": "Comprehensive price increased from £4.70 to £47. Seen on 9 December 2024, then on 4 March 2025.",
+            "competitor": "Xero Accounting",
+            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+            "quote": "Comprehensive £47 GBP per month Streamlined accounting and payroll for businesses with employees. Learn more",
+            "capturedAt": "2025-03-04T00:26:23Z",
+            "kind": "fact",
+            "field": "price",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
+              "quote": "Comprehensive Usually £47 Now £4.70 GBP per month Save £126.90 over 3 months Learn more",
+              "capturedAt": "2024-12-09T17:22:10Z"
+            }
+          },
+          {
+            "id": "c036",
+            "text": "Ultimate price increased from £5.90 to £59. Seen on 9 December 2024, then on 4 March 2025.",
+            "competitor": "Xero Accounting",
+            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
+            "quote": "Ultimate £59 GBP per month",
+            "capturedAt": "2025-03-04T00:26:23Z",
+            "kind": "fact",
+            "field": "price",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
+              "quote": "Ultimate Usually £59 Now £5.90 GBP per month Save £159.30 over 3 months",
+              "capturedAt": "2024-12-09T17:22:10Z"
+            }
+          }
         ],
-        "olderFreeTier": null,
-        "olderTrial": null
-      },
-      {
-        "competitor": "FreeAgent",
-        "plans": [],
-        "freeTier": "yes",
-        "freeTierClaimId": "c034",
-        "trial": "yes",
-        "trialClaimId": "c033",
-        "priceMoves": [],
         "notFound": [
-          "Not found on the pages read: specific plan names (home page and pricing page, read on 6 December 2026)."
+          "Not found on the pages read: a free plan (home page and pricing page, read on 7 December 2026)."
         ],
         "olderFreeTier": null,
         "olderTrial": null
@@ -958,8 +1010,9 @@
         "trialClaimId": null,
         "priceMoves": [],
         "notFound": [
-          "Not found on the pages read: a free plan (home page, read on 6 December 2026).",
-          "Not found on the pages read: a free trial (home page, read on 6 December 2026)."
+          "Not found on the pages read: a free plan (home page, read on 7 December 2026).",
+          "Not found on the pages read: a free trial (home page, read on 7 December 2026).",
+          "Not found on the pages read: prices (home page, read on 7 December 2026)."
         ],
         "olderFreeTier": null,
         "olderTrial": null
@@ -969,19 +1022,19 @@
         "plans": [
           {
             "name": "Starter",
-            "claimId": "c048"
-          },
-          {
-            "name": "Business",
             "claimId": "c049"
           },
           {
-            "name": "Starter",
+            "name": "Business",
             "claimId": "c050"
           },
           {
-            "name": "Business",
+            "name": "Starter",
             "claimId": "c051"
+          },
+          {
+            "name": "Business",
+            "claimId": "c052"
           }
         ],
         "freeTier": "unknown",
@@ -990,8 +1043,8 @@
         "trialClaimId": null,
         "priceMoves": [],
         "notFound": [
-          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026).",
-          "Not found on the pages read: a free trial (home page, product page and pricing page, read on 6 December 2026)."
+          "Not found on the pages read: a free plan (home page and pricing page, read on 7 December 2026).",
+          "Not found on the pages read: a free trial (home page and pricing page, read on 7 December 2026)."
         ],
         "olderFreeTier": null,
         "olderTrial": null
@@ -999,217 +1052,221 @@
     ],
     "offer": [
       {
-        "name": "online payments",
-        "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c008",
-          "Xero Accounting": "c028",
-          "KashFlow Accounting": "c056"
-        },
-        "onlyOne": null
-      },
-      {
-        "name": "bank reconciliation",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c021",
-          "KashFlow Accounting": "c058"
-        },
-        "onlyOne": null
-      },
-      {
         "name": "invoicing",
         "claimIdByCompetitor": {
-          "FreeAgent": "c040",
-          "KashFlow Accounting": "c060"
+          "FreeAgent Accounting": "c026",
+          "KashFlow Accounting": "c054"
         },
         "onlyOne": null
       },
       {
         "name": "mobile app",
         "claimIdByCompetitor": {
-          "FreeAgent": "c041",
-          "KashFlow Accounting": "c054"
+          "FreeAgent Accounting": "c027",
+          "KashFlow Accounting": "c057"
         },
         "onlyOne": null
       },
       {
         "name": "accountant access",
         "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c014"
+          "QuickBooks Self-Employed": "c016"
         },
         "onlyOne": "QuickBooks Self-Employed"
       },
       {
-        "name": "ai chat",
+        "name": "ai assistant",
         "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c015"
+          "QuickBooks Self-Employed": "c008"
         },
         "onlyOne": "QuickBooks Self-Employed"
       },
       {
-        "name": "app integrations",
+        "name": "app integration",
         "claimIdByCompetitor": {
-          "Xero Accounting": "c025"
+          "Xero Accounting": "c043"
         },
         "onlyOne": "Xero Accounting"
       },
       {
-        "name": "budgeting",
+        "name": "bank connection",
         "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c011"
-        },
-        "onlyOne": "QuickBooks Self-Employed"
-      },
-      {
-        "name": "business insights",
-        "claimIdByCompetitor": {
-          "FreeAgent": "c042"
-        },
-        "onlyOne": "FreeAgent"
-      },
-      {
-        "name": "cash flow forecasting",
-        "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c010"
-        },
-        "onlyOne": "QuickBooks Self-Employed"
-      },
-      {
-        "name": "cashflow management",
-        "claimIdByCompetitor": {
-          "FreeAgent": "c039"
-        },
-        "onlyOne": "FreeAgent"
-      },
-      {
-        "name": "cloud accounting",
-        "claimIdByCompetitor": {
-          "KashFlow Accounting": "c053"
-        },
-        "onlyOne": "KashFlow Accounting"
-      },
-      {
-        "name": "company accounts",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c030"
+          "Xero Accounting": "c042"
         },
         "onlyOne": "Xero Accounting"
       },
       {
-        "name": "custom reports",
-        "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c012"
-        },
-        "onlyOne": "QuickBooks Self-Employed"
-      },
-      {
-        "name": "excel integration",
-        "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c013"
-        },
-        "onlyOne": "QuickBooks Self-Employed"
-      },
-      {
-        "name": "expense tracking",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c026"
-        },
-        "onlyOne": "Xero Accounting"
-      },
-      {
-        "name": "financial reporting",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c029"
-        },
-        "onlyOne": "Xero Accounting"
-      },
-      {
-        "name": "financial reports",
-        "claimIdByCompetitor": {
-          "FreeAgent": "c044"
-        },
-        "onlyOne": "FreeAgent"
-      },
-      {
-        "name": "hmrc compliance",
+        "name": "bank reconciliation",
         "claimIdByCompetitor": {
           "KashFlow Accounting": "c055"
         },
         "onlyOne": "KashFlow Accounting"
       },
       {
-        "name": "mileage tracking",
-        "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c007"
-        },
-        "onlyOne": "QuickBooks Self-Employed"
-      },
-      {
-        "name": "online invoicing",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c022"
-        },
-        "onlyOne": "Xero Accounting"
-      },
-      {
-        "name": "online payroll",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c023"
-        },
-        "onlyOne": "Xero Accounting"
-      },
-      {
-        "name": "payroll",
-        "claimIdByCompetitor": {
-          "KashFlow Accounting": "c057"
-        },
-        "onlyOne": "KashFlow Accounting"
-      },
-      {
-        "name": "project tracking",
-        "claimIdByCompetitor": {
-          "Xero Accounting": "c027"
-        },
-        "onlyOne": "Xero Accounting"
-      },
-      {
-        "name": "receipt scanning",
-        "claimIdByCompetitor": {
-          "QuickBooks Self-Employed": "c006"
-        },
-        "onlyOne": "QuickBooks Self-Employed"
-      },
-      {
-        "name": "recurring invoices",
+        "name": "bill tracking",
         "claimIdByCompetitor": {
           "QuickBooks Self-Employed": "c009"
         },
         "onlyOne": "QuickBooks Self-Employed"
       },
       {
-        "name": "reporting",
+        "name": "budgeting",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c015"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "business insights",
+        "claimIdByCompetitor": {
+          "FreeAgent Accounting": "c028"
+        },
+        "onlyOne": "FreeAgent Accounting"
+      },
+      {
+        "name": "cash flow analysis",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c014"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "cashflow management",
+        "claimIdByCompetitor": {
+          "FreeAgent Accounting": "c025"
+        },
+        "onlyOne": "FreeAgent Accounting"
+      },
+      {
+        "name": "estimate management",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c010"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "invoice creation",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c007"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "lead tracking",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c012"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "mileage tracking",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c006"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "mobile access",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c044"
+        },
+        "onlyOne": "Xero Accounting"
+      },
+      {
+        "name": "online invoice payments",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c038"
+        },
+        "onlyOne": "Xero Accounting"
+      },
+      {
+        "name": "online payroll",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c040"
+        },
+        "onlyOne": "Xero Accounting"
+      },
+      {
+        "name": "payroll",
+        "claimIdByCompetitor": {
+          "KashFlow Accounting": "c056"
+        },
+        "onlyOne": "KashFlow Accounting"
+      },
+      {
+        "name": "performance graphs",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c045"
+        },
+        "onlyOne": "Xero Accounting"
+      },
+      {
+        "name": "project tracking",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c041"
+        },
+        "onlyOne": "Xero Accounting"
+      },
+      {
+        "name": "receipt scanning",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c005"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "recurring invoices",
+        "claimIdByCompetitor": {
+          "QuickBooks Self-Employed": "c011"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "repeat invoices",
         "claimIdByCompetitor": {
           "KashFlow Accounting": "c059"
         },
         "onlyOne": "KashFlow Accounting"
       },
       {
+        "name": "reports",
+        "claimIdByCompetitor": {
+          "KashFlow Accounting": "c058"
+        },
+        "onlyOne": "KashFlow Accounting"
+      },
+      {
         "name": "smart capture",
         "claimIdByCompetitor": {
-          "FreeAgent": "c038"
+          "FreeAgent Accounting": "c024"
         },
-        "onlyOne": "FreeAgent"
+        "onlyOne": "FreeAgent Accounting"
+      },
+      {
+        "name": "smart document capture",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c039"
+        },
+        "onlyOne": "Xero Accounting"
       },
       {
         "name": "tax filing",
         "claimIdByCompetitor": {
-          "FreeAgent": "c043"
+          "FreeAgent Accounting": "c029"
         },
-        "onlyOne": "FreeAgent"
+        "onlyOne": "FreeAgent Accounting"
       },
       {
-        "name": "vat submission",
+        "name": "time tracking",
         "claimIdByCompetitor": {
-          "Xero Accounting": "c024"
+          "QuickBooks Self-Employed": "c013"
+        },
+        "onlyOne": "QuickBooks Self-Employed"
+      },
+      {
+        "name": "vat reporting",
+        "claimIdByCompetitor": {
+          "Xero Accounting": "c046"
         },
         "onlyOne": "Xero Accounting"
       }
@@ -1221,127 +1278,38 @@
         "motion": "unknown",
         "freeTrial": "yes",
         "demoCall": "unknown",
-        "openRoles": [
-          {
-            "team": "Data Exchange",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "Intuit Data Exchange",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "Intuit Foresight",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "Intuit Futures",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "Intuit Intelligence",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "New and Emerging Transformative Technolo",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "QuickBooks",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "QuickBooks AI Acceleration",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          },
-          {
-            "team": "Small Business Group AI",
-            "count": 1,
-            "claimIds": [
-              "n001"
-            ]
-          }
-        ],
+        "openRoles": [],
         "motionClaimId": null,
         "trialClaimId": "c003",
         "demoClaimId": null,
-        "rolesCountId": "n001",
+        "rolesCountId": null,
         "careers": {
           "url": "https://www.intuit.com/careers/",
-          "capturedAt": "2026-12-06T22:13:58.839Z"
+          "capturedAt": "2026-12-07T03:47:23.926Z"
         },
-        "roles": [
-          {
-            "title": "Product Manager, Intuit Foresight Team",
-            "team": "Intuit Foresight",
-            "quote": "Product Manager, Intuit Foresight Team"
-          },
-          {
-            "title": "Group Engineering Manager, QuickBooks Team",
-            "team": "QuickBooks",
-            "quote": "Group Engineering Manager, QuickBooks Team"
-          },
-          {
-            "title": "Product Manager, QuickBooks AI Acceleration Team",
-            "team": "QuickBooks AI Acceleration",
-            "quote": "Product Manager, QuickBooks AI Acceleration Team"
-          },
-          {
-            "title": "Staff Software Engineer, Small Business Group AI Team",
-            "team": "Small Business Group AI",
-            "quote": "Staff Software Engineer, Small Business Group AI Team"
-          },
-          {
-            "title": "Staff Product Designer, Intuit Intelligence Team",
-            "team": "Intuit Intelligence",
-            "quote": "Staff Product Designer, Intuit Intelligence Team"
-          },
-          {
-            "title": "Product Designer, Data Exchange Team",
-            "team": "Data Exchange",
-            "quote": "Product Designer, Data Exchange Team"
-          },
-          {
-            "title": "Senior Staff Product Manager, Intuit Futures Team",
-            "team": "Intuit Futures",
-            "quote": "Senior Staff Product Manager, Intuit Futures Team"
-          },
-          {
-            "title": "Principal Product Designer, Intuit Data Exchange (IDX) Team",
-            "team": "Intuit Data Exchange",
-            "quote": "Principal Product Designer, Intuit Data Exchange (IDX) Team"
-          },
-          {
-            "title": "Principal Product Manager, New and Emerging Transformative Technologies (NETT)",
-            "team": "New and Emerging Transformative Technolo",
-            "quote": "Principal Product Manager, New and Emerging Transformative Technologies (NETT)"
-          }
-        ],
-        "notes": []
+        "roles": [],
+        "notes": [
+          "The careers page was read, and the AI found no open role on it."
+        ]
+      },
+      {
+        "competitor": "FreeAgent Accounting",
+        "motion": "unknown",
+        "freeTrial": "yes",
+        "demoCall": "unknown",
+        "openRoles": [],
+        "motionClaimId": "c022",
+        "trialClaimId": "c019",
+        "demoClaimId": null,
+        "rolesCountId": null,
+        "careers": {
+          "url": "https://careers.freeagent.com/",
+          "capturedAt": "2026-12-07T03:47:36.946Z"
+        },
+        "roles": [],
+        "notes": [
+          "The careers page was read, and the AI found no open role on it."
+        ]
       },
       {
         "competitor": "Xero Accounting",
@@ -1350,35 +1318,13 @@
         "demoCall": "unknown",
         "openRoles": [],
         "motionClaimId": null,
-        "trialClaimId": "c019",
+        "trialClaimId": "c032",
         "demoClaimId": null,
         "rolesCountId": null,
-        "careers": {
-          "url": "https://careers.xero.com/",
-          "capturedAt": "2026-12-06T22:14:08.239Z"
-        },
+        "careers": null,
         "roles": [],
         "notes": [
-          "The careers page was read, and the AI found no open role on it."
-        ]
-      },
-      {
-        "competitor": "FreeAgent",
-        "motion": "self-serve",
-        "freeTrial": "yes",
-        "demoCall": "unknown",
-        "openRoles": [],
-        "motionClaimId": "c035",
-        "trialClaimId": "c033",
-        "demoClaimId": null,
-        "rolesCountId": null,
-        "careers": {
-          "url": "https://careers.freeagent.com/",
-          "capturedAt": "2026-12-06T22:14:14.610Z"
-        },
-        "roles": [],
-        "notes": [
-          "The careers page was read, and the AI found no open role on it."
+          "The careers page was not read: the site turned our reader away."
         ]
       },
       {
@@ -1392,8 +1338,8 @@
         "demoClaimId": null,
         "rolesCountId": null,
         "careers": {
-          "url": "https://www.sage.com/de-de/unternehmen/karriere/",
-          "capturedAt": "2026-12-06T22:14:23.844Z"
+          "url": "https://www.sage.com/en-sg/company/careers/",
+          "capturedAt": "2026-12-07T03:48:05.757Z"
         },
         "roles": [],
         "notes": [
@@ -1406,13 +1352,13 @@
         "freeTrial": "unknown",
         "demoCall": "unknown",
         "openRoles": [],
-        "motionClaimId": "c052",
+        "motionClaimId": "c053",
         "trialClaimId": null,
         "demoClaimId": null,
         "rolesCountId": null,
         "careers": {
           "url": "https://www.kashflow.com/careers/",
-          "capturedAt": "2026-12-06T22:14:31.499Z"
+          "capturedAt": "2026-12-07T03:48:17.985Z"
         },
         "roles": [],
         "notes": [
@@ -1426,9 +1372,9 @@
         "counts": [
           {
             "source": "hn",
-            "read": 1,
+            "read": 8,
             "tagged": 0,
-            "notAbout": 1,
+            "notAbout": 8,
             "untagged": 0,
             "sentiments": {
               "positive": 0,
@@ -1460,6 +1406,32 @@
         "notes": []
       },
       {
+        "competitor": "FreeAgent Accounting",
+        "counts": [],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [],
+        "noApp": [
+          {
+            "country": "GB",
+            "reason": "no app that is clearly theirs was found",
+            "considered": [
+              "FreeAgent Mobile Accounting (FreeAgent Central Ltd)",
+              "HMRC (HMRC)",
+              "EasyBooks Invoices, Accounting (Marla International Limited)",
+              "Sage Accounting (SAGE (UK) LTD)",
+              "Xero Accounting for business (Xero Ltd)",
+              "Accounting App - Zoho Books (Zoho Corporation)",
+              "Microsoft Excel (Microsoft Corporation)",
+              "Accounting・Bookkeeping Taxnote (freee k.k.)",
+              "Coconut: Tax for self-employed (@Coconut Platform Ltd)",
+              "Addictive Accounting (One Thumb Learning LLC)"
+            ]
+          }
+        ],
+        "notes": []
+      },
+      {
         "competitor": "Xero Accounting",
         "counts": [
           {
@@ -1470,32 +1442,32 @@
             "untagged": 0,
             "notTagged": 50,
             "sentiments": {
-              "positive": 18,
-              "mixed": 2,
-              "negative": 30
+              "positive": 15,
+              "mixed": 6,
+              "negative": 29
             },
             "topics": [
               {
                 "topic": "ease of use",
-                "count": 19,
-                "lowStar": 4,
+                "count": 21,
+                "lowStar": 7,
                 "examples": [
                   {
-                    "id": "review-14092085788/ease of use",
+                    "id": "review-14802156761/ease of use",
                     "text": "A 1-star App Store review that mentions ease of use.",
                     "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14092085788",
-                    "quote": "I created an online account on zero on my tablet, not using the app. when I’ve tried to log into the app on my phone it’s trying to get subscribe again, although I already have a subscription.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14802156761",
+                    "quote": "New Home Screen now takes me longer to see which accounts need reconciling.",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   },
                   {
-                    "id": "review-14078061013/ease of use",
+                    "id": "review-14606522033/ease of use",
                     "text": "A 1-star App Store review that mentions ease of use.",
                     "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14078061013",
-                    "quote": "The app isn’t User friendly. Fort Knox would be a better name for this app.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14606522033",
+                    "quote": "If getting points for over complicating things was a thing this app would take top spot cancelled membership on the second day.",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
@@ -1511,7 +1483,7 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14861457959",
                     "quote": "We don’t understand how on earth the HMRC has even approved this software for SMEs to use because XERO has many bugs and issues and even lacks some basic features like entering VAT by amount.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   },
                   {
@@ -1520,15 +1492,15 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14815572542",
                     "quote": "Total bank balance removed, have to scroll left to right through bank account, reconcile does not refresh when you have clicked ok, search removed…",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
               },
               {
                 "topic": "missing features",
-                "count": 6,
-                "lowStar": 5,
+                "count": 10,
+                "lowStar": 6,
                 "examples": [
                   {
                     "id": "review-14871347195/missing features",
@@ -1536,7 +1508,7 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14871347195",
                     "quote": "Still no iPhone Duo support?? Every other app maker seems capable of doing it…",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   },
                   {
@@ -1545,32 +1517,32 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14861457959",
                     "quote": "We don’t understand how on earth the HMRC has even approved this software for SMEs to use because XERO has many bugs and issues and even lacks some basic features like entering VAT by amount.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
               },
               {
-                "topic": "other",
-                "count": 4,
-                "lowStar": 3,
+                "topic": "support",
+                "count": 5,
+                "lowStar": 2,
                 "examples": [
                   {
-                    "id": "review-14606522033/other",
-                    "text": "A 1-star App Store review that mentions other.",
+                    "id": "review-13647350064/support",
+                    "text": "A 1-star App Store review that mentions support.",
                     "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14606522033",
-                    "quote": "If getting points for over complicating things was a thing this app would take top spot cancelled membership on the second day.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13647350064",
+                    "quote": "HIDDEN SUPPORT option! Why is this more obvious to find?????",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   },
                   {
-                    "id": "review-13533836793/other",
-                    "text": "A 2-star App Store review that mentions other.",
+                    "id": "review-13417409965/support",
+                    "text": "A 2-star App Store review that mentions support.",
                     "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13533836793",
-                    "quote": "Doesn’t really have anything on it",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13417409965",
+                    "quote": "I only use this because my accountant insisted. It’s good, but costs me £50 a month for each of my businesses. Absolute rip off really.",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
@@ -1586,7 +1558,7 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14230335907",
                     "quote": "Not actually free and please remove all the excessive ads from Amazon prime it’s exhausting and painful it feels like CIA torture tactics",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   },
                   {
@@ -1595,39 +1567,64 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13417409965",
                     "quote": "I only use this because my accountant insisted. It’s good, but costs me £50 a month for each of my businesses. Absolute rip off really.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
               },
               {
-                "topic": "support",
+                "topic": "other",
                 "count": 3,
-                "lowStar": 1,
+                "lowStar": 0,
                 "examples": [
                   {
-                    "id": "review-13647350064/support",
-                    "text": "A 1-star App Store review that mentions support.",
+                    "id": "review-14280911124/other",
+                    "text": "A 5-star App Store review that mentions other.",
                     "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13647350064",
-                    "quote": "HIDDEN SUPPORT option! Why is this more obvious to find?????",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14280911124",
+                    "quote": "Keep getting bothered for reviews on the app despite tapping 5 stars every time I use it",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   },
                   {
-                    "id": "review-14298784171/support",
-                    "text": "A 5-star App Store review that mentions support.",
+                    "id": "review-13588642550/other",
+                    "text": "A 5-star App Store review that mentions other.",
                     "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14298784171",
-                    "quote": "Fantastic App to use for MTD. Very helpful customer services.  Easy to follow webinars. Very informative and clear to follow and use.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13588642550",
+                    "quote": "Wish I’d done it sooner, haves so much time and stress",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "accuracy",
+                "count": 2,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-14265889099/accuracy",
+                    "text": "A 2-star App Store review that mentions accuracy.",
+                    "competitor": "Xero Accounting",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-14265889099",
+                    "quote": "I have Xero on my desk top but putting it on the iPhone is a complete waste of time. I logged in it said my bank accounts were overdrawn they are not it said I have not sent any invoices I have.",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-13805434775/accuracy",
+                    "text": "A 5-star App Store review that mentions accuracy.",
+                    "competitor": "Xero Accounting",
+                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13805434775",
+                    "quote": "Utilizing the app has made my accounting so much quicker with less chance of errors. Brilliant",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
               },
               {
                 "topic": "speed",
-                "count": 2,
+                "count": 1,
                 "lowStar": 0,
                 "examples": [
                   {
@@ -1636,16 +1633,7 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13805434775",
                     "quote": "Utilizing the app has made my accounting so much quicker with less chance of errors. Brilliant",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-13372572028/speed",
-                    "text": "A 5-star App Store review that mentions speed.",
-                    "competitor": "Xero Accounting",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13372572028",
-                    "quote": "What can I say other than amazing! I love how smoothly it integrates with the banks, reconciling is effortless and if you make a mistake it’s easy to spot and fix. Payroll is simple too.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
@@ -1661,7 +1649,7 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews#review-13372572028",
                     "quote": "What can I say other than amazing! I love how smoothly it integrates with the banks, reconciling is effortless and if you make a mistake it’s easy to spot and fix. Payroll is simple too.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
@@ -1671,36 +1659,52 @@
           {
             "source": "hn",
             "read": 5,
-            "tagged": 3,
-            "notAbout": 2,
+            "tagged": 4,
+            "notAbout": 1,
             "untagged": 0,
             "sentiments": {
               "positive": 3,
               "mixed": 0,
-              "negative": 0
+              "negative": 1
             },
             "topics": [
               {
-                "topic": "ease of use",
+                "topic": "other",
                 "count": 2,
                 "lowStar": null,
                 "examples": [
                   {
-                    "id": "hn-48029276/ease of use",
-                    "text": "A Hacker News comment that mentions ease of use.",
+                    "id": "hn-48651060/other",
+                    "text": "A Hacker News comment that mentions other.",
+                    "competitor": "Xero Accounting",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=48651060",
+                    "quote": "Yep, Xero published a blog post outlining their stance on Russia and outlining their sanctions (it was literally less than a handful of accounts for them): [link removed]... But they didn't do",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-48029276/other",
+                    "text": "A Hacker News comment that mentions other.",
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://news.ycombinator.com/item?id=48029276",
                     "quote": "If you have ever used Xero.com to fill out timesheets you’ll personally know that they adhere to IBM’s strict tab standards",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
-                  },
+                  }
+                ]
+              },
+              {
+                "topic": "ease of use",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
                   {
                     "id": "hn-42506701/ease of use",
                     "text": "A Hacker News comment that mentions ease of use.",
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://news.ycombinator.com/item?id=42506701",
                     "quote": "We've used xero.com and freshbooks.com multiple times. Always been happy with both. Freshbooks mainly for recurring invoicing and xero for the accounting.",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
@@ -1716,7 +1720,7 @@
                     "competitor": "Xero Accounting",
                     "sourceUrl": "https://news.ycombinator.com/item?id=43971263",
                     "quote": "Built xonboard, employee onboarding tool for Xero: [link removed] Got our first 100 users through the Xero App Store. Now getting well over 100 per month via that channel. No longer our biggest",
-                    "capturedAt": "2026-12-06T22:11:43.406Z",
+                    "capturedAt": "2026-12-07T03:45:48.525Z",
                     "kind": "fact"
                   }
                 ]
@@ -1734,301 +1738,6 @@
             "seller": "Xero Ltd",
             "matchedBy": "domain",
             "reviewsUrl": "https://apps.apple.com/gb/app/id441880705?see-all=reviews",
-            "read": 100
-          }
-        ],
-        "noApp": [],
-        "notes": []
-      },
-      {
-        "competitor": "FreeAgent",
-        "counts": [
-          {
-            "source": "appstore",
-            "read": 100,
-            "tagged": 50,
-            "notAbout": 0,
-            "untagged": 0,
-            "notTagged": 50,
-            "sentiments": {
-              "positive": 24,
-              "mixed": 3,
-              "negative": 23
-            },
-            "topics": [
-              {
-                "topic": "ease of use",
-                "count": 13,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-14608483274/ease of use",
-                    "text": "A 5-star App Store review that mentions ease of use.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-14608483274",
-                    "quote": "I am so impressed with this App - far superior to Xero. Really easy to use. I recommend to all the other locksmiths we know. Highly recommended.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14426568336/ease of use",
-                    "text": "A 5-star App Store review that mentions ease of use.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-14426568336",
-                    "quote": "I was very nervous about using accounting software preferring my old excel spreadsheet method. Wish I had done the change years ago. So easy to learn and use",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "bugs",
-                "count": 13,
-                "lowStar": 9,
-                "examples": [
-                  {
-                    "id": "review-14819832156/bugs",
-                    "text": "A 1-star App Store review that mentions bugs.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-14819832156",
-                    "quote": "Receipt photos and emailed PDF’s (like from Screwfix and Curry’s) both get stuck buffering endlessly in the app. I’m forced to log and categorise every expense manually, which takes ages.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14747288481/bugs",
-                    "text": "A 1-star App Store review that mentions bugs.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-14747288481",
-                    "quote": "Doesn’t scan well at all.  Just keeps attempting.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "missing features",
-                "count": 12,
-                "lowStar": 4,
-                "examples": [
-                  {
-                    "id": "review-13519522324/missing features",
-                    "text": "A 1-star App Store review that mentions missing features.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-13519522324",
-                    "quote": "Can no longer use as app needs iOS 18 and won’t proceed without updating… my phone has no space to update to iOS 18.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-13500710782/missing features",
-                    "text": "A 2-star App Store review that mentions missing features.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-13500710782",
-                    "quote": "Can’t seem to do some of the functions you can on the web interface",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "other",
-                "count": 7,
-                "lowStar": 2,
-                "examples": [
-                  {
-                    "id": "review-13359023563/other",
-                    "text": "A 2-star App Store review that mentions other.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-13359023563",
-                    "quote": "Run a limited company? Want to view corporation tax due dates and serials, VAT submission dates and reminders; want to view anything useful? Then don’t use this app. It’s laughably bad.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-12252030334/other",
-                    "text": "A 1-star App Store review that mentions other.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-12252030334",
-                    "quote": "How to use it",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "support",
-                "count": 3,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-13946242853/support",
-                    "text": "A 5-star App Store review that mentions support.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-13946242853",
-                    "quote": "Only just started using.. customer support is great!",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-13870818151/support",
-                    "text": "A 5-star App Store review that mentions support.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-13870818151",
-                    "quote": "I was made aware of free agent from a tradesman coming to the house.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "price",
-                "count": 1,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-14774416745/price",
-                    "text": "A 5-star App Store review that mentions price.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-14774416745",
-                    "quote": "Accountant changed hands and recommended getting a Mettle account and FreeAgent which is free with the account. So much better and many more feature than my previous cash flow software.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "speed",
-                "count": 1,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-12615541429/speed",
-                    "text": "A 5-star App Store review that mentions speed.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-12615541429",
-                    "quote": "Little slow linked with my banking app, but over all love the approach and how professional it all looks",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "integrations",
-                "count": 1,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-12414949056/integrations",
-                    "text": "A 4-star App Store review that mentions integrations.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews#review-12414949056",
-                    "quote": "I like the app a lot, however a critical integration with Revolut Pro is missing - pretty important feature for freelancers like myself.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "source": "hn",
-            "read": 5,
-            "tagged": 4,
-            "notAbout": 1,
-            "untagged": 0,
-            "sentiments": {
-              "positive": 4,
-              "mixed": 0,
-              "negative": 0
-            },
-            "topics": [
-              {
-                "topic": "integrations",
-                "count": 2,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-48851024/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48851024",
-                    "quote": "Oh, I'm actively doing this at the moment. FreeAgent grabs my transactions from Wise already, and then I give it [Claude Code, in fact] a folder of PDFs to attach to my invoices, including figuring",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-43533408/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43533408",
-                    "quote": "Starling Bank as the bank, and FreeAgent as the accounting software - it'll handle personal tax (self-assessment), corporation tax, VAT, and payroll. If you need an accountancy practice, I very much",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "ease of use",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-50421708/ease of use",
-                    "text": "A Hacker News comment that mentions ease of use.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=50421708",
-                    "quote": "> Any of y’all freelancers have a system you like? I do all of my company accounts, including invoicing, via FreeAgent, which these days I have a Claude Code instance running via API key.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "accuracy",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-48851024/accuracy",
-                    "text": "A Hacker News comment that mentions accuracy.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48851024",
-                    "quote": "Oh, I'm actively doing this at the moment. FreeAgent grabs my transactions from Wise already, and then I give it [Claude Code, in fact] a folder of PDFs to attach to my invoices, including figuring",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "other",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-43539958/other",
-                    "text": "A Hacker News comment that mentions other.",
-                    "competitor": "FreeAgent",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43539958",
-                    "quote": "Thanks for the recommendation, will take a look at Starling Bank and FreeAgent.",
-                    "capturedAt": "2026-12-06T22:12:44.128Z",
-                    "kind": "fact"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "whyPay": [],
-        "whyLeave": [],
-        "apps": [
-          {
-            "country": "GB",
-            "id": 975591071,
-            "name": "FreeAgent Mobile Accounting",
-            "seller": "FreeAgent Central Ltd",
-            "matchedBy": "domain",
-            "reviewsUrl": "https://apps.apple.com/gb/app/id975591071?see-all=reviews",
             "read": 100
           }
         ],
@@ -2061,13 +1770,13 @@
             "reason": "no app that is clearly theirs was found",
             "considered": [
               "Sage Accounting (SAGE (UK) LTD)",
-              "Xero Accounting for business (Xero Ltd)",
+              "Sage HR (New) (Sage Global Services Ltd)",
               "Dext: Expense Tracker (Dext Software Limited)",
+              "Xero Accounting for business (Xero Ltd)",
               "EasyBooks Invoices, Accounting (Marla International Limited)",
               "FreeAgent Mobile Accounting (FreeAgent Central Ltd)",
               "Sage Sole Trader - MTD Ready (Sage Global Services Ltd)",
-              "Kashoo Cloud Accounting (Kashoo Cloud Accounting USA Inc.)",
-              "QuickFile Accounting Software (Quick File Ltd)"
+              "Kashoo Cloud Accounting (Kashoo Cloud Accounting USA Inc.)"
             ]
           }
         ],
@@ -2102,212 +1811,334 @@
       {
         "id": "l1",
         "kind": "gap",
-        "text": "FreeAgent is the only one of 4 competitors showing a free plan; a free tier for landlords with a single property could capture users who find even £13.50 too much.",
+        "text": "Position the product explicitly for Making Tax Digital (MTD) compliance, as Xero users praise its MTD support in reviews, while competitors like QuickBooks and FreeAgent focus on general Self Assessment or end-of-year filing without highlighting quarterly HMRC updates.",
         "claimIds": [
-          "n010",
-          "c034",
-          "c048"
-        ]
+          "n017",
+          "c002",
+          "c029"
+        ],
+        "reading": true
       },
       {
         "id": "l2",
         "kind": "gap",
-        "text": "QuickBooks Self-Employed is shifting its messaging away from sole traders toward 'growing businesses', leaving a gap for a product that stays focused on the self-employed and landlords.",
+        "text": "Target sole traders and small landlords specifically, as QuickBooks Self-Employed is designed for sole traders but lacks landlord-specific features, and Xero's broad small business focus leads to complaints about missing basic features for specific user needs.",
         "claimIds": [
-          "c004",
-          "c005"
-        ]
+          "c001",
+          "n013"
+        ],
+        "reading": true
       },
       {
         "id": "l3",
-        "kind": "copy",
-        "text": "Xero explicitly names 'MTD for Income Tax' in its product description; the founder should use the same regulatory language to signal compliance to HMRC-bound users.",
+        "kind": "gap",
+        "text": "Offer a free plan for users with specific bank accounts, as FreeAgent is the only competitor among the four listed to offer a £0.00 plan, creating a distinct acquisition channel that others lack.",
         "claimIds": [
-          "c017",
-          "c043"
+          "c020",
+          "c021",
+          "n009"
         ]
       },
       {
         "id": "l4",
         "kind": "copy",
-        "text": "KashFlow shows both monthly and annual prices side by side, which reduces purchase friction for price-sensitive sole traders.",
+        "text": "Include a 30-day free trial, as this is a standard expectation among major competitors like QuickBooks Self-Employed, FreeAgent, and Xero, ensuring low-friction onboarding for new users.",
         "claimIds": [
-          "c048",
-          "c050"
+          "c003",
+          "c019",
+          "c032"
         ]
       },
       {
         "id": "l5",
         "kind": "copy",
-        "text": "QuickBooks Self-Employed's AI chat lets users ask plain-language questions about their finances, which is useful for sole traders and landlords who are not accountants.",
+        "text": "Implement smart document capture for receipts and invoices, as this feature is listed by QuickBooks, FreeAgent, and Xero, making it a table-stake expectation for digital record-keeping.",
         "claimIds": [
-          "c015",
-          "c001"
+          "c005",
+          "c024",
+          "c039"
         ]
       },
       {
         "id": "l6",
         "kind": "avoid",
-        "text": "Xero's 15 App Store reviews about bugs, 14 of which gave 1 or 2 stars, show that reliability failures drive strong negative sentiment and churn.",
+        "text": "Avoid frequent, disruptive UI changes that remove familiar features, as Xero users complain in reviews that new home screens and removed search functions make the software less intuitive and harder to use.",
         "claimIds": [
-          "n002",
-          "n003"
+          "n011",
+          "n012"
         ]
       },
       {
         "id": "l7",
         "kind": "avoid",
-        "text": "FreeAgent has 12 of 50 App Store reviews about missing features, indicating users feel the product does not cover their full workflow.",
+        "text": "Ensure bank reconciliation and balance visibility are stable and prominent, as Xero users report bugs where total bank balances are removed or reconciliation fails to refresh, leading to frustration and negative reviews.",
         "claimIds": [
-          "n005",
-          "c031"
+          "n014",
+          "n006"
+        ]
+      },
+      {
+        "id": "l8",
+        "kind": "avoid",
+        "text": "Do not neglect basic formatting and setup capabilities, as Xero users criticize the inability to format addresses properly during setup, which undermines professional trust in the software.",
+        "claimIds": [
+          "n016",
+          "n013"
         ]
       }
     ],
     "sources": {
       "used": [
         {
-          "url": "https://quickbooks.intuit.com/uk/",
+          "url": "https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page",
-          "capturedAt": "2026-12-06T22:03:31.451Z",
+          "capturedAt": "2026-12-07T01:22:33.250Z",
           "readFromArchive": false
         },
         {
           "url": "https://quickbooks.intuit.com/uk/self-employed/",
           "what": "QuickBooks Self-Employed: product page",
-          "capturedAt": "2026-12-06T22:03:32.700Z",
+          "capturedAt": "2026-12-07T01:22:37.886Z",
           "readFromArchive": false
         },
         {
-          "url": "https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page",
-          "capturedAt": "2026-12-06T22:03:33.976Z",
+          "capturedAt": "2026-12-07T01:22:39.655Z",
           "readFromArchive": false
         },
         {
-          "url": "https://web.archive.org/web/20241201182631/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20241201005547/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2024-12-01T18:26:31Z",
+          "capturedAt": "2024-12-01T00:55:47Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20250303040725/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20250301002446/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2025-03-03T04:07:25Z",
+          "capturedAt": "2025-03-01T00:24:46Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20250615222555/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20250602003340/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2025-06-15T22:25:55Z",
+          "capturedAt": "2025-06-02T00:33:40Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20250902173637/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20250901101429/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2025-09-02T17:36:37Z",
+          "capturedAt": "2025-09-01T10:14:29Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20251201233522/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20251201015552/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2025-12-01T23:35:22Z",
+          "capturedAt": "2025-12-01T01:55:52Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20260306095111/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20260301032827/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2026-03-06T09:51:11Z",
+          "capturedAt": "2026-03-01T03:28:27Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20260602140949/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20260602005959/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2026-06-02T14:09:49Z",
+          "capturedAt": "2026-06-02T00:59:59Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20260901133708/https://quickbooks.intuit.com/uk/",
+          "url": "https://web.archive.org/web/20260901190316/https://www.intuit.com/",
           "what": "QuickBooks Self-Employed: home page, an earlier copy",
-          "capturedAt": "2026-09-01T13:37:08Z",
+          "capturedAt": "2026-09-01T19:03:16Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20241203184845/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20241206184222/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2024-12-03T18:48:45Z",
+          "capturedAt": "2024-12-06T18:42:22Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20250307194448/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20250303191822/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2025-03-07T19:44:48Z",
+          "capturedAt": "2025-03-03T19:18:22Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20250622085846/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20250602114751/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2025-06-22T08:58:46Z",
+          "capturedAt": "2025-06-02T11:47:51Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20250907093549/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20250902144750/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2025-09-07T09:35:49Z",
+          "capturedAt": "2025-09-02T14:47:50Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20251201195058/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20251204113253/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2025-12-01T19:50:58Z",
+          "capturedAt": "2025-12-04T11:32:53Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20260307095222/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20260301075909/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2026-03-07T09:52:22Z",
+          "capturedAt": "2026-03-01T07:59:09Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20260607025535/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20260602140943/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2026-06-07T02:55:35Z",
+          "capturedAt": "2026-06-02T14:09:43Z",
           "readFromArchive": true
         },
         {
-          "url": "https://web.archive.org/web/20260901133726/https://quickbooks.intuit.com/uk/pricing/",
+          "url": "https://web.archive.org/web/20260819183709/https://accountants.intuit.com/",
           "what": "QuickBooks Self-Employed: pricing page, an earlier copy",
-          "capturedAt": "2026-09-01T13:37:26Z",
+          "capturedAt": "2026-08-19T18:37:09Z",
           "readFromArchive": true
         },
         {
           "url": "https://www.intuit.com/careers/",
           "what": "QuickBooks Self-Employed: careers page",
-          "capturedAt": "2026-12-06T22:13:58.839Z",
+          "capturedAt": "2026-12-07T03:47:23.926Z",
           "readFromArchive": false
         },
         {
-          "url": "https://hn.algolia.com/api#quickbooks.intuit.com",
+          "url": "https://hn.algolia.com/api#intuit.com",
           "what": "QuickBooks Self-Employed: Hacker News comments",
-          "capturedAt": "2026-12-06T22:11:40.398Z",
+          "capturedAt": "2026-12-07T03:45:38.918Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page",
+          "capturedAt": "2026-12-07T01:22:32.975Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page",
+          "capturedAt": "2026-12-07T01:22:36.200Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20241201213250/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2024-12-01T21:32:50Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250301130333/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2025-03-01T13:03:33Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250602092915/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2025-06-02T09:29:15Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250903075210/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2025-09-03T07:52:10Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251203054554/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2025-12-03T05:45:54Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260302012345/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2026-03-02T01:23:45Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260616124632/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2026-06-16T12:46:32Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260912091521/https://www.freeagent.com/",
+          "what": "FreeAgent Accounting: home page, an earlier copy",
+          "capturedAt": "2026-09-12T09:15:21Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20241214163216/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2024-12-14T16:32:16Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250316161802/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2025-03-16T16:18:02Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250610185632/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2025-06-10T18:56:32Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250914054657/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2025-09-14T05:46:57Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251207035043/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2025-12-07T03:50:43Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260305164038/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2026-03-05T16:40:38Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260601115440/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2026-06-01T11:54:40Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260901095823/https://www.freeagent.com/pricing/",
+          "what": "FreeAgent Accounting: pricing page, an earlier copy",
+          "capturedAt": "2026-09-01T09:58:23Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://careers.freeagent.com/",
+          "what": "FreeAgent Accounting: careers page",
+          "capturedAt": "2026-12-07T03:47:36.946Z",
           "readFromArchive": false
         },
         {
           "url": "https://www.xero.com/uk/",
           "what": "Xero Accounting: home page",
-          "capturedAt": "2026-12-06T22:03:34.438Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://www.xero.com/uk/accounting-software/",
-          "what": "Xero Accounting: product page",
-          "capturedAt": "2026-12-06T22:03:35.516Z",
+          "capturedAt": "2026-12-07T01:22:34.362Z",
           "readFromArchive": false
         },
         {
           "url": "https://www.xero.com/uk/pricing-plans/",
           "what": "Xero Accounting: pricing page",
-          "capturedAt": "2026-12-06T22:03:36.686Z",
+          "capturedAt": "2026-12-07T01:22:35.608Z",
           "readFromArchive": false
         },
         {
@@ -2407,350 +2238,94 @@
           "readFromArchive": true
         },
         {
-          "url": "https://careers.xero.com/",
-          "what": "Xero Accounting: careers page",
-          "capturedAt": "2026-12-06T22:14:08.239Z",
-          "readFromArchive": false
-        },
-        {
           "url": "https://apps.apple.com/gb/app/id441880705?see-all=reviews",
           "what": "Xero Accounting: App Store reviews in GB (Xero Accounting for business)",
-          "capturedAt": "2026-12-06T22:11:40.398Z",
+          "capturedAt": "2026-12-07T03:45:38.918Z",
           "readFromArchive": false
         },
         {
           "url": "https://hn.algolia.com/api#xero.com",
           "what": "Xero Accounting: Hacker News comments",
-          "capturedAt": "2026-12-06T22:11:40.398Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://www.freeagent.com/",
-          "what": "FreeAgent: home page",
-          "capturedAt": "2026-12-06T22:03:33.232Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page",
-          "capturedAt": "2026-12-06T22:03:36.399Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://web.archive.org/web/20241201213250/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2024-12-01T21:32:50Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250301130333/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2025-03-01T13:03:33Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250602092915/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2025-06-02T09:29:15Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250903075210/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2025-09-03T07:52:10Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20251203054554/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2025-12-03T05:45:54Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260302012345/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2026-03-02T01:23:45Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260616124632/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2026-06-16T12:46:32Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260912091521/https://www.freeagent.com/",
-          "what": "FreeAgent: home page, an earlier copy",
-          "capturedAt": "2026-09-12T09:15:21Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20241214163216/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2024-12-14T16:32:16Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250316161802/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2025-03-16T16:18:02Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250610185632/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2025-06-10T18:56:32Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250914054657/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2025-09-14T05:46:57Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20251207035043/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2025-12-07T03:50:43Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260305164038/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2026-03-05T16:40:38Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260601115440/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2026-06-01T11:54:40Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260901095823/https://www.freeagent.com/pricing/",
-          "what": "FreeAgent: pricing page, an earlier copy",
-          "capturedAt": "2026-09-01T09:58:23Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://careers.freeagent.com/",
-          "what": "FreeAgent: careers page",
-          "capturedAt": "2026-12-06T22:14:14.610Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://apps.apple.com/gb/app/id975591071?see-all=reviews",
-          "what": "FreeAgent: App Store reviews in GB (FreeAgent Mobile Accounting)",
-          "capturedAt": "2026-12-06T22:11:40.398Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://hn.algolia.com/api#freeagent.com",
-          "what": "FreeAgent: Hacker News comments",
-          "capturedAt": "2026-12-06T22:11:40.398Z",
+          "capturedAt": "2026-12-07T03:45:38.918Z",
           "readFromArchive": false
         },
         {
           "url": "https://www.sage.com/de-de/",
           "what": "Sage Business Cloud Accounting: home page",
-          "capturedAt": "2026-12-06T22:03:39.009Z",
+          "capturedAt": "2026-12-07T01:22:40.553Z",
           "readFromArchive": false
         },
         {
-          "url": "https://web.archive.org/web/20241202220814/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2024-12-02T22:08:14Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250315072036/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2025-03-15T07:20:36Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250613165319/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2025-06-13T16:53:19Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250901121244/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2025-09-01T12:12:44Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20251101100824/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2025-11-01T10:08:24Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260302055021/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2026-03-02T05:50:21Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260601131439/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2026-06-01T13:14:39Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260903083128/https://www.sage.com/de-de/",
-          "what": "Sage Business Cloud Accounting: home page, an earlier copy",
-          "capturedAt": "2026-09-03T08:31:28Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://www.sage.com/de-de/unternehmen/karriere/",
+          "url": "https://www.sage.com/en-sg/company/careers/",
           "what": "Sage Business Cloud Accounting: careers page",
-          "capturedAt": "2026-12-06T22:14:23.844Z",
+          "capturedAt": "2026-12-07T03:48:05.757Z",
           "readFromArchive": false
         },
         {
           "url": "https://hn.algolia.com/api#sage.com",
           "what": "Sage Business Cloud Accounting: Hacker News comments",
-          "capturedAt": "2026-12-06T22:11:40.398Z",
+          "capturedAt": "2026-12-07T03:45:38.918Z",
           "readFromArchive": false
         },
         {
           "url": "https://www.kashflow.com/",
           "what": "KashFlow Accounting: home page",
-          "capturedAt": "2026-12-06T22:03:41.235Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://www.kashflow.com/kashflow-accounting-software-free-demo/",
-          "what": "KashFlow Accounting: product page",
-          "capturedAt": "2026-12-06T22:03:44.959Z",
+          "capturedAt": "2026-12-07T01:22:42.874Z",
           "readFromArchive": false
         },
         {
           "url": "https://www.kashflow.com/pricing/",
           "what": "KashFlow Accounting: pricing page",
-          "capturedAt": "2026-12-06T22:03:48.610Z",
+          "capturedAt": "2026-12-07T01:22:46.528Z",
           "readFromArchive": false
-        },
-        {
-          "url": "https://web.archive.org/web/20241205032544/https://www.kashflow.com",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2024-12-05T03:25:44Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250303104112/https://www.kashflow.com/",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2025-03-03T10:41:12Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250608060517/https://www.kashflow.com/",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2025-06-08T06:05:17Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250911115423/https://www.kashflow.com",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2025-09-11T11:54:23Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20251202035815/https://www.kashflow.com/",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2025-12-02T03:58:15Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260314032838/https://www.kashflow.com/",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2026-03-14T03:28:38Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260615212259/https://www.kashflow.com/",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2026-06-15T21:22:59Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260910090512/https://www.kashflow.com/",
-          "what": "KashFlow Accounting: home page, an earlier copy",
-          "capturedAt": "2026-09-10T09:05:12Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20241205035317/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2024-12-05T03:53:17Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250211020411/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2025-02-11T02:04:11Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250630130521/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2025-06-30T13:05:21Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250803053344/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2025-08-03T05:33:44Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20251209222417/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2025-12-09T22:24:17Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260308032309/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2026-03-08T03:23:09Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260510113113/https://www.kashflow.com/pricing/",
-          "what": "KashFlow Accounting: pricing page, an earlier copy",
-          "capturedAt": "2026-05-10T11:31:13Z",
-          "readFromArchive": true
         },
         {
           "url": "https://www.kashflow.com/careers/",
           "what": "KashFlow Accounting: careers page",
-          "capturedAt": "2026-12-06T22:14:31.499Z",
+          "capturedAt": "2026-12-07T03:48:17.985Z",
           "readFromArchive": false
         }
       ],
       "couldNotRead": [
         {
+          "what": "Pages of QuickBooks Self-Employed",
+          "reason": "QuickBooks Self-Employed: page for United Kingdom not found; prices may be for another country."
+        },
+        {
+          "what": "Pages of QuickBooks Self-Employed",
+          "reason": "QuickBooks Self-Employed: home page: its prices are in dollars, not pounds (the currency of United Kingdom)."
+        },
+        {
+          "what": "Pages of QuickBooks Self-Employed",
+          "reason": "QuickBooks Self-Employed: pricing page: its prices are in dollars, not pounds (the currency of United Kingdom)."
+        },
+        {
           "what": "QuickBooks Self-Employed: App Store reviews in GB",
           "reason": "no app that is clearly theirs was found"
         },
         {
+          "what": "Careers page of QuickBooks Self-Employed",
+          "reason": "The careers page was read, and the AI found no open role on it."
+        },
+        {
+          "what": "Pages of FreeAgent Accounting",
+          "reason": "FreeAgent Accounting: home page: long, so only its first part is kept."
+        },
+        {
+          "what": "Pages of FreeAgent Accounting",
+          "reason": "FreeAgent Accounting: page for United Kingdom not found; prices may be for another country."
+        },
+        {
+          "what": "FreeAgent Accounting: App Store reviews in GB",
+          "reason": "no app that is clearly theirs was found"
+        },
+        {
+          "what": "Careers page of FreeAgent Accounting",
+          "reason": "The careers page was read, and the AI found no open role on it."
+        },
+        {
           "what": "Careers page of Xero Accounting",
-          "reason": "The careers page was read, and the AI found no open role on it."
-        },
-        {
-          "what": "Pages of FreeAgent",
-          "reason": "FreeAgent: home page: long, so only its first part is kept."
-        },
-        {
-          "what": "Pages of FreeAgent",
-          "reason": "FreeAgent: page for United Kingdom not found; prices may be for another country."
-        },
-        {
-          "what": "Careers page of FreeAgent",
-          "reason": "The careers page was read, and the AI found no open role on it."
+          "reason": "The careers page was not read: the site turned our reader away."
         },
         {
           "what": "Pages of Sage Business Cloud Accounting",
@@ -2769,6 +2344,10 @@
           "reason": "Sage Business Cloud Accounting: page for United Kingdom not found; prices may be for another country."
         },
         {
+          "what": "History of Sage Business Cloud Accounting",
+          "reason": "pricing page: no page was read, so there is no history of it. home page: the web archive did not answer, so its history could not be read."
+        },
+        {
           "what": "Sage Business Cloud Accounting: App Store reviews in GB",
           "reason": "no app that is clearly theirs was found"
         },
@@ -2781,34 +2360,28 @@
           "reason": "KashFlow Accounting: page for United Kingdom not found; prices may be for another country."
         },
         {
+          "what": "History of KashFlow Accounting",
+          "reason": "pricing page: the web archive did not answer, so its history could not be read. home page: the web archive did not answer, so its history could not be read."
+        },
+        {
           "what": "KashFlow Accounting: App Store reviews in GB",
           "reason": "no app that is clearly theirs was found"
         },
         {
           "what": "Careers page of KashFlow Accounting",
           "reason": "The careers page was read, and the AI found no open role on it."
-        },
-        {
-          "what": "Lessons",
-          "reason": "A second ask for the lessons that failed the checks was not made: there was no time left."
         }
       ],
-      "claimsDropped": 17,
+      "claimsDropped": 11,
       "lessonsDropped": [
         {
-          "text": "A suggested price of £19.99 per month sits between KashFlow's £13.50 Starter and £27.50 Business plans, positioning the product as a focused MTD-for-landlords tool rather than a full accounting suite.",
-          "reasons": [
-            "the number 19.99 is not written in any entry it cites"
-          ]
-        },
-        {
-          "text": "No competitor mentions landlord-specific features such as rental income tracking or property expense categorisation, leaving a clear opening for a product built around that use case.",
+          "text": "Suggested pitch: 'The only bookkeeping tool that automatically handles your quarterly HMRC MTD updates so you can focus on your property, not your paperwork.'",
           "reasons": [
             "the entries it cites do not state it (the second check)"
           ]
         },
         {
-          "text": "Suggested pitch: 'Keep your sole trader or landlord books digital and get your quarterly HMRC update filed for you.'",
+          "text": "Suggested price: £15 per month, positioned just under KashFlow's £13.50 Starter plan and well below Xero's £16 Ignite plan, to offer a competitive entry point for sole traders.",
           "reasons": [
             "the entries it cites do not state it (the second check)"
           ]
@@ -2816,19 +2389,19 @@
       ],
       "tokens": {
         "openai/gpt-oss-120b": {
-          "calls": 26,
-          "promptTokens": 36502,
-          "completionTokens": 6797
+          "calls": 24,
+          "promptTokens": 30504,
+          "completionTokens": 6845
         },
         "qwen/qwen3.8-27b": {
-          "calls": 12,
-          "promptTokens": 39750,
-          "completionTokens": 7108
+          "calls": 11,
+          "promptTokens": 28898,
+          "completionTokens": 5349
         },
         "openai/gpt-oss-20b": {
-          "calls": 17,
-          "promptTokens": 13117,
-          "completionTokens": 5637
+          "calls": 9,
+          "promptTokens": 6440,
+          "completionTokens": 2206
         }
       }
     }

@@ -4,7 +4,7 @@ import { DROP_TEXT as FACTS_TEXT } from "../facts/types";
 import { DROP_TEXT as HISTORY_TEXT } from "../history/types";
 import type { RunRecord } from "../run/types";
 import { AMOUNT, findQuote, planLayout, type PlanLayout } from "./layout";
-import { statsOf, BARS } from "./stats";
+import { statsOf, BARS, PLAN_RULES, planRefusedCount } from "./stats";
 
 // Why a saved run dropped the claims it dropped (RR-11, part B; docs/evals/DROPS-1.md). Each drop gets an id and a cause: refused by a rule of the code (which rule), the support check said
 // no, or the lines it named were not found. For a drop about a plan's name, the layout of the saved page around its quote is counted (never quoted). Pure: no network, no AI, no file.
@@ -197,7 +197,7 @@ export function layoutOf(record: DropRecord): string {
     const above = layout?.lineAbove ? `; the line directly above the quote has ${layout.lineAbove.chars} characters and ${layout.lineAbove.amount ? "an amount" : "no amount"}` : "";
     return `${name}${above}${heading ? `; a heading directly above: ${heading.heading ? "yes" : "no"}` : ""}`;
   }
-  if (record.cause === "lines") return "its first and last line are not on one page (the line numbers the AI gave are not saved for a refused claim)";
+  if (record.cause === "lines") return "its first and last line are not on one page (the line numbers the AI gave are saved only in runs made since RR-12, so this run does not say which of the two ways it failed)";
   if (record.reason === "no_change_shown") return `the two quotes are ${record.olderChars ?? "?"} and ${record.quoteChars ?? "?"} characters, and both stand on the saved page as it was read today: ${record.bothOnPageToday ? "yes" : "no"}`;
   return `claim ${record.claimChars} characters${record.quoteChars === null ? "" : `, quote ${record.quoteChars} characters`}`;
 }
@@ -225,7 +225,7 @@ export const GROUP_NOTES: Record<string, { reading: string; done: string }> = {
     done: "Known limit. A rule cannot change an AI's \"no\" without showing claims whose quote does not state them.",
   },
   "The lines the AI named are not on one page": {
-    reading: "Both are the same kind of claim (\"both self-serve and talk to sales\"). The line numbers the AI gave are not saved for a refused claim, so which of the two ways it failed (a line past the pages, or two lines on two pages) is not known.",
+    reading: "Both are the same kind of claim (\"both self-serve and talk to sales\"). The line numbers the AI gave were not saved for a refused claim in these runs (they are, since RR-12), so which of the two ways it failed (a line past the pages, or two lines on two pages) is not known.",
     done: "Known limit, two drops. A claim rests on one quote from one page, so a claim that needs two pages cannot be shown as it is.",
   },
   "The quote is too short to prove the claim": {
@@ -272,6 +272,8 @@ export function renderDrops1(inputs: readonly DropsInput[], today: string): stri
     item.counts = countDrops(item.input.run, item.records);
     // The list must be what bar 2 counts, or a table of causes would say something the bar does not.
     if (item.records.length + item.counts.setAside !== item.counts.dropped) throw new Error(`The ${item.records.length} drops listed for ${item.input.title} (${item.input.label}) are not the ${item.counts.dropped - item.counts.setAside} that bar 2 counts.`);
+    // The first of the two numbers of bar 2 (RR-12) is counted twice, from the run and from the records, and the two must agree.
+    if (planRefusedCount(item.input.run) !== item.records.filter((r) => PLAN_RULES.includes(r.reason)).length) throw new Error(`The plan refusals of ${item.input.title} (${item.input.label}) are not the same counted from the run and from the records.`);
   }
   const listed = all.filter((item) => item.input.listed);
   const out: string[] = [
@@ -344,13 +346,33 @@ export function renderDrops1(inputs: readonly DropsInput[], today: string): stri
     const bar = counts!.bar === null ? "not tested" : counts!.bar ? "pass" : "FAIL";
     out.push(`| ${cell(input.title)} (${input.label}) | ${counts!.written} | ${counts!.dropped} | ${pct(counts!.share)} | ${bar} | ${counts!.dropped} | ${pct(counts!.share)} | ${bar} | ${pct(hypothetical)} |`);
   }
+  // Bar 2 as two numbers (RR-12, part A, the reviewer's answer to question 2 of RR-11).
   out.push(
+    "",
+    "## Bar 2 as two numbers, for every saved full report (RR-12)",
+    "",
+    "From RR-12 on, bar 2 is reported as two numbers, so that a rule that is too strict is not hidden by one that is right: the claims **refused by the plan rules** (the plan a claim names is not in its quote, or a plan claim names none; the same two reasons in the facts step and in the history step), and **every other drop** (the other rules of the code, the support check's \"no\", and claims set aside when the evidence was checked again). The bar is the share of all of them and has not changed.",
+    "",
+    "| Report | Written | Refused by the plan rules | Share | Every other drop | Share | All dropped | Share | Bar 2 |",
+    "|---|---|---|---|---|---|---|---|---|",
+  );
+  for (const { input, counts } of all) {
+    const planRefused = planRefusedCount(input.run);
+    const w = counts!.written;
+    out.push(`| ${cell(input.title)} (${input.label}) | ${w} | ${planRefused} | ${pct(w > 0 ? planRefused / w : null)} | ${counts!.dropped - planRefused} | ${pct(w > 0 ? (counts!.dropped - planRefused) / w : null)} | ${counts!.dropped} | ${pct(counts!.share)} | ${counts!.bar === null ? "not tested" : counts!.bar ? "pass" : "FAIL"} |`);
+  }
+  const everyListed = listed.flatMap((item) => item.records);
+  const planListed = everyListed.filter((r) => PLAN_RULES.includes(r.reason)).length;
+  const wrongNameListed = everyListed.filter((r) => r.reason === "plan_not_in_quote" && r.step === "facts" && r.heading?.heading === true).length;
+  out.push(
+    "",
+    `For the new UK and India reports, the plan rules refused ${planListed} of the ${everyListed.length} drops listed above. The reading of "The causes, one by one" is that ${wrongNameListed} of them are a wrong plan's name (the fault FACTS-1 found, rightly refused); the other ${planListed - wrongNameListed} are layouts that no rule fits (a billing period named as a plan, a price change whose new price stands alone on its line), which the same two reasons refuse too. The count by code is the first number; the reading is the builder's.`,
     "",
     "## What this cannot show",
     "",
     "- **Whether the change would be right on the other saved reports.** The test counts FACTS-1's six prices by code. For the rest it cannot tell, without reading the page, whether the heading above a price is that price's plan. The builder read the pages around the four Xero quotes (the UK's uk-F4 to uk-F7): in each the heading is the page's own name for that price. The other drops the change would touch (the US reports' Avoma claims, the SAMPLES-1 UK report's Xero claims) were not read.",
     "- **The first runs.** The rows marked \"first run, SAMPLES-1\" were made before the fixes of RR-07 to RR-09, so they are not what the code does today; they are shown because the round asks for old and new.",
-    "- **The two claims whose lines were not found.** The lines the AI named are not saved for a refused claim (a gap: it would be one more field on the saved record).",
+    "- **The two claims whose lines were not found.** The lines the AI named were not saved for a refused claim in these runs, which were made before RR-12; since RR-12 they are saved on the record (`cited`), so a later check can tell a line past the pages from two lines on two pages.",
     "- **Why the support check said no, beyond a reading.** It is an AI's answer on a small model; the seven pairs were read by the builder, not tested.",
     "",
   );

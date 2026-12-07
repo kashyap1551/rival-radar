@@ -642,3 +642,41 @@ describe("the words of a 'not found' line", () => {
     expect(notFoundText("a free plan", [home, pricing])).toBe("Not found on the pages read: a free plan (home page and pricing page, read on 6 December 2026).");
   });
 });
+
+// RR-12, part D: the lines the AI cited are kept on the record of a refused claim, so that a later check of the drops can tell a line past the pages from two lines on two pages.
+describe("the lines a refused claim cited (RR-12, part D)", () => {
+  it("are kept, smaller first, for a refusal by a rule and for one by the support check, and tell a line past the pages from two lines on two pages", async () => {
+    const asked = [
+      // 1. A line that is on no page.
+      { field: "audience", text: "It is for everyone.", first: 99 },
+      // 2. The lines are on two pages: the home page ends at 5 and the pricing page starts at 6.
+      { field: "audience", text: "A claim about the home page and the pricing page.", first: 4, last: 7 },
+      // 3. Given the wrong way round, and refused by another rule: the order is made right.
+      { field: "plan", text: "The Business plan was cut from $30 to $19.99.", first: 16, last: 10 },
+      // 4. Stands on its lines, and the support check says no.
+      { field: "audience", text: "It is for sales leaders and sales enablement teams.", first: 3 },
+    ];
+    const { ai } = setUp([facts(asked), supports("no")]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.dropped.map((d) => [d.reason, d.cited])).toEqual([
+      ["lines_not_found", [99, 99]],
+      ["lines_not_found", [4, 7]],
+      ["plan_not_named", [10, 16]],
+      ["not_supported", [3, 3]],
+    ]);
+
+    // What a later check can now do from the record and the saved pages alone.
+    const numbered = numberPages([home, pricing]);
+    const why = (cited: [number, number]) => (pageOfLine(numbered, cited[0]) && pageOfLine(numbered, cited[1]) ? "two pages" : "past the pages");
+    const lost = outcome.dropped.filter((d) => d.reason === "lines_not_found").map((d) => why(d.cited!));
+    expect(lost).toEqual(["past the pages", "two pages"]);
+    expect(pageOfLine(numbered, 4)).not.toBe(pageOfLine(numbered, 7));
+  });
+
+  it("are not a claim and are not shown: the record holds numbers only, beside the AI's own sentence", async () => {
+    const { ai } = setUp([facts([{ field: "audience", text: "It is for everyone.", first: 99 }]), supports("yes")]);
+    const outcome = await findFacts(input(), { ai });
+    expect(outcome.dropped).toEqual([{ text: "It is for everyone.", reason: "lines_not_found", cited: [99, 99] }]);
+    expect(outcome.claims).toEqual([]);
+  });
+});

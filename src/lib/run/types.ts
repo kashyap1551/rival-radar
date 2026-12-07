@@ -36,6 +36,11 @@ export type StepState = {
   tokens: number;
   /** Tokens used, by model, from what the routes answered. Left out in a report started before it was kept (RR-05). */
   usage?: LedgerData;
+  /**
+   * For a step that was refused ("stopped for now") when the server said how long to wait (Groq's own wait): the time, in milliseconds since 1970, when it may be tried again (RR-12, part C).
+   * The page keeps the button greyed until then. Left out when no wait was known, and in a report saved before it was kept: the button then works at once, as before.
+   */
+  retryAt?: number;
 };
 
 /** What the pages step and the facts step found, for each competitor by its domain. Left out in a report started before these steps were built. */

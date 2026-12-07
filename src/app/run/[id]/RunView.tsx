@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { REPORTS_USED_UP } from "@/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
@@ -10,7 +10,7 @@ import { createExecutors } from "@/lib/run/executors";
 import { openRunStore } from "@/lib/run/idb";
 import { asBrief, needsCode } from "@/lib/run/mode";
 import { createRunner, type Runner } from "@/lib/run/runner";
-import { isSettled, secondsLeft, STEPS, timeLeftText } from "@/lib/run/steps";
+import { isSettled, secondsLeft, STEPS, timeLeftText, waitLeftMs } from "@/lib/run/steps";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
 import { button, card, link } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
@@ -68,6 +68,8 @@ export function RunView({ id }: { id: string }) {
 
   const show = useCallback((run: RunRecord) => {
     latest.current = run;
+    // The clock is read again at every change, so that a wait that has just begun is counted from now.
+    setNow(Date.now());
     setView({ kind: "ready", run });
   }, []);
 
@@ -87,11 +89,13 @@ export function RunView({ id }: { id: string }) {
     })();
   }, [id, api, show]);
 
+  // A step that was stopped for now, with the wait the server named, keeps its button greyed until the wait is over (RR-12, part C): the clock then ticks every second.
+  const holding = view.kind === "ready" && STEPS.some((def) => waitLeftMs(view.run.steps[def.id], now) > 0);
   // The time left is worked out from the clock: it is brought up to date every few seconds while something runs.
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 5_000);
+    const timer = setInterval(() => setNow(Date.now()), holding ? 1_000 : 5_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [holding]);
 
   if (view.kind === "loading") {
     return (
@@ -161,6 +165,8 @@ export function RunView({ id }: { id: string }) {
       await runner.current?.edit(next);
     }
     const stopped = STEPS.find((def) => next.steps[def.id].status === "failed" || next.steps[def.id].status === "refused");
+    // A step that the server told to wait is not tried again before the wait is over: the code is kept, and the greyed button of the step says when.
+    if (stopped && waitLeftMs(next.steps[stopped.id], Date.now()) > 0) return;
     if (stopped) await runner.current?.retry(next, stopped.id);
     else await runner.current?.advance(next);
   }
@@ -210,6 +216,7 @@ export function RunView({ id }: { id: string }) {
           {STEPS.map((def, i) => {
             const state = run.steps[def.id];
             const stopped = state.status === "failed" || state.status === "refused";
+            const waitLeft = waitLeftMs(state, now);
             const quiet = state.status === "not_built" || state.status === "skipped";
             return (
               <li key={def.id} className={card}>
@@ -243,10 +250,11 @@ export function RunView({ id }: { id: string }) {
                 {/* While the page asks for the code, the button under it carries on (and tries a stopped step again), so that nothing is sent without the code. */}
                 {stopped && !askForCode ? (
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    <button type="button" onClick={() => void runner.current?.retry(run, def.id)} className={button}>
-                      {state.status === "refused" ? RUN.retryLater : RUN.retry}
+                    {/* Greyed, and saying when, while the wait that the server named is not over (RR-12, part C). No wait named: it works at once, as before. */}
+                    <button type="button" disabled={waitLeft > 0} onClick={() => void runner.current?.retry(run, def.id)} className={button}>
+                      {state.status === "refused" ? (waitLeft > 0 ? RUN.retryIn(waitLeft) : RUN.retryLater) : RUN.retry}
                     </button>
-                    {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP ? (
+                    {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP || state.message === BRIEFS_USED_UP ? (
                       <Link href="/samples" className={link}>
                         {RUN.readSample}
                       </Link>

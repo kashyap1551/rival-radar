@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
 import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
@@ -787,6 +787,87 @@ for (const theme of ["light", "dark"] as const) {
       await row.getByRole("button", { name: RUN.retryLater, exact: true }).click();
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await expect(page.getByText(REPORTS_USED_UP)).toHaveCount(0);
+      expect(calls.propose).toBe(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("a step that the free allowance stopped, with a wait the server named, keeps its button greyed and says when, then works once the wait is over (RR-12, part C)", async ({ page, baseURL }, info) => {
+      // The page's clock is a fake one that runs on its own, so that the wait can be jumped over.
+      await page.clock.install();
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      let tries = 0;
+      const message = "Groq's limit for openai/gpt-oss-120b is used up for now (it asks to wait about 3 minutes). Stopped at \"competitor proposals\". Try again later.";
+      const waiting = { ok: false, kind: "capacity", message, tokens: 200, retryAfterMs: 150_000 };
+      await fakeSteps(page, calls, () => (++tries === 1 ? waiting : { ok: true, mode: "full", proposals: PROPOSALS, sources: [], notes: [], tokens: 2000, usage: {} }));
+      await startReport(page);
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(row.getByText(message, { exact: true })).toBeVisible();
+      // The button is greyed and says when: 150 seconds, rounded up to 3 minutes. The words "Try again later" are not on it.
+      const greyed = row.getByRole("button", { name: RUN.retryIn(150_000), exact: true });
+      await expect(greyed).toBeVisible();
+      await expect(greyed).toBeDisabled();
+      await expect(row.getByRole("button", { name: RUN.retryLater, exact: true })).toHaveCount(0);
+      await expect(page.getByText(RUN.stoppedAt("Propose competitors", true))).toBeVisible();
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-12/wait-greyed-${info.project.name}-${theme}.png`, fullPage: true });
+      // Nothing was asked again by itself, and clicking the greyed button does nothing.
+      await greyed.click({ force: true, trial: true }).catch(() => undefined);
+      expect(calls.propose).toBe(1);
+
+      // Two minutes on: the button counts down (under a minute left, said in seconds) and is still greyed.
+      await page.clock.fastForward("02:00");
+      const counting = row.getByRole("button", { name: /^Try again in \d+ seconds?$/ });
+      await expect(counting).toBeDisabled();
+      expect(calls.propose).toBe(1);
+
+      // Past the wait the same button says "Try again later" and works, and the step goes on.
+      await page.clock.fastForward("02:00");
+      const ready = row.getByRole("button", { name: RUN.retryLater, exact: true });
+      await expect(ready).toBeEnabled();
+      await page.screenshot({ path: `screenshots/rr-12/wait-over-${info.project.name}-${theme}.png`, fullPage: true });
+      await ready.click();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      expect(calls.propose).toBe(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("when the day's number of free briefs is used up, the page says so in the server's words, points to the samples, and goes on when it is tried again (RR-12, part B)", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      let tries = 0;
+      const usedUp = { ok: false, kind: "daily_cap", message: BRIEFS_USED_UP, tokens: 0 };
+      await fakeSteps(page, calls, () => (++tries === 1 ? usedUp : { ok: true, mode: "brief", proposals: PROPOSALS, sources: [], notes: [], tokens: 2000, usage: {} }));
+
+      // No access code: a free brief.
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await page.getByLabel(START.ideaLabel).fill(IDEA);
+      await page.getByLabel("United States").check();
+      await page.getByRole("button", { name: START.submit }).click();
+      await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+      await expect(page.getByText("Free brief · United States")).toBeVisible();
+      expect(calls.code, "a free brief sends no access code").toBeNull();
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(row.getByText(BRIEFS_USED_UP, { exact: true })).toBeVisible();
+      await expect(row.getByRole("link", { name: RUN.readSample })).toHaveAttribute("href", "/samples");
+      await expect(page.getByText(RUN.stoppedAt("Propose competitors", true))).toBeVisible();
+      await expect(row.getByRole("button", { name: RUN.retryLater, exact: true })).toBeVisible();
+      // A free brief is never asked for a code.
+      await expect(page.getByText(RUN.codeNeeded)).toHaveCount(0);
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-12/briefs-cap-${info.project.name}-${theme}.png`, fullPage: true });
+
+      await row.getByRole("button", { name: RUN.retryLater, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(page.getByText(BRIEFS_USED_UP)).toHaveCount(0);
       expect(calls.propose).toBe(2);
       expect(seen.outside, "requests to other hosts").toEqual([]);
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);

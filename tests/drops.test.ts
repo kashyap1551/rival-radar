@@ -4,6 +4,7 @@ import type { HistoryOutcome } from "@/lib/history/types";
 import type { OfferOutcome } from "@/lib/offer/types";
 import type { RunRecord } from "@/lib/run/types";
 import { candidateWouldStand, countDrops, dropsOf, facts1Index, groupOf, headingAboveQuote, isFacts1WrongPlan, layoutOf, planNamedIn, renderDrops1, type DropsInput } from "@/lib/samples/drops";
+import { PLAN_RULES, planRefusedCount, statsOf } from "@/lib/samples/stats";
 import { assembleReport } from "@/lib/report/assemble";
 import { LESSONS, page, readRunWithOfferAndSelling } from "./helpers/reportRun";
 
@@ -174,5 +175,47 @@ describe("the counts and the file", () => {
   it("leaves out a run that has no report", () => {
     const run = withDrops();
     expect(renderDrops1(inputs({ ...run, report: undefined }), "2026-12-07")).not.toContain("uk-F1");
+  });
+});
+
+// RR-12: bar 2 as two numbers, the claims the plan rules refused and every other drop. Counted by code from the saved run.
+describe("bar 2 as two numbers", () => {
+  it("counts the claims the plan rules refused, in the facts step, the history step and the offer step, and the rest is everything else the bar counts", () => {
+    const run = withDrops();
+    // withDrops: two facts refused for a plan's name; a support "no", a short quote, a line not found, a change with no change shown, a feature support "no", an open role.
+    expect(PLAN_RULES).toEqual(["plan_not_in_quote", "plan_not_named"]);
+    expect(planRefusedCount(run)).toBe(2);
+    const stats = statsOf(run).dropped;
+    expect(stats.planRefused).toBe(2);
+    expect(stats.rest).toBe(stats.dropped - 2);
+    expect(stats.planRefusedShare).toBeCloseTo(2 / stats.written, 10);
+    expect(stats.restShare).toBeCloseTo((stats.dropped - 2) / stats.written, 10);
+    // The bar itself is the share of all of them and has not changed.
+    expect(stats.share).toBeCloseTo(stats.dropped / stats.written, 10);
+    // A change refused for a plan's name, and a claim that names no plan, count too.
+    const base = run.evidence!.history![acme];
+    const more = { ...run, evidence: { ...run.evidence!, history: { ...run.evidence!.history, [acme]: { ...base, dropped: [...base.dropped, { text: "Pro went up.", reason: "plan_not_in_quote" as const }, { text: "A price.", reason: "plan_not_named" as const }] } } } };
+    expect(planRefusedCount(more)).toBe(4);
+  });
+
+  it("is counted the same way from the run and from the list of drops, and the file says both numbers and the reading beside them", () => {
+    const run = withDrops();
+    const input: DropsInput = { key: "uk", title: "Making Tax Digital bookkeeping (United Kingdom)", label: "newest run", prefix: "uk", run, listed: true };
+    expect(dropsOf(run, "uk").filter((r) => PLAN_RULES.includes(r.reason)).length).toBe(planRefusedCount(run));
+    const text = renderDrops1([input], "2026-12-07");
+    expect(text).toContain("## Bar 2 as two numbers, for every saved full report (RR-12)");
+    expect(text).toContain("| Report | Written | Refused by the plan rules | Share | Every other drop | Share | All dropped | Share | Bar 2 |");
+    const stats = statsOf(run).dropped;
+    const pct = (v: number | null) => `${((v ?? 0) * 100).toFixed(1)}%`;
+    expect(text).toContain(`| Making Tax Digital bookkeeping (United Kingdom) (newest run) | ${stats.written} | 2 | ${pct(stats.planRefusedShare)} | ${stats.rest} | ${pct(stats.restShare)} | ${stats.dropped} | ${pct(stats.share)} |`);
+    expect(text).toContain("the plan rules refused 2 of the 8 drops listed above");
+    expect(text).toContain("The count by code is the first number; the reading is the builder's.");
+  });
+
+  it("is in the results file's bar 2 line, beside the share of all of them", async () => {
+    const { renderSamplesResults } = await import("@/lib/samples/results");
+    const run = withDrops();
+    const text = renderSamplesResults([{ key: "uk", title: "Making Tax Digital bookkeeping (United Kingdom)", run, seconds: {} }], new Date("2026-12-07T10:00:00Z"));
+    expect(text).toMatch(/As two numbers: refused by the plan rules 2 \(\d+\.\d%\), every other drop \d+ \(\d+\.\d%\)/);
   });
 });

@@ -76,7 +76,7 @@ describe("finding the features", () => {
     // yes: a fact. partly: a reading. no: dropped and listed.
     expect(outcome.claims.map((c) => [c.name, c.kind])).toEqual([["call recording", "fact"], ["transcripts", "reading"], ["team folders", "fact"]]);
     expect(outcome.claims[0]).toMatchObject({ quote: "Call recording: every sales call is recorded and stored for 90 days", sourceUrl: product.url, page: "product", lines: [2, 2], capturedAt: AT, fromArchive: false });
-    expect(outcome.dropped).toEqual([{ text: "It works with Salesforce and HubSpot.", reason: "not_supported", quote: "Integrates with Salesforce and HubSpot" }]);
+    expect(outcome.dropped).toEqual([{ text: "It works with Salesforce and HubSpot.", reason: "not_supported", quote: "Integrates with Salesforce and HubSpot", cited: [4, 4] }]);
     expect(outcome.counts).toEqual({ aiClaims: 5, refusedByCode: 0, movedToNotFound: 0, support: { yes: 2, partly: 1, no: 1, unanswered: 0 }, kept: 3 });
     expect(outcome.notes).toEqual([]);
   });
@@ -106,6 +106,8 @@ describe("finding the features", () => {
       ["It keeps calls for 365 days.", "number_not_in_quote"],
       ["It does not offer video calls.", "states_absence"],
     ]);
+    // The lines the AI cited are kept on each refusal (RR-12, part D), also the line that is not on any page.
+    expect(outcome.dropped.map((d) => d.cited)).toEqual([[99, 99], [2, 2], [3, 3]]);
     expect(outcome.claims.map((c) => c.name)).toEqual(["transcripts"]);
     expect(outcome.counts).toMatchObject({ aiClaims: 4, refusedByCode: 3, kept: 1 });
     expect(sent[1].user).toContain("1. CLAIM: It writes a transcript of every call.");

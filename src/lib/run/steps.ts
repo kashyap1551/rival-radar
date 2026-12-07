@@ -74,3 +74,10 @@ export function timeLeftText(seconds: number): string {
   const minutes = Math.round(seconds / 60);
   return `About ${minutes} minute${minutes === 1 ? "" : "s"} left`;
 }
+
+/**
+ * How many milliseconds are left of the wait that the server named for a step it stopped for now (RR-12, part C), or 0: no wait was named, the wait is over, or the step is not one that
+ * was stopped for now. The page keeps the button of the step greyed while this is more than 0.
+ */
+export const waitLeftMs = (state: Pick<StepState, "status" | "retryAt">, now: number): number =>
+  state.status === "refused" && typeof state.retryAt === "number" ? Math.max(0, state.retryAt - now) : 0;

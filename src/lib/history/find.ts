@@ -295,7 +295,7 @@ export function finishHistory(plan: HistoryPlan, results: readonly PairResult[])
     else if (j.kind === "held") held.push(j.change);
     else {
       counts.refusedByCode++;
-      dropped.push({ text, reason: j.reason, ...(j.before ? { before: j.before } : {}), ...(j.after ? { after: j.after } : {}) });
+      dropped.push({ text, reason: j.reason, ...(j.before ? { before: j.before } : {}), ...(j.after ? { after: j.after } : {}), ...(j.cited ? { cited: j.cited } : {}) });
     }
   }
   const byDate = (a: HistoryChange, b: HistoryChange) => a.after.capturedAt.localeCompare(b.after.capturedAt) || a.page.localeCompare(b.page);

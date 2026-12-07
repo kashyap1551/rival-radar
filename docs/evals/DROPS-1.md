@@ -31,12 +31,12 @@ From the round file of RR-11, part B2: **change a rule only when one change remo
 | in-F1 | ClearTax GST | Facts | the support check said no | the quote does not state it | claim 95 characters, quote 96 characters |
 | in-F2 | ClearTax GST | Facts | the support check said no | the quote does not state it | claim 74 characters, quote 96 characters |
 | in-F3 | Zoho Books | Facts | the support check said no | the quote does not state it | claim 59 characters, quote 19 characters |
-| in-F4 | TallyPrime | Facts | lines not found | the lines it named are not on the pages | its first and last line are not on one page (the line numbers the AI gave are not saved for a refused claim) |
+| in-F4 | TallyPrime | Facts | lines not found | the lines it named are not on the pages | its first and last line are not on one page (the line numbers the AI gave are saved only in runs made since RR-12, so this run does not say which of the two ways it failed) |
 | in-O1 | TallyPrime | Features | the support check said no | the quote does not state it | claim 101 characters, quote 18 characters |
 | in-F5 | Busy GST | Facts | refused by the code | the plan's name is not in the quote | the AI's name is on 12 lines of 456, the nearest 73 up with 1 amount between; the line directly above the quote has 8 characters and no amount; a heading directly above: yes |
 | in-F6 | Busy GST | Facts | refused by the code | the plan's name is not in the quote | the AI's name is on 1 line of 456, the nearest 153 up with 3 amounts between; the line directly above the quote has 5 characters and no amount; a heading directly above: yes |
 | in-F7 | Busy GST | Facts | refused by the code | the plan's name is not in the quote | the AI's name is on 1 line of 456, the nearest 177 up with 4 amounts between; the line directly above the quote has 5 characters and no amount; a heading directly above: yes |
-| in-F8 | myBillBook GST | Facts | lines not found | the lines it named are not on the pages | its first and last line are not on one page (the line numbers the AI gave are not saved for a refused claim) |
+| in-F8 | myBillBook GST | Facts | lines not found | the lines it named are not on the pages | its first and last line are not on one page (the line numbers the AI gave are saved only in runs made since RR-12, so this run does not say which of the two ways it failed) |
 | in-H1 | myBillBook GST | Changes over time | refused by the code | the plan's name is not in the quote | the AI's name is on 12 lines of 184, the nearest 6 up with 3 amounts between; the line directly above the quote has 5 characters and an amount; a heading directly above: no |
 
 ## Every drop of Making Tax Digital bookkeeping (United Kingdom)
@@ -60,7 +60,7 @@ From the round file of RR-11, part B2: **change a rule only when one change remo
 | Cause | Drops | The builder's reading | What is done |
 |---|---|---|---|
 | The support check said the quote does not state the claim | 7: in-F1, in-F2, in-F3, in-O1, uk-F1, uk-O1, uk-F9 | Right to refuse, read pair by pair. In each of the seven the builder read the claim and its quote in the saved run: the quote states less than the claim says (half of "self-serve and talk to sales", a trial but not "no card", one plan's allowance for "depending on the plan", a page title or a few words for a sentence of adjectives). This is a reading of seven pairs, not a test. | Known limit. A rule cannot change an AI's "no" without showing claims whose quote does not state them. |
-| The lines the AI named are not on one page | 2: in-F4, in-F8 | Both are the same kind of claim ("both self-serve and talk to sales"). The line numbers the AI gave are not saved for a refused claim, so which of the two ways it failed (a line past the pages, or two lines on two pages) is not known. | Known limit, two drops. A claim rests on one quote from one page, so a claim that needs two pages cannot be shown as it is. |
+| The lines the AI named are not on one page | 2: in-F4, in-F8 | Both are the same kind of claim ("both self-serve and talk to sales"). The line numbers the AI gave were not saved for a refused claim in these runs (they are, since RR-12), so which of the two ways it failed (a line past the pages, or two lines on two pages) is not known. | Known limit, two drops. A claim rests on one quote from one page, so a claim that needs two pages cannot be shown as it is. |
 | The plan's name that the AI gave is on the page but far from the price; a heading stands directly above the price | 3: in-F5, in-F6, in-F7 | Right to refuse. These are three of the six wrong-plan prices of FACTS-1 (BUSY-1 has the layout): the AI's name is on the page, 73 to 177 lines away with other prices between, and the page's own name for the price stands directly above it. | Known limit (BUSY-1). Stays refused. |
 | A price change whose new price stands alone on its line, with no plan named | 1: in-H1 | Right to refuse. The new price stands alone on its line, with an amount above it, and the word "plan" is on none of the three lines above it. | Known limit (BUSY-1). Stays refused. |
 | A change whose two quotes do not show a change | 1: uk-H1 | Right to refuse when both quotes stand on the page as it is today (the layout says so in its row): the two "audiences" are two labels of one page, not a change from one to the other. | Known limit, one drop. |
@@ -102,9 +102,24 @@ No rule was changed, so the bar after is the bar before. The last two columns sh
 | Making Tax Digital bookkeeping (United Kingdom) (first run, SAMPLES-1) | 86 | 17 | 19.8% | FAIL | 17 | 19.8% | FAIL | 16.3% |
 | Making Tax Digital bookkeeping (United Kingdom) (newest run) | 70 | 11 | 15.7% | FAIL | 11 | 15.7% | FAIL | 10.0% |
 
+## Bar 2 as two numbers, for every saved full report (RR-12)
+
+From RR-12 on, bar 2 is reported as two numbers, so that a rule that is too strict is not hidden by one that is right: the claims **refused by the plan rules** (the plan a claim names is not in its quote, or a plan claim names none; the same two reasons in the facts step and in the history step), and **every other drop** (the other rules of the code, the support check's "no", and claims set aside when the evidence was checked again). The bar is the share of all of them and has not changed.
+
+| Report | Written | Refused by the plan rules | Share | Every other drop | Share | All dropped | Share | Bar 2 |
+|---|---|---|---|---|---|---|---|---|
+| Meeting notes for sales teams (United States) (first run, SAMPLES-1) | 60 | 5 | 8.3% | 4 | 6.7% | 9 | 15.0% | FAIL |
+| Meeting notes for sales teams (United States) (newest run) | 67 | 5 | 7.5% | 3 | 4.5% | 8 | 11.9% | FAIL |
+| GST billing for small shops (India) (first run, SAMPLES-1) | 77 | 1 | 1.3% | 2 | 2.6% | 3 | 3.9% | pass |
+| GST billing for small shops (India) (newest run) | 98 | 4 | 4.1% | 6 | 6.1% | 10 | 10.2% | FAIL |
+| Making Tax Digital bookkeeping (United Kingdom) (first run, SAMPLES-1) | 86 | 12 | 14.0% | 5 | 5.8% | 17 | 19.8% | FAIL |
+| Making Tax Digital bookkeeping (United Kingdom) (newest run) | 70 | 6 | 8.6% | 5 | 7.1% | 11 | 15.7% | FAIL |
+
+For the new UK and India reports, the plan rules refused 10 of the 21 drops listed above. The reading of "The causes, one by one" is that 7 of them are a wrong plan's name (the fault FACTS-1 found, rightly refused); the other 3 are layouts that no rule fits (a billing period named as a plan, a price change whose new price stands alone on its line), which the same two reasons refuse too. The count by code is the first number; the reading is the builder's.
+
 ## What this cannot show
 
 - **Whether the change would be right on the other saved reports.** The test counts FACTS-1's six prices by code. For the rest it cannot tell, without reading the page, whether the heading above a price is that price's plan. The builder read the pages around the four Xero quotes (the UK's uk-F4 to uk-F7): in each the heading is the page's own name for that price. The other drops the change would touch (the US reports' Avoma claims, the SAMPLES-1 UK report's Xero claims) were not read.
 - **The first runs.** The rows marked "first run, SAMPLES-1" were made before the fixes of RR-07 to RR-09, so they are not what the code does today; they are shown because the round asks for old and new.
-- **The two claims whose lines were not found.** The lines the AI named are not saved for a refused claim (a gap: it would be one more field on the saved record).
+- **The two claims whose lines were not found.** The lines the AI named were not saved for a refused claim in these runs, which were made before RR-12; since RR-12 they are saved on the record (`cited`), so a later check can tell a line past the pages from two lines on two pages.
 - **Why the support check said no, beyond a reading.** It is an AI's answer on a small model; the seven pairs were read by the builder, not tested.

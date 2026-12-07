@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
 import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
@@ -787,6 +787,42 @@ for (const theme of ["light", "dark"] as const) {
       await row.getByRole("button", { name: RUN.retryLater, exact: true }).click();
       await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
       await expect(page.getByText(REPORTS_USED_UP)).toHaveCount(0);
+      expect(calls.propose).toBe(2);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("when the day's number of free briefs is used up, the page says so in the server's words, points to the samples, and goes on when it is tried again (RR-12, part B)", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      let tries = 0;
+      const usedUp = { ok: false, kind: "daily_cap", message: BRIEFS_USED_UP, tokens: 0 };
+      await fakeSteps(page, calls, () => (++tries === 1 ? usedUp : { ok: true, mode: "brief", proposals: PROPOSALS, sources: [], notes: [], tokens: 2000, usage: {} }));
+
+      // No access code: a free brief.
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await page.getByLabel(START.ideaLabel).fill(IDEA);
+      await page.getByLabel("United States").check();
+      await page.getByRole("button", { name: START.submit }).click();
+      await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+      await expect(page.getByText("Free brief · United States")).toBeVisible();
+      expect(calls.code, "a free brief sends no access code").toBeNull();
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(RUN.status.refused)).toBeVisible();
+      await expect(row.getByText(BRIEFS_USED_UP, { exact: true })).toBeVisible();
+      await expect(row.getByRole("link", { name: RUN.readSample })).toHaveAttribute("href", "/samples");
+      await expect(page.getByText(RUN.stoppedAt("Propose competitors", true))).toBeVisible();
+      await expect(row.getByRole("button", { name: RUN.retryLater, exact: true })).toBeVisible();
+      // A free brief is never asked for a code.
+      await expect(page.getByText(RUN.codeNeeded)).toHaveCount(0);
+      await accessible(page);
+      await page.screenshot({ path: `screenshots/rr-12/briefs-cap-${info.project.name}-${theme}.png`, fullPage: true });
+
+      await row.getByRole("button", { name: RUN.retryLater, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await expect(page.getByText(BRIEFS_USED_UP)).toHaveCount(0);
       expect(calls.propose).toBe(2);
       expect(seen.outside, "requests to other hosts").toEqual([]);
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);

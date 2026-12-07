@@ -10,8 +10,8 @@ const groq = `gsk_${"a1B2".repeat(8)}`;
 const tavily = `tvly-${"x9Y8".repeat(6)}`;
 
 describe("the scan of the served files", () => {
-  it("looks for every setting name the server reads, and REPORTS_DAILY_CAP", () => {
-    expect([...SERVER_SETTINGS].sort()).toEqual([...SETTING_NAMES, "REPORTS_DAILY_CAP"].sort());
+  it("looks for every setting name the server reads, and REPORTS_DAILY_CAP and BRIEFS_DAILY_CAP", () => {
+    expect([...SERVER_SETTINGS].sort()).toEqual([...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP"].sort());
     for (const name of SETTING_NAMES) expect(scanText("a.js", `var x = process.env.${name};`)).toEqual([{ file: "a.js", what: `the setting name ${name}`, count: 1 }]);
   });
 

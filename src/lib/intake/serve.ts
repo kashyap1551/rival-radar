@@ -10,7 +10,7 @@ import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
 import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
-import { REPORTS_USED_UP, type DailyCap } from "./dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP, type DailyCap } from "./dailyCap";
 import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
@@ -73,6 +73,10 @@ export type ServeDeps = {
   dailyCap?: DailyCap;
   /** The most full reports started in a day (the setting REPORTS_DAILY_CAP; src/lib/intake/dailyCap.ts). Left out: no cap. */
   reportsDailyCap?: number;
+  /** Counts the free briefs this server started today, apart from the full reports (RR-12, part B). Left out: no cap (tests). */
+  briefsCap?: DailyCap;
+  /** The most free briefs started in a day (the setting BRIEFS_DAILY_CAP). Left out: no cap. */
+  briefsDailyCap?: number;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
@@ -93,9 +97,9 @@ export { FREE_CAPACITY_USED_UP };
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
 export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";
-export { REPORTS_USED_UP, TOO_MANY_WRONG_CODES };
+export { BRIEFS_USED_UP, REPORTS_USED_UP, TOO_MANY_WRONG_CODES };
 
-/** "locked": ten wrong codes from this address (RR-11, part C1). "daily_cap": the day's number of full reports is started (RR-11, part C4). */
+/** "locked": ten wrong codes from this address (RR-11, part C1). "daily_cap": the day's number of full reports (RR-11, part C4) or of free briefs (RR-12, part B) is started. */
 type Kind = "access" | "invalid" | "cap" | "capacity" | "too_many" | "locked" | "daily_cap" | "not_set_up" | "model_gone" | "failed";
 
 /** `tokens`: what the request had used when it failed, so that the report's total stays right. `retryAfterMs`: for "capacity", how long Groq asks to wait. */
@@ -180,6 +184,10 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   // A full report that has not begun (no tokens used yet) is not started when the day's number has been reached (RR-11, part C4). One that is going on is never cut off by it.
   const starting = mode === "full" && body.usedTokens === 0;
   if (starting && deps.dailyCap && deps.reportsDailyCap !== undefined && deps.dailyCap.isFull(deps.reportsDailyCap)) return fail("daily_cap", REPORTS_USED_UP);
+  // A free brief has its own number (RR-12, part B), so that briefs cannot use up the allowance that full reports need. This step is a brief's first and only call to this route, so the number
+  // is asked of every brief that comes here, whatever `usedTokens` says (the browser sends it, and a visitor could send 1); a brief is counted when this step has worked, so a retry of a failed one is.
+  const briefing = mode === "brief";
+  if (briefing && deps.briefsCap && deps.briefsDailyCap !== undefined && deps.briefsCap.isFull(deps.briefsDailyCap)) return fail("daily_cap", BRIEFS_USED_UP);
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
   // A route lives 60 seconds: no waiting for long, and the report's own cap counts what earlier steps used.
@@ -198,6 +206,7 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
     const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, appStore: deps.appStore, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS, totalBudgetMs: deps.totalBudgetMs, clock: deps.clock });
     // The report counts once its first step has worked.
     if (starting) deps.dailyCap?.count();
+    if (briefing) deps.briefsCap?.count();
     return send(200, { ok: true, mode, ...result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
     return stopped(error, mode, tokensOf(ledger.total()));

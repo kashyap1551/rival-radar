@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { REPORTS_USED_UP } from "@/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
@@ -246,7 +246,7 @@ export function RunView({ id }: { id: string }) {
                     <button type="button" onClick={() => void runner.current?.retry(run, def.id)} className={button}>
                       {state.status === "refused" ? RUN.retryLater : RUN.retry}
                     </button>
-                    {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP ? (
+                    {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP || state.message === BRIEFS_USED_UP ? (
                       <Link href="/samples" className={link}>
                         {RUN.readSample}
                       </Link>

@@ -5,7 +5,7 @@ import { companyNameFrom, FOUND_BY_LINK_NOTE, HOME_RETRY_AFTER_MS, HOME_USED_NOT
 import { NO_TERMS_NOTE, NOT_ASKED_AGAIN_NOTE } from "@/lib/intake/propose";
 import type { AppInfo } from "@/lib/sources/appstore";
 import { readHtml } from "@/lib/sources/html";
-import { createDailyCap, DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP, reportsDailyCap } from "@/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, briefsDailyCap, createDailyCap, DEFAULT_BRIEFS_DAILY_CAP, DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP, reportsDailyCap } from "@/lib/intake/dailyCap";
 import { createRateLimiter, visitorOf, CHECK_LIMIT } from "@/lib/intake/rateLimit";
 import { handleCheck, handleConfirm, handlePropose, FREE_CAPACITY_USED_UP, NOT_SET_UP, TOO_MANY_CHECKS, WRONG_CODE, type ServeDeps } from "@/lib/intake/serve";
 import { CONFIRM_RANGE, confirmProblem, countriesProblem, failureText, ideaProblem, TOKEN_CAP } from "@/lib/intake/types";
@@ -1054,5 +1054,79 @@ describe("the day's number of full reports", () => {
     expect(reportsDailyCap({ REPORTS_DAILY_CAP: " 2 " })).toBe(2);
     expect(reportsDailyCap({ REPORTS_DAILY_CAP: "0" })).toBe(0);
     for (const bad of ["", "abc", "-1", "2.5", "1e3", "99999999"]) expect(reportsDailyCap({ REPORTS_DAILY_CAP: bad }), bad).toBe(4);
+  });
+});
+
+// RR-12, part B: the day's number of free briefs, counted apart from the full reports, so that free briefs cannot use up the allowance that full reports need.
+describe("the day's number of free briefs", () => {
+  const briefsCapped = (limit: number, over: Partial<ServeDeps> = {}) => ({ briefsCap: createDailyCap(), briefsDailyCap: limit, ...over });
+
+  it("stops starting free briefs once the day's number is reached, with the words of the page, before any call to the AI", async () => {
+    const { deps, sent } = setUp({ deps: briefsCapped(2) });
+    for (const n of [1, 2]) {
+      const started = await ask(handlePropose, post(proposeBody(), null), deps);
+      expect(started.status, `brief ${n}`).toBe(200);
+      expect(started.answer.mode).toBe("brief");
+    }
+    expect(deps.briefsCap!.started()).toBe(2);
+    const asked = sent(GROQ_URL).length;
+    const third = await ask(handlePropose, post(proposeBody(), null), deps);
+    expect(third.status).toBe(429);
+    expect(third.answer).toMatchObject({ ok: false, kind: "daily_cap", message: BRIEFS_USED_UP });
+    expect(BRIEFS_USED_UP).toBe("Today's free briefs are used up. Try again tomorrow, or open a sample report.");
+    expect(sent(GROQ_URL).length).toBe(asked);
+  });
+
+  it("asks the number of every free brief, even one that says it has used tokens, because the browser sends that number", async () => {
+    const { deps } = setUp({ deps: briefsCapped(0) });
+    expect((await ask(handlePropose, post(proposeBody({ usedTokens: 1 }), null), deps)).answer).toMatchObject({ kind: "daily_cap", message: BRIEFS_USED_UP });
+    expect(deps.briefsCap!.started()).toBe(0);
+  });
+
+  it("does not touch the owner's full reports, and full reports do not use the day's number of briefs", async () => {
+    // The day's number of briefs is 0: no free brief may start, but a full report with the right code still does, and it is counted by the other number only.
+    const { deps } = setUp({ deps: { ...briefsCapped(0), ...{ dailyCap: createDailyCap(), reportsDailyCap: 4 } } });
+    expect((await ask(handlePropose, post(proposeBody()), deps)).status).toBe(200);
+    expect(deps.dailyCap!.started()).toBe(1);
+    expect(deps.briefsCap!.started()).toBe(0);
+    // And a full cap of full reports leaves the free brief alone.
+    const full = setUp({ deps: { ...briefsCapped(5), ...{ dailyCap: createDailyCap(), reportsDailyCap: 0 } } });
+    expect((await ask(handlePropose, post(proposeBody()), full.deps)).answer.kind).toBe("daily_cap");
+    expect((await ask(handlePropose, post(proposeBody(), null), full.deps)).status).toBe(200);
+    expect(full.deps.briefsCap!.started()).toBe(1);
+    expect(full.deps.dailyCap!.started()).toBe(0);
+  });
+
+  it("counts a brief only when its first step worked", async () => {
+    const used = () => jsonResponse({ error: { message: "rate limit" } }, 429, { "retry-after": "7200" });
+    const { deps } = setUp({ groq: used, deps: briefsCapped(4) });
+    expect((await ask(handlePropose, post(proposeBody(), null), deps)).answer.kind).toBe("capacity");
+    expect((await ask(handlePropose, post(proposeBody({ idea: "short" }), null), deps)).status).toBe(400);
+    expect((await ask(handlePropose, post(proposeBody(), null), { ...deps, groqKey: undefined })).answer.kind).toBe("not_set_up");
+    expect(deps.briefsCap!.started()).toBe(0);
+  });
+
+  it("is a number apart from the full reports' in the setting and in the server's parts", () => {
+    expect(DEFAULT_BRIEFS_DAILY_CAP).toBe(10);
+    expect(briefsDailyCap({})).toBe(10);
+    expect(briefsDailyCap({ BRIEFS_DAILY_CAP: "25" })).toBe(25);
+    expect(briefsDailyCap({ BRIEFS_DAILY_CAP: " 3 " })).toBe(3);
+    expect(briefsDailyCap({ BRIEFS_DAILY_CAP: "0" })).toBe(0);
+    for (const bad of ["", "abc", "-1", "2.5", "1e3", "99999999"]) expect(briefsDailyCap({ BRIEFS_DAILY_CAP: bad }), bad).toBe(10);
+    // Each setting is read from its own name.
+    expect(briefsDailyCap({ REPORTS_DAILY_CAP: "7" })).toBe(10);
+    expect(reportsDailyCap({ BRIEFS_DAILY_CAP: "7" })).toBe(4);
+  });
+
+  it("is in the server's real parts: its own counter, the default of 10 and the setting", async () => {
+    const { realServeDeps } = await import("@/lib/intake/deps");
+    const a = realServeDeps({});
+    const b = realServeDeps({ BRIEFS_DAILY_CAP: "3", REPORTS_DAILY_CAP: "6" });
+    expect(a.briefsDailyCap).toBe(10);
+    expect(b.briefsDailyCap).toBe(3);
+    expect(b.reportsDailyCap).toBe(6);
+    // The counter lives as long as the process, and is not the full reports' counter.
+    expect(a.briefsCap).toBe(b.briefsCap);
+    expect(a.briefsCap).not.toBe(a.dailyCap);
   });
 });

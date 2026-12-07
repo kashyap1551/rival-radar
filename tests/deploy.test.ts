@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, DEFAULT_BRIEFS_DAILY_CAP, DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { TOO_MANY_WRONG_CODES } from "@/lib/access/lockout";
 
 // RR-08, part D: docs/DEPLOY.md is a checklist for the owner. Its table of function time limits must say what the routes say, and it must hold no key, no code and no value of any setting.
@@ -73,5 +73,23 @@ describe("docs/DEPLOY.md", () => {
     // What it cannot confirm is listed, and no value of the new setting is written.
     expect(doc).toContain("x-forwarded-for");
     expect(doc).not.toMatch(/REPORTS_DAILY_CAP\s*=\s*\S/);
+  });
+
+  it("says what the free brief's own daily number is, and that the address question is answered (RR-12)", () => {
+    expect(doc).toContain("| `BRIEFS_DAILY_CAP` | No |");
+    const row = doc.slice(doc.indexOf("| `BRIEFS_DAILY_CAP` | No |"), doc.indexOf("\n", doc.indexOf("| `BRIEFS_DAILY_CAP` | No |")));
+    expect(row).toContain(`it is **${DEFAULT_BRIEFS_DAILY_CAP}**`);
+    expect(row).toContain(BRIEFS_USED_UP);
+    expect(row).toContain("kept in the server's memory");
+    expect(doc).not.toMatch(/BRIEFS_DAILY_CAP\s*=\s*\S/);
+    // Item 10 of section 8 is confirmed, with the words of Vercel's page and the date, and says who read it.
+    const item = doc.slice(doc.indexOf("10. **CONFIRMED"), doc.indexOf("## Sources, read 2026-12-07"));
+    expect(item).toContain("\"to prevent IP spoofing\"");
+    expect(item).toContain("https://vercel.com/docs/headers/request-headers");
+    expect(item).toContain("read on 2026-12-07 by the reviewer");
+    expect(item).toContain("`x-real-ip` is identical");
+    // The counts in memory are a known limit, written plainly, and the access code is the guard.
+    expect(doc).toContain("**they are not exact**");
+    expect(doc).toContain("**The access code is the guard**");
   });
 });

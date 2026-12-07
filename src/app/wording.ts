@@ -24,6 +24,17 @@ export const HOME = {
   plans: "See the plans",
 } as const;
 
+// DRAFT (RR-11, part C5): the 404 page and the general error page. Plain words, no cause shown: a visitor never sees an error message or a stack trace.
+export const ERROR_PAGES = {
+  notFoundTitle: "This page was not found",
+  notFoundBody: "The address may have a typing mistake, or the page may have moved. The sample reports are still here.",
+  errorTitle: "Something went wrong",
+  errorBody: "This page could not be shown. You can try again, or open a sample report, which needs no AI and no work on the server.",
+  retry: "Try again",
+  samples: "Open a sample report",
+  home: "Go to the home page",
+} as const;
+
 export const PLANS = {
   title: "Plans",
   intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",

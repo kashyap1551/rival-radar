@@ -4,7 +4,7 @@ import { TAGGING } from "@/lib/day0/prompts";
 import { MODEL_FOR_JOB } from "@/lib/ai/models";
 import type { RunRecord } from "@/lib/run/types";
 import { REPEATS_ANOTHER } from "@/lib/report/lessons";
-import { decide, lessonsDropped, project, renderLessonsDropped, renderTaggingDecision, type TagCostEntry } from "@/lib/samples/samples3";
+import { decide, holdsRatings, lessonsDropped, project, renderLessonsDropped, renderTaggingDecision, type TagCostEntry } from "@/lib/samples/samples3";
 import { countTagging, NEW_SENTENCE, renderTagCost, systemBefore } from "@/lib/samples/tagcost";
 import { judgedInVoice3, renderVoice4, VOICE4_BAR, VOICE4_CAP, voice4Rows } from "@/lib/samples/voice4";
 import { freezeTexts, runVoice3 } from "@/lib/samples/voice3";
@@ -183,5 +183,23 @@ describe("docs/evals/SAMPLES-3.md, written before any live call", () => {
   it("names the commands that make each part, and the file the results go to", () => {
     for (const command of ["count-tags", "voice4", "in-gst-billing --again", "uk-mtd-bookkeeping --again", "results3"]) expect(doc).toContain(`npm run sample -- ${command}`);
     expect(doc).toContain("docs/evals/SAMPLES-3-results.md");
+  });
+});
+
+describe("results files that hold the reviewer's ratings (RR-08, part A)", () => {
+  it("are told apart by their own words, so that writing them again from the saved runs is refused", () => {
+    for (const file of ["docs/evals/SAMPLES-1-results.md", "docs/evals/SAMPLES-2-results.md"]) expect(holdsRatings(readFileSync(file, "utf8")), file).toBe(true);
+    expect(holdsRatings("The bar is 7 of 10. The builder has not rated them.")).toBe(false);
+    expect(holdsRatings("**Judged by the reviewer, 2026-12-07** (RR-08): 19 right")).toBe(true);
+  });
+
+  it("hold the ratings of RR-08 part A: SAMPLES-2's lessons (free brief 5 of 6, US 7 of 9) and VOICE-3 (19 right, 9 weak, 2 wrong)", () => {
+    const text = readFileSync("docs/evals/SAMPLES-2-results.md", "utf8");
+    expect(text).toContain("free brief **5 of 6, PASS**");
+    expect(text).toContain("US **7 of 9, PASS**");
+    expect(text).toContain("**19 right, 9 weak, 2 wrong. FAIL**");
+    expect(text.match(/\| right \|$/gm)).toHaveLength(19);
+    expect(text.match(/\| weak \(/g)).toHaveLength(9);
+    expect(text.match(/\| wrong \(/g)).toHaveLength(2);
   });
 });

@@ -26,7 +26,7 @@ import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSamp
 import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { statsOf } from "../src/lib/samples/stats";
-import { renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
+import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
 import { renderVoice4, VOICE4_CAP } from "../src/lib/samples/voice4";
@@ -242,15 +242,14 @@ function gather(keys: readonly string[]): { entries: ResultRun[]; notRun: string
 }
 
 /** A results file that holds the reviewer's ratings is written by hand from then on: writing it again from the saved runs would erase them (RR-08, part A). */
-const RATED = /\*\*(?:Rated|Judged) by the reviewer/;
-function holdsRatings(file: string, force: boolean): boolean {
-  if (force || !existsSync(file) || !RATED.test(readFileSync(file, "utf8"))) return false;
+function holdsRatingsFile(file: string, force: boolean): boolean {
+  if (force || !existsSync(file) || !holdsRatings(readFileSync(file, "utf8"))) return false;
   console.error(`${file} holds the reviewer's ratings, which writing it again would erase, so nothing was written. To write it anyway: add --force.`);
   return true;
 }
 
 function writeResults(force = false): number {
-  if (holdsRatings(RESULTS, force)) return 1;
+  if (holdsRatingsFile(RESULTS, force)) return 1;
   const { entries, notRun } = gather([BRIEF, ...SAMPLES.map((s) => s.id)]);
   if (entries.length === 0) {
     console.log("No run is saved yet, so there is nothing to write.");
@@ -390,7 +389,7 @@ function countTags(): number {
 
 /** docs/evals/SAMPLES-2-results.md, from the runs saved so far, VOICE-3 and the re-check. Calls nothing. */
 function writeResults2(force = false): number {
-  if (holdsRatings(RESULTS_2, force)) return 1;
+  if (holdsRatingsFile(RESULTS_2, force)) return 1;
   const { entries, notRun } = gather([BRIEF, "us-meeting-notes"]);
   const voice = readJson<{ result: Voice3Result; tokens: number }>(VOICE3);
   const recheck = readJson<RecheckSample[]>(RECHECK);
@@ -424,7 +423,7 @@ const measureOf = (saved: { result: Voice3Result; tokens: number } | null): Voic
 
 /** docs/evals/SAMPLES-3-results.md, from the runs saved so far, the counted cost of tagging, VOICE-3 and VOICE-4. Calls nothing. */
 function writeResults3(force = false): number {
-  if (holdsRatings(RESULTS_3, force)) return 1;
+  if (holdsRatingsFile(RESULTS_3, force)) return 1;
   const { entries, notRun } = gather(["in-gst-billing", "uk-mtd-bookkeeping"]);
   const voice3Saved = readJson<{ result: Voice3Result; tokens: number }>(VOICE3);
   const voice4Saved = readJson<{ result: Voice3Result; tokens: number; model?: string }>(VOICE4);

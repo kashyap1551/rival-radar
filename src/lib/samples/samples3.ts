@@ -50,6 +50,9 @@ export function decide(entries: readonly TagCostEntry[], voice3: VoiceMeasure | 
 
 const n = (value: number) => value.toLocaleString("en-US");
 
+/** A results file whose text says the reviewer rated it (RR-08, part A) is written by hand from then on: writing it again from the saved runs would erase the ratings. */
+export const holdsRatings = (text: string): boolean => /\*\*(?:Rated|Judged) by the reviewer/.test(text);
+
 /** The section of the results about the cost of tagging: counted for each saved full report, and the rule's verdict. */
 export function renderTaggingDecision(entries: readonly TagCostEntry[], voice3: VoiceMeasure | null, voice4: VoiceMeasure | null, model: string): string[] {
   const verdict = decide(entries, voice3, voice4);

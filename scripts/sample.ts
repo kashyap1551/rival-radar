@@ -27,7 +27,7 @@ import type { RunRecord, StepId } from "../src/lib/run/types";
 import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSample } from "../src/lib/samples/recheck";
 import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
-import { statsOf } from "../src/lib/samples/stats";
+import { publishDecision, statsOf } from "../src/lib/samples/stats";
 import { describeLayout, planLayout } from "../src/lib/samples/layout";
 import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecision, type TagCostEntry, type VoiceMeasure } from "../src/lib/samples/samples3";
 import { countTagging } from "../src/lib/samples/tagcost";
@@ -122,7 +122,7 @@ function titleOf(key: string): string {
   return key === BRIEF ? `Free brief: ${sampleById(BRIEF_IDEA)!.title}` : sampleById(key)!.title;
 }
 
-async function make(key: string, again: boolean): Promise<number> {
+async function make(key: string, again: boolean, publish: boolean): Promise<number> {
   const info = sampleById(key === BRIEF ? BRIEF_IDEA : key)!;
   const mode: Mode = key === BRIEF ? "brief" : "full";
   if (!optionalSetting("GROQ_API_KEY")) {
@@ -222,9 +222,17 @@ async function make(key: string, again: boolean): Promise<number> {
 
   if (run.report) {
     if (key !== BRIEF) {
-      mkdirSync("public/samples", { recursive: true });
-      writeFileSync(`public/samples/${key}.json`, exportReportJson(run.report, new Date()));
-      console.log(`Written: public/samples/${key}.json (${run.report.claims.length} claims, ${run.report.lessons.length} lessons).`);
+      // The rule of SAMPLES-3 and SAMPLES-4: the public file is replaced only by a run that met its bars. Otherwise the report is kept in the git-ignored folder and the reviewer decides (`--publish`).
+      const decision = publishDecision(stats.bars);
+      if (decision.publish || publish) {
+        mkdirSync("public/samples", { recursive: true });
+        writeFileSync(`public/samples/${key}.json`, exportReportJson(run.report, new Date()));
+        console.log(`Written: public/samples/${key}.json (${run.report.claims.length} claims, ${run.report.lessons.length} lessons).${decision.publish ? "" : ` Published with --publish although it missed: ${decision.missed.join("; ")}.`}`);
+      } else {
+        mkdirSync(DIR, { recursive: true });
+        writeFileSync(`${DIR}/${key}.report.json`, exportReportJson(run.report, new Date()));
+        console.log(`NOT published: the run missed ${decision.missed.join("; ")}. The report is in ${DIR}/${key}.report.json (git-ignored); public/samples/${key}.json is unchanged. The reviewer decides; to publish it anyway: npm run sample -- ${key} --publish`);
+      }
     } else console.log(`The free brief is made (${run.report.claims.length} claims, ${run.report.lessons.length} lessons). It is not published; its numbers go in the results.`);
     console.log(`Bars: quotes ${stats.bars.quotes}, dropped ${stats.bars.dropped} (${stats.dropped.share === null ? "n/a" : `${(stats.dropped.share * 100).toFixed(1)}%`}), tokens ${stats.bars.tokens}, time ${stats.bars.time}${mode === "full" ? `, lessons check ${stats.bars.lessonsCheck}` : ""}.`);
     return 0;
@@ -654,7 +662,7 @@ async function main(): Promise<number> {
   if (key === "freeze-voice3") return freezeVoice3();
   if (key === "recheck-history") return recheckHistory();
   if (key === "voice3") return voice3();
-  if (key === BRIEF || sampleById(key)) return make(key, again);
+  if (key === BRIEF || sampleById(key)) return make(key, again, args.includes("--publish"));
   console.error(USAGE);
   return 1;
 }

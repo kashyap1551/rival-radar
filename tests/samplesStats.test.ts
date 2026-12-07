@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assembleReport } from "@/lib/report/assemble";
 import type { RunRecord } from "@/lib/run/types";
 import { renderComparison, renderSamplesResults } from "@/lib/samples/results";
-import { BARS, sampleTags, statsOf } from "@/lib/samples/stats";
+import { BARS, publishDecision, sampleTags, statsOf } from "@/lib/samples/stats";
 import { LESSONS, readRunWithOfferAndSelling } from "./helpers/reportRun";
 import type { VoiceText } from "@/lib/voice/types";
 
@@ -195,5 +195,26 @@ describe("the results file", () => {
     const file = renderSamplesResults([{ key: "x", title: "Stopped one", run: stopped, seconds: {} }], new Date("2026-12-07T00:00:00Z"));
     expect(file).toContain('**Not finished.** "Write the lessons" is refused: Groq\'s limit for qwen is used up for now.');
     expect(file).toContain("| not finished |");
+  });
+});
+
+describe("when a finished sample may replace its public file (RR-10)", () => {
+  const bars = { quotes: true, dropped: true, tokens: true, time: true, lessonsCheck: true };
+
+  it("publishes a run that met every bar it could be tested on, and does not block on a bar that could not be tested", () => {
+    expect(publishDecision(bars)).toEqual({ publish: true, missed: [] });
+    expect(publishDecision({ ...bars, quotes: null, lessonsCheck: null })).toEqual({ publish: true, missed: [] });
+  });
+
+  it("does not publish a run that missed a bar, and says which (the UK run of RR-10: 15.7% dropped)", () => {
+    const decision = publishDecision({ ...bars, dropped: false });
+    expect(decision.publish).toBe(false);
+    expect(decision.missed).toEqual(["bar 2 (at most 10% dropped)"]);
+    expect(publishDecision({ ...bars, tokens: false, time: false }).missed).toHaveLength(2);
+  });
+
+  it("is what a real run's numbers give: the saved run's own bars", () => {
+    const stats = statsOf(withLessons(), { facts: 100 });
+    expect(publishDecision(stats.bars).publish).toBe(Object.values(stats.bars).every((bar) => bar !== false));
   });
 });

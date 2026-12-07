@@ -47,6 +47,16 @@ export type RunStats = {
 
 const share = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
 
+/**
+ * Whether a finished sample report may replace its public file (docs/evals/SAMPLES-3.md and SAMPLES-4.md, RR-10): only when every bar that could be tested is met. A bar that could not be
+ * tested (null) does not block; a bar that is missed does, and the reviewer decides. `--publish` on the command overrides this, for the reviewer's decision.
+ */
+export function publishDecision(bars: RunStats["bars"]): { publish: boolean; missed: string[] } {
+  const names: Record<keyof RunStats["bars"], string> = { quotes: "bar 1 (every shown claim has a found quote)", dropped: "bar 2 (at most 10% dropped)", tokens: "bar 3 (tokens)", time: "bar 4 (time)", lessonsCheck: "bar 5 (the lessons check ran)" };
+  const missed = (Object.keys(names) as (keyof RunStats["bars"])[]).filter((key) => bars[key] === false).map((key) => names[key]);
+  return { publish: missed.length === 0, missed };
+}
+
 /** The numbers of a run. `seconds`: the time each step ran for, as the script measured it (a step that was continued after a stop adds up). */
 export function statsOf(run: RunRecord, seconds: Partial<Record<StepId, number>> = {}): RunStats {
   const steps: StepStats[] = STEPS.map((def) => ({ id: def.id, label: def.label, status: run.steps[def.id].status, tokens: run.steps[def.id].tokens, seconds: seconds[def.id] ?? 0 }));

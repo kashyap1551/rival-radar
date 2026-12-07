@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
+import { TOO_MANY_WRONG_CODES } from "@/lib/access/lockout";
 
 // RR-08, part D: docs/DEPLOY.md is a checklist for the owner. Its table of function time limits must say what the routes say, and it must hold no key, no code and no value of any setting.
 
@@ -58,5 +60,18 @@ describe("docs/DEPLOY.md", () => {
     expect(doc).toContain("https://vercel.com/docs/functions/configuring-functions/region");
     expect(doc).toContain("## 8. What could not be confirmed");
     expect(doc).toContain("**NOT CONFIRMED**");
+  });
+
+  it("says what the site does when it is public: the daily cap and its default, the lock, the stop for now, the key check, and that the counts are in memory (RR-11, part C)", () => {
+    expect(doc).toContain("| `REPORTS_DAILY_CAP` | No |");
+    expect(doc).toContain(`it is **${DEFAULT_REPORTS_DAILY_CAP}**`);
+    expect(doc).toContain("**The count is kept in the server's memory**");
+    expect(doc).toContain(TOO_MANY_WRONG_CODES);
+    expect(doc).toContain(REPORTS_USED_UP.split(" Try again")[0]);
+    expect(doc).toContain("Try again later");
+    expect(doc).toContain("`npm run verify` builds the site and looks in everything a visitor can download");
+    // What it cannot confirm is listed, and no value of the new setting is written.
+    expect(doc).toContain("x-forwarded-for");
+    expect(doc).not.toMatch(/REPORTS_DAILY_CAP\s*=\s*\S/);
   });
 });

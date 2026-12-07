@@ -7,7 +7,7 @@ Written by `npm run sample -- results3` on 2026-12-07. The checks, the bars and 
 | Run | Mode | Tokens | Time | Bar 1 | Bar 2 | Bar 3 | Bar 4 | Bar 5 | State |
 |---|---|---|---|---|---|---|---|---|---|
 | GST billing for small shops (India) | full | 132,003 | 13 min 22 s | not tested | FAIL | pass | pass | not tested | not finished |
-| Making Tax Digital bookkeeping (United Kingdom) | full | 20,837 | 4 min 55 s | not tested | FAIL | pass | pass | not tested | not finished |
+| Making Tax Digital bookkeeping (United Kingdom) | full | 22,703 | 5 min 23 s | not tested | FAIL | pass | pass | not tested | not finished |
 
 ## GST billing for small shops (India)
 
@@ -73,14 +73,14 @@ Earlier attempts, kept when the run was started again: 1 (108,911 tokens in all,
 
 - Attempt 1: 108,911 tokens, 802 s, 16 proposals passed the checks. The earlier run, which made its report (its results are in the file of the check before this one).
 
-**Not finished.** "Read their history" is refused: Groq's limit for openai/gpt-oss-120b is used up for now (it asks to wait about 3 minutes). Stopped at "history changes for Sage Business Cloud Accounting, the home page copies of 2025-06-13 and 2025-09-01". Try again later. The report is saved; the bars below are for what exists so far.
+**Not finished.** "Read their history" is refused: Groq's limit for openai/gpt-oss-120b is used up for now (it asks to wait about 5 minutes). Stopped at "history changes for Sage Business Cloud Accounting, the home page copies of 2025-09-01 and 2025-11-01". Try again later. The report is saved; the bars below are for what exists so far.
 
 | Step | Status | Tokens | Seconds |
 |---|---|---|---|
 | Propose competitors | done | 855 | 18 |
 | Confirm competitors | done | 0 | 0 |
 | Read their pages | done | 0 | 21 |
-| Read their history | refused | 19,982 | 256 |
+| Read their history | refused | 21,848 | 284 |
 | Find the facts | waiting | 0 | 0 |
 | Read reviews and comments | waiting | 0 | 0 |
 | Tag reviews and comments | waiting | 0 | 0 |
@@ -89,11 +89,11 @@ Earlier attempts, kept when the run was started again: 1 (108,911 tokens in all,
 | Check the evidence | waiting | 0 | 0 |
 | Write the lessons | waiting | 0 | 0 |
 | Put the report together | waiting | 0 | 0 |
-| **All** | | **20,837** | **295** (4 min 55 s) |
+| **All** | | **22,703** | **323** (5 min 23 s) |
 
 Tokens by model:
 
-- `openai/gpt-oss-120b`: 20,837 tokens in 14 calls.
+- `openai/gpt-oss-120b`: 22,703 tokens in 15 calls.
 
 ### The bars
 
@@ -101,8 +101,8 @@ Tokens by model:
 |---|---|---|
 | 1. Every shown claim has a found quote | 0 of 0 claims found again in the page the run kept; 0 more rest on a web archive copy that the run does not keep (shown claims: 0) | not tested |
 | 2. At most 10% of claims dropped | 1 of 8 written by the AI (12.5%); refused by code alone: 12.5% | FAIL |
-| 3. At most 150,000 tokens | 20,837 | pass |
-| 4. At most 25 minutes | 4 min 55 s | pass |
+| 3. At most 150,000 tokens | 22,703 | pass |
+| 4. At most 25 minutes | 5 min 23 s | pass |
 | 5. The lessons check ran | the lessons step has not run | not tested |
 
 What the checks took out of what the AI wrote:

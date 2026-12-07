@@ -39,6 +39,7 @@ export const LESSONS_PROMPT = {
     `Every number or amount of money you write in a lesson must be written, with the same digits, in an entry you cite. Do not work out new numbers: no sums, no percentages, no averages. If an entry has no number you need, say it in words. A suggested price names a price from the evidence, such as "just under X's $29 plan", or describes the price in words. Only a "price" lesson may write one amount that is in no entry: it must lie between two prices of the same currency and period in entries you cite (for example $15 between a cited $10 and a cited $19.99, both a month), and the lesson must say that it is a suggestion.`,
     `A number in an entry that says "(only 5 texts)" rests on very few texts. Never draw a conclusion about a market from such a count.`,
     `Say "the lowest", "the highest", "the only one" or "all" only when the entries you cite show every company that you compare.`,
+    `A feature that two or more competitors list is table stakes, not a differentiator.`,
     `A suggested pitch or price is yours: say that it is a suggestion. Do not invent facts.`,
     `"players": one entry for each competitor named in the evidence, with its role in this market (leader, challenger or newcomer) and the ids that show why. Judge by plan breadth, price, and how much customers say about it. Leave a competitor out when the evidence is too thin to say.`,
     `"summary": 2 to 4 sentences on what is changing in this market, each citing at least one id, and only from entries about changes over time or counted numbers.`,
@@ -144,6 +145,33 @@ export function tidyLesson(text: string): string {
 function idOf(given: string): string | null {
   const id = given.replace(/[[\]()\s]/g, "").toLowerCase();
   return new RegExp(`^${ID}$`).test(id) ? id : null;
+}
+
+// ── One lesson for each complaint (RR-08, part B3) ──────────────────────────────────────────────────────────────────────
+
+/** DRAFT (RR-08, part B3): why a lesson is dropped when another lesson of its kind already rests on all the entries it cites. Shown in "Sources and limits". */
+export const REPEATS_ANOTHER = "it makes the same point as another lesson: every entry it cites is also cited by another lesson of the same kind";
+
+/**
+ * A lesson is dropped when every id it cites is among the ids that another lesson of the same kind cites: it says again what that lesson says
+ * (the US sample of SAMPLES-2 had two lessons on the same complaint, citing n017 to n019 and n017 to n018). When two lessons cite exactly the same
+ * ids, the later one goes and the earlier one stands. Pure; the caller counts what is dropped.
+ */
+export function dropRepeats<T extends { kind: LessonKind; claimIds: readonly string[] }>(lessons: readonly T[]): { kept: T[]; dropped: T[] } {
+  const kept: T[] = [];
+  const dropped: T[] = [];
+  lessons.forEach((lesson, i) => {
+    const mine = new Set(lesson.claimIds);
+    const covered = lessons.some((other, j) => {
+      if (j === i || other.kind !== lesson.kind) return false;
+      const theirs = new Set(other.claimIds);
+      if (![...mine].every((id) => theirs.has(id))) return false;
+      // A lesson that cites more than this one covers it; of two that cite the same ids, the earlier one stands.
+      return theirs.size > mine.size || j < i;
+    });
+    (covered ? dropped : kept).push(lesson);
+  });
+  return { kept, dropped };
 }
 
 export type Judged = { accepted: { kind: LessonKind; text: string; claimIds: string[]; ourSuggestion?: true }[]; rejected: { text: string; reasons: string[] }[] };
@@ -318,7 +346,10 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
     }
   }
 
-  const ordered = [...accepted].sort((a, b) => LESSON_KINDS.indexOf(a.kind) - LESSON_KINDS.indexOf(b.kind));
+  // One lesson for each complaint (RR-08, part B3): before the second check, so that a lesson that is dropped costs it nothing. Each drop is counted with the other lessons the checks dropped.
+  const repeats = dropRepeats(accepted);
+  for (const lesson of repeats.dropped) rejected.push({ text: lesson.text, reasons: [REPEATS_ANOTHER] });
+  const ordered = [...repeats.kept].sort((a, b) => LESSON_KINDS.indexOf(a.kind) - LESSON_KINDS.indexOf(b.kind));
 
   // The second check (RR-06, part B3): does what each lesson cites state it? "No" drops the lesson; "partly", or no answer, makes it a reading. A check that cannot be made
   // leaves the lessons standing (they were paid for) and shows every one of them as a reading, with a note.

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TAGGING } from "@/lib/day0/prompts";
 import { MODEL_FOR_JOB } from "@/lib/ai/models";
@@ -162,5 +163,25 @@ describe("lessons dropped for making the same point (RR-08, part B3), in the res
     expect(lessonsDropped(withDrops)).toEqual({ dropped: 2, repeats: 1, written: 10, kept: LESSONS.lessons.length });
     const lines = renderLessonsDropped([{ key: "k", title: "US", run: withDrops, seconds: {} }]).join("\n");
     expect(lines).toContain(`| US | 10 | ${LESSONS.lessons.length} | 2 | 1 |`);
+  });
+});
+
+describe("docs/evals/SAMPLES-3.md, written before any live call", () => {
+  const doc = readFileSync("docs/evals/SAMPLES-3.md", "utf8");
+
+  it("states the caps, the bar and the rule that the code uses", () => {
+    expect(doc).toContain(`**Cap ${VOICE4_CAP.toLocaleString("en-US")} tokens**`);
+    expect(doc).toContain(`at least ${VOICE4_BAR.right} right and at most ${VOICE4_BAR.wrong} wrong`);
+    expect(doc).toContain("Cap 150,000 tokens each");
+    expect(doc).toContain("(6,398)");
+    expect(doc).toContain("**150,000 tokens or fewer**");
+    expect(doc).toContain("`openai/gpt-oss-120b` instead of `openai/gpt-oss-20b`");
+    expect(doc).toContain("If the text names a topic, give that topic, even when the text is mostly praise.");
+    expect(doc).toContain("A feature that two or more competitors list is table stakes, not a differentiator.");
+  });
+
+  it("names the commands that make each part, and the file the results go to", () => {
+    for (const command of ["count-tags", "voice4", "in-gst-billing --again", "uk-mtd-bookkeeping --again", "results3"]) expect(doc).toContain(`npm run sample -- ${command}`);
+    expect(doc).toContain("docs/evals/SAMPLES-3-results.md");
   });
 });

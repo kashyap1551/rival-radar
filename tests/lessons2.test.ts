@@ -6,7 +6,7 @@ import { LESSONS, readRun } from "./helpers/reportRun";
 
 // RR-09, part B: LESSONS-2 (docs/evals/LESSONS-2.md). The rule is read the same way every time; the results show counts and tokens, never the words of an answer. Invented answers; no network, no AI.
 
-const record = (over: Partial<AnswerRecord> = {}): AnswerRecord => ({ label: "lessons", model: "qwen/qwen3.8-27b", attempt: 1, finishReason: "length", usable: false, content: "", whole: "", usage: null, ...over });
+const record = (over: Partial<AnswerRecord> = {}): AnswerRecord => ({ label: "lessons", model: "qwen/qwen3.8-27b", attempt: 1, finishReason: "length", usable: false, content: "", whole: "", usage: null, refusal: null, ...over });
 const usage = (reasoning: number | null, completion = 3_500) => usageOf({ prompt_tokens: 4_400, completion_tokens: completion, total_tokens: 4_400 + completion, ...(reasoning === null ? {} : { completion_tokens_details: { reasoning_tokens: reasoning } }) });
 const entry = (over: Partial<AnswerRecord> = {}): AskEntry => askEntry(record(over), new Date("2026-12-07T05:00:00Z"));
 
@@ -136,5 +136,25 @@ describe("the results file", () => {
   it("says that run 2 is not made when the rule named no fix", () => {
     const run = finished({ entries: [entry({ usage: usage(0) })], result: null });
     expect(renderLessons2(run, null, "2026-12-07").join("\n")).toContain("Not run: the rule names no fix");
+  });
+});
+
+describe("what Groq said when it refused an answer", () => {
+  const refusedRecord = (refusal: AnswerRecord["refusal"]) => entry({ finishReason: "json_validate_failed", usable: false, whole: "", usage: null, refusal });
+
+  it("is shown with its code and its own sentence when the run kept it, and says plainly when it did not", () => {
+    const kept = renderLessons2(finished({ entries: [refusedRecord({ status: 400, code: "json_validate_failed", type: "invalid_request_error", message: "Failed to generate JSON. Please adjust your prompt." })], result: null, error: "stopped" }), null, "2026-12-07").join("\n");
+    expect(kept).toContain('HTTP 400, code `json_validate_failed`, type `invalid_request_error`, its sentence: "Failed to generate JSON. Please adjust your prompt."');
+    const older = renderLessons2(finished({ entries: [{ ...refusedRecord(null), refusal: undefined }], result: null, error: "stopped" }), null, "2026-12-07").join("\n");
+    expect(older).toContain("Its sentence was not kept in this run");
+  });
+});
+
+describe("tokens that Groq did not count", () => {
+  it("says so when a request came back with no count, because the run's total is then a guess", () => {
+    const refused = entry({ finishReason: "json_validate_failed", usable: false, usage: null });
+    const text = renderLessons2(finished({ entries: [refused, refused], tokens: 15_783, result: null, error: "stopped" }), null, "2026-12-07").join("\n");
+    expect(text).toContain("2 of the 2 requests came back with no token count from Groq, so the 15,783 tokens of this run are the client's guess");
+    expect(renderLessons2(finished(), null, "2026-12-07").join("\n")).not.toContain("no token count from Groq");
   });
 });

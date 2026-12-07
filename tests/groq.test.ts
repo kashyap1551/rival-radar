@@ -218,8 +218,8 @@ describe("a record of each raw answer (RR-04, part C1)", () => {
     await client.chat(ask);
     const usage = { prompt: 100, completion: 20, total: null, reasoning: null, numbers: { prompt_tokens: 100, completion_tokens: 20 } };
     expect(out).toEqual([
-      { label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "length", usable: false, content: '{"colour":7}', whole: '{"colour":7}', usage },
-      { label: "facts", model: MODELS.gptOss120b, attempt: 2, finishReason: "stop", usable: true, content: '{"colour":"blue"}', whole: '{"colour":"blue"}', usage },
+      { label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "length", usable: false, content: '{"colour":7}', whole: '{"colour":7}', usage, refusal: null },
+      { label: "facts", model: MODELS.gptOss120b, attempt: 2, finishReason: "stop", usable: true, content: '{"colour":"blue"}', whole: '{"colour":"blue"}', usage, refusal: null },
     ]);
   });
 
@@ -282,7 +282,18 @@ describe("an answer that was cut off but still reads (RR-04, part C)", () => {
     const out: import("@/lib/ai/groq").AnswerRecord[] = [];
     const { client } = setUp([() => jsonResponse({ error: { message: "Failed to generate JSON", code: "json_validate_failed", failed_generation: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans' } }, 400), () => reply(whole)], { onAnswer: (a) => void out.push(a) });
     await client.chat(askList);
-    expect(out[0]).toEqual({ label: "facts", model: MODELS.gptOss120b, attempt: 1, finishReason: "json_validate_failed", usable: false, content: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans', whole: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans', usage: null });
+    expect(out[0]).toEqual({
+      label: "facts",
+      model: MODELS.gptOss120b,
+      attempt: 1,
+      finishReason: "json_validate_failed",
+      usable: false,
+      content: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans',
+      whole: '{"checks":[{"n":1,"answer":"yes"},{"n":2,"ans',
+      usage: null,
+      // Groq's own sentence is kept too (LESSONS-2 run 1 had only the code), with no account id.
+      refusal: { status: 400, code: "json_validate_failed", type: null, message: "Failed to generate JSON" },
+    });
     expect(out[1].usable).toBe(true);
   });
 });

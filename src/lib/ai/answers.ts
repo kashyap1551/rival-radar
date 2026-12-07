@@ -53,6 +53,8 @@ export type AskEntry = {
   tokens: AskTokens;
   /** Every number Groq's usage object held, by path. */
   numbers: Record<string, number>;
+  /** Groq's own refusal of the answer (its status, code, type and sentence), when it gave one. Left out in an answers file written before it was kept. */
+  refusal?: AnswerRecord["refusal"];
   wholeChars: number;
   /** The raw answer of a failed ask; null for an answer that was used. Never shown in a results file. */
   whole: string | null;
@@ -71,6 +73,7 @@ export function askEntry(record: AnswerRecord, now: Date): AskEntry {
     usable: record.usable,
     tokens: tokensOfAsk(record),
     numbers: record.usage?.numbers ?? {},
+    refusal: record.refusal,
     wholeChars: record.whole.length,
     whole: null,
   };

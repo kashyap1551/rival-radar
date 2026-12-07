@@ -194,12 +194,30 @@ export function renderShapes(entries: readonly AskEntry[]): string[] {
   ];
 }
 
+/** What Groq said when it refused an answer itself (its error code and its own sentence, which holds no text of the model's), or that the run did not keep it. */
+export function renderRefusals(entries: readonly AskEntry[]): string[] {
+  const refused = entries.map((e, i) => ({ e, i })).filter(({ e }) => e.finishReason === "json_validate_failed");
+  if (refused.length === 0) return [];
+  return [
+    "What Groq said when it refused an answer as not valid JSON:",
+    "",
+    ...refused.map(({ e, i }) =>
+      e.refusal
+        ? `- Ask ${i + 1}: HTTP ${e.refusal.status}, code \`${e.refusal.code ?? "none"}\`, type \`${e.refusal.type ?? "none"}\`, its sentence: "${e.refusal.message}". The model's own text, which Groq may send back with such a refusal (\`failed_generation\`), held ${e.wholeChars.toLocaleString("en-US")} characters: none came, or it came empty.`
+        : `- Ask ${i + 1}: Groq's error code was \`json_validate_failed\` and no token count came with it. Its sentence was not kept in this run (the record held only the code); it is kept from the next run on. The model's own text, which Groq may send back with such a refusal (\`failed_generation\`), held ${e.wholeChars.toLocaleString("en-US")} characters: none came, or it came empty.`,
+    ),
+    "",
+  ];
+}
+
 export function renderRun(heading: string, run: Lessons2Run | null, notRun: string, withBars: boolean): string[] {
   const lines = [heading, ""];
   if (!run) return [...lines, notRun, ""];
   const verdict = diagnose(run.entries);
   lines.push(`Run on ${run.at.slice(0, 10)}. Tokens: ${run.tokens.toLocaleString("en-US")} of ${LESSONS2_CAP.toLocaleString("en-US")} (${Object.entries(run.usage).map(([model, u]) => `\`${model}\` ${tokensOf(u).toLocaleString("en-US")}`).join(", ") || "none"}). Time: ${clock(run.seconds)}.`, "");
-  lines.push(...renderAsks(run.entries), ...renderShapes(run.entries));
+  lines.push(...renderAsks(run.entries), ...renderRefusals(run.entries), ...renderShapes(run.entries));
+  const uncounted = run.entries.filter((e) => e.tokens.generated === null).length;
+  if (uncounted > 0) lines.push(`**${uncounted} of the ${run.entries.length} requests came back with no token count from Groq, so the ${run.tokens.toLocaleString("en-US")} tokens of this run are the client's guess** (the whole ask is counted for an answer that Groq refuses without a count, so that the caps stay on the safe side), not what Groq counted.`, "");
   lines.push(`**The rule reads this as ${verdict.rule}.** ${verdict.because} ${verdict.next}`, "");
   if (run.error) lines.push(`The step stopped: ${run.error}`, "");
   else if (run.result) lines.push(`The step finished: ${run.result.lessons.length} lessons kept, ${run.result.rejected.length} dropped by the checks, ${run.result.written} written by the AI${run.result.rewritten ? ", a second ask was made for the lessons that failed" : ""}.`, "");

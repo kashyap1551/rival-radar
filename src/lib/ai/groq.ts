@@ -70,6 +70,8 @@ export type AnswerRecord = {
   whole: string;
   /** What Groq counted for this request, or null when the answer came without a count (RR-09, part B1). */
   usage: AnswerUsage | null;
+  /** When Groq refused the request's answer itself (HTTP 400, "json_validate_failed"): its status, its error code and type, and its own sentence (shortened, no account id). Null otherwise. Added after LESSONS-2 run 1, which kept only the code. */
+  refusal: { status: number; code: string | null; type: string | null; message: string } | null;
 };
 
 /**
@@ -337,7 +339,7 @@ export function createGroqClient(options: {
         const read = parseJson(choice?.message?.content ?? "");
         const checked = read.ok ? request.schema.safeParse(read.value) : null;
         const whole = choice?.message?.content ?? "";
-        options.onAnswer?.({ label: request.label, model, attempt, finishReason: choice?.finish_reason ?? null, usable: checked?.success === true, content: whole.slice(0, 4_000), whole, usage: usageOf(body.usage) });
+        options.onAnswer?.({ label: request.label, model, attempt, finishReason: choice?.finish_reason ?? null, usable: checked?.success === true, content: whole.slice(0, 4_000), whole, usage: usageOf(body.usage), refusal: null });
         const cutOff = choice?.finish_reason === "length";
         if (checked?.success && !(cutOff && request.requireComplete)) return { data: checked.data, model, attempts: attempt };
         if (cutOff) {
@@ -352,7 +354,7 @@ export function createGroqClient(options: {
       } else if (isFailedJson(status, body)) {
         // Groq refuses an answer it cannot read as JSON, and sends what the model wrote in `failed_generation`.
         const failed = body.error?.failed_generation ?? "";
-        options.onAnswer?.({ label: request.label, model, attempt, finishReason: body.error?.code ?? "json_validate_failed", usable: false, content: failed.slice(0, 4_000), whole: failed, usage: usageOf(body.usage) });
+        options.onAnswer?.({ label: request.label, model, attempt, finishReason: body.error?.code ?? "json_validate_failed", usable: false, content: failed.slice(0, 4_000), whole: failed, usage: usageOf(body.usage), refusal: { status, code: body.error?.code ?? null, type: body.error?.type ?? null, message: why(body) } });
         problem = "the answer was not valid JSON";
       } else if (isModelGone(status, body)) {
         // Never a quiet switch to another model: the owner decides (docs/DECISIONS.md, RR-01 question 5).

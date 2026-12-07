@@ -4,7 +4,7 @@ import { usageOf, type AnswerRecord } from "@/lib/ai/groq";
 
 // RR-09, part B1: what a failed ask leaves behind. Invented answers and invented numbers; nothing here calls the network or the AI.
 
-const record = (over: Partial<AnswerRecord> = {}): AnswerRecord => ({ label: "lessons", model: "qwen/qwen3.8-27b", attempt: 1, finishReason: "length", usable: false, content: "", whole: "", usage: null, ...over });
+const record = (over: Partial<AnswerRecord> = {}): AnswerRecord => ({ label: "lessons", model: "qwen/qwen3.8-27b", attempt: 1, finishReason: "length", usable: false, content: "", whole: "", usage: null, refusal: null, ...over });
 
 describe("the numbers of Groq's usage object", () => {
   it("lists every number by its path and picks out the four that matter", () => {
@@ -61,6 +61,13 @@ describe("a run's answers file", () => {
     expect(used.wholeChars).toBe(14);
     expect(askFailed(failed)).toBe(true);
     expect(askFailed(used)).toBe(false);
+  });
+
+  it("keeps Groq's own sentence when it refused the answer, and shows it beside the finish reason of the ask only in the file kept on this computer", () => {
+    const refused = askEntry(record({ finishReason: "json_validate_failed", usable: false, whole: "", usage: null, refusal: { status: 400, code: "json_validate_failed", type: "invalid_request_error", message: "Failed to generate JSON. Please adjust your prompt." } }), new Date());
+    expect(refused.refusal).toEqual({ status: 400, code: "json_validate_failed", type: "invalid_request_error", message: "Failed to generate JSON. Please adjust your prompt." });
+    expect(refused.tokens).toEqual({ input: null, generated: null, thinking: null, answer: null, thinkingFrom: null });
+    expect(askFailed(refused)).toBe(true);
   });
 
   it("counts an answer that read but was cut off as a failed ask, because the step refuses it", () => {

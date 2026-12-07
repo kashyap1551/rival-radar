@@ -60,7 +60,7 @@ function fakeAi(answers: unknown[]) {
         const answer = answers[next++];
         if (answer instanceof Error) throw answer;
         ledger.record("openai/gpt-oss-20b", 700, 100);
-        raw.push({ label: request.label, model: "openai/gpt-oss-20b", attempt: 1, finishReason: "stop", usable: true, content: JSON.stringify(answer), whole: JSON.stringify(answer), usage: null });
+        raw.push({ label: request.label, model: "openai/gpt-oss-20b", attempt: 1, finishReason: "stop", usable: true, content: JSON.stringify(answer), whole: JSON.stringify(answer), usage: null, refusal: null });
         return { data: request.schema.parse(answer), model: "openai/gpt-oss-20b" as const, attempts: 1 };
       },
     },

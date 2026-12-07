@@ -18,7 +18,8 @@ export const MODEL_FOR_JOB = {
   competitor_proposals: MODELS.gptOss120b,
   history_changes: MODELS.gptOss120b,
   free_brief: MODELS.gptOss120b,
-  tagging: MODELS.gptOss20b,
+  /** Review and comment tagging: `openai/gpt-oss-120b` since RR-08, part B1 (it was `openai/gpt-oss-20b`, whose VOICE-3 re-tag missed the bar: 19 right, 9 weak, 2 wrong of 30). Whether it fits the 150,000-token cap is measured in docs/evals/SAMPLES-3.md; one line here puts the small model back. */
+  tagging: MODELS.gptOss120b,
   /** "Does this quote state this claim?" (RR-02, part C4): a small, cheap check. */
   fact_support: MODELS.gptOss20b,
   /** The features a competitor's pages list (RR-06, part C1). */

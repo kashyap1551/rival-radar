@@ -96,7 +96,7 @@ describe("the route that tags one group of texts", () => {
   const tagsBody = (over: object = {}) => ({ reportId: REPORT, competitor: "Notewell", source: "appstore", texts: [review(1), review(2)], usedTokens: 0, ...over });
   const answer = { items: [{ n: 1, topics: ["price"], sentiment: "negative", about: true }, { n: 2, topics: ["support", "price"], sentiment: "negative", about: true }] };
 
-  it("makes one call to openai/gpt-oss-20b and answers with a tag for each text it was given", async () => {
+  it("makes one call to openai/gpt-oss-120b (the model of the tagging job, RR-08) and answers with a tag for each text it was given", async () => {
     const w = world({ answer });
     const response = await handleTags(post("tags", tagsBody()), w.deps);
     expect(response.status).toBe(200);
@@ -106,7 +106,8 @@ describe("the route that tags one group of texts", () => {
       { textId: "review-1", topics: ["price"], sentiment: "negative", about: true },
       { textId: "review-2", topics: ["support", "price"], sentiment: "negative", about: true },
     ]);
-    expect(Object.keys(result.usage)).toEqual(["openai/gpt-oss-20b"]);
+    expect(Object.keys(result.usage)).toEqual(["openai/gpt-oss-120b"]);
+    expect(JSON.parse(String(w.calls[0].init?.body)).model).toBe("openai/gpt-oss-120b");
     expect(w.calls).toHaveLength(1);
     expect(JSON.parse(String(w.calls[0].init?.body)).messages[1].content).toContain("review 1");
   });

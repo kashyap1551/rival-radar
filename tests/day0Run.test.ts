@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MODELS } from "@/lib/ai/models";
+import { MODEL_FOR_JOB, MODELS } from "@/lib/ai/models";
 import { runDay0, type RunOptions } from "@/lib/day0/run";
 import type { MarketResult } from "@/lib/day0/results";
 import { fakeClock, fakeFetch, jsonResponse } from "./helpers/fakeNet";
@@ -87,7 +87,7 @@ describe("the Day 0 test from end to end", () => {
       `compare: ${MODELS.gptOss120b}`,
       `market researcher: ${MODELS.gptOss120b}`,
       `pull facts: ${MODELS.qwen}`,
-      `tag short: ${MODELS.gptOss20b}`,
+      `tag short: ${MODEL_FOR_JOB.tagging}`,
     ]);
   });
 

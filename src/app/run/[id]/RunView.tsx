@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
@@ -124,7 +125,7 @@ export function RunView({ id }: { id: string }) {
   // What changed over time, in the same order.
   const history = (run.confirmed ?? []).flatMap((c) => run.evidence?.history?.[c.domain] ?? []);
   const voice = (run.confirmed ?? []).flatMap((c) => (run.evidence?.reviews?.[c.domain] ? [{ competitor: c.product, domain: c.domain, read: run.evidence.reviews[c.domain], voice: run.evidence.voice?.[c.domain] }] : []));
-  const anyStopped = STEPS.some((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
+  const stoppedStep = STEPS.find((def) => run.steps[def.id].status === "failed" || run.steps[def.id].status === "refused");
 
   /** The user's change is shown at once and saved behind it. */
   function change(proposals: Proposal[]) {
@@ -187,7 +188,7 @@ export function RunView({ id }: { id: string }) {
       {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
       <p role="status" className="mt-6 font-medium">
-        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : anyStopped ? RUN.stopped : ""}
+        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused") : ""}
       </p>
       {run.openedFromFile ? (
         <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
@@ -243,9 +244,9 @@ export function RunView({ id }: { id: string }) {
                 {stopped && !askForCode ? (
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                     <button type="button" onClick={() => void runner.current?.retry(run, def.id)} className={button}>
-                      {RUN.retry}
+                      {state.status === "refused" ? RUN.retryLater : RUN.retry}
                     </button>
-                    {state.message === FREE_CAPACITY_USED_UP ? (
+                    {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP ? (
                       <Link href="/samples" className={link}>
                         {RUN.readSample}
                       </Link>

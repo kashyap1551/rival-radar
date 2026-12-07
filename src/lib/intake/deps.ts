@@ -1,3 +1,4 @@
+import { createCodeLock } from "../access/lockout";
 import { optionalSetting } from "../config";
 import { createAppStoreClient } from "../sources/appstore";
 import { createHnClient } from "../sources/hn";
@@ -5,6 +6,7 @@ import { createWebsiteReader } from "../sources/website";
 import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
 import { HISTORY_ARCHIVE } from "../history/serve";
+import { createDailyCap, reportsDailyCap } from "./dailyCap";
 import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
 
@@ -24,6 +26,9 @@ const tagsLimiter = createRateLimiter(TAGS_LIMIT);
 const lessonsLimiter = createRateLimiter(LESSONS_LIMIT);
 const offerLimiter = createRateLimiter(OFFER_LIMIT);
 const sellingLimiter = createRateLimiter(SELLING_LIMIT);
+// Wrong access codes and the day's full reports, counted in this server's memory (RR-11, parts C1 and C4): each server counts for itself, so on Vercel neither is exact.
+const codeLock = createCodeLock();
+const dailyCap = createDailyCap();
 
 /** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
 export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
@@ -46,6 +51,9 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     lessonsLimiter,
     offerLimiter,
     sellingLimiter,
+    codeLock,
+    dailyCap,
+    reportsDailyCap: reportsDailyCap(env),
     // The archive is asked once and gently: a route lives 60 seconds, and a server has no disk to keep answers on.
     wayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: 8_000, retryDelaysMs: [] }),
     historyWayback: createWaybackClient({ cache: historyArchiveCache, timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs] }),

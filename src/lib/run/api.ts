@@ -16,6 +16,8 @@ import { StepError } from "./runner";
 // A cap or a used-up allowance becomes a "refused" step; everything else a "failed" one. Wording is DRAFT (RR-01 report).
 
 export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
+/** The answers of the server that mean "not now": the step is shown as stopped for now, with the server's sentence. */
+const STOPS_FOR_NOW = new Set(["cap", "capacity", "too_many", "locked", "daily_cap"]);
 export const ACCESS_HELP = "Enter it again above, or leave it empty to continue as a free brief.";
 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
@@ -48,7 +50,8 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     if (kind === "access") options.onAccessRefused?.();
     const message = answer?.message ?? `The server answered ${response.status}.`;
     throw new StepError(kind === "access" ? `${message} ${ACCESS_HELP}` : message, {
-      refused: kind === "cap" || kind === "capacity",
+      // Anything that is a wait (a cap, the free allowance, too many requests, a locked address, the day's number of reports, or any 429) stops the step "for now" (RR-11, part C3).
+      refused: STOPS_FOR_NOW.has(kind) || response.status === 429,
       tokens: answer?.tokens ?? 0,
       ...(kind === "capacity" && typeof answer?.retryAfterMs === "number" ? { retryAfterMs: answer.retryAfterMs } : {}),
     });

@@ -91,7 +91,13 @@ export const RUN = {
   evidenceNote: "What each step found, in detail",
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
+  // DRAFT (RR-11, part C3): which step stopped, and that what was done is kept. "For now" is a wait (the free allowance, a limit, a cap, a lock); otherwise the step failed.
+  stoppedAt: (label: string, forNow: boolean) =>
+    forNow
+      ? `The step "${label}" stopped for now. Everything done so far is kept. Try again later: the button in the list below carries on from this step.`
+      : `The step "${label}" failed. Everything done so far is kept. You can try it again from the list below.`,
   retry: "Try again",
+  retryLater: "Try again later",
   readSample: "Read a sample report",
   codeNeeded: "Enter the access code to carry on, or leave it empty to continue as a free brief.",
   codeLabel: "Access code",

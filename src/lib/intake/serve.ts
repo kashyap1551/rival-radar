@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createBudget, TokenCapError } from "../ai/budget";
 import { checkAccess } from "../access/check";
 import { ACCESS_HEADER } from "../access/header";
+import { TOO_MANY_WRONG_CODES, type CodeLock } from "../access/lockout";
 import { AiError, createGroqClient, type AnswerRecord } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
@@ -9,6 +10,7 @@ import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
 import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
+import { REPORTS_USED_UP, type DailyCap } from "./dailyCap";
 import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
@@ -65,6 +67,12 @@ export type ServeDeps = {
   sellingLimiter?: RateLimiter;
   /** Called with the raw answer of every request that Groq answers, usable or not, so that a script can keep what a failed ask said (RR-09, part B1). Left out: nothing is kept. */
   onAnswer?: (answer: AnswerRecord) => void;
+  /** Counts the wrong access codes of each visitor and locks an address that sends ten (RR-11, part C1). Left out: no lock (tests). */
+  codeLock?: CodeLock;
+  /** Counts the full reports this server started today (RR-11, part C4). Left out: no cap (tests). */
+  dailyCap?: DailyCap;
+  /** The most full reports started in a day (the setting REPORTS_DAILY_CAP; src/lib/intake/dailyCap.ts). Left out: no cap. */
+  reportsDailyCap?: number;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
@@ -85,13 +93,15 @@ export { FREE_CAPACITY_USED_UP };
 export const WRONG_CODE = "That access code is not right.";
 export const NOT_SET_UP = "This site is not set up to write reports yet.";
 export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";
+export { REPORTS_USED_UP, TOO_MANY_WRONG_CODES };
 
-type Kind = "access" | "invalid" | "cap" | "capacity" | "too_many" | "not_set_up" | "model_gone" | "failed";
+/** "locked": ten wrong codes from this address (RR-11, part C1). "daily_cap": the day's number of full reports is started (RR-11, part C4). */
+type Kind = "access" | "invalid" | "cap" | "capacity" | "too_many" | "locked" | "daily_cap" | "not_set_up" | "model_gone" | "failed";
 
 /** `tokens`: what the request had used when it failed, so that the report's total stays right. `retryAfterMs`: for "capacity", how long Groq asks to wait. */
 export type Failure = { ok: false; kind: Kind; message: string; tokens: number; retryAfterMs?: number };
 
-const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, too_many: 429, not_set_up: 503, model_gone: 502, failed: 502 };
+const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, too_many: 429, locked: 429, daily_cap: 429, not_set_up: 503, model_gone: 502, failed: 502 };
 
 export const send = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export const fail = (kind: Kind, message: string, tokens = 0, retryAfterMs?: number) =>
@@ -101,6 +111,35 @@ export const fail = (kind: Kind, message: string, tokens = 0, retryAfterMs?: num
 export function modeOf(request: Request, deps: Pick<ServeDeps, "accessCode">): Mode | "wrong" {
   const access = checkAccess(deps.accessCode, request.headers.get(ACCESS_HEADER));
   return access === "wrong" ? "wrong" : access === "granted" ? "full" : "brief";
+}
+
+/** 429 for an address that is locked, with the time to wait. */
+function lockedResponse(retryAfterMs: number): Response {
+  const response = fail("locked", TOO_MANY_WRONG_CODES);
+  response.headers.set("Retry-After", String(Math.max(1, Math.ceil(retryAfterMs / 1000))));
+  return response;
+}
+
+/**
+ * The first thing every route that reads a website, asks the AI or searches does (RR-11, part C1), before the body is read, before the limit of the route and before anything is called:
+ * who is asking, and may they. A request without a code is the public (the free brief). A request with a wrong code is refused (401), and the tenth wrong code from one address within 15
+ * minutes locks that address for 15 minutes (429): while it is locked a request that carries a code is refused without the code being looked at, so a right code does not open it either.
+ * A request with no code is not a guess at the code, so it goes on as the free brief. Returns the mode, or the response to send.
+ */
+export function guard(request: Request, deps: Pick<ServeDeps, "accessCode" | "codeLock">): { mode: Mode } | { response: Response } {
+  const sent = request.headers.get(ACCESS_HEADER);
+  const visitor = visitorOf(request);
+  if (sent) {
+    const locked = deps.codeLock?.lockedFor(visitor);
+    if (locked) return { response: lockedResponse(locked) };
+  }
+  const access = checkAccess(deps.accessCode, sent);
+  if (access === "wrong") {
+    const lock = deps.codeLock?.wrong(visitor);
+    return { response: lock ? lockedResponse(lock) : fail("access", WRONG_CODE) };
+  }
+  if (access === "granted") deps.codeLock?.right(visitor);
+  return { mode: access === "granted" ? "full" : "brief" };
 }
 
 const MAX_BODY_BYTES = 100_000;
@@ -128,8 +167,9 @@ export function tooMany(request: Request, limiter: RateLimiter | undefined): Res
 const proposeBody = z.object({ idea: z.string(), countries: z.array(z.string()), usedTokens: z.number().int().min(0).default(0) });
 
 export async function handlePropose(request: Request, deps: ServeDeps): Promise<Response> {
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
   const body = await bodyOf(request, proposeBody);
   if (!body) return fail("invalid", NOT_USABLE);
   const problem = ideaProblem(body.idea) ?? countriesProblem(body.countries) ?? (body.countries.every(isCountry) ? null : "Pick a country from the list.");
@@ -137,6 +177,9 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   const countries = body.countries.filter(isCountry);
 
   if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);
+  // A full report that has not begun (no tokens used yet) is not started when the day's number has been reached (RR-11, part C4). One that is going on is never cut off by it.
+  const starting = mode === "full" && body.usedTokens === 0;
+  if (starting && deps.dailyCap && deps.reportsDailyCap !== undefined && deps.dailyCap.isFull(deps.reportsDailyCap)) return fail("daily_cap", REPORTS_USED_UP);
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
   // A route lives 60 seconds: no waiting for long, and the report's own cap counts what earlier steps used.
@@ -153,6 +196,8 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
 
   try {
     const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, appStore: deps.appStore, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS, totalBudgetMs: deps.totalBudgetMs, clock: deps.clock });
+    // The report counts once its first step has worked.
+    if (starting) deps.dailyCap?.count();
     return send(200, { ok: true, mode, ...result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {
     return stopped(error, mode, tokensOf(ledger.total()));
@@ -175,11 +220,12 @@ export function stopped(error: unknown, mode: Mode, tokens: number): Response {
 const checkBody = z.object({ domain: z.string().max(300), product: z.string().max(120).optional() });
 
 export async function handleCheck(request: Request, deps: ServeDeps): Promise<Response> {
-  // First of all: this route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
+  // This route reads other people's websites for anyone who asks, so a visitor who asks too often is turned away.
   const turned = tooMany(request, deps.checkLimiter);
   if (turned) return turned;
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
   const body = await bodyOf(request, checkBody);
   if (!body) return fail("invalid", NOT_USABLE);
 
@@ -201,8 +247,9 @@ const confirmBody = z.object({
 });
 
 export async function handleConfirm(request: Request, deps: ServeDeps): Promise<Response> {
-  const mode = modeOf(request, deps);
-  if (mode === "wrong") return fail("access", WRONG_CODE);
+  const gate = guard(request, deps);
+  if ("response" in gate) return gate.response;
+  const { mode } = gate;
   const body = await bodyOf(request, confirmBody);
   if (!body) return fail("invalid", NOT_USABLE);
 

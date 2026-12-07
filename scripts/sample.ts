@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { askEntry, type AskEntry } from "../src/lib/ai/answers";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
@@ -14,7 +15,8 @@ import { CONFIRM_RANGE, confirmedOf, TOKEN_CAP, type Mode } from "../src/lib/int
 import { handleOffer } from "../src/lib/offer/serve";
 import { createWaybackClient } from "../src/lib/sources/wayback";
 import { exportReportJson } from "../src/lib/report/file";
-import { handleLessons } from "../src/lib/report/serve";
+import { writeLessons } from "../src/lib/report/lessons";
+import { handleLessons, LESSONS_AI_LIMITS } from "../src/lib/report/serve";
 import { createApi } from "../src/lib/run/api";
 import { createExecutors } from "../src/lib/run/executors";
 import { MAX_WAIT_MS } from "../src/lib/run/executors";
@@ -30,6 +32,7 @@ import { holdsRatings, renderLessonsDropped, renderTaggedBy, renderTaggingDecisi
 import { countTagging } from "../src/lib/samples/tagcost";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
 import { renderVoice4, VOICE4_CAP } from "../src/lib/samples/voice4";
+import { countAsk, diagnose, LESSONS2_CAP, LESSONS2_SAMPLE, lessonsInputOf, renderLessons2, type Lessons2Run } from "../src/lib/samples/lessons2";
 import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
 import type { CopyInfo } from "../src/lib/history/types";
 import { handleSelling } from "../src/lib/selling/serve";
@@ -50,6 +53,11 @@ import { handleReviews, handleTags } from "../src/lib/voice/serve";
 // npm run sample -- voice4            VOICE-4: the 30 texts tagged with RR-08 part B1 (the model of the job "tagging", cap 20,000 tokens)
 // npm run sample -- in-gst-billing --again, and npm run sample -- uk-mtd-bookkeeping --again     the India and UK samples again (the earlier runs stay as earlier attempts)
 // npm run sample -- results3          writes docs/evals/SAMPLES-3-results.md from the runs saved so far (calls nothing). It refuses to write over a file that holds the reviewer's ratings, unless --force
+// RR-09 (docs/evals/LESSONS-2.md, part B), in this order:
+// npm run sample -- lessons2          LESSONS-2, run 1: the lessons step alone, on the saved India evidence, through the step's own code (cap 20,000 tokens). Keeps every answer, with its finish reason and tokens, in .cache/samples/
+// npm run sample -- lessons2-fix      LESSONS-2, run 2: the same on the fix, only when the rule of LESSONS-2.md named one for run 1
+// npm run sample -- lessons2-results  writes docs/evals/LESSONS-2-results.md from the two runs (calls nothing)
+// Every full run also keeps the raw answers of its asks in .cache/samples/<id>.answers.jsonl (git-ignored, never published): the whole answer of a failed ask, and the numbers Groq gave for each.
 // LIVE (all but "results"): it runs the same steps as the report page, in this process: the step routes' own code (src/lib/*/serve.ts) answers each request, so the server
 // reads competitors' websites, the App Store, Hacker News and the web archive, and asks Groq. The keys come from process.env (npm loads .env.local into it) and are never
 // printed. It needs no access code: a full run uses a random code that exists in this process only. Each run is saved in .cache/samples/ after every change, so a run that
@@ -59,6 +67,8 @@ const DIR = ".cache/samples";
 const RESULTS = "docs/evals/SAMPLES-1-results.md";
 const RESULTS_2 = "docs/evals/SAMPLES-2-results.md";
 const RESULTS_3 = "docs/evals/SAMPLES-3-results.md";
+const RESULTS_LESSONS2 = "docs/evals/LESSONS-2-results.md";
+const LESSONS2_RUN = (which: 1 | 2) => `${DIR}/lessons2-${which}.json`;
 const VOICE4 = `${DIR}/voice4.json`;
 const TAGCOST = `${DIR}/tagcost.json`;
 const FROZEN = `${DIR}/voice3-texts.json`;
@@ -66,11 +76,17 @@ const VOICE3 = `${DIR}/voice3.json`;
 const RECHECK = `${DIR}/recheck-history.json`;
 const BRIEF = "brief";
 const BRIEF_IDEA = "us-meeting-notes";
-const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3"].join(" | ")}`;
+const USAGE = `Usage: npm run sample -- ${[...SAMPLES.map((s) => s.id), BRIEF, "results", "freeze-voice3", "recheck-history", "voice3", "results2", "count-tags", "voice4", "results3", "lessons2", "lessons2-fix", "lessons2-results"].join(" | ")}`;
 
 type Saved = { run: RunRecord; seconds: Partial<Record<StepId, number>> };
 
 const fileOf = (key: string) => `${DIR}/${key}.json`;
+/** The raw answers of a run's asks, one line each (RR-09, part B1): local, git-ignored, never published. */
+const answersOf = (key: string) => `${DIR}/${key}.answers.jsonl`;
+function keepAnswer(file: string, entry: AskEntry): void {
+  mkdirSync(DIR, { recursive: true });
+  appendFileSync(file, `${JSON.stringify(entry)}\n`);
+}
 const load = (key: string): Saved | null => (existsSync(fileOf(key)) ? (JSON.parse(readFileSync(fileOf(key), "utf8")) as Saved) : null);
 const save = (key: string, saved: Saved) => {
   mkdirSync(DIR, { recursive: true });
@@ -129,6 +145,7 @@ async function make(key: string, again: boolean): Promise<number> {
     lessonsLimiter: undefined,
     offerLimiter: undefined,
     sellingLimiter: undefined,
+    onAnswer: (answer) => keepAnswer(answersOf(key), askEntry(answer, new Date())),
   });
   const fetcher: typeof fetch = async (input, init) => {
     const path = String(input);
@@ -453,6 +470,102 @@ function writeResults3(force = false): number {
   return 0;
 }
 
+// ── RR-09 (docs/evals/LESSONS-2.md): why the India lessons fail ──────────────────────────────────────────────────────────────────
+
+/** docs/evals/LESSONS-2-results.md, from the two runs kept so far. Calls nothing. */
+function writeLessons2Results(): number {
+  const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
+  const second = readJson<Lessons2Run>(LESSONS2_RUN(2));
+  const saved = load(LESSONS2_SAMPLE);
+  const counted = saved ? countAsk(lessonsInputOf(saved.run)) : undefined;
+  writeFileSync(RESULTS_LESSONS2, `${renderLessons2(first, second, new Date().toISOString().slice(0, 10), counted).join("\n")}\n`);
+  console.log(`Written: ${RESULTS_LESSONS2}${first ? ", run 1" : ""}${second ? ", run 2" : ""}.`);
+  return 0;
+}
+
+/**
+ * LESSONS-2: the lessons step alone, on the evidence that the saved India run kept, through the step's own code (`writeLessons`, as the lessons route calls it). One run, within 20,000 tokens, and the
+ * answers of every ask are kept with their finish reason and tokens. Run 2 is the same on the fix, and only when the rule named one.
+ */
+async function lessons2(which: 1 | 2): Promise<number> {
+  const apiKey = optionalSetting("GROQ_API_KEY");
+  if (!apiKey) {
+    console.error("GROQ_API_KEY is not set. Put it in .env.local (npm run sample loads that file).");
+    return 1;
+  }
+  const file = LESSONS2_RUN(which);
+  const earlier = readJson<Lessons2Run>(file);
+  if (earlier && earlier.entries.length > 0) {
+    console.log(`LESSONS-2 run ${which} was run already and its answers are kept in ${file}. Delete that file by hand to run it again.`);
+    return 0;
+  }
+  if (which === 2) {
+    const first = readJson<Lessons2Run>(LESSONS2_RUN(1));
+    const verdict = first ? diagnose(first.entries) : null;
+    if (!verdict || verdict.rule !== "R1") {
+      console.error(`Run 2 is made only when the rule reads run 1 as R1; run 1 is read as ${verdict?.rule ?? "not run"}. Nothing was asked.`);
+      return 1;
+    }
+  }
+  const saved = load(LESSONS2_SAMPLE);
+  if (!saved) {
+    console.error(`The saved run ${fileOf(LESSONS2_SAMPLE)} is needed.`);
+    return 1;
+  }
+  const input = lessonsInputOf(saved.run);
+  const count = countAsk(input);
+  console.log(`LESSONS-2, run ${which}: ${input.items.length} entries (${count.shown} shown), the ask is about ${n(count.askSize)} tokens. Cap ${n(LESSONS2_CAP)}.`);
+
+  const ledger = new Ledger();
+  const used = (model: string) => () => tokensOf(ledger.usage(model));
+  // Qwen writes the lessons and the small model checks them; the larger model is not part of this step, so it is given no allowance.
+  const budget = createBudget([
+    { label: "LESSONS-2", limit: LESSONS2_CAP, used: () => tokensOf(ledger.total()) },
+    ...Object.values(MODELS).map((model) => ({ label: `LESSONS-2 on ${model}`, limit: model === MODELS.gptOss120b ? 0 : LESSONS2_CAP, used: used(model), model })),
+  ]);
+  const entries: AskEntry[] = [];
+  const started = Date.now();
+  const ai = createGroqClient({
+    apiKey,
+    ledger,
+    budget,
+    timeoutMs: LESSONS_AI_LIMITS.timeoutMs,
+    maxWaitMs: MAX_WAIT_MS,
+    onWait: (message) => console.log(message),
+    onAnswer: (answer) => {
+      const entry = askEntry(answer, new Date());
+      entries.push(entry);
+      const t = entry.tokens;
+      console.log(`  ask ${entries.length}: ${entry.label}, try ${entry.attempt}, finish reason ${entry.finishReason ?? "none"}, ${entry.usable ? "usable" : "not usable"}; input ${t.input ?? "?"}, thinking ${t.thinking ?? "?"}${t.thinkingFrom === "estimated" ? " (estimated)" : ""}, answer ${t.answer ?? "?"} tokens`);
+    },
+  });
+  let result: Lessons2Run["result"] = null;
+  let error: string | null = null;
+  try {
+    result = await writeLessons({ ai, mode: "full", idea: input.idea, countryNames: input.countryNames, names: input.names, items: input.items, limits: { timeoutMs: LESSONS_AI_LIMITS.timeoutMs } });
+  } catch (e) {
+    error = e instanceof Error ? e.message : "The step failed.";
+  }
+  const run: Lessons2Run = { at: new Date().toISOString(), seconds: (Date.now() - started) / 1000, entries, tokens: tokensOf(ledger.total()), usage: ledger.toJSON(), result, error };
+  // A run that got no answer at all (a network trouble, the day's allowance) is not kept, so that the same command can be run again.
+  if (entries.length > 0) {
+    mkdirSync(DIR, { recursive: true });
+    writeFileSync(file, `${JSON.stringify(run)}\n`);
+  }
+  console.log("Tokens used:");
+  for (const line of ledger.lines()) console.log(`  ${line}`);
+  console.log(`Tokens used in all: ${n(run.tokens)} of ${n(LESSONS2_CAP)}. Time: ${clock(run.seconds)}.`);
+  if (entries.length === 0) {
+    console.log(`No answer came back: ${error ?? "nothing was asked"}. Nothing was kept; the same command can be run again.`);
+    return 2;
+  }
+  const verdict = diagnose(entries);
+  console.log(`The rule reads run ${which} as ${verdict.rule}. ${verdict.because}`);
+  console.log(error ? `The step stopped: ${error}` : `The step finished: ${result?.lessons.length ?? 0} lessons kept, ${result?.rejected.length ?? 0} dropped.`);
+  writeLessons2Results();
+  return error ? 2 : 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const again = args.includes("--again");
@@ -464,6 +577,9 @@ async function main(): Promise<number> {
   if (key === "results") return writeResults(args.includes("--force"));
   if (key === "results2") return writeResults2(args.includes("--force"));
   if (key === "results3") return writeResults3(args.includes("--force"));
+  if (key === "lessons2") return lessons2(1);
+  if (key === "lessons2-fix") return lessons2(2);
+  if (key === "lessons2-results") return writeLessons2Results();
   if (key === "count-tags") return countTags();
   if (key === "voice4") return voice4();
   if (key === "freeze-voice3") return freezeVoice3();

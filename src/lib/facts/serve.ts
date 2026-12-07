@@ -113,6 +113,7 @@ export async function handleFacts(request: Request, deps: ServeDeps): Promise<Re
     clock: deps.clock ?? realClock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    onAnswer: deps.onAnswer,
     ...FACTS_AI_LIMITS,
   });
   const started = (deps.clock ?? realClock).now();

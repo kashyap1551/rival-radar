@@ -77,6 +77,7 @@ export async function handleHistory(request: Request, deps: ServeDeps): Promise<
     clock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    onAnswer: deps.onAnswer,
     ...HISTORY_AI_LIMITS,
   });
 

@@ -53,6 +53,7 @@ export async function handleLessons(request: Request, deps: ServeDeps): Promise<
     clock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
+    onAnswer: deps.onAnswer,
     ...LESSONS_AI_LIMITS,
   });
   try {

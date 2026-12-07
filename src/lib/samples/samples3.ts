@@ -80,7 +80,7 @@ export function renderTaggingDecision(entries: readonly TagCostEntry[], voice3: 
     ...verdict.projections.map((p) => `| ${p.title} | ${n(p.total)} | ${n(p.tagTokens)} | ${n(p.projectedTag)} | ${n(p.projectedTotal)} | ${n(p.cap)} | ${p.fits ? "yes" : "NO"} |`),
     "",
     verdict.fits
-      ? `**The larger model fits.** The India and UK samples were made with \`${model}\` for the tags.`
+      ? `**The larger model fits.** The runs made with \`${model}\` for the tags are listed under "Which model tagged each report"; a run that stopped before its tags step is not in that list.`
       : `**The larger model does not fit by the rule.** ${verdict.reasons.join(" ")} The small model \`openai/gpt-oss-20b\` was kept for the tags, and the reviewer decides.`,
     "",
   );

@@ -1,778 +1,998 @@
 {
   "app": "rival-radar",
   "version": 1,
-  "exportedAt": "2026-12-06T22:03:04.727Z",
+  "exportedAt": "2026-12-07T06:56:38.529Z",
   "report": {
     "mode": "full",
     "idea": "A GST billing and invoicing app for small shops and traders in India, with e-invoices, e-way bills and payment reminders on WhatsApp.",
     "countries": [
       "IN"
     ],
-    "createdAt": "2026-12-06T21:52:50.696Z",
+    "createdAt": "2026-12-07T01:11:35.674Z",
     "competitors": [
-      {
-        "name": "Zoho Books",
-        "domain": "zoho.com",
-        "reason": "Comprehensive GST‑compliant invoicing and payment reminders for Indian SMEs"
-      },
       {
         "name": "ClearTax GST",
         "domain": "cleartax.in",
-        "reason": "Focused GST filing and e‑invoice generation for small traders"
+        "reason": "Provides GST invoicing and e-way bill generation for Indian SMEs"
       },
       {
-        "name": "Tally.ERP 9",
+        "name": "Zoho Books",
+        "domain": "zoho.com",
+        "reason": "Offers GST-compliant invoicing and integrates with WhatsApp for reminders"
+      },
+      {
+        "name": "TallyPrime",
         "domain": "tallysolutions.com",
-        "reason": "Widely used accounting software with GST billing and e‑way bill integration"
+        "reason": "Widely used accounting software with GST invoicing and e-way bill features"
       },
       {
-        "name": "Busy Accounting",
+        "name": "Busy GST",
         "domain": "busy.in",
-        "reason": "Cloud‑based GST invoicing with WhatsApp payment reminders"
+        "reason": "Cloud‑based GST invoicing and payment reminder tools"
       },
       {
-        "name": "QuickBooks Online",
-        "domain": "quickbooks.intuit.com",
-        "reason": "International accounting platform with GST invoicing support in India"
+        "name": "myBillBook GST",
+        "domain": "mybillbook.com",
+        "reason": "Mobile‑first GST invoicing app with WhatsApp payment reminders"
       }
     ],
     "claims": [
       {
         "id": "c001",
-        "text": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert.",
-        "competitor": "Zoho Books",
-        "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
-        "quote": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert. Entwickelt für Unternehmen jeder Größe; von einem Unternehmen gebaut, das Ihre Privatsphäre schätzt.",
-        "capturedAt": "2026-12-06T21:53:26.225Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c002",
-        "text": "Die Software-Suite ist für Unternehmen jeder Größe entwickelt.",
-        "competitor": "Zoho Books",
-        "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
-        "quote": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert. Entwickelt für Unternehmen jeder Größe; von einem Unternehmen gebaut, das Ihre Privatsphäre schätzt.",
-        "capturedAt": "2026-12-06T21:53:26.225Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c003",
-        "text": "Jeder kann sich kostenlos anmelden.",
-        "competitor": "Zoho Books",
-        "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
-        "quote": "Kostenlos Anmelden Weitere Informationen",
-        "capturedAt": "2026-12-06T21:53:26.225Z",
-        "kind": "reading"
-      },
-      {
-        "id": "c004",
-        "text": "The service is for individuals filing income tax returns in India, including those with salary, interest, capital gains, house property, and business income.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "Login to File Income Tax Returns (ITR) for FY 2025-26 (AY 2026-27) online. ClearTax is fast, safe and easy for ITR E-Filing. ClearTax handles all cases of Income from Salary, Interest Income, Capital Gains, House Property, Business and Profession. Maximize your tax savings by handling all",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c005",
-        "text": "ClearTax provides fast, safe, and easy income tax e-filing for FY 2025-26.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "Income Tax Login | Income Tax efiling in India for FY 2025-26 (AY 2026-27) | ClearTax ITR Filing",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
-        "kind": "reading"
-      },
-      {
-        "id": "c006",
         "text": "The Basic plan is priced at ₹2,499.",
         "competitor": "ClearTax GST",
         "sourceUrl": "https://cleartax.in/",
         "quote": "Basic ₹5,000 ₹2,499",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
+        "capturedAt": "2026-12-07T01:12:26.470Z",
         "kind": "fact"
       },
       {
-        "id": "c007",
+        "id": "c002",
         "text": "The Premium plan is priced at ₹3,799.",
         "competitor": "ClearTax GST",
         "sourceUrl": "https://cleartax.in/",
         "quote": "Premium ₹7,598 ₹3,799",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
+        "capturedAt": "2026-12-07T01:12:26.470Z",
         "kind": "fact"
       },
       {
-        "id": "c008",
-        "text": "The plan for Business Income greater than 50 L is priced at ₹5,999.",
+        "id": "c003",
+        "text": "The Business Income > 50 L plan is priced at ₹5,999.",
         "competitor": "ClearTax GST",
         "sourceUrl": "https://cleartax.in/",
         "quote": "₹11,998 ₹5,999 Buy now Covers Income From Salary, Rental & Interest CG : MFs, Stocks, Crypto Capital Gains : Mutual Funds Stocks Crypto Property Sale FnO & Intraday Business Income > 50 L",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
+        "capturedAt": "2026-12-07T01:12:26.470Z",
         "kind": "fact"
       },
       {
-        "id": "c009",
+        "id": "c004",
         "text": "The Year-Round Peace of mind plan is priced at ₹14,999.",
         "competitor": "ClearTax GST",
         "sourceUrl": "https://cleartax.in/",
         "quote": "Year-Round Peace of mind Luxe ₹29,998 ₹14,999",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
+        "capturedAt": "2026-12-07T01:12:26.470Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c005",
+        "text": "The service offers self-serve options like Self ITR Filing and assisted options like Hire an Expert.",
+        "competitor": "ClearTax GST",
+        "sourceUrl": "https://cleartax.in/",
+        "quote": "ITR Filing Service Self ITR Filing Hire an Expert for Tax Filing",
+        "capturedAt": "2026-12-07T01:12:26.470Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c006",
+        "text": "Zoho Books is designed for growing businesses.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
+        "quote": "Books Leistungsstarke Finanzplattform für wachsende Unternehmen.",
+        "capturedAt": "2026-12-07T01:12:32.104Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c007",
+        "text": "Zoho Books is an AI-powered accounting software for businesses that manages invoicing, expenses, payroll, banking, inventory, and reports.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "AI-Powered Accounting Software for Businesses | Zoho Books Manage from invoicing, to expenses, payroll, banking, inventory, and reports and tax compliance with Zoho Books. Use built-in or agentic AI to simplify your everyday tasks and get clear insights into your business finances.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c008",
+        "text": "The Free Plan costs ₹0.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Free Plan Free accounting software for small businesses Get started for free FREE Get started with free accounting software for solopreneurs and micro businesses ₹0",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c009",
+        "text": "There is a free plan available.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Free Plan Free accounting software for small businesses Get started for free FREE Get started with free accounting software for solopreneurs and micro businesses ₹0",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c010",
-        "text": "The service offers self-serve options for ITR filing and the ability to hire a tax expert.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "Self ITR Filing Hire an Expert for Tax Filing",
-        "capturedAt": "2026-12-06T21:53:21.459Z",
+        "text": "There is a free trial available.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Start free trial",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c011",
-        "text": "The main headline changed from “Income Tax e Filing for FY 2025-26 (AY 2026-27) | Upload Form-16 for eFiling Income Tax Returns | ITR Filing - ClearTax” to “Income Tax Login | Income Tax efiling in India for FY 2025-26 (AY 2026-27) | ClearTax ITR Filing”. Seen on 2 March 2026, then on 8 June 2026.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://web.archive.org/web/20260608043712/https://cleartax.in/",
-        "quote": "Income Tax Login | Income Tax efiling in India for FY 2025-26 (AY 2026-27) | ClearTax ITR Filing",
-        "capturedAt": "2026-06-08T04:37:12Z",
+        "text": "Lists ai assistant: Zia is an AI assistant that lets you ask questions in plain English to retrieve business information and complete accounting tasks.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Zia is the AI assistant in Zoho Books. You can ask questions in plain English to retrieve business information and get help completing supported accounting tasks.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c012",
-        "text": "The software is designed for small and medium-sized businesses in India.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/",
-        "quote": "Tally Solutions - Best Business Software for SMBs in India Explore TallyPrime, India’s leading business software for SMBs. Streamline operations, manage finances and boost productivity. Trusted by 2.7M businesses.",
-        "capturedAt": "2026-12-06T21:53:21.860Z",
+        "text": "Lists gst compliance: The software generates e-invoices, e-Way bills, and delivery challans while calculating liabilities automatically and allowing direct tax return filing.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Generate e-invoices, e-Way bills, and delivery challans. Calculate liabilities automatically, and file tax returns directly.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c013",
-        "text": "TallyPrime streamlines operations, manages finances, and boosts productivity for businesses.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/",
-        "quote": "Explore TallyPrime, India’s leading business software for SMBs. Streamline operations, manage finances and boost productivity. Trusted by 2.7M businesses.",
-        "capturedAt": "2026-12-06T21:53:21.860Z",
+        "text": "Lists invoicing: Users can raise tax-compliant invoices and quotes, offer multiple payment options, automate reminders, and send online payment links.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Raise tax-compliant, professional invoices and quotes in no time. Offer multiple payment options, automate invoices and reminders, and send online payment links.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c014",
-        "text": "TallyPrime Silver Single User is available for 1 Month at ₹750.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/buy-tally/",
-        "quote": "Single User Multi User Select Licence Type India Works only in India International All Countries except North America North America Works in all countries TallyPrime Silver - Suitable for businesses that need TallyPrime on a single PC 1 Month ₹ 750",
-        "capturedAt": "2026-12-06T21:53:36.192Z",
+        "text": "Lists expense tracking: The platform tracks vendor bills and expenses, supports recurring entries, includes client expenses on invoices, and enables payments via bank integrations.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Track vendor bills and other expenses easily. Add recurring expenses. Include client expenses on invoices. Make payments from Zoho Books with partner bank integrations.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c015",
-        "text": "TallyPrime Gold is available for 1 Month at ₹2,250.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/buy-tally/",
-        "quote": "TallyPrime Gold - Perfect for businesses needing multi-user access on multiple PCs 1 Month ₹ 2,250",
-        "capturedAt": "2026-12-06T21:53:36.192Z",
+        "text": "Lists inventory management: Stock information updates automatically with purchases or sales, and users can set replenishing thresholds and reminders.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Track your inventory. Update stock information automatically as you make purchases or sales. Set replenishing thresholds and reminders too!",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c016",
-        "text": "Users can take a free trial of the software.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/",
-        "quote": "Take a Free Trial Buy Now",
-        "capturedAt": "2026-12-06T21:53:21.860Z",
+        "text": "Lists financial reports: Actionable insights on cash flow, taxes, profit and loss, and sales are available on demand or sent periodically to the team.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Get actionable insights on your cash flow, taxes, profit and loss, and sales on demand. Opt to get selected reports periodically sent to yourself and your team.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
         "kind": "fact"
       },
       {
         "id": "c017",
-        "text": "The free trial call‑to‑action changed from “Take a Free Trial” to “Take a Free Trial Login”. Seen on 14 February 2025, then on 10 June 2025.",
-        "competitor": "Tally.ERP 9",
+        "text": "Lists customization: Businesses can customize the software with custom templates, fields, and reports to suit their specific needs.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Customize Zoho Books to suit your business with custom templates and fields. Get custom reports, too!",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c018",
+        "text": "Lists team collaboration: Teams can work together by assigning roles and permissions and using customer and vendor portals for secure communication.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Work as a team, assign roles, permissions, and use customer and vendor portals for transparent, secure communication.",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c019",
+        "text": "Lists mobile access: Users can send quotes, track expenses, log time, and view reports from web, smartphone, or desktop apps.",
+        "competitor": "Zoho Books",
+        "sourceUrl": "https://www.zoho.com/in/books/",
+        "quote": "Whether you’re on the web, smartphone or desktop app, promptly send quotes right after meetings, track business expenses, log time, and view reports!",
+        "capturedAt": "2026-12-07T01:12:34.530Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c020",
+        "text": "The software is designed for small and medium businesses in India.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/",
+        "quote": "Tally Solutions - Best Business Software for SMBs in India Explore TallyPrime, India’s leading business software for SMBs. Streamline operations, manage finances and boost productivity. Trusted by 2.7M businesses.",
+        "capturedAt": "2026-12-07T01:12:27.564Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c021",
+        "text": "TallyPrime helps businesses streamline operations, manage finances, and boost productivity.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/",
+        "quote": "Explore TallyPrime, India’s leading business software for SMBs. Streamline operations, manage finances and boost productivity. Trusted by 2.7M businesses.",
+        "capturedAt": "2026-12-07T01:12:27.564Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c022",
+        "text": "The TallyPrime Silver single-user plan costs ₹750 for one month.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/buy-tally/",
+        "quote": "Single User Multi User Select Licence Type India Works only in India International All Countries except North America North America Works in all countries TallyPrime Silver - Suitable for businesses that need TallyPrime on a single PC 1 Month ₹ 750",
+        "capturedAt": "2026-12-07T01:12:40.018Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c023",
+        "text": "The TallyPrime Gold multi-user plan costs ₹2,250 for one month.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/buy-tally/",
+        "quote": "TallyPrime Gold - Perfect for businesses needing multi-user access on multiple PCs 1 Month ₹ 2,250",
+        "capturedAt": "2026-12-07T01:12:40.018Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c024",
+        "text": "Users can take a free trial of the software.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/",
+        "quote": "Take a Free Trial Buy Now",
+        "capturedAt": "2026-12-07T01:12:27.564Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c025",
+        "text": "The free trial call-to-action changed from “Take a Free Trial” to “Take a Free Trial Login”. Seen on 14 February 2025, then on 10 June 2025.",
+        "competitor": "TallyPrime",
         "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
         "quote": "Take a Free Trial Login",
         "capturedAt": "2025-06-10T19:11:34Z",
         "kind": "fact"
       },
       {
-        "id": "c018",
-        "text": "Lists ai document processing: TallyIra helps import bank statements, invoices, and other documents to reduce manual effort.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "TallyIra brings thoughtful intelligence to accounting workflows, helping you import bank statements (PDF), invoices & other types of documents, reduce manual effort, and stay in control. Starting with Docs by Ira - AI powered processor.",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c019",
-        "text": "Lists gst compliance: The software ensures accurate return filing and seamless tax compliance with built-in prevention, detection, and correction technology.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "Stay effortlessly compliant and focus on growing your business. Keep your business aligned with the latest regulations, ensuring accurate return filing and seamless tax compliance with TallyPrime’s built-in prevention, detection, and correction technology. You can also validate HSN/SAC codes online",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c020",
-        "text": "Lists e-invoicing: Users can generate e-Invoices and e-Way Bills, with IRN, QR, and e-Way Bill numbers printed directly on the invoice.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "IRN, QR and e-Way Bill number print on the invoice itself. F1 Help F2 Date F3 Company F4 Contra F5 Payment F6 Receipt F8 Sales F9 Purchase F11 Features F12 Configure e-Invoice & e-Way Bill",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c021",
-        "text": "Lists gst reconciliation: The system simplifies GST and banking with a connected solution for auto GST reconciliation.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "Connected GST · file and reconcile",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "reading"
-      },
-      {
-        "id": "c022",
-        "text": "Lists custom invoice templates: Every invoice prints with the user's logo, background theme, and watermark.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "Every invoice now prints with your logo, background theme and watermark. F1 Help F2 Date F3 Company F4 Contra F5 Payment F6 Receipt F8 Sales F9 Purchase F11 Features F12 Configure New invoice templates & personalisation",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c023",
-        "text": "Lists cloud access: TallyPrime Cloud Access provides anytime, anywhere access to business reports from any device.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "Manage your business from anywhere, anytime",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "reading"
-      },
-      {
-        "id": "c024",
-        "text": "Lists business dashboard: A powerful dashboard allows users to view business metrics at a glance and compare analytical options.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "Dashboard Business at a glance",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "reading"
-      },
-      {
-        "id": "c025",
-        "text": "Lists inventory management: The platform tracks inventory and stock value as part of its all-in-one business management capabilities.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/tally-prime/",
-        "quote": "From managing books to filing GST returns, tracking inventory to generating insightful reports—TallyPrime is your all-in-one growth partner",
-        "capturedAt": "2026-12-06T21:53:29.712Z",
-        "kind": "fact"
-      },
-      {
         "id": "c026",
-        "text": "Lists gst return filing: Users can upload GST returns directly to the portal without logging in, using EVC or Digital Signature Certificate.",
-        "competitor": "Tally.ERP 9",
-        "sourceUrl": "https://tallysolutions.com/buy-tally/",
-        "quote": "Another amazing feature “Upload GST Returns” in TallyPrime- Upload the GSTR-1 directly to the GST portal without login to the portal, which can then be previewed and filed using EVC or Digital Signature Certificate (DSC).",
-        "capturedAt": "2026-12-06T21:53:36.192Z",
+        "text": "Lists cloud access: TallyPrime Cloud Access allows users to work on TallyPrime and access business data through web browsers or a virtual client from anywhere.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/tallyprime-cloud-access/",
+        "quote": "TallyPrime Cloud Access is your gateway to seamlessly working on TallyPrime and accessing your business data through web browsers or a virtual client installed on your system. Enjoy the freedom to get work done from anywhere, at any time that suits you.",
+        "capturedAt": "2026-12-07T01:12:33.169Z",
         "kind": "fact"
       },
       {
         "id": "c027",
-        "text": "The software is designed for MSMEs and small to medium businesses in India.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
+        "text": "Lists gst return filing: The software enables direct upload of GSTR-1 to the GST portal without manual login, allowing for preview and filing via EVC or DSC.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/tallyprime-cloud-access/",
+        "quote": "Another amazing feature “Upload GST Returns” in TallyPrime- Upload the GSTR-1 directly to the GST portal without login to the portal, which can then be previewed and filed using EVC or Digital Signature Certificate (DSC).",
+        "capturedAt": "2026-12-07T01:12:33.169Z",
         "kind": "fact"
       },
       {
         "id": "c028",
-        "text": "BUSY is a trusted accounting and GST billing software that manages accounting, GST, inventory, e-invoices, and e-way bills in one platform.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
+        "text": "Lists gst reconciliation: TallyPrime helps in filing various returns and reconciling GST returns filed with tally data, including GSTR3B, GSTR1, and 2B vs Input claimed.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/tallyprime-cloud-access/",
+        "quote": "TallyPrime now helps in filing various returns and reconciling all the GST returns filed with tally data, like GSTR3B, GSTR1, 2B v/s Input claimed, 2A v/s Input claimed, IMS direct upload, etc. with so much ease.",
+        "capturedAt": "2026-12-07T01:12:33.169Z",
         "kind": "fact"
       },
       {
         "id": "c029",
-        "text": "There is a free plan for billing and accounting.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/pricing/",
-        "quote": "100% Free Billing & Accounting Free",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "text": "Lists multi-user collaboration: Users can work collaboratively with multiple users on the same data in real time.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/tallyprime-cloud-access/",
+        "quote": "Work collaboratively with multiple users on the same data in real time",
+        "capturedAt": "2026-12-07T01:12:33.169Z",
         "kind": "fact"
       },
       {
         "id": "c030",
-        "text": "Users can try BUSY free for 15 days.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "Try BUSY free for 15 days.",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
+        "text": "Lists remote access: Remote users receive log-in credentials and a URL to access TallyPrime remotely using a tool/client or from a browser.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/tallyprime-cloud-access/",
+        "quote": "Each remote user will receive the log-in credentials and URL to access TallyPrime remotely. Using the credentials, the users can either access it using a tool/client or from a browser",
+        "capturedAt": "2026-12-07T01:12:33.169Z",
         "kind": "fact"
       },
       {
         "id": "c031",
-        "text": "The Basic plan costs ₹11,000.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/pricing/",
-        "quote": "Basic Billing, Accounting for Non-GST Business ₹11,000",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
-        "kind": "fact"
+        "text": "Lists user access control: The self-service portal allows administrators to manage users and assign access types to multiple users simultaneously for precise data sharing control.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/tallyprime-cloud-access/",
+        "quote": "The self service portal allows you to seamlessly connect to virtual computers via web browsers. This feature-rich portal simplifies various tasks, putting you in control to manage users, manage system and backups - all within an intuitive interface of the portal. Enhance your digital workspace",
+        "capturedAt": "2026-12-07T01:12:33.169Z",
+        "kind": "reading"
       },
       {
         "id": "c032",
-        "text": "The Enterprise plan costs ₹22,000.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/pricing/",
-        "quote": "Enterprise Tailored for Multi Branch Operations ₹22,000",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "text": "Lists whatsapp sharing: Invoices, orders, and other documents can be shared instantly via WhatsApp.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/buy-tally/",
+        "quote": "Seamlessly share invoices, orders and other documents instantly via WhatsApp",
+        "capturedAt": "2026-12-07T01:12:40.018Z",
         "kind": "fact"
       },
       {
         "id": "c033",
-        "text": "The software is available for purchase online or via a free demo.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/pricing/",
-        "quote": "Check BUSY billing software price and plans for SMEs. Compare features, GST billing options and buy online or download free accounting software.",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "text": "Lists e-invoicing: The platform supports e-invoicing and e-way bill generation to streamline business operations.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/buy-tally/",
+        "quote": "e-Invoicing and e-way bills",
+        "capturedAt": "2026-12-07T01:12:40.018Z",
         "kind": "fact"
       },
       {
         "id": "c034",
-        "text": "The free tier description changed from limited but sufficient functionalities for small businesses to essential features for small shops. Seen on 10 March 2026, then on 14 June 2026.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
-        "quote": "100% free accounting software with essential features for small shops.",
-        "capturedAt": "2026-06-14T11:43:13Z",
+        "text": "Lists invoicing and accounting: The software provides core capabilities for invoicing and accounting to manage business finances.",
+        "competitor": "TallyPrime",
+        "sourceUrl": "https://tallysolutions.com/buy-tally/",
+        "quote": "Invoicing & accounting",
+        "capturedAt": "2026-12-07T01:12:40.018Z",
         "kind": "fact"
       },
       {
         "id": "c035",
-        "text": "The main headline was revised to a shorter version emphasizing GST billing and India focus. Seen on 10 March 2026, then on 14 June 2026.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
-        "quote": "BUSY - Accounting & GST Billing Software for SMBs in India",
-        "capturedAt": "2026-06-14T11:43:13Z",
+        "text": "The software is designed for MSMEs and small to medium businesses in India.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/",
+        "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
         "kind": "fact"
       },
       {
         "id": "c036",
-        "text": "The target audience wording changed from small and medium businesses to SMBs in India. Seen on 10 March 2026, then on 14 June 2026.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
-        "quote": "BUSY - Accounting & GST Billing Software for SMBs in India",
-        "capturedAt": "2026-06-14T11:43:13Z",
+        "text": "BUSY is India's trusted accounting and GST billing software that manages accounting, GST, inventory, e-invoices, and e-way bills in one platform.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/",
+        "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
         "kind": "fact"
       },
       {
         "id": "c037",
-        "text": "The target audience changed from SMBs to MSMEs Seen on 14 June 2026, then on 10 August 2026.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://web.archive.org/web/20260810200644/https://busy.in/",
-        "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
-        "capturedAt": "2026-08-10T20:06:44Z",
+        "text": "There is a free plan available for billing and accounting.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "100% Free Billing & Accounting Free",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
         "kind": "fact"
       },
       {
         "id": "c038",
-        "text": "Lists gst accounting: The software manages GST accounting, returns, and compliance for businesses.",
-        "competitor": "Busy Accounting",
+        "text": "Users can try BUSY free for 15 days.",
+        "competitor": "Busy GST",
         "sourceUrl": "https://busy.in/",
-        "quote": "GST Accounting",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
-        "kind": "reading"
+        "quote": "Try BUSY free for 15 days.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
+        "kind": "fact"
       },
       {
         "id": "c039",
-        "text": "Lists auto e-invoice: The platform supports the automatic generation of e-invoices.",
-        "competitor": "Busy Accounting",
+        "text": "The Basic plan costs ₹11,000.",
+        "competitor": "Busy GST",
         "sourceUrl": "https://busy.in/pricing/",
-        "quote": "verified Auto E-Invoice & E-Way Bill Generation*",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "quote": "Basic Billing, Accounting for Non-GST Business ₹11,000",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
         "kind": "fact"
       },
       {
         "id": "c040",
-        "text": "Lists auto e-way bill: The system generates e-way bills automatically.",
-        "competitor": "Busy Accounting",
+        "text": "The Enterprise plan costs ₹22,000.",
+        "competitor": "Busy GST",
         "sourceUrl": "https://busy.in/pricing/",
-        "quote": "verified Auto E-Invoice & E-Way Bill Generation*",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "quote": "Enterprise Tailored for Multi Branch Operations ₹22,000",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
         "kind": "fact"
       },
       {
         "id": "c041",
-        "text": "Lists inventory management: Users can manage inventory and track stock levels.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "Accounting GST Accounting Financial Accounting Auto E-Way Bill Invoicing & Billing Inventory Management Auto E-Invoice GSTR Reconciliation",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
-        "kind": "fact"
+        "text": "The software offers a self-serve option to buy online or download, as well as an option to get a free demo.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "Check BUSY billing software price and plans for SMEs. Compare features, GST billing options and buy online or download free accounting software.",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "reading"
       },
       {
         "id": "c042",
-        "text": "Lists invoicing and billing: The software provides tools for creating invoices and managing billing processes.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "Invoicing & GST Billing",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
+        "text": "The free tier description changed from 'Express 100% free accounting software with limited but sufficient functionalities for small businesses' to '100% free accounting software with essential features for small shops'. Seen on 3 March 2026, then on 8 June 2026.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
+        "quote": "100% free accounting software with essential features for small shops.",
+        "capturedAt": "2026-06-08T10:11:01Z",
         "kind": "fact"
       },
       {
         "id": "c043",
-        "text": "Lists gstr reconciliation: The product offers features to reconcile GST returns.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "Accounting GST Accounting Financial Accounting Auto E-Way Bill Invoicing & Billing Inventory Management Auto E-Invoice GSTR Reconciliation",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
+        "text": "The target audience changed from SMBs to MSMEs. Seen on 14 June 2026, then on 10 August 2026.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://web.archive.org/web/20260810200644/https://busy.in/",
+        "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India",
+        "capturedAt": "2026-08-10T20:06:44Z",
         "kind": "fact"
       },
       {
         "id": "c044",
-        "text": "Lists mobile app: A mobile application allows users to access reports, quotations, and invoices on their phone.",
-        "competitor": "Busy Accounting",
+        "text": "Lists gst accounting: The software manages GST accounting, returns, and compliance within a single platform.",
+        "competitor": "Busy GST",
         "sourceUrl": "https://busy.in/",
-        "quote": "100+ reports, quotations, orders, and invoices right on your phone.",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
-        "kind": "fact"
+        "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
+        "kind": "reading"
       },
       {
         "id": "c045",
-        "text": "Lists multi company support: The software supports managing multiple companies and financial years.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/pricing/",
-        "quote": "verified Multi Company / Multi Financial Year",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "text": "Lists inventory management: Users can manage inventory alongside accounting and billing tasks.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/",
+        "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
         "kind": "fact"
       },
       {
         "id": "c046",
-        "text": "Lists user access rights: Administrators can define user-specific access rights for data security.",
-        "competitor": "Busy Accounting",
+        "text": "Lists auto e-invoice: The system supports the automatic generation of e-invoices.",
+        "competitor": "Busy GST",
         "sourceUrl": "https://busy.in/pricing/",
-        "quote": "verified User-definable Access Rights",
-        "capturedAt": "2026-12-06T21:53:36.172Z",
+        "quote": "verified Auto E-Invoice & E-Way Bill Generation*",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
         "kind": "fact"
       },
       {
         "id": "c047",
-        "text": "Lists financial accounting: The platform handles general financial accounting tasks.",
-        "competitor": "Busy Accounting",
-        "sourceUrl": "https://busy.in/",
-        "quote": "Accounting GST Accounting Financial Accounting Auto E-Way Bill Invoicing & Billing Inventory Management Auto E-Invoice GSTR Reconciliation",
-        "capturedAt": "2026-12-06T21:53:32.651Z",
+        "text": "Lists auto e-way bill: The software generates e-way bills automatically.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified Auto E-Invoice & E-Way Bill Generation*",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
         "kind": "fact"
       },
       {
         "id": "c048",
-        "text": "QuickBooks is online accounting software for small businesses.",
-        "competitor": "QuickBooks Online",
-        "sourceUrl": "https://quickbooks.intuit.com/in/",
-        "quote": "QuickBooks is online accounting software for small businesses, now it is available in India. Login to QuickBooks Software to manage GST compliant invoicing, manage business finances, track cashflow in bank accounts &amp; more. Start a free 30-day trial today!",
-        "capturedAt": "2026-12-06T21:53:35.798Z",
+        "text": "Lists invoicing and billing: The platform handles invoicing and billing for business operations.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/",
+        "quote": "BUSY is the accounting and GST billing software built for growing businesses. Manage invoicing, accounting, GST, e-invoicing, e-way bills, and inventory, all from one powerful platform that scales with you.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
         "kind": "fact"
       },
       {
         "id": "c049",
-        "text": "QuickBooks is online accounting software for small businesses.",
-        "competitor": "QuickBooks Online",
-        "sourceUrl": "https://quickbooks.intuit.com/in/",
-        "quote": "QuickBooks is online accounting software for small businesses, now it is available in India. Login to QuickBooks Software to manage GST compliant invoicing, manage business finances, track cashflow in bank accounts &amp; more. Start a free 30-day trial today!",
-        "capturedAt": "2026-12-06T21:53:35.798Z",
+        "text": "Lists mobile app: A mobile app allows users to access reports, quotations, orders, and invoices on their phone.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/",
+        "quote": "100+ reports, quotations, orders, and invoices right on your phone.",
+        "capturedAt": "2026-12-07T01:12:38.832Z",
         "kind": "fact"
       },
       {
         "id": "c050",
-        "text": "Users can start a free 30-day trial.",
-        "competitor": "QuickBooks Online",
-        "sourceUrl": "https://quickbooks.intuit.com/in/",
-        "quote": "QuickBooks is online accounting software for small businesses, now it is available in India. Login to QuickBooks Software to manage GST compliant invoicing, manage business finances, track cashflow in bank accounts &amp; more. Start a free 30-day trial today!",
-        "capturedAt": "2026-12-06T21:53:35.798Z",
+        "text": "Lists multi company support: The software supports managing multiple companies and financial years.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified Multi Company / Multi Financial Year",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c051",
+        "text": "Lists user access rights: Administrators can define user-specific access rights for data security.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified User-definable Access Rights",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c052",
+        "text": "Lists data exchange: The system allows data exchange among different BUSY users.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified Data Exchange Among BUSY Users*",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c053",
+        "text": "Lists digital signatures: Invoices and reports can be digitally signed.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified Digitally Sign Invoices & Reports*",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c054",
+        "text": "Lists gst returns: The software supports generating GST e-returns in JSON format.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified GST e-returns in JSON",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c055",
+        "text": "Lists unlimited users: The enterprise plan supports unlimited simultaneous users in multiple offices.",
+        "competitor": "Busy GST",
+        "sourceUrl": "https://busy.in/pricing/",
+        "quote": "verified Supports unlimited simultaneous users in multiple offices",
+        "capturedAt": "2026-12-07T01:12:42.496Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c056",
+        "text": "The software is designed for small businesses in India.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "myBillBook is a billing software for small businesses in India. Create GST and non-GST invoices, manage inventory, track payments, and stay on top of daily operations.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c057",
+        "text": "It is the best GST billing software for small businesses in India that allows users to create a GST bill in 8 seconds.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Best GST Billing Software for Small Businesses in India Create GST bill in 8 seconds",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c058",
+        "text": "The Plus plan costs ₹291 per month or ₹3490 per year when billed annually.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/pricing-plans",
+        "quote": "Plus Essential plan for small business owners ₹403 ₹291 /month Pay ₹4833 ₹3490/year. Billed annually",
+        "capturedAt": "2026-12-07T01:12:46.045Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c059",
+        "text": "The Pro plan costs ₹333 per month or ₹3990 per year when billed annually.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/pricing-plans",
+        "quote": "Pro More flexibility and a Desktop app ₹665 ₹333 /month Pay ₹7982 ₹3990/year. Billed annually",
+        "capturedAt": "2026-12-07T01:12:46.045Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c060",
+        "text": "The Pro Max plan starts at ₹570 per month when billed annually.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/pricing-plans",
+        "quote": "Pro Max Fully customizable for bigger businesses Starts at ₹1026 ₹570 /month Billed annually",
+        "capturedAt": "2026-12-07T01:12:46.045Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c061",
+        "text": "Users can sign up for free.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Sign up for free",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c062",
+        "text": "First-time users can avail a free trial by downloading the billing app on their mobile.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/pricing-plans",
+        "quote": "Yes, first time myBillBook users can avail a free trial by downloading the billing app on their mobile.",
+        "capturedAt": "2026-12-07T01:12:46.045Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c063",
+        "text": "The headline changed from 'Best Billing & Invoicing Software in India' to 'Best GST Billing Software for Small Business in India'. Seen on 7 September 2025, then on 7 December 2025.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://web.archive.org/web/20251207060039/https://mybillbook.in/",
+        "quote": "Best GST Billing Software for Small Business in India",
+        "capturedAt": "2025-12-07T06:00:39Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c064",
+        "text": "The plan name changed from Basic to Essential. Seen on 5 May 2026, then on 7 December 2026.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/pricing-plans",
+        "quote": "Essential plan for small business owners",
+        "capturedAt": "2026-12-07T01:12:46.045Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c065",
+        "text": "Lists gst invoicing: Create GST and non-GST invoices with your logo, colours, fonts, and themes.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Customise GST and non-GST invoices with your logo, colours, fonts, and themes. Create professional invoices that build trust and reflect your business identity.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c066",
+        "text": "Lists inventory management: Manage inventory and track stock levels with low-stock alerts.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Create GST and non-GST bills in seconds with barcode billing. Track daily sales, manage stock easily, and get low-stock alerts directly on your phone.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c067",
+        "text": "Lists pos billing: Scan items, create bills in seconds and accept cash, UPI or card with myBillBook POS billing.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Scan items, create bills in seconds and accept cash, UPI or card with myBillBook POS billing. Whether you run one counter or many, sales and stock stay synced in real time.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c068",
+        "text": "Lists business reports: Track cash flow, sales, outstanding payments, GSTR reports, and Tally export from one place.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Track cash flow, sales, outstanding payments, GSTR reports, and Tally export from one place.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c069",
+        "text": "Lists gst compliance: Generate reports, manage tax-ready invoices, and stay on top of GST requirements without extra manual work.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Generate reports, manage tax-ready invoices, and stay on top of GST requirements without extra manual work.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c070",
+        "text": "Lists e-invoicing: Generate e-Invoicing to stay compliant with digital invoice requirements.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/pricing-plans",
+        "quote": "Generate e-Invoicing",
+        "capturedAt": "2026-12-07T01:12:46.045Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c071",
+        "text": "Lists scan and record: Use the Scan & Record feature to scan, take a photo, or upload any purchase bill and have Mira AI fill in details.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Use the Scan & Record feature to scan, take a photo, or upload any purchase bill. Mira AI fills in party, items, quantity, GST and HSN details. Review and save — your purchase is recorded and stock is updated automatically in myBillBook.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c072",
+        "text": "Lists whatsapp marketing: Promote Your Business on WhatsApp.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Promote Your Business on WhatsApp",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c073",
+        "text": "Lists bulk invoicing: Generate bulk invoices faster and track deliveries with ease.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Generate bulk invoices faster and track deliveries with ease. Manage credit sales, party-wise ledgers, and outstanding payments without confusion.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c074",
+        "text": "Lists credit sales management: Manage credit sales, party-wise ledgers, and outstanding payments without confusion.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Generate bulk invoices faster and track deliveries with ease. Manage credit sales, party-wise ledgers, and outstanding payments without confusion.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c075",
+        "text": "Lists barcode billing: Create GST and non-GST bills in seconds with barcode billing.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Create GST and non-GST bills in seconds with barcode billing. Track daily sales, manage stock easily, and get low-stock alerts directly on your phone.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c076",
+        "text": "Lists tally export: Export data to Tally from the reporting section.",
+        "competitor": "myBillBook GST",
+        "sourceUrl": "https://mybillbook.in/",
+        "quote": "Track cash flow, sales, outstanding payments, GSTR reports, and Tally export from one place.",
+        "capturedAt": "2026-12-07T01:12:42.522Z",
         "kind": "fact"
       }
     ],
     "counted": [
       {
         "id": "n001",
-        "competitor": "Zoho Books",
-        "text": "Zoho Books: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 16 about ease of use, 16 about other, 5 about missing features. By tone: 8 negative, 3 mixed and 39 positive."
+        "competitor": "ClearTax GST",
+        "text": "ClearTax GST lists 3 open roles on its careers page (read on 7 December 2026): Engineering 1, Product 1, Tax 1."
       },
       {
         "id": "n002",
         "competitor": "Zoho Books",
-        "text": "Zoho Books: 2 of the 5 App Store reviews about missing features gave 1 or 2 stars (only 5 texts)."
+        "text": "Zoho Books: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 17 about ease of use, 14 about other, 8 about missing features. By tone: 8 negative, 5 mixed and 37 positive."
       },
       {
         "id": "n003",
         "competitor": "Zoho Books",
-        "text": "Zoho Books: 8 Hacker News comments about the product were tagged (only 8 texts). By topic: 3 about integrations, 2 about ease of use, 2 about price. By tone: 1 negative, 4 mixed and 3 positive."
+        "text": "Zoho Books: 2 of the 8 App Store reviews about missing features gave 1 or 2 stars (only 8 texts)."
       },
       {
         "id": "n004",
-        "competitor": "ClearTax GST",
-        "text": "ClearTax GST lists 3 open roles on its careers page (read on 6 December 2026): Engineering 1, Product 1, Tax 1."
+        "competitor": "Zoho Books",
+        "text": "Zoho Books: 7 Hacker News comments about the product were tagged (only 7 texts). By topic: 3 about integrations, 2 about other, 1 about price. By tone: 2 negative, 3 mixed and 2 positive."
       },
       {
         "id": "n005",
-        "competitor": "Tally.ERP 9",
-        "text": "Tally.ERP 9: 2 Hacker News comments about the product were tagged (only 2 texts). By topic: 2 about other. By tone: 0 negative, 2 mixed and 0 positive."
+        "competitor": "Busy GST",
+        "text": "Busy GST lists 9 open roles on its careers page (read on 7 December 2026): Sales 4, Tech & Product 2, Legal 1, Marketing 1, People & Culture 1."
       },
       {
         "id": "n006",
-        "competitor": "Busy Accounting",
-        "text": "Busy Accounting lists 9 open roles on its careers page (read on 6 December 2026): Sales 4, Tech & Product 2, Legal 1, Marketing 1, People & Culture 1."
+        "competitor": "Busy GST",
+        "text": "Busy GST: 50 App Store reviews about the product were tagged (the newest 50 of 97 read). By topic: 14 about other, 13 about support, 12 about missing features. By tone: 23 negative, 4 mixed and 23 positive."
       },
       {
         "id": "n007",
-        "competitor": "QuickBooks Online",
-        "text": "QuickBooks Online lists 9 open roles on its careers page (read on 6 December 2026): Intuit Intelligence 2, Data Exchange 1, Intuit Data Exchange 1, Intuit Futures 1, NETT 1, QuickBooks 1, QuickBooks AI 1, Small Business 1."
+        "competitor": "Busy GST",
+        "text": "Busy GST: 6 of the 13 App Store reviews about support gave 1 or 2 stars."
       },
       {
         "id": "n008",
-        "competitor": "QuickBooks Online",
-        "text": "QuickBooks Online: 17 Hacker News comments about the product were tagged. By topic: 4 about bugs, 4 about other, 3 about price. By tone: 9 negative, 5 mixed and 3 positive."
+        "competitor": null,
+        "text": "Features listed on the most competitors' pages, among 4 competitors with features found: inventory management (3: Busy GST, myBillBook GST, Zoho Books); e-invoicing (2: myBillBook GST, TallyPrime); gst compliance (2: myBillBook GST, Zoho Books)."
       },
       {
         "id": "n009",
         "competitor": null,
-        "text": "Features listed on the most competitors' pages, among 2 competitors with features found: inventory management (2: Busy Accounting, Tally.ERP 9)."
+        "text": "3 of 5 competitors show a free plan on the pages read: Zoho Books, Busy GST, myBillBook GST."
       },
       {
         "id": "n010",
         "competitor": null,
-        "text": "17 features are listed on the pages of one competitor only, among 2 competitors with features found. The first 6: auto e-invoice (Busy Accounting); auto e-way bill (Busy Accounting); financial accounting (Busy Accounting); gst accounting (Busy Accounting); gstr reconciliation (Busy Accounting); invoicing and billing (Busy Accounting)."
+        "text": "4 of 5 competitors show a free trial on the pages read: Zoho Books, TallyPrime, Busy GST, myBillBook GST."
       },
       {
         "id": "n011",
-        "competitor": null,
-        "text": "1 of 5 competitors show a free plan on the pages read: Busy Accounting."
+        "competitor": "Zoho Books",
+        "text": "Zoho Books: a recent 5-star App Store review about ease of use, 2026-11-23: \"Very, very good and easy operating Good\"",
+        "example": true
       },
       {
         "id": "n012",
-        "competitor": null,
-        "text": "3 of 5 competitors show a free trial on the pages read: Tally.ERP 9, Busy Accounting, QuickBooks Online."
+        "competitor": "Zoho Books",
+        "text": "Zoho Books: a recent 5-star App Store review about ease of use, 2026-10-13: \"Accounting Best and easy accounts software\"",
+        "example": true
+      },
+      {
+        "id": "n013",
+        "competitor": "Zoho Books",
+        "text": "Zoho Books: a recent 3-star App Store review about missing features, 2026-12-05: \"E-Way Bill Printing option not available We can Generate e-way bill from mobile But can not print option available. Also Dispatch from Address editing or mention Invoice is not available Need to\"",
+        "example": true
+      },
+      {
+        "id": "n014",
+        "competitor": "Zoho Books",
+        "text": "Zoho Books: a recent 1-star App Store review about missing features, 2026-11-12: \"Second Language Translation not available Second language translation not available\"",
+        "example": true
+      },
+      {
+        "id": "n015",
+        "competitor": "Busy GST",
+        "text": "Busy GST: a recent 1-star App Store review about support, 2026-11-22: \"Worst team., spam calling on Sunday when I’m sleeping and talking rudely., installed just to review I never showed interest I only spoke with someone who used your stupid software. Maybe he gave my\"",
+        "example": true
+      },
+      {
+        "id": "n016",
+        "competitor": "Busy GST",
+        "text": "Busy GST: a recent 5-star App Store review about support, 2026-08-19: \"Experince about configration of busy So very good experince talking with ajit kumar he guided very well about busy software in pc and mobile aap also so thank you for all .\"",
+        "example": true
+      },
+      {
+        "id": "n017",
+        "competitor": "Busy GST",
+        "text": "Busy GST: a recent 3-star App Store review about missing features, 2026-11-20: \"No journal entry There is no way to enter journal voucher.\"",
+        "example": true
+      },
+      {
+        "id": "n018",
+        "competitor": "Busy GST",
+        "text": "Busy GST: a recent 2-star App Store review about missing features, 2026-11-05: \"Worst app. What is the purpose of this app when we need to turn desktop on to create a gst bill. Not upto mark.\"",
+        "example": true
+      },
+      {
+        "id": "n019",
+        "competitor": "Busy GST",
+        "text": "Busy GST: a recent 1-star App Store review about bugs, 2026-12-01: \"Worst app and software ever don’t waste your money There are lots of bugs and unresolved problem.. if you send your problem to the assigned rm they will call you after 24hr and many issues are still\"",
+        "example": true
+      },
+      {
+        "id": "n020",
+        "competitor": "Busy GST",
+        "text": "Busy GST: a recent 1-star App Store review about bugs, 2026-07-15: \"Busy failed I had a very disappointing experience with Busy Software. Before purchasing, I was assured that if my data was not transferred properly from my previous software, I would receive a full\"",
+        "example": true
       }
     ],
     "market": {
       "players": [
         {
-          "competitor": "Zoho Books",
+          "competitor": "ClearTax GST",
           "role": "challenger",
           "claimIds": [
             "c001",
-            "c002",
+            "c005",
             "n001"
           ]
         },
         {
-          "competitor": "ClearTax GST",
-          "role": null,
-          "claimIds": []
-        },
-        {
-          "competitor": "Tally.ERP 9",
-          "role": "leader",
-          "claimIds": [
-            "c012",
-            "c019",
-            "c020"
-          ]
-        },
-        {
-          "competitor": "Busy Accounting",
+          "competitor": "Zoho Books",
           "role": "challenger",
           "claimIds": [
-            "c027",
-            "c028",
-            "c031"
+            "c006",
+            "c007",
+            "n002"
           ]
         },
         {
-          "competitor": "QuickBooks Online",
+          "competitor": "TallyPrime",
+          "role": "leader",
+          "claimIds": [
+            "c020",
+            "c022",
+            "c023"
+          ]
+        },
+        {
+          "competitor": "Busy GST",
+          "role": "challenger",
+          "claimIds": [
+            "c035",
+            "c036",
+            "n006"
+          ]
+        },
+        {
+          "competitor": "myBillBook GST",
           "role": "newcomer",
           "claimIds": [
-            "c048",
-            "n008"
+            "c056",
+            "c057",
+            "c058"
           ]
         }
       ],
       "summary": [
         {
-          "text": "Competitors are increasingly emphasizing GST compliance features like e-invoicing and e-way bills, with Tally.ERP 9 and Busy Accounting both listing these as core capabilities.",
+          "text": "Competitors are increasingly emphasizing AI capabilities, with Zoho Books listing an AI assistant and myBillBook featuring AI for scanning bills.",
           "claimIds": [
-            "c020",
-            "c039"
+            "c011",
+            "c071"
           ]
         },
         {
-          "text": "The market is shifting towards cloud and mobile access, as seen in Tally.ERP 9's cloud access feature and Busy Accounting's mobile app, moving away from traditional desktop-only models.",
+          "text": "The market is shifting towards mobile-first experiences, as evidenced by Zoho Books' mobile access features and myBillBook's focus on creating bills in seconds via mobile.",
           "claimIds": [
-            "c023",
-            "c044"
+            "c019",
+            "c057"
           ]
         },
         {
-          "text": "Pricing strategies vary widely, from Tally.ERP 9's monthly plans starting at ₹750 to Busy Accounting's annual plans starting at ₹11,000, indicating different value propositions for small businesses.",
+          "text": "Free plans and trials are becoming standard entry points, with four of the five competitors offering free trials and three offering free plans.",
           "claimIds": [
-            "c014",
-            "c031"
-          ]
-        },
-        {
-          "text": "User sentiment for international players like QuickBooks Online is mixed, with 9 negative comments out of 17 on Hacker News, suggesting room for a more localized and user-friendly Indian solution.",
-          "claimIds": [
-            "n008",
-            "c048"
+            "n009",
+            "n010"
           ]
         }
       ]
     },
     "positioning": [
       {
+        "competitor": "ClearTax GST",
+        "audience": null,
+        "promise": null,
+        "changes": [],
+        "notFound": []
+      },
+      {
         "competitor": "Zoho Books",
         "audience": {
-          "id": "c002",
-          "text": "Die Software-Suite ist für Unternehmen jeder Größe entwickelt.",
+          "id": "c006",
+          "text": "Zoho Books is designed for growing businesses.",
           "competitor": "Zoho Books",
           "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
-          "quote": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert. Entwickelt für Unternehmen jeder Größe; von einem Unternehmen gebaut, das Ihre Privatsphäre schätzt.",
-          "capturedAt": "2026-12-06T21:53:26.225Z",
+          "quote": "Books Leistungsstarke Finanzplattform für wachsende Unternehmen.",
+          "capturedAt": "2026-12-07T01:12:32.104Z",
           "kind": "fact"
         },
         "promise": {
-          "id": "c001",
-          "text": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert.",
+          "id": "c007",
+          "text": "Zoho Books is an AI-powered accounting software for businesses that manages invoicing, expenses, payroll, banking, inventory, and reports.",
           "competitor": "Zoho Books",
-          "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
-          "quote": "Eine einzigartige und leistungsstarke Software-Suite, die Ihre Arbeitsweise verändert. Entwickelt für Unternehmen jeder Größe; von einem Unternehmen gebaut, das Ihre Privatsphäre schätzt.",
-          "capturedAt": "2026-12-06T21:53:26.225Z",
+          "sourceUrl": "https://www.zoho.com/in/books/",
+          "quote": "AI-Powered Accounting Software for Businesses | Zoho Books Manage from invoicing, to expenses, payroll, banking, inventory, and reports and tax compliance with Zoho Books. Use built-in or agentic AI to simplify your everyday tasks and get clear insights into your business finances.",
+          "capturedAt": "2026-12-07T01:12:34.530Z",
           "kind": "fact"
         },
         "changes": [],
         "notFound": []
       },
       {
-        "competitor": "ClearTax GST",
+        "competitor": "TallyPrime",
         "audience": {
-          "id": "c004",
-          "text": "The service is for individuals filing income tax returns in India, including those with salary, interest, capital gains, house property, and business income.",
-          "competitor": "ClearTax GST",
-          "sourceUrl": "https://cleartax.in/",
-          "quote": "Login to File Income Tax Returns (ITR) for FY 2025-26 (AY 2026-27) online. ClearTax is fast, safe and easy for ITR E-Filing. ClearTax handles all cases of Income from Salary, Interest Income, Capital Gains, House Property, Business and Profession. Maximize your tax savings by handling all",
-          "capturedAt": "2026-12-06T21:53:21.459Z",
-          "kind": "fact"
-        },
-        "promise": {
-          "id": "c005",
-          "text": "ClearTax provides fast, safe, and easy income tax e-filing for FY 2025-26.",
-          "competitor": "ClearTax GST",
-          "sourceUrl": "https://cleartax.in/",
-          "quote": "Income Tax Login | Income Tax efiling in India for FY 2025-26 (AY 2026-27) | ClearTax ITR Filing",
-          "capturedAt": "2026-12-06T21:53:21.459Z",
-          "kind": "reading"
-        },
-        "changes": [
-          {
-            "id": "c011",
-            "text": "The main headline changed from “Income Tax e Filing for FY 2025-26 (AY 2026-27) | Upload Form-16 for eFiling Income Tax Returns | ITR Filing - ClearTax” to “Income Tax Login | Income Tax efiling in India for FY 2025-26 (AY 2026-27) | ClearTax ITR Filing”. Seen on 2 March 2026, then on 8 June 2026.",
-            "competitor": "ClearTax GST",
-            "sourceUrl": "https://web.archive.org/web/20260608043712/https://cleartax.in/",
-            "quote": "Income Tax Login | Income Tax efiling in India for FY 2025-26 (AY 2026-27) | ClearTax ITR Filing",
-            "capturedAt": "2026-06-08T04:37:12Z",
-            "kind": "fact",
-            "field": "headline",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20260302073637/https://cleartax.in/",
-              "quote": "Income Tax e Filing for FY 2025-26 (AY 2026-27) | Upload Form-16 for eFiling Income Tax Returns | ITR Filing - ClearTax",
-              "capturedAt": "2026-03-02T07:36:37Z"
-            }
-          }
-        ],
-        "notFound": []
-      },
-      {
-        "competitor": "Tally.ERP 9",
-        "audience": {
-          "id": "c012",
-          "text": "The software is designed for small and medium-sized businesses in India.",
-          "competitor": "Tally.ERP 9",
+          "id": "c020",
+          "text": "The software is designed for small and medium businesses in India.",
+          "competitor": "TallyPrime",
           "sourceUrl": "https://tallysolutions.com/",
           "quote": "Tally Solutions - Best Business Software for SMBs in India Explore TallyPrime, India’s leading business software for SMBs. Streamline operations, manage finances and boost productivity. Trusted by 2.7M businesses.",
-          "capturedAt": "2026-12-06T21:53:21.860Z",
+          "capturedAt": "2026-12-07T01:12:27.564Z",
           "kind": "fact"
         },
         "promise": {
-          "id": "c013",
-          "text": "TallyPrime streamlines operations, manages finances, and boosts productivity for businesses.",
-          "competitor": "Tally.ERP 9",
+          "id": "c021",
+          "text": "TallyPrime helps businesses streamline operations, manage finances, and boost productivity.",
+          "competitor": "TallyPrime",
           "sourceUrl": "https://tallysolutions.com/",
           "quote": "Explore TallyPrime, India’s leading business software for SMBs. Streamline operations, manage finances and boost productivity. Trusted by 2.7M businesses.",
-          "capturedAt": "2026-12-06T21:53:21.860Z",
+          "capturedAt": "2026-12-07T01:12:27.564Z",
           "kind": "fact"
         },
         "changes": [],
         "notFound": []
       },
       {
-        "competitor": "Busy Accounting",
+        "competitor": "Busy GST",
         "audience": {
-          "id": "c027",
+          "id": "c035",
           "text": "The software is designed for MSMEs and small to medium businesses in India.",
-          "competitor": "Busy Accounting",
+          "competitor": "Busy GST",
           "sourceUrl": "https://busy.in/",
           "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
-          "capturedAt": "2026-12-06T21:53:32.651Z",
+          "capturedAt": "2026-12-07T01:12:38.832Z",
           "kind": "fact"
         },
         "promise": {
-          "id": "c028",
-          "text": "BUSY is a trusted accounting and GST billing software that manages accounting, GST, inventory, e-invoices, and e-way bills in one platform.",
-          "competitor": "Busy Accounting",
+          "id": "c036",
+          "text": "BUSY is India's trusted accounting and GST billing software that manages accounting, GST, inventory, e-invoices, and e-way bills in one platform.",
+          "competitor": "Busy GST",
           "sourceUrl": "https://busy.in/",
-          "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
-          "capturedAt": "2026-12-06T21:53:32.651Z",
+          "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+          "capturedAt": "2026-12-07T01:12:38.832Z",
           "kind": "fact"
         },
         "changes": [
           {
-            "id": "c035",
-            "text": "The main headline was revised to a shorter version emphasizing GST billing and India focus. Seen on 10 March 2026, then on 14 June 2026.",
-            "competitor": "Busy Accounting",
-            "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
-            "quote": "BUSY - Accounting & GST Billing Software for SMBs in India",
-            "capturedAt": "2026-06-14T11:43:13Z",
-            "kind": "fact",
-            "field": "headline",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20260310094816/https://busy.in/",
-              "quote": "BUSY Accounting Software - Best Accounting Software for small and medium businesses with GST, Accounting, Invoicing, Inventory, E-way Bill and E-invoice",
-              "capturedAt": "2026-03-10T09:48:16Z"
-            }
-          },
-          {
-            "id": "c036",
-            "text": "The target audience wording changed from small and medium businesses to SMBs in India. Seen on 10 March 2026, then on 14 June 2026.",
-            "competitor": "Busy Accounting",
-            "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
-            "quote": "BUSY - Accounting & GST Billing Software for SMBs in India",
-            "capturedAt": "2026-06-14T11:43:13Z",
-            "kind": "fact",
-            "field": "audience",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20260310094816/https://busy.in/",
-              "quote": "BUSY Accounting Software - Best Accounting Software for small and medium businesses with GST, Accounting, Invoicing, Inventory, E-way Bill and E-invoice",
-              "capturedAt": "2026-03-10T09:48:16Z"
-            }
-          },
-          {
-            "id": "c037",
-            "text": "The target audience changed from SMBs to MSMEs Seen on 14 June 2026, then on 10 August 2026.",
-            "competitor": "Busy Accounting",
+            "id": "c043",
+            "text": "The target audience changed from SMBs to MSMEs. Seen on 14 June 2026, then on 10 August 2026.",
+            "competitor": "Busy GST",
             "sourceUrl": "https://web.archive.org/web/20260810200644/https://busy.in/",
-            "quote": "BUSY is India's trusted accounting & GST billing software for MSMEs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+            "quote": "BUSY - Accounting & GST Billing Software for MSMEs in India",
             "capturedAt": "2026-08-10T20:06:44Z",
             "kind": "fact",
             "field": "audience",
             "before": {
               "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
-              "quote": "BUSY is India's trusted accounting & GST billing software for SMBs. Manage accounting, GST, inventory, e-invoices, and e-way bills all in one platform.",
+              "quote": "BUSY - Accounting & GST Billing Software for SMBs in India",
               "capturedAt": "2026-06-14T11:43:13Z"
             }
           }
@@ -780,64 +1000,64 @@
         "notFound": []
       },
       {
-        "competitor": "QuickBooks Online",
+        "competitor": "myBillBook GST",
         "audience": {
-          "id": "c048",
-          "text": "QuickBooks is online accounting software for small businesses.",
-          "competitor": "QuickBooks Online",
-          "sourceUrl": "https://quickbooks.intuit.com/in/",
-          "quote": "QuickBooks is online accounting software for small businesses, now it is available in India. Login to QuickBooks Software to manage GST compliant invoicing, manage business finances, track cashflow in bank accounts &amp; more. Start a free 30-day trial today!",
-          "capturedAt": "2026-12-06T21:53:35.798Z",
+          "id": "c056",
+          "text": "The software is designed for small businesses in India.",
+          "competitor": "myBillBook GST",
+          "sourceUrl": "https://mybillbook.in/",
+          "quote": "myBillBook is a billing software for small businesses in India. Create GST and non-GST invoices, manage inventory, track payments, and stay on top of daily operations.",
+          "capturedAt": "2026-12-07T01:12:42.522Z",
           "kind": "fact"
         },
         "promise": {
-          "id": "c049",
-          "text": "QuickBooks is online accounting software for small businesses.",
-          "competitor": "QuickBooks Online",
-          "sourceUrl": "https://quickbooks.intuit.com/in/",
-          "quote": "QuickBooks is online accounting software for small businesses, now it is available in India. Login to QuickBooks Software to manage GST compliant invoicing, manage business finances, track cashflow in bank accounts &amp; more. Start a free 30-day trial today!",
-          "capturedAt": "2026-12-06T21:53:35.798Z",
+          "id": "c057",
+          "text": "It is the best GST billing software for small businesses in India that allows users to create a GST bill in 8 seconds.",
+          "competitor": "myBillBook GST",
+          "sourceUrl": "https://mybillbook.in/",
+          "quote": "Best GST Billing Software for Small Businesses in India Create GST bill in 8 seconds",
+          "capturedAt": "2026-12-07T01:12:42.522Z",
           "kind": "fact"
         },
-        "changes": [],
+        "changes": [
+          {
+            "id": "c063",
+            "text": "The headline changed from 'Best Billing & Invoicing Software in India' to 'Best GST Billing Software for Small Business in India'. Seen on 7 September 2025, then on 7 December 2025.",
+            "competitor": "myBillBook GST",
+            "sourceUrl": "https://web.archive.org/web/20251207060039/https://mybillbook.in/",
+            "quote": "Best GST Billing Software for Small Business in India",
+            "capturedAt": "2025-12-07T06:00:39Z",
+            "kind": "fact",
+            "field": "headline",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20250907041940/https://mybillbook.in/",
+              "quote": "Best Billing & Invoicing Software in India",
+              "capturedAt": "2025-09-07T04:19:40Z"
+            }
+          }
+        ],
         "notFound": []
       }
     ],
     "pricing": [
       {
-        "competitor": "Zoho Books",
-        "plans": [],
-        "freeTier": "unknown",
-        "freeTierClaimId": null,
-        "trial": "unknown",
-        "trialClaimId": null,
-        "priceMoves": [],
-        "notFound": [
-          "Not found on the pages read: a free plan (home page, read on 6 December 2026).",
-          "Not found on the pages read: a free trial (home page, read on 6 December 2026).",
-          "Not found on the pages read: prices (home page, read on 6 December 2026)."
-        ],
-        "olderFreeTier": null,
-        "olderTrial": null
-      },
-      {
         "competitor": "ClearTax GST",
         "plans": [
           {
             "name": "Basic",
-            "claimId": "c006"
+            "claimId": "c001"
           },
           {
             "name": "Premium",
-            "claimId": "c007"
+            "claimId": "c002"
           },
           {
             "name": "Business Income > 50 L",
-            "claimId": "c008"
+            "claimId": "c003"
           },
           {
             "name": "Year-Round Peace of mind",
-            "claimId": "c009"
+            "claimId": "c004"
           }
         ],
         "freeTier": "unknown",
@@ -846,33 +1066,52 @@
         "trialClaimId": null,
         "priceMoves": [],
         "notFound": [
-          "Not found on the pages read: a free plan (home page, read on 6 December 2026).",
-          "Not found on the pages read: a free trial (home page, read on 6 December 2026)."
+          "Not found on the pages read: a free plan (home page, read on 7 December 2026).",
+          "Not found on the pages read: a free trial (home page, read on 7 December 2026)."
         ],
         "olderFreeTier": null,
         "olderTrial": null
       },
       {
-        "competitor": "Tally.ERP 9",
+        "competitor": "Zoho Books",
+        "plans": [
+          {
+            "name": "Free Plan",
+            "claimId": "c008"
+          }
+        ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c009",
+        "trial": "yes",
+        "trialClaimId": "c010",
+        "priceMoves": [],
+        "notFound": [
+          "Not found on the pages read: prices for paid plans (home page and product page, read on 7 December 2026)."
+        ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "TallyPrime",
         "plans": [
           {
             "name": "TallyPrime Silver",
-            "claimId": "c014"
+            "claimId": "c022"
           },
           {
             "name": "TallyPrime Gold",
-            "claimId": "c015"
+            "claimId": "c023"
           }
         ],
         "freeTier": "unknown",
         "freeTierClaimId": null,
         "trial": "yes",
-        "trialClaimId": "c016",
+        "trialClaimId": "c024",
         "priceMoves": [
           {
-            "id": "c017",
-            "text": "The free trial call‑to‑action changed from “Take a Free Trial” to “Take a Free Trial Login”. Seen on 14 February 2025, then on 10 June 2025.",
-            "competitor": "Tally.ERP 9",
+            "id": "c025",
+            "text": "The free trial call-to-action changed from “Take a Free Trial” to “Take a Free Trial Login”. Seen on 14 February 2025, then on 10 June 2025.",
+            "competitor": "TallyPrime",
             "sourceUrl": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
             "quote": "Take a Free Trial Login",
             "capturedAt": "2025-06-10T19:11:34Z",
@@ -886,41 +1125,41 @@
           }
         ],
         "notFound": [
-          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026)."
+          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 7 December 2026)."
         ],
         "olderFreeTier": null,
         "olderTrial": null
       },
       {
-        "competitor": "Busy Accounting",
+        "competitor": "Busy GST",
         "plans": [
           {
             "name": "Basic",
-            "claimId": "c031"
+            "claimId": "c039"
           },
           {
             "name": "Enterprise",
-            "claimId": "c032"
+            "claimId": "c040"
           }
         ],
         "freeTier": "yes",
-        "freeTierClaimId": "c029",
+        "freeTierClaimId": "c037",
         "trial": "yes",
-        "trialClaimId": "c030",
+        "trialClaimId": "c038",
         "priceMoves": [
           {
-            "id": "c034",
-            "text": "The free tier description changed from limited but sufficient functionalities for small businesses to essential features for small shops. Seen on 10 March 2026, then on 14 June 2026.",
-            "competitor": "Busy Accounting",
-            "sourceUrl": "https://web.archive.org/web/20260614114313/https://busy.in/",
+            "id": "c042",
+            "text": "The free tier description changed from 'Express 100% free accounting software with limited but sufficient functionalities for small businesses' to '100% free accounting software with essential features for small shops'. Seen on 3 March 2026, then on 8 June 2026.",
+            "competitor": "Busy GST",
+            "sourceUrl": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
             "quote": "100% free accounting software with essential features for small shops.",
-            "capturedAt": "2026-06-14T11:43:13Z",
+            "capturedAt": "2026-06-08T10:11:01Z",
             "kind": "fact",
             "field": "free_tier",
             "before": {
-              "sourceUrl": "https://web.archive.org/web/20260310094816/https://busy.in/",
+              "sourceUrl": "https://web.archive.org/web/20260303105441/https://busy.in/pricing/",
               "quote": "Express 100% free accounting software with limited but sufficient functionalities for small businesses",
-              "capturedAt": "2026-03-10T09:48:16Z"
+              "capturedAt": "2026-03-03T10:54:41Z"
             }
           }
         ],
@@ -929,18 +1168,43 @@
         "olderTrial": null
       },
       {
-        "competitor": "QuickBooks Online",
-        "plans": [],
-        "freeTier": "unknown",
-        "freeTierClaimId": null,
-        "trial": "yes",
-        "trialClaimId": "c050",
-        "priceMoves": [],
-        "notFound": [
-          "Not found on the pages read: a free plan (home page and pricing page, read on 6 December 2026).",
-          "Not found on the pages read: prices (home page and pricing page, read on 6 December 2026).",
-          "Not found on the pages read: plans (home page and pricing page, read on 6 December 2026)."
+        "competitor": "myBillBook GST",
+        "plans": [
+          {
+            "name": "Plus",
+            "claimId": "c058"
+          },
+          {
+            "name": "Pro",
+            "claimId": "c059"
+          },
+          {
+            "name": "Pro Max",
+            "claimId": "c060"
+          }
         ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c061",
+        "trial": "yes",
+        "trialClaimId": "c062",
+        "priceMoves": [
+          {
+            "id": "c064",
+            "text": "The plan name changed from Basic to Essential. Seen on 5 May 2026, then on 7 December 2026.",
+            "competitor": "myBillBook GST",
+            "sourceUrl": "https://mybillbook.in/pricing-plans",
+            "quote": "Essential plan for small business owners",
+            "capturedAt": "2026-12-07T01:12:46.045Z",
+            "kind": "fact",
+            "field": "plans",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20260505143923/https://mybillbook.in/pricing-plans",
+              "quote": "myBillBook offers different plans to accommodate businesses of different sizes. Our basic plan starts at Rs.399/year.",
+              "capturedAt": "2026-05-05T14:39:23Z"
+            }
+          }
+        ],
+        "notFound": [],
         "olderFreeTier": null,
         "olderTrial": null
       }
@@ -949,152 +1213,276 @@
       {
         "name": "inventory management",
         "claimIdByCompetitor": {
-          "Tally.ERP 9": "c025",
-          "Busy Accounting": "c041"
+          "Zoho Books": "c015",
+          "Busy GST": "c045",
+          "myBillBook GST": "c066"
         },
         "onlyOne": null
       },
       {
-        "name": "ai document processing",
-        "claimIdByCompetitor": {
-          "Tally.ERP 9": "c018"
-        },
-        "onlyOne": "Tally.ERP 9"
-      },
-      {
-        "name": "auto e-invoice",
-        "claimIdByCompetitor": {
-          "Busy Accounting": "c039"
-        },
-        "onlyOne": "Busy Accounting"
-      },
-      {
-        "name": "auto e-way bill",
-        "claimIdByCompetitor": {
-          "Busy Accounting": "c040"
-        },
-        "onlyOne": "Busy Accounting"
-      },
-      {
-        "name": "business dashboard",
-        "claimIdByCompetitor": {
-          "Tally.ERP 9": "c024"
-        },
-        "onlyOne": "Tally.ERP 9"
-      },
-      {
-        "name": "cloud access",
-        "claimIdByCompetitor": {
-          "Tally.ERP 9": "c023"
-        },
-        "onlyOne": "Tally.ERP 9"
-      },
-      {
-        "name": "custom invoice templates",
-        "claimIdByCompetitor": {
-          "Tally.ERP 9": "c022"
-        },
-        "onlyOne": "Tally.ERP 9"
-      },
-      {
         "name": "e-invoicing",
         "claimIdByCompetitor": {
-          "Tally.ERP 9": "c020"
+          "TallyPrime": "c033",
+          "myBillBook GST": "c070"
         },
-        "onlyOne": "Tally.ERP 9"
-      },
-      {
-        "name": "financial accounting",
-        "claimIdByCompetitor": {
-          "Busy Accounting": "c047"
-        },
-        "onlyOne": "Busy Accounting"
-      },
-      {
-        "name": "gst accounting",
-        "claimIdByCompetitor": {
-          "Busy Accounting": "c038"
-        },
-        "onlyOne": "Busy Accounting"
+        "onlyOne": null
       },
       {
         "name": "gst compliance",
         "claimIdByCompetitor": {
-          "Tally.ERP 9": "c019"
+          "Zoho Books": "c012",
+          "myBillBook GST": "c069"
         },
-        "onlyOne": "Tally.ERP 9"
+        "onlyOne": null
+      },
+      {
+        "name": "ai assistant",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c011"
+        },
+        "onlyOne": "Zoho Books"
+      },
+      {
+        "name": "auto e-invoice",
+        "claimIdByCompetitor": {
+          "Busy GST": "c046"
+        },
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "auto e-way bill",
+        "claimIdByCompetitor": {
+          "Busy GST": "c047"
+        },
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "barcode billing",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c075"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "bulk invoicing",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c073"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "business reports",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c068"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "cloud access",
+        "claimIdByCompetitor": {
+          "TallyPrime": "c026"
+        },
+        "onlyOne": "TallyPrime"
+      },
+      {
+        "name": "credit sales management",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c074"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "customization",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c017"
+        },
+        "onlyOne": "Zoho Books"
+      },
+      {
+        "name": "data exchange",
+        "claimIdByCompetitor": {
+          "Busy GST": "c052"
+        },
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "digital signatures",
+        "claimIdByCompetitor": {
+          "Busy GST": "c053"
+        },
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "expense tracking",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c014"
+        },
+        "onlyOne": "Zoho Books"
+      },
+      {
+        "name": "financial reports",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c016"
+        },
+        "onlyOne": "Zoho Books"
+      },
+      {
+        "name": "gst accounting",
+        "claimIdByCompetitor": {
+          "Busy GST": "c044"
+        },
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "gst invoicing",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c065"
+        },
+        "onlyOne": "myBillBook GST"
       },
       {
         "name": "gst reconciliation",
         "claimIdByCompetitor": {
-          "Tally.ERP 9": "c021"
+          "TallyPrime": "c028"
         },
-        "onlyOne": "Tally.ERP 9"
+        "onlyOne": "TallyPrime"
       },
       {
         "name": "gst return filing",
         "claimIdByCompetitor": {
-          "Tally.ERP 9": "c026"
+          "TallyPrime": "c027"
         },
-        "onlyOne": "Tally.ERP 9"
+        "onlyOne": "TallyPrime"
       },
       {
-        "name": "gstr reconciliation",
+        "name": "gst returns",
         "claimIdByCompetitor": {
-          "Busy Accounting": "c043"
+          "Busy GST": "c054"
         },
-        "onlyOne": "Busy Accounting"
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "invoicing",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c013"
+        },
+        "onlyOne": "Zoho Books"
+      },
+      {
+        "name": "invoicing and accounting",
+        "claimIdByCompetitor": {
+          "TallyPrime": "c034"
+        },
+        "onlyOne": "TallyPrime"
       },
       {
         "name": "invoicing and billing",
         "claimIdByCompetitor": {
-          "Busy Accounting": "c042"
+          "Busy GST": "c048"
         },
-        "onlyOne": "Busy Accounting"
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "mobile access",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c019"
+        },
+        "onlyOne": "Zoho Books"
       },
       {
         "name": "mobile app",
         "claimIdByCompetitor": {
-          "Busy Accounting": "c044"
+          "Busy GST": "c049"
         },
-        "onlyOne": "Busy Accounting"
+        "onlyOne": "Busy GST"
       },
       {
         "name": "multi company support",
         "claimIdByCompetitor": {
-          "Busy Accounting": "c045"
+          "Busy GST": "c050"
         },
-        "onlyOne": "Busy Accounting"
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "multi-user collaboration",
+        "claimIdByCompetitor": {
+          "TallyPrime": "c029"
+        },
+        "onlyOne": "TallyPrime"
+      },
+      {
+        "name": "pos billing",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c067"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "remote access",
+        "claimIdByCompetitor": {
+          "TallyPrime": "c030"
+        },
+        "onlyOne": "TallyPrime"
+      },
+      {
+        "name": "scan and record",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c071"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "tally export",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c076"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "team collaboration",
+        "claimIdByCompetitor": {
+          "Zoho Books": "c018"
+        },
+        "onlyOne": "Zoho Books"
+      },
+      {
+        "name": "unlimited users",
+        "claimIdByCompetitor": {
+          "Busy GST": "c055"
+        },
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "user access control",
+        "claimIdByCompetitor": {
+          "TallyPrime": "c031"
+        },
+        "onlyOne": "TallyPrime"
       },
       {
         "name": "user access rights",
         "claimIdByCompetitor": {
-          "Busy Accounting": "c046"
+          "Busy GST": "c051"
         },
-        "onlyOne": "Busy Accounting"
+        "onlyOne": "Busy GST"
+      },
+      {
+        "name": "whatsapp marketing",
+        "claimIdByCompetitor": {
+          "myBillBook GST": "c072"
+        },
+        "onlyOne": "myBillBook GST"
+      },
+      {
+        "name": "whatsapp sharing",
+        "claimIdByCompetitor": {
+          "TallyPrime": "c032"
+        },
+        "onlyOne": "TallyPrime"
       }
     ],
     "offerRead": true,
     "selling": [
-      {
-        "competitor": "Zoho Books",
-        "motion": "unknown",
-        "freeTrial": "unknown",
-        "demoCall": "unknown",
-        "openRoles": [],
-        "motionClaimId": "c003",
-        "trialClaimId": null,
-        "demoClaimId": null,
-        "rolesCountId": null,
-        "careers": {
-          "url": "https://www.zoho.com/careers/",
-          "capturedAt": "2026-12-06T22:00:58.135Z"
-        },
-        "roles": [],
-        "notes": [
-          "The careers page was read, and the AI found no open role on it."
-        ]
-      },
       {
         "competitor": "ClearTax GST",
         "motion": "self-serve",
@@ -1105,31 +1493,31 @@
             "team": "Engineering",
             "count": 1,
             "claimIds": [
-              "n004"
+              "n001"
             ]
           },
           {
             "team": "Product",
             "count": 1,
             "claimIds": [
-              "n004"
+              "n001"
             ]
           },
           {
             "team": "Tax",
             "count": 1,
             "claimIds": [
-              "n004"
+              "n001"
             ]
           }
         ],
-        "motionClaimId": "c010",
+        "motionClaimId": "c005",
         "trialClaimId": null,
         "demoClaimId": null,
-        "rolesCountId": "n004",
+        "rolesCountId": "n001",
         "careers": {
           "url": "https://www.clear.in/s/careers",
-          "capturedAt": "2026-12-06T22:01:01.937Z"
+          "capturedAt": "2026-12-07T01:20:34.086Z"
         },
         "roles": [
           {
@@ -1151,18 +1539,18 @@
         "notes": []
       },
       {
-        "competitor": "Tally.ERP 9",
+        "competitor": "Zoho Books",
         "motion": "unknown",
         "freeTrial": "yes",
         "demoCall": "unknown",
         "openRoles": [],
         "motionClaimId": null,
-        "trialClaimId": "c016",
+        "trialClaimId": "c010",
         "demoClaimId": null,
         "rolesCountId": null,
         "careers": {
-          "url": "https://tallysolutions.com/careers/",
-          "capturedAt": "2026-12-06T22:01:05.837Z"
+          "url": "https://www.zoho.com/careers/",
+          "capturedAt": "2026-12-07T01:20:43.580Z"
         },
         "roles": [],
         "notes": [
@@ -1170,8 +1558,27 @@
         ]
       },
       {
-        "competitor": "Busy Accounting",
+        "competitor": "TallyPrime",
         "motion": "unknown",
+        "freeTrial": "yes",
+        "demoCall": "unknown",
+        "openRoles": [],
+        "motionClaimId": null,
+        "trialClaimId": "c024",
+        "demoClaimId": null,
+        "rolesCountId": null,
+        "careers": {
+          "url": "https://tallysolutions.com/careers/",
+          "capturedAt": "2026-12-07T01:20:47.335Z"
+        },
+        "roles": [],
+        "notes": [
+          "The careers page was read, and the AI found no open role on it."
+        ]
+      },
+      {
+        "competitor": "Busy GST",
+        "motion": "self-serve",
         "freeTrial": "yes",
         "demoCall": "unknown",
         "openRoles": [
@@ -1179,45 +1586,45 @@
             "team": "Sales",
             "count": 4,
             "claimIds": [
-              "n006"
+              "n005"
             ]
           },
           {
             "team": "Tech & Product",
             "count": 2,
             "claimIds": [
-              "n006"
+              "n005"
             ]
           },
           {
             "team": "Legal",
             "count": 1,
             "claimIds": [
-              "n006"
+              "n005"
             ]
           },
           {
             "team": "Marketing",
             "count": 1,
             "claimIds": [
-              "n006"
+              "n005"
             ]
           },
           {
             "team": "People & Culture",
             "count": 1,
             "claimIds": [
-              "n006"
+              "n005"
             ]
           }
         ],
-        "motionClaimId": "c033",
-        "trialClaimId": "c030",
+        "motionClaimId": "c041",
+        "trialClaimId": "c038",
         "demoClaimId": null,
-        "rolesCountId": "n006",
+        "rolesCountId": "n005",
         "careers": {
           "url": "https://busy.in/careers/",
-          "capturedAt": "2026-12-06T22:01:09.251Z"
+          "capturedAt": "2026-12-07T01:20:50.351Z"
         },
         "roles": [
           {
@@ -1269,458 +1676,26 @@
         "notes": []
       },
       {
-        "competitor": "QuickBooks Online",
+        "competitor": "myBillBook GST",
         "motion": "unknown",
         "freeTrial": "yes",
         "demoCall": "unknown",
-        "openRoles": [
-          {
-            "team": "Intuit Intelligence",
-            "count": 2,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "Data Exchange",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "Intuit Data Exchange",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "Intuit Futures",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "NETT",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "QuickBooks",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "QuickBooks AI",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          },
-          {
-            "team": "Small Business",
-            "count": 1,
-            "claimIds": [
-              "n007"
-            ]
-          }
-        ],
+        "openRoles": [],
         "motionClaimId": null,
-        "trialClaimId": "c050",
+        "trialClaimId": "c062",
         "demoClaimId": null,
-        "rolesCountId": "n007",
+        "rolesCountId": null,
         "careers": {
-          "url": "https://www.intuit.com/careers/",
-          "capturedAt": "2026-12-06T22:01:14.075Z"
+          "url": "https://valorem.keka.com/careers/",
+          "capturedAt": "2026-12-07T01:20:56.119Z"
         },
-        "roles": [
-          {
-            "title": "Product Manager, Intuit Foresight Team",
-            "team": "Intuit Intelligence",
-            "quote": "Product Manager, Intuit Foresight Team"
-          },
-          {
-            "title": "Group Engineering Manager, QuickBooks Team",
-            "team": "QuickBooks",
-            "quote": "Group Engineering Manager, QuickBooks Team"
-          },
-          {
-            "title": "Product Manager, QuickBooks AI Acceleration Team",
-            "team": "QuickBooks AI",
-            "quote": "Product Manager, QuickBooks AI Acceleration Team"
-          },
-          {
-            "title": "Staff Software Engineer, Small Business Group AI Team",
-            "team": "Small Business",
-            "quote": "Staff Software Engineer, Small Business Group AI Team"
-          },
-          {
-            "title": "Staff Product Designer, Intuit Intelligence Team",
-            "team": "Intuit Intelligence",
-            "quote": "Staff Product Designer, Intuit Intelligence Team"
-          },
-          {
-            "title": "Product Designer, Data Exchange Team",
-            "team": "Data Exchange",
-            "quote": "Product Designer, Data Exchange Team"
-          },
-          {
-            "title": "Senior Staff Product Manager, Intuit Futures Team",
-            "team": "Intuit Futures",
-            "quote": "Senior Staff Product Manager, Intuit Futures Team"
-          },
-          {
-            "title": "Principal Product Designer, Intuit Data Exchange (IDX) Team",
-            "team": "Intuit Data Exchange",
-            "quote": "Principal Product Designer, Intuit Data Exchange (IDX) Team"
-          },
-          {
-            "title": "Principal Product Manager, New and Emerging Transformative Technologies (NETT)",
-            "team": "NETT",
-            "quote": "Principal Product Manager, New and Emerging Transformative Technologies (NETT)"
-          }
-        ],
-        "notes": []
+        "roles": [],
+        "notes": [
+          "The careers page was read, and the AI found no open role on it."
+        ]
       }
     ],
     "voice": [
-      {
-        "competitor": "Zoho Books",
-        "counts": [
-          {
-            "source": "appstore",
-            "read": 100,
-            "tagged": 50,
-            "notAbout": 0,
-            "untagged": 0,
-            "notTagged": 50,
-            "sentiments": {
-              "positive": 39,
-              "mixed": 3,
-              "negative": 8
-            },
-            "topics": [
-              {
-                "topic": "ease of use",
-                "count": 16,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-14661016668/ease of use",
-                    "text": "A 5-star App Store review that mentions ease of use.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14661016668",
-                    "quote": "Best and easy accounts software",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14619318509/ease of use",
-                    "text": "A 5-star App Store review that mentions ease of use.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14619318509",
-                    "quote": "Very nice app , easy for daily accounting",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "other",
-                "count": 16,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-14772150624/other",
-                    "text": "A 5-star App Store review that mentions other.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14772150624",
-                    "quote": "It is working very well. Our company has used this software for five years.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14690201734/other",
-                    "text": "A 5-star App Store review that mentions other.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14690201734",
-                    "quote": "Need some demo videos to completely utilising this app",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "missing features",
-                "count": 5,
-                "lowStar": 2,
-                "examples": [
-                  {
-                    "id": "review-14784175456/missing features",
-                    "text": "A 1-star App Store review that mentions missing features.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14784175456",
-                    "quote": "Second language translation not available",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14607106622/missing features",
-                    "text": "A 4-star App Store review that mentions missing features.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14607106622",
-                    "quote": "I’ve been using Zoho books on the web for a long time and recently started using the iOS app. However, I couldn’t find an option to create or post a manual journal entry in the app.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "bugs",
-                "count": 4,
-                "lowStar": 2,
-                "examples": [
-                  {
-                    "id": "review-14204242631/bugs",
-                    "text": "A 1-star App Store review that mentions bugs.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14204242631",
-                    "quote": "Zoho has been simplifying the account related documentation since long for us.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-13529875254/bugs",
-                    "text": "A 4-star App Store review that mentions bugs.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13529875254",
-                    "quote": "Not able to create journal entry in Zoho books IOS application",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "speed",
-                "count": 4,
-                "lowStar": 1,
-                "examples": [
-                  {
-                    "id": "review-14267890714/speed",
-                    "text": "A 1-star App Store review that mentions speed.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14267890714",
-                    "quote": "Reports in the Zoho books are too slow to load",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14312973742/speed",
-                    "text": "A 5-star App Store review that mentions speed.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14312973742",
-                    "quote": "Well there is nothing better than Zoho Books when it comes to billing software. Super fast operations, amazing UI & Very reliable in terms of service & data protection.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "support",
-                "count": 3,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-14677214013/support",
-                    "text": "A 5-star App Store review that mentions support.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14677214013",
-                    "quote": "Simple and power-full app for business",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14312973742/support",
-                    "text": "A 5-star App Store review that mentions support.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14312973742",
-                    "quote": "Well there is nothing better than Zoho Books when it comes to billing software. Super fast operations, amazing UI & Very reliable in terms of service & data protection.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "integrations",
-                "count": 2,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-14780460789/integrations",
-                    "text": "A 5-star App Store review that mentions integrations.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14780460789",
-                    "quote": "Issue Fixed!",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "review-14869834181/integrations",
-                    "text": "A 5-star App Store review that mentions integrations.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14869834181",
-                    "quote": "Zoho Books truly an accounting and compliance cloud software, which has edge over it’s competition.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "price",
-                "count": 1,
-                "lowStar": 0,
-                "examples": [
-                  {
-                    "id": "review-13782713362/price",
-                    "text": "A 5-star App Store review that mentions price.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13782713362",
-                    "quote": "Overall experience is good free version only gives you most of the features no ads love it.",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "source": "hn",
-            "read": 24,
-            "tagged": 8,
-            "notAbout": 16,
-            "untagged": 0,
-            "sentiments": {
-              "positive": 3,
-              "mixed": 4,
-              "negative": 1
-            },
-            "topics": [
-              {
-                "topic": "integrations",
-                "count": 3,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-50750879/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=50750879",
-                    "quote": "GitHub Actions. Integrations: Stripe, Shopify, WooCommerce, Zoho Books, Minimax, ISO 20022 (pain.001, camt.053/054), EBICS, webhooks. AI: OpenAI API, Claude Code workflows. Résumé/CV: [link removed]",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-47605257/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=47605257",
-                    "quote": "over the same data. — Analytics platform connecting TrackAbout + Zoho Books for an industrial gas company. Cylinder rotation metrics, fleet visibility across a ₹2.25 crore asset base,",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "ease of use",
-                "count": 2,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-43663355/ease of use",
-                    "text": "A Hacker News comment that mentions ease of use.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43663355",
-                    "quote": "Wave is only available for U.S and Canadian businesses. We are addressing the European market. Zoho Books is an alternative to Wave in Europe, but we are trying to create a more streamlined and",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-42609386/ease of use",
-                    "text": "A Hacker News comment that mentions ease of use.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=42609386",
-                    "quote": "Zoho invoice is a good one: [link removed]",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "price",
-                "count": 2,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-42838155/price",
-                    "text": "A Hacker News comment that mentions price.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=42838155",
-                    "quote": "Do you have a link? The nearest best I can find is [link removed] which is ~12 bucks a year",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-48019263/price",
-                    "text": "A Hacker News comment that mentions price.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48019263",
-                    "quote": "Code with Vercel's agent-browser for some browser automations in Zoho Books. I have bundled majority of the automation into a client side IIFE. This led to a 18x cost-saving as shown below, though",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "bugs",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-42548093/bugs",
-                    "text": "A Hacker News comment that mentions bugs.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=42548093",
-                    "quote": "For example, I wanted to clone the data from Zoho projects and Zoho Books into another Zoho Projects and Books in a totally new paid account and I got to know that they don't support importing of Zoho",
-                    "capturedAt": "2026-12-06T21:58:51.658Z",
-                    "kind": "fact"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "whyPay": [],
-        "whyLeave": [],
-        "apps": [
-          {
-            "country": "IN",
-            "id": 710446064,
-            "name": "Accounting App - Zoho Books",
-            "seller": "Zoho Corporation",
-            "matchedBy": "domain",
-            "reviewsUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews",
-            "read": 100
-          }
-        ],
-        "noApp": [],
-        "notes": []
-      },
       {
         "competitor": "ClearTax GST",
         "counts": [
@@ -1756,46 +1731,342 @@
         "notes": []
       },
       {
-        "competitor": "Tally.ERP 9",
+        "competitor": "Zoho Books",
         "counts": [
           {
-            "source": "hn",
-            "read": 2,
-            "tagged": 2,
+            "source": "appstore",
+            "read": 100,
+            "tagged": 50,
             "notAbout": 0,
             "untagged": 0,
+            "notTagged": 50,
             "sentiments": {
-              "positive": 0,
-              "mixed": 2,
-              "negative": 0
+              "positive": 37,
+              "mixed": 5,
+              "negative": 8
             },
             "topics": [
+              {
+                "topic": "ease of use",
+                "count": 17,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14661016668/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14661016668",
+                    "quote": "Best and easy accounts software",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14619318509/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14619318509",
+                    "quote": "Very nice app , easy for daily accounting",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "other",
+                "count": 14,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-13442664876/other",
+                    "text": "A 5-star App Store review that mentions other.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13442664876",
+                    "quote": "Aarthic tension no dhumaado",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14772150624/other",
+                    "text": "A 5-star App Store review that mentions other.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14772150624",
+                    "quote": "It is working very well. Our company has used this software for five years.",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "missing features",
+                "count": 8,
+                "lowStar": 2,
+                "examples": [
+                  {
+                    "id": "review-14875470773/missing features",
+                    "text": "A 3-star App Store review that mentions missing features.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14875470773",
+                    "quote": "We can Generate e-way bill from mobile But can not print option available.",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14784175456/missing features",
+                    "text": "A 1-star App Store review that mentions missing features.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14784175456",
+                    "quote": "Second language translation not available",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "speed",
+                "count": 4,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-14267890714/speed",
+                    "text": "A 1-star App Store review that mentions speed.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14267890714",
+                    "quote": "Reports in the Zoho books are too slow to load",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14312973742/speed",
+                    "text": "A 5-star App Store review that mentions speed.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14312973742",
+                    "quote": "Well there is nothing better than Zoho Books when it comes to billing software. Super fast operations, amazing UI & Very reliable in terms of service & data protection.",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "bugs",
+                "count": 2,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-14204242631/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14204242631",
+                    "quote": "Zoho has been simplifying the account related documentation since long for us.",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-13196327901/bugs",
+                    "text": "A 5-star App Store review that mentions bugs.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13196327901",
+                    "quote": "On clicking the creating invoice tab on app . App is closed . This happen when in updated the app. Resolve this asap",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "support",
+                "count": 2,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14677214013/support",
+                    "text": "A 5-star App Store review that mentions support.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14677214013",
+                    "quote": "Simple and power-full app for business",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-13834414298/support",
+                    "text": "A 5-star App Store review that mentions support.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13834414298",
+                    "quote": "I love zoho books. Best service experience",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "integrations",
+                "count": 2,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14780460789/integrations",
+                    "text": "A 5-star App Store review that mentions integrations.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14780460789",
+                    "quote": "Issue Fixed!",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14869834181/integrations",
+                    "text": "A 5-star App Store review that mentions integrations.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-14869834181",
+                    "quote": "Zoho Books truly an accounting and compliance cloud software, which has edge over it’s competition.",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "price",
+                "count": 1,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-13782713362/price",
+                    "text": "A 5-star App Store review that mentions price.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews#review-13782713362",
+                    "quote": "Overall experience is good free version only gives you most of the features no ads love it.",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "source": "hn",
+            "read": 24,
+            "tagged": 7,
+            "notAbout": 17,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 2,
+              "mixed": 3,
+              "negative": 2
+            },
+            "topics": [
+              {
+                "topic": "integrations",
+                "count": 3,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-43007105/integrations",
+                    "text": "A Hacker News comment that mentions integrations.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=43007105",
+                    "quote": "JSON or CSV (to be able to import them to free tools like Zoho Books). All banking systems have different output formats while integrations with many of bookkeeping software are not always free if",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "hn-50750879/integrations",
+                    "text": "A Hacker News comment that mentions integrations.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=50750879",
+                    "quote": "GitHub Actions. Integrations: Stripe, Shopify, WooCommerce, Zoho Books, Minimax, ISO 20022 (pain.001, camt.053/054), EBICS, webhooks. AI: OpenAI API, Claude Code workflows. Résumé/CV: [link removed]",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
               {
                 "topic": "other",
                 "count": 2,
                 "lowStar": null,
                 "examples": [
                   {
-                    "id": "hn-46476713/other",
+                    "id": "hn-43663355/other",
                     "text": "A Hacker News comment that mentions other.",
-                    "competitor": "Tally.ERP 9",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=46476713",
-                    "quote": "The original namesake Tally[0] is a very long-running ERP and accounting software (started in 1986!) used by thousands of businesses around the world. [0] [link removed]",
-                    "capturedAt": "2026-12-06T21:58:52.379Z",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=43663355",
+                    "quote": "Wave is only available for U.S and Canadian businesses. We are addressing the European market. Zoho Books is an alternative to Wave in Europe, but we are trying to create a more streamlined and",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
                     "kind": "fact"
                   },
                   {
-                    "id": "hn-46475706/other",
+                    "id": "hn-42609386/other",
                     "text": "A Hacker News comment that mentions other.",
-                    "competitor": "Tally.ERP 9",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=46475706",
-                    "quote": "Still exists, 40+ years: [link removed]",
-                    "capturedAt": "2026-12-06T21:58:52.379Z",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=42609386",
+                    "quote": "Zoho invoice is a good one: [link removed]",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "price",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-48019263/price",
+                    "text": "A Hacker News comment that mentions price.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=48019263",
+                    "quote": "Code with Vercel's agent-browser for some browser automations in Zoho Books. I have bundled majority of the automation into a client side IIFE. This led to a 18x cost-saving as shown below, though",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "missing features",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-42548093/missing features",
+                    "text": "A Hacker News comment that mentions missing features.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=42548093",
+                    "quote": "For example, I wanted to clone the data from Zoho projects and Zoho Books into another Zoho Projects and Books in a totally new paid account and I got to know that they don't support importing of Zoho",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
                     "kind": "fact"
                   }
                 ]
               }
             ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [
+          {
+            "country": "IN",
+            "id": 710446064,
+            "name": "Accounting App - Zoho Books",
+            "seller": "Zoho Corporation",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/in/app/id710446064?see-all=reviews",
+            "read": 100
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      },
+      {
+        "competitor": "TallyPrime",
+        "counts": [
+          {
+            "source": "hn",
+            "read": 2,
+            "tagged": 0,
+            "notAbout": 2,
+            "untagged": 0,
+            "sentiments": {
+              "positive": 0,
+              "mixed": 0,
+              "negative": 0
+            },
+            "topics": []
           }
         ],
         "whyPay": [],
@@ -1807,198 +2078,189 @@
             "reason": "no app that is clearly theirs was found",
             "considered": [
               "Tally Mobile Pro (Oyelabs Technologies Private Limited)",
-              "Biz Analyst App for Tally User (Silicon Veins)",
               "TallyConnector-Tally On Mobile (RAD Techno Solutions Private Limited)",
-              "SmartenApps for Tally (Elegant MicroWeb Technologies Pvt Ltd.)",
+              "TallyBridge (Akshay Gupta)",
               "TallyIra (Tally Solutions Private Limited)",
-              "Tally: Budget Expense Tracker (Nibal Khattar)",
-              "Kokoro Bharat (Kokoro Bharat Health And Wellness Private Limited)",
-              "Budget App & Expense Tracker (Bookipi Pty Ltd)",
-              "eTally - Tallykhata (CARBONCODES LIMITED)",
-              "Taly | Split your payments (Taly Large E-Money Service Provider)"
+              "Biz Analyst App for Tally User (Silicon Veins)",
+              "CityTransit: Bus & Train Times (Vasani Technologies Inc.)",
+              "LINQ M2 (Entronix, LLC)",
+              "LimeCar Self Drive Car Rental (LimeCar Self Drive LLP)",
+              "Taly | Split your payments (Taly Large E-Money Service Provider)",
+              "eTally - Tallykhata (CARBONCODES LIMITED)"
             ]
           }
         ],
         "notes": []
       },
       {
-        "competitor": "Busy Accounting",
-        "counts": [],
-        "whyPay": [],
-        "whyLeave": [],
-        "apps": [],
-        "noApp": [
-          {
-            "country": "IN",
-            "reason": "no app that is clearly theirs was found",
-            "considered": [
-              "Busy: GST Billing & Accounting (BUSY INFOTECH PRIVATE LIMITED)",
-              "Wapp - Multi Chat Account (TRUETAPP MOBILE APPS LTDA)",
-              "Book Keeper Accounting (Just Apps Private Limited)",
-              "Small Business Accounting (Monelyze Inc.)",
-              "Accounting App - Zoho Books (Zoho Corporation)",
-              "Deskera: Business & Accounting (Deskera Holdings Ltd.)",
-              "Xero Accounting for business (Xero Ltd)",
-              "Account Book - Money Manager (BIZCE TEKNOLOJI VE BILISIM A S)",
-              "Hisab - GST Accounting (HISAB TECHNOLOGIES PRIVATE LIMITED)",
-              "Accounting and Business MCQs (THE CONTENT TEAM LIMITED)"
-            ]
-          }
-        ],
-        "notes": []
-      },
-      {
-        "competitor": "QuickBooks Online",
+        "competitor": "Busy GST",
         "counts": [
           {
-            "source": "hn",
-            "read": 19,
-            "tagged": 17,
-            "notAbout": 2,
+            "source": "appstore",
+            "read": 97,
+            "tagged": 50,
+            "notAbout": 0,
             "untagged": 0,
+            "notTagged": 47,
             "sentiments": {
-              "positive": 3,
-              "mixed": 5,
-              "negative": 9
+              "positive": 23,
+              "mixed": 4,
+              "negative": 23
             },
             "topics": [
               {
-                "topic": "bugs",
-                "count": 4,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-50717827/bugs",
-                    "text": "A Hacker News comment that mentions bugs.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=50717827",
-                    "quote": "A QuickBooks Online app from the marketplace deleted my company data to force me to use their app. Where can I report this app/company to QuickBooks?",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-43270987/bugs",
-                    "text": "A Hacker News comment that mentions bugs.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43270987",
-                    "quote": "transactions from PayPal, Stripe, etc. We originally used Quickbooks Online and I'm glad we decided to switch to ERPNext a few years ago.",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
                 "topic": "other",
-                "count": 4,
-                "lowStar": null,
+                "count": 14,
+                "lowStar": 2,
                 "examples": [
                   {
-                    "id": "hn-43636408/other",
-                    "text": "A Hacker News comment that mentions other.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43636408",
-                    "quote": "their different brands over time. For example 'Quickbooks', 'Quickbooks Online', 'Intuit Quickbooks' all show up occasionally when you ask about 'Accounting software'. As an aside 'Accounting",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
+                    "id": "review-14249222008/other",
+                    "text": "A 1-star App Store review that mentions other.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14249222008",
+                    "quote": "The worst software provider ever in industries. I had purchased software by spending almost ₹10000. But after 20 days of service experience I found it is totally useless.",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
                     "kind": "fact"
                   },
                   {
-                    "id": "hn-43572404/other",
-                    "text": "A Hacker News comment that mentions other.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43572404",
-                    "quote": "As the sibling commenter mentions, QuickBooks Enterprise is completely distinct from QuickBooks Online, with very different feature sets. QuickBooks Enterprise is not going anywhere, at least any time",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
+                    "id": "review-14716738549/other",
+                    "text": "A 2-star App Store review that mentions other.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14716738549",
+                    "quote": "Chor company",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
                     "kind": "fact"
                   }
                 ]
               },
               {
-                "topic": "price",
-                "count": 3,
-                "lowStar": null,
+                "topic": "support",
+                "count": 13,
+                "lowStar": 6,
                 "examples": [
                   {
-                    "id": "hn-45499247/price",
-                    "text": "A Hacker News comment that mentions price.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=45499247",
-                    "quote": "QuickBooks Desktop only exists in an Enterprise edition anymore (which is expensive), if you want to run still-supported versions of it. Intuit is pushing everyone hard to QuickBooks Online.",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
+                    "id": "review-13892537555/support",
+                    "text": "A 1-star App Store review that mentions support.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-13892537555",
+                    "quote": "One of the worst app…",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
                     "kind": "fact"
                   },
                   {
-                    "id": "hn-47547703/price",
-                    "text": "A Hacker News comment that mentions price.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=47547703",
-                    "quote": "They dumped the Pro/Pro Plus and moved all those users to QuickBooks online. And now they've launched Intuit Enterprise Suite in an effort to move the QBE customers into Online. The writing is on the",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "speed",
-                "count": 3,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-50421089/speed",
-                    "text": "A Hacker News comment that mentions speed.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=50421089",
-                    "quote": "Books stuff seems to be OK, which is a huuuuge improvement over QuickBooks Online which is now an unwieldy pile of crap that nobody should use. As of Jan 1 Mercury says they will start charging",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-50047430/speed",
-                    "text": "A Hacker News comment that mentions speed.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=50047430",
-                    "quote": "give up? Claude, who doesn't seem to realize how shitty and slow QuickBooks Online is. It's even happy to click 19 times to do a split because I dared to add a router and shampoo to the same Amazon",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "integrations",
-                "count": 3,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-44704309/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=44704309",
-                    "quote": "Working on Lunova — a QuickBooks Online app that you can create custom alerts via SMS/email such as when big deposits land, invoices go overdue, or vendor prices spike. Just cleared Intuit’s",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-44430202/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=44430202",
-                    "quote": "I'm building an Electron app that integrates with Shopify and QuickBooks Online to streamline operations for artist-led product businesses. As a jewelry maker, I'm automating the spreadsheets and",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
+                    "id": "review-13843045307/support",
+                    "text": "A 1-star App Store review that mentions support.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-13843045307",
+                    "quote": "No customer care support, totally waste of money.. have been requesting for certain information not coming but nobody seems to be bothered.",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
                     "kind": "fact"
                   }
                 ]
               },
               {
                 "topic": "missing features",
-                "count": 1,
-                "lowStar": null,
+                "count": 12,
+                "lowStar": 6,
                 "examples": [
                   {
-                    "id": "hn-48650048/missing features",
-                    "text": "A Hacker News comment that mentions missing features.",
-                    "competitor": "QuickBooks Online",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48650048",
-                    "quote": "member, it's all or nothing. Some of the MCP connections (like QuickBooks Online) don't do RBAC at all, it's all or nothing for every user in the team. Maybe enterprise isn't their target market, but",
-                    "capturedAt": "2026-12-06T21:59:50.701Z",
+                    "id": "review-14815588653/missing features",
+                    "text": "A 3-star App Store review that mentions missing features.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14815588653",
+                    "quote": "There is no way to enter journal voucher.",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14734559562/missing features",
+                    "text": "A 1-star App Store review that mentions missing features.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14734559562",
+                    "quote": "In Mobile app invoice editing option not available need that option..",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "bugs",
+                "count": 6,
+                "lowStar": 4,
+                "examples": [
+                  {
+                    "id": "review-14861109191/bugs",
+                    "text": "A 1-star App Store review that mentions bugs.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14861109191",
+                    "quote": "There are lots of bugs and unresolved problem.. if you send your problem to the assigned rm they will call you after 24hr and many issues are still unsolved… total waste of money",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14058861766/bugs",
+                    "text": "A 5-star App Store review that mentions bugs.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14058861766",
+                    "quote": "Like transportation details or Eway bill numbers not send",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "ease of use",
+                "count": 4,
+                "lowStar": 0,
+                "examples": [
+                  {
+                    "id": "review-14848672796/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14848672796",
+                    "quote": "smart easy have a best app with best future to upgrade our bussiness",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  },
+                  {
+                    "id": "review-14473769536/ease of use",
+                    "text": "A 5-star App Store review that mentions ease of use.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14473769536",
+                    "quote": "The Busy software is easy to understand and has many useful features. Overall, a good experience and definitely recommended for business use.",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "price",
+                "count": 1,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-14800782685/price",
+                    "text": "A 1-star App Store review that mentions price.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14800782685",
+                    "quote": "West of Money offers free mobile apps, whereas BUSY software is very expensive.",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "speed",
+                "count": 1,
+                "lowStar": 1,
+                "examples": [
+                  {
+                    "id": "review-14800782685/speed",
+                    "text": "A 1-star App Store review that mentions speed.",
+                    "competitor": "Busy GST",
+                    "sourceUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews#review-14800782685",
+                    "quote": "West of Money offers free mobile apps, whereas BUSY software is very expensive.",
+                    "capturedAt": "2026-12-07T01:18:56.813Z",
                     "kind": "fact"
                   }
                 ]
@@ -2008,20 +2270,35 @@
         ],
         "whyPay": [],
         "whyLeave": [],
+        "apps": [
+          {
+            "country": "IN",
+            "id": 1662346018,
+            "name": "Busy: GST Billing & Accounting",
+            "seller": "BUSY INFOTECH PRIVATE LIMITED",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/in/app/id1662346018?see-all=reviews",
+            "read": 97
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      },
+      {
+        "competitor": "myBillBook GST",
+        "counts": [],
+        "whyPay": [],
+        "whyLeave": [],
         "apps": [],
         "noApp": [
           {
             "country": "IN",
             "reason": "no app that is clearly theirs was found",
             "considered": [
-              "QuickBooks Desktop (Intuit Inc.)",
-              "QuickBooks Workforce (Intuit Inc.)",
-              "Accounting App - Zoho Books (Zoho Corporation)",
-              "Xero Accounting for business (Xero Ltd)",
-              "Accounting・Bookkeeping Taxnote (freee k.k.)",
-              "Microsoft Excel (Microsoft Corporation)",
-              "WhatsApp (WhatsApp Inc.)",
-              "Flipkart - Online Shopping App (Flipkart Internet Private Limited)"
+              "myBillBook Billing Software (Valorem Stack Private Limited)",
+              "Vyapar Billing & Invoice App (Simply Vyapar Apps private limited)",
+              "Swipe - Billing, Invoicing App (Nextspeed Technologies Private Limited)",
+              "My Quickinvoice (Ashray Santoki)"
             ]
           }
         ],
@@ -2032,106 +2309,85 @@
       {
         "id": "l1",
         "kind": "gap",
-        "text": "Busy Accounting targets MSMEs and small shops specifically, but its free tier is described as having only essential features, suggesting a gap for a more robust free or low-cost entry point for very small traders.",
+        "text": "Address the specific complaint in Zoho Books reviews that e-way bills can be generated on mobile but cannot be printed, by ensuring print-ready e-way bill outputs are a core feature.",
         "claimIds": [
-          "c029",
-          "c034"
-        ]
+          "n013",
+          "c012"
+        ],
+        "reading": true
       },
       {
         "id": "l2",
-        "kind": "copy",
-        "text": "Copy Tally.ERP 9's approach of printing IRN, QR, and e-Way Bill numbers directly on the invoice to ensure compliance visibility for users.",
+        "kind": "gap",
+        "text": "Resolve the lack of journal entry functionality cited in Busy GST reviews by including robust double-entry accounting capabilities that support journal vouchers.",
         "claimIds": [
-          "c020",
-          "c039"
-        ]
+          "n017",
+          "c034"
+        ],
+        "reading": true
       },
       {
         "id": "l3",
-        "kind": "copy",
-        "text": "Adopt Tally.ERP 9's strategy of offering a free trial to lower the barrier to entry for skeptical small business owners.",
+        "kind": "gap",
+        "text": "Differentiate from Zoho Books by ensuring second-language translation is available, as users have rated the lack of this feature poorly in recent reviews.",
         "claimIds": [
-          "c016",
-          "c030"
-        ]
+          "n014",
+          "c011"
+        ],
+        "reading": true
       },
       {
         "id": "l4",
-        "kind": "copy",
-        "text": "Mirror Busy Accounting's focus on automatic generation of e-invoices and e-way bills to reduce manual effort for users.",
+        "kind": "gap",
+        "text": "Focus on ease of use as a primary selling point, since Zoho Books reviews frequently praise its simple operation, suggesting this is a key driver for small business adoption.",
         "claimIds": [
-          "c039",
-          "c040"
+          "n011",
+          "n012"
         ]
       },
       {
         "id": "l5",
-        "kind": "avoid",
-        "text": "Avoid positioning the product as a general accounting suite like Zoho Books, which is designed for companies of every size and may overwhelm small shop owners.",
+        "kind": "copy",
+        "text": "Copy TallyPrime's approach to sharing invoices and orders instantly via WhatsApp, as this aligns with the founder's idea and is a listed feature in the evidence.",
         "claimIds": [
-          "c002",
-          "c012"
+          "c032",
+          "c033"
         ]
       },
       {
         "id": "l6",
-        "kind": "avoid",
-        "text": "Do not rely on desktop-only software like Tally.ERP 9, as the evidence shows a shift towards cloud access and mobile apps which are critical for small traders on the go.",
+        "kind": "copy",
+        "text": "Adopt myBillBook's strategy of offering a free plan to lower the barrier to entry, as three of the five competitors listed in the evidence provide free tiers.",
         "claimIds": [
-          "c023",
-          "c044"
+          "n009",
+          "c061"
+        ]
+      },
+      {
+        "id": "l7",
+        "kind": "avoid",
+        "text": "Avoid aggressive sales tactics such as spam calling on Sundays, which users explicitly complain about in Busy GST reviews, by implementing opt-in communication channels only.",
+        "claimIds": [
+          "n015",
+          "c036"
+        ]
+      },
+      {
+        "id": "l8",
+        "kind": "avoid",
+        "text": "Do not rely solely on desktop-first workflows, as Zoho Books users complain about missing mobile printing options, indicating a need for full mobile parity.",
+        "claimIds": [
+          "n013",
+          "c019"
         ]
       }
     ],
     "sources": {
       "used": [
         {
-          "url": "https://www.zoho.com/de/?sredirect=true",
-          "what": "Zoho Books: home page",
-          "capturedAt": "2026-12-06T21:53:26.225Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://web.archive.org/web/20260409183928/https://www.zoho.com/de/?sredirect=true",
-          "what": "Zoho Books: home page, an earlier copy",
-          "capturedAt": "2026-04-09T18:39:28Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260708203926/https://www.zoho.com/de/?sredirect=true",
-          "what": "Zoho Books: home page, an earlier copy",
-          "capturedAt": "2026-07-08T20:39:26Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260916173611/https://www.zoho.com/de/?sredirect=true",
-          "what": "Zoho Books: home page, an earlier copy",
-          "capturedAt": "2026-09-16T17:36:11Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://www.zoho.com/careers/",
-          "what": "Zoho Books: careers page",
-          "capturedAt": "2026-12-06T22:00:58.135Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://apps.apple.com/in/app/id710446064?see-all=reviews",
-          "what": "Zoho Books: App Store reviews in IN (Accounting App - Zoho Books)",
-          "capturedAt": "2026-12-06T21:58:47.929Z",
-          "readFromArchive": false
-        },
-        {
-          "url": "https://hn.algolia.com/api#zoho.com",
-          "what": "Zoho Books: Hacker News comments",
-          "capturedAt": "2026-12-06T21:58:47.929Z",
-          "readFromArchive": false
-        },
-        {
           "url": "https://cleartax.in/",
           "what": "ClearTax GST: home page",
-          "capturedAt": "2026-12-06T21:53:21.459Z",
+          "capturedAt": "2026-12-07T01:12:26.470Z",
           "readFromArchive": false
         },
         {
@@ -2185,305 +2441,401 @@
         {
           "url": "https://www.clear.in/s/careers",
           "what": "ClearTax GST: careers page",
-          "capturedAt": "2026-12-06T22:01:01.937Z",
+          "capturedAt": "2026-12-07T01:20:34.086Z",
           "readFromArchive": false
         },
         {
           "url": "https://hn.algolia.com/api#cleartax.in",
           "what": "ClearTax GST: Hacker News comments",
-          "capturedAt": "2026-12-06T21:58:47.929Z",
+          "capturedAt": "2026-12-07T01:17:45.004Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.zoho.com/de/?sredirect=true",
+          "what": "Zoho Books: home page",
+          "capturedAt": "2026-12-07T01:12:32.104Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://www.zoho.com/in/books/",
+          "what": "Zoho Books: product page",
+          "capturedAt": "2026-12-07T01:12:34.530Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20260409183928/https://www.zoho.com/de/?sredirect=true",
+          "what": "Zoho Books: home page, an earlier copy",
+          "capturedAt": "2026-04-09T18:39:28Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260708203926/https://www.zoho.com/de/?sredirect=true",
+          "what": "Zoho Books: home page, an earlier copy",
+          "capturedAt": "2026-07-08T20:39:26Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260916173611/https://www.zoho.com/de/?sredirect=true",
+          "what": "Zoho Books: home page, an earlier copy",
+          "capturedAt": "2026-09-16T17:36:11Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://www.zoho.com/careers/",
+          "what": "Zoho Books: careers page",
+          "capturedAt": "2026-12-07T01:20:43.580Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://apps.apple.com/in/app/id710446064?see-all=reviews",
+          "what": "Zoho Books: App Store reviews in IN (Accounting App - Zoho Books)",
+          "capturedAt": "2026-12-07T01:17:45.004Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://hn.algolia.com/api#zoho.com",
+          "what": "Zoho Books: Hacker News comments",
+          "capturedAt": "2026-12-07T01:17:45.004Z",
           "readFromArchive": false
         },
         {
           "url": "https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page",
-          "capturedAt": "2026-12-06T21:53:21.860Z",
+          "what": "TallyPrime: home page",
+          "capturedAt": "2026-12-07T01:12:27.564Z",
           "readFromArchive": false
         },
         {
-          "url": "https://tallysolutions.com/tally-prime/",
-          "what": "Tally.ERP 9: product page",
-          "capturedAt": "2026-12-06T21:53:29.712Z",
+          "url": "https://tallysolutions.com/tallyprime-cloud-access/",
+          "what": "TallyPrime: product page",
+          "capturedAt": "2026-12-07T01:12:33.169Z",
           "readFromArchive": false
         },
         {
           "url": "https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page",
-          "capturedAt": "2026-12-06T21:53:36.192Z",
+          "what": "TallyPrime: pricing page",
+          "capturedAt": "2026-12-07T01:12:40.018Z",
           "readFromArchive": false
         },
         {
           "url": "https://web.archive.org/web/20241207102707/https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page, an earlier copy",
+          "what": "TallyPrime: home page, an earlier copy",
           "capturedAt": "2024-12-07T10:27:07Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250310111748/https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page, an earlier copy",
+          "what": "TallyPrime: home page, an earlier copy",
           "capturedAt": "2025-03-10T11:17:48Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20251205121442/https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page, an earlier copy",
+          "what": "TallyPrime: home page, an earlier copy",
           "capturedAt": "2025-12-05T12:14:42Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260304135434/https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page, an earlier copy",
+          "what": "TallyPrime: home page, an earlier copy",
           "capturedAt": "2026-03-04T13:54:34Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260606193605/https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page, an earlier copy",
+          "what": "TallyPrime: home page, an earlier copy",
           "capturedAt": "2026-06-06T19:36:05Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260902174420/https://tallysolutions.com/",
-          "what": "Tally.ERP 9: home page, an earlier copy",
+          "what": "TallyPrime: home page, an earlier copy",
           "capturedAt": "2026-09-02T17:44:20Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20241210014946/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2024-12-10T01:49:46Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250214205835/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2025-02-14T20:58:35Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250610191134/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2025-06-10T19:11:34Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250914105233/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2025-09-14T10:52:33Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20251207094135/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2025-12-07T09:41:35Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260309210652/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2026-03-09T21:06:52Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260623053311/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2026-06-23T05:33:11Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260810070303/https://tallysolutions.com/buy-tally/",
-          "what": "Tally.ERP 9: pricing page, an earlier copy",
+          "what": "TallyPrime: pricing page, an earlier copy",
           "capturedAt": "2026-08-10T07:03:03Z",
           "readFromArchive": true
         },
         {
           "url": "https://tallysolutions.com/careers/",
-          "what": "Tally.ERP 9: careers page",
-          "capturedAt": "2026-12-06T22:01:05.837Z",
+          "what": "TallyPrime: careers page",
+          "capturedAt": "2026-12-07T01:20:47.335Z",
           "readFromArchive": false
         },
         {
           "url": "https://hn.algolia.com/api#tallysolutions.com",
-          "what": "Tally.ERP 9: Hacker News comments",
-          "capturedAt": "2026-12-06T21:58:47.929Z",
+          "what": "TallyPrime: Hacker News comments",
+          "capturedAt": "2026-12-07T01:17:45.004Z",
           "readFromArchive": false
         },
         {
           "url": "https://busy.in/",
-          "what": "Busy Accounting: home page",
-          "capturedAt": "2026-12-06T21:53:32.651Z",
+          "what": "Busy GST: home page",
+          "capturedAt": "2026-12-07T01:12:38.832Z",
           "readFromArchive": false
         },
         {
           "url": "https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page",
-          "capturedAt": "2026-12-06T21:53:36.172Z",
+          "what": "Busy GST: pricing page",
+          "capturedAt": "2026-12-07T01:12:42.496Z",
           "readFromArchive": false
         },
         {
           "url": "https://web.archive.org/web/20241211205606/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2024-12-11T20:56:06Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250304103032/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2025-03-04T10:30:32Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250621172358/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2025-06-21T17:23:58Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250901132414/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2025-09-01T13:24:14Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20251205163014/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2025-12-05T16:30:14Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260310094816/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2026-03-10T09:48:16Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260614114313/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2026-06-14T11:43:13Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260810200644/https://busy.in/",
-          "what": "Busy Accounting: home page, an earlier copy",
+          "what": "Busy GST: home page, an earlier copy",
           "capturedAt": "2026-08-10T20:06:44Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20241203083441/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2024-12-03T08:34:41Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250305200958/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2025-03-05T20:09:58Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250514174106/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2025-05-14T17:41:06Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20250815093601/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2025-08-15T09:36:01Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20251218013127/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2025-12-18T01:31:27Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260303105441/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2026-03-03T10:54:41Z",
           "readFromArchive": true
         },
         {
           "url": "https://web.archive.org/web/20260608101101/https://busy.in/pricing/",
-          "what": "Busy Accounting: pricing page, an earlier copy",
+          "what": "Busy GST: pricing page, an earlier copy",
           "capturedAt": "2026-06-08T10:11:01Z",
           "readFromArchive": true
         },
         {
           "url": "https://busy.in/careers/",
-          "what": "Busy Accounting: careers page",
-          "capturedAt": "2026-12-06T22:01:09.251Z",
+          "what": "Busy GST: careers page",
+          "capturedAt": "2026-12-07T01:20:50.351Z",
           "readFromArchive": false
         },
         {
-          "url": "https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page",
-          "capturedAt": "2026-12-06T21:53:35.798Z",
+          "url": "https://apps.apple.com/in/app/id1662346018?see-all=reviews",
+          "what": "Busy GST: App Store reviews in IN (Busy: GST Billing & Accounting)",
+          "capturedAt": "2026-12-07T01:17:45.004Z",
           "readFromArchive": false
         },
         {
-          "url": "https://web.archive.org/web/20241201031631/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2024-12-01T03:16:31Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250307191938/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2025-03-07T19:19:38Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250614091302/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2025-06-14T09:13:02Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20250903085400/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2025-09-03T08:54:00Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20251201233523/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2025-12-01T23:35:23Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260301095527/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2026-03-01T09:55:27Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260601062946/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2026-06-01T06:29:46Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://web.archive.org/web/20260905211642/https://quickbooks.intuit.com/in/",
-          "what": "QuickBooks Online: home page, an earlier copy",
-          "capturedAt": "2026-09-05T21:16:42Z",
-          "readFromArchive": true
-        },
-        {
-          "url": "https://www.intuit.com/careers/",
-          "what": "QuickBooks Online: careers page",
-          "capturedAt": "2026-12-06T22:01:14.075Z",
+          "url": "https://mybillbook.in/",
+          "what": "myBillBook GST: home page",
+          "capturedAt": "2026-12-07T01:12:42.522Z",
           "readFromArchive": false
         },
         {
-          "url": "https://hn.algolia.com/api#quickbooks.intuit.com",
-          "what": "QuickBooks Online: Hacker News comments",
-          "capturedAt": "2026-12-06T21:58:47.929Z",
+          "url": "https://mybillbook.in/pricing-plans",
+          "what": "myBillBook GST: pricing page",
+          "capturedAt": "2026-12-07T01:12:46.045Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20241203230652/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2024-12-03T23:06:52Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250323201614/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2025-03-23T20:16:14Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250602011758/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2025-06-02T01:17:58Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250907041940/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2025-09-07T04:19:40Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251207060039/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2025-12-07T06:00:39Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260305205659/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2026-03-05T20:56:59Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260607102859/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2026-06-07T10:28:59Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260927180643/https://mybillbook.in/",
+          "what": "myBillBook GST: home page, an earlier copy",
+          "capturedAt": "2026-09-27T18:06:43Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250119100645/https://mybillbook.in/pricing-plans#pricing",
+          "what": "myBillBook GST: pricing page, an earlier copy",
+          "capturedAt": "2025-01-19T10:06:45Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20250716232932/https://mybillbook.in/pricing-plans",
+          "what": "myBillBook GST: pricing page, an earlier copy",
+          "capturedAt": "2025-07-16T23:29:32Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20251207071343/https://mybillbook.in/pricing-plans",
+          "what": "myBillBook GST: pricing page, an earlier copy",
+          "capturedAt": "2025-12-07T07:13:43Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260216231457/https://mybillbook.in/pricing-plans",
+          "what": "myBillBook GST: pricing page, an earlier copy",
+          "capturedAt": "2026-02-16T23:14:57Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://web.archive.org/web/20260505143923/https://mybillbook.in/pricing-plans",
+          "what": "myBillBook GST: pricing page, an earlier copy",
+          "capturedAt": "2026-05-05T14:39:23Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://valorem.keka.com/careers/",
+          "what": "myBillBook GST: careers page",
+          "capturedAt": "2026-12-07T01:20:56.119Z",
           "readFromArchive": false
         }
       ],
       "couldNotRead": [
+        {
+          "what": "Pages of ClearTax GST",
+          "reason": "ClearTax GST: pricing page: its robots.txt asks us not to read it."
+        },
+        {
+          "what": "Pages of ClearTax GST",
+          "reason": "ClearTax GST: page for India not found; prices may be for another country."
+        },
+        {
+          "what": "ClearTax GST: App Store reviews in IN",
+          "reason": "no app that is clearly theirs was found"
+        },
         {
           "what": "Pages of Zoho Books",
           "reason": "Zoho Books: home page served in German."
@@ -2501,68 +2853,48 @@
           "reason": "The careers page was read, and the AI found no open role on it."
         },
         {
-          "what": "Pages of ClearTax GST",
-          "reason": "ClearTax GST: pricing page: its robots.txt asks us not to read it."
+          "what": "Pages of TallyPrime",
+          "reason": "TallyPrime: page for India not found; prices may be for another country."
         },
         {
-          "what": "Pages of ClearTax GST",
-          "reason": "ClearTax GST: page for India not found; prices may be for another country."
-        },
-        {
-          "what": "ClearTax GST: App Store reviews in IN",
+          "what": "TallyPrime: App Store reviews in IN",
           "reason": "no app that is clearly theirs was found"
         },
         {
-          "what": "Pages of Tally.ERP 9",
-          "reason": "Tally.ERP 9: page for India not found; prices may be for another country."
-        },
-        {
-          "what": "Tally.ERP 9: App Store reviews in IN",
-          "reason": "no app that is clearly theirs was found"
-        },
-        {
-          "what": "Careers page of Tally.ERP 9",
+          "what": "Careers page of TallyPrime",
           "reason": "The careers page was read, and the AI found no open role on it."
         },
         {
-          "what": "Pages of Busy Accounting",
-          "reason": "Busy Accounting: page for India not found; prices may be for another country."
+          "what": "Pages of Busy GST",
+          "reason": "Busy GST: page for India not found; prices may be for another country."
         },
         {
-          "what": "Busy Accounting: App Store reviews in IN",
+          "what": "Pages of myBillBook GST",
+          "reason": "myBillBook GST: page for India not found; prices may be for another country."
+        },
+        {
+          "what": "myBillBook GST: App Store reviews in IN",
           "reason": "no app that is clearly theirs was found"
         },
         {
-          "what": "Pages of QuickBooks Online",
-          "reason": "QuickBooks Online: product page: the same as the home page, so it is not read twice."
+          "what": "Careers page of myBillBook GST",
+          "reason": "The careers page was read, and the AI found no open role on it."
         },
         {
-          "what": "QuickBooks Online: App Store reviews in IN",
-          "reason": "no app that is clearly theirs was found"
+          "what": "Lessons",
+          "reason": "A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment."
         }
       ],
-      "claimsDropped": 3,
+      "claimsDropped": 10,
       "lessonsDropped": [
         {
-          "text": "No competitor in the evidence offers payment reminders on WhatsApp, leaving a clear gap for a founder to capture small traders who rely on this channel for collections.",
+          "text": "This is a suggested price point: Set the monthly subscription at ₹250, which is lower than myBillBook's ₹291 Plus plan but higher than Zoho Books' free tier, targeting the small shop segment.",
           "reasons": [
-            "the entries it cites do not state it (the second check)"
+            "the number 250 is not written in any entry it cites"
           ]
         },
         {
-          "text": "QuickBooks Online is not India-specific and lacks GST-specific features like e-way bills, creating an opportunity for a localized solution that handles Indian tax compliance natively.",
-          "reasons": [
-            "the entries it cites do not state it (the second check)"
-          ]
-        },
-        {
-          "text": "Suggested pitch: 'The GST billing app for Indian small shops that sends payment reminders on WhatsApp and auto-generates e-invoices.'",
-          "reasons": [
-            "the entries it cites do not state it (the second check)"
-          ]
-        },
-        {
-          "text": "Suggested price: A monthly subscription just under Tally.ERP 9's ₹750 Silver plan, positioned as a lighter, mobile-first alternative for small shops.",
+          "text": "This is a suggested pitch: 'The GST billing app for Indian small shops that handles e-invoices, e-way bills, and WhatsApp reminders without the complexity of full accounting suites.'",
           "reasons": [
             "the entries it cites do not state it (the second check)"
           ]
@@ -2570,19 +2902,19 @@
       ],
       "tokens": {
         "openai/gpt-oss-120b": {
-          "calls": 18,
-          "promptTokens": 26354,
-          "completionTokens": 4590
+          "calls": 30,
+          "promptTokens": 36703,
+          "completionTokens": 10221
         },
         "qwen/qwen3.8-27b": {
-          "calls": 12,
-          "promptTokens": 26388,
-          "completionTokens": 6926
+          "calls": 11,
+          "promptTokens": 29021,
+          "completionTokens": 5924
         },
         "openai/gpt-oss-20b": {
-          "calls": 16,
-          "promptTokens": 11920,
-          "completionTokens": 5980
+          "calls": 10,
+          "promptTokens": 7411,
+          "completionTokens": 3488
         }
       }
     }

@@ -9,22 +9,22 @@ export type StepDef = {
   built: boolean;
   /** Not part of the free brief (no reviews, docs/PRD.md section 4). */
   skippedInBrief: boolean;
-  /** About how long it takes, in seconds. The sum is the 16 minutes or so of a full report and the 4 minutes of a free brief (PRD section 7). */
+  /** About how long it takes, in seconds. Set in RR-07 from the times the sample runs measured (docs/evals/SAMPLES-1-results.md and SAMPLES-2-results.md): 614 to 802 seconds for a full report, 239 and 326 for the free brief, plus the confirm step, which a person does and the script does not time. The sum is 800 seconds for a full report and 290 for a free brief. */
   seconds: Record<Mode, number>;
 };
 
 export const STEPS: readonly StepDef[] = [
-  { id: "propose", label: "Propose competitors", built: true, skippedInBrief: false, seconds: { full: 40, brief: 25 } },
+  { id: "propose", label: "Propose competitors", built: true, skippedInBrief: false, seconds: { full: 40, brief: 20 } },
   { id: "confirm", label: "Confirm competitors", built: true, skippedInBrief: false, seconds: { full: 45, brief: 30 } },
-  { id: "pages", label: "Read their pages", built: true, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
-  { id: "history", label: "Read their history", built: true, skippedInBrief: false, seconds: { full: 150, brief: 50 } },
-  { id: "facts", label: "Find the facts", built: true, skippedInBrief: false, seconds: { full: 120, brief: 40 } },
-  { id: "reviews", label: "Read reviews and comments", built: true, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
-  { id: "tags", label: "Tag reviews and comments", built: true, skippedInBrief: true, seconds: { full: 120, brief: 0 } },
-  { id: "offer", label: "Find their offer", built: true, skippedInBrief: true, seconds: { full: 60, brief: 0 } },
-  { id: "selling", label: "Find how they sell", built: true, skippedInBrief: true, seconds: { full: 40, brief: 0 } },
-  { id: "verify", label: "Check the evidence", built: true, skippedInBrief: false, seconds: { full: 10, brief: 5 } },
-  { id: "lessons", label: "Write the lessons", built: true, skippedInBrief: false, seconds: { full: 90, brief: 30 } },
+  { id: "pages", label: "Read their pages", built: true, skippedInBrief: false, seconds: { full: 30, brief: 20 } },
+  { id: "history", label: "Read their history", built: true, skippedInBrief: false, seconds: { full: 250, brief: 100 } },
+  { id: "facts", label: "Find the facts", built: true, skippedInBrief: false, seconds: { full: 90, brief: 100 } },
+  { id: "reviews", label: "Read reviews and comments", built: true, skippedInBrief: true, seconds: { full: 35, brief: 0 } },
+  { id: "tags", label: "Tag reviews and comments", built: true, skippedInBrief: true, seconds: { full: 70, brief: 0 } },
+  { id: "offer", label: "Find their offer", built: true, skippedInBrief: true, seconds: { full: 65, brief: 0 } },
+  { id: "selling", label: "Find how they sell", built: true, skippedInBrief: true, seconds: { full: 45, brief: 0 } },
+  { id: "verify", label: "Check the evidence", built: true, skippedInBrief: false, seconds: { full: 5, brief: 5 } },
+  { id: "lessons", label: "Write the lessons", built: true, skippedInBrief: false, seconds: { full: 120, brief: 10 } },
   { id: "assemble", label: "Put the report together", built: true, skippedInBrief: false, seconds: { full: 5, brief: 5 } },
 ];
 

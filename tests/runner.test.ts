@@ -215,22 +215,22 @@ describe("the runner", () => {
 });
 
 describe("the time left", () => {
-  it("adds up to about 16 minutes for a full report and under 5 for a free brief", () => {
+  it("adds up to about 13 minutes for a full report and about 5 for a free brief (the times the sample runs measured)", () => {
     const full = newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
     const brief = newRun({ id: "b", idea: "x".repeat(30), countries: ["US"], mode: "brief", now: 0 });
-    expect(secondsLeft(full, 0)).toBe(950);
-    expect(secondsLeft(brief, 0)).toBe(235);
-    expect(timeLeftText(950)).toBe("About 16 minutes left");
-    expect(timeLeftText(235)).toBe("About 4 minutes left");
+    expect(secondsLeft(full, 0)).toBe(800);
+    expect(secondsLeft(brief, 0)).toBe(290);
+    expect(timeLeftText(800)).toBe("About 13 minutes left");
+    expect(timeLeftText(290)).toBe("About 5 minutes left");
   });
 
   it("counts down as steps finish, and shows what is left of a running step", () => {
     const run = newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
     const running: RunRecord = { ...run, steps: { ...run.steps, propose: { ...run.steps.propose, status: "running", startedAt: 10_000 } } };
-    expect(secondsLeft(running, 20_000)).toBe(950 - 10);
-    expect(secondsLeft(running, 10_000 + 500_000)).toBe(950 - 40 + 5); // never less than 5 seconds for a running step
+    expect(secondsLeft(running, 20_000)).toBe(800 - 10);
+    expect(secondsLeft(running, 10_000 + 500_000)).toBe(800 - 40 + 5); // never less than 5 seconds for a running step
     const done: RunRecord = { ...run, steps: { ...run.steps, propose: { ...run.steps.propose, status: "done" }, confirm: { ...run.steps.confirm, status: "done" } } };
-    expect(secondsLeft(done, 0)).toBe(950 - 85);
+    expect(secondsLeft(done, 0)).toBe(800 - 85);
     const all: RunRecord = { ...run, steps: Object.fromEntries(STEP_IDS.map((id) => [id, { ...run.steps[id], status: "not_built" }])) as RunRecord["steps"] };
     expect(secondsLeft(all, 0)).toBe(0);
   });

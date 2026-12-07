@@ -23,7 +23,7 @@ import type { RunStore } from "../src/lib/run/store";
 import { STEPS } from "../src/lib/run/steps";
 import type { RunRecord, StepId } from "../src/lib/run/types";
 import { barTwoAfter, recheckRun, refusedByPlan, renderRecheck, type RecheckSample } from "../src/lib/samples/recheck";
-import { renderSamplesResults, type ResultRun } from "../src/lib/samples/results";
+import { renderComparison, renderSamplesResults, type Compared, type ResultRun } from "../src/lib/samples/results";
 import { SAMPLES, sampleById } from "../src/lib/samples/list";
 import { statsOf } from "../src/lib/samples/stats";
 import { freezeTexts, renderVoice3, runVoice3, VOICE3_CAP, type FrozenText, type Voice3Result } from "../src/lib/samples/voice3";
@@ -336,6 +336,16 @@ function writeResults2(): number {
   const voice = readJson<{ result: Voice3Result; tokens: number }>(VOICE3);
   const recheck = readJson<RecheckSample[]>(RECHECK);
   const extra: string[] = [];
+  // Each run beside the run of SAMPLES-1: the earliest saved run of the same key that made its report (it is now one of the earlier attempts).
+  const compared: Compared[] = [];
+  for (const entry of entries) {
+    const finished = attemptsOf(entry.key)
+      .map((f) => readJson<Saved>(`${DIR}/${f}`))
+      .filter((saved): saved is Saved => saved !== null && Boolean(saved.run.report))
+      .sort((a, b) => a.run.createdAt - b.run.createdAt);
+    if (finished[0] && entry.run.report) compared.push({ title: entry.title, before: { key: entry.key, title: entry.title, run: finished[0].run, seconds: finished[0].seconds }, after: entry, watch: entry.key === "us-meeting-notes" ? "Gong" : undefined });
+  }
+  if (compared.length > 0) extra.push(...renderComparison(compared));
   if (voice) {
     extra.push(...renderVoice3(voice.result));
     extra.push(`VOICE-3 used ${n(voice.tokens)} of ${n(VOICE3_CAP)} tokens, all on \`openai/gpt-oss-20b\`.`, "");

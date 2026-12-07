@@ -131,3 +131,48 @@ export function renderSamplesResults(entries: readonly ResultRun[], now: Date, n
   lines.push("", ...(options.extra ?? []));
   return lines.join("\n");
 }
+
+/** A run beside the run of the check before it (RR-07, part C): the same idea, made again. */
+export type Compared = {
+  title: string;
+  /** The run of SAMPLES-1. */
+  before: ResultRun;
+  /** The run now. */
+  after: ResultRun;
+  /** Not a bar: a name to look for among the competitors confirmed, in both runs (for example "Gong"). */
+  watch?: string;
+};
+
+const named = (run: RunRecord, name: string) => (run.confirmed ?? []).some((c) => `${c.product} ${c.domain}`.toLowerCase().includes(name.toLowerCase()));
+const quotesCell = (s: RunStats) => `${s.quotes.found} of ${s.quotes.checkable} found again; ${s.quotes.onArchiveCopies} on archive copies (${mark(s.bars.quotes)})`;
+const droppedCell = (s: RunStats) => `${s.dropped.dropped} of ${s.dropped.written} (${pct(s.dropped.share)}); refused by code alone ${pct(s.dropped.refusedByCodeShare)} (${mark(s.bars.dropped)})`;
+const lessonsCell = (s: RunStats) => (s.lessonsCheck?.checked ? `yes ${s.lessonsCheck.checked.yes}, partly ${s.lessonsCheck.checked.partly}, no ${s.lessonsCheck.checked.no} (${mark(s.bars.lessonsCheck)})` : "not kept");
+
+/** The runs of SAMPLES-1 and of this check side by side: tokens and seconds of each step, then the bars. Counts only. */
+export function renderComparison(items: readonly Compared[]): string[] {
+  const lines: string[] = ["## Compared with SAMPLES-1", "", "The same ideas, made again. Pages, prices, the web archive and the network change from day to day, so the proposals and the competitors can differ: the bars are compared, not the reports. The seconds are the time each step ran for, as the script measured it.", ""];
+  for (const item of items) {
+    const a = statsOf(item.before.run, item.before.seconds);
+    const b = statsOf(item.after.run, item.after.seconds);
+    lines.push(`### ${item.title}`, "", `Competitors confirmed in SAMPLES-1: ${(item.before.run.confirmed ?? []).map((c) => c.product).join(", ") || "none"}. Now: ${(item.after.run.confirmed ?? []).map((c) => c.product).join(", ") || "none"}.`, "");
+    if (item.watch) lines.push(`Not a bar, reported: ${item.watch} is among the competitors: in SAMPLES-1 ${named(item.before.run, item.watch) ? "yes" : "no"}, now ${named(item.after.run, item.watch) ? "yes" : "no"}. The competitors are still the first proposals that pass the checks, in the order the list gives them; nothing is chosen by hand.`, "");
+    lines.push("| Step | Tokens, SAMPLES-1 | Tokens, now | Seconds, SAMPLES-1 | Seconds, now |", "|---|---|---|---|---|");
+    for (const [i, step] of b.steps.entries()) lines.push(`| ${step.label} | ${n(a.steps[i].tokens)} | ${n(step.tokens)} | ${a.steps[i].seconds.toFixed(0)} | ${step.seconds.toFixed(0)} |`);
+    lines.push(`| **All** | **${n(a.tokens)}** | **${n(b.tokens)}** | **${a.seconds.toFixed(0)}** (${clock(a.seconds)}) | **${b.seconds.toFixed(0)}** (${clock(b.seconds)}) |`, "");
+    lines.push("| Bar | SAMPLES-1 | Now |", "|---|---|---|");
+    lines.push(`| 1. Every shown claim has a found quote | ${quotesCell(a)} | ${quotesCell(b)} |`);
+    lines.push(`| 2. At most ${BARS.maxDropped * 100}% of claims dropped | ${droppedCell(a)} | ${droppedCell(b)} |`);
+    lines.push(`| 3. At most ${n(TOKEN_CAP[item.after.run.mode])} tokens | ${n(a.tokens)} (${mark(a.bars.tokens)}) | ${n(b.tokens)} (${mark(b.bars.tokens)}) |`);
+    lines.push(`| 4. At most ${BARS.seconds[item.after.run.mode] / 60} minutes | ${clock(a.seconds)} (${mark(a.bars.time)}) | ${clock(b.seconds)} (${mark(b.bars.time)}) |`);
+    if (item.after.run.mode === "full") lines.push(`| 5. The lessons check ran | ${lessonsCell(a)} | ${lessonsCell(b)} |`);
+    lines.push("");
+    // Where the drops came from, per kind of text, so a changed share can be traced.
+    lines.push("| Dropped, by source | Written, SAMPLES-1 | Dropped, SAMPLES-1 | Written, now | Dropped, now |", "|---|---|---|---|---|");
+    for (const [i, t] of b.dropped.byStep.entries()) {
+      const o = a.dropped.byStep[i];
+      lines.push(`| ${t.source} | ${o.written} | ${o.refusedByCode + o.supportNo} | ${t.written} | ${t.refusedByCode + t.supportNo} |`);
+    }
+    lines.push(`| Set aside when the evidence was checked again | | ${a.dropped.setAside} | | ${b.dropped.setAside} |`, "");
+  }
+  return lines;
+}

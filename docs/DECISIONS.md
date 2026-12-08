@@ -160,3 +160,10 @@ One dated line for each round.
 
 - 2026-12-08 (RR-17, record 1): the reviewer merged RR-16 and RR-16b. Answers to RR-16b's points: (1) the four counted lines and the AI's sentence about Xero went with the four false changes, rightly, as they rested on them; (2) to (4) are this round's work.
 - 2026-12-08 (RR-17, record 2, the order of harm for this round's choices): a false claim shown as an answer costs more than a true change left out. When a rule must choose, it leaves the change out and says so under "What could not be read".
+
+## RR-17b
+
+- 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 1 of RR-17's report): yes, a price change is left out when the two copies bill differently (the builder's suggestion, widened in part B of RR-17b).
+- 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 2): the "Leader" rule as built is accepted. "Most App Store reviews" was rightly not written: the counts cannot show "most". "Leader" stays where what it cites is of two or more kinds.
+- 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 3): yes, the UK sample gets the line. A published sample follows RR-17's record 2 as new reports do, even if "21 things could not be read" becomes 22.
+- 2026-12-08 (RR-17b, record 2): RR-17's new words stay DRAFT until the owner approves them, with this round's.

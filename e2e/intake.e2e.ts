@@ -44,7 +44,7 @@ const PROPOSALS: Proposal[] = [
   { ...ok(8, "Localbank"), check: { ok: false, reason: "not an ordinary public web address", where: "home page" }, ticked: false },
 ];
 
-type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; offer: number; selling: number; lessons: number; lessonsBody: { names: string[]; items: { id: string }[]; usedTokens: number }[]; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
+type Calls = { propose: number; check: number; confirm: number; pages: number; history: number; facts: number; reviews: number; tags: number; offer: number; selling: number; lessons: number; verdict: number; lessonsBody: { names: string[]; items: { id: string }[]; usedTokens: number }[]; factsBody: { usedTokens: number; competitor: string }[]; confirmBody: { confirmed: Confirmed[] } | null; code: string | null };
 
 const AT = "2026-12-06T10:00:00.000Z";
 
@@ -216,6 +216,8 @@ const lessonsOf = (names: string[], items: PostedItem[]) => {
 };
 
 /** Answers the step routes. `propose` and `facts` may be replaced to test a refused step. */
+const VERDICT_LINE = "Most competitors publish no price, so a clear one could stand out.";
+
 async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts?: (n: number) => { status: number; body: object } | null) {
   await page.route("**/api/run/propose", async (route) => {
     calls.propose++;
@@ -277,6 +279,11 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
     calls.lessonsBody.push({ names: body.names, items: body.items, usedTokens: body.usedTokens });
     await route.fulfill({ json: { ok: true, mode: "full", result: lessonsOf(body.names, body.items), tokens: 4000, usage: { "qwen/qwen3.8-27b": { calls: 1, promptTokens: 3200, completionTokens: 800 } } } });
   });
+  // The brief's one-line verdict (RR-15): a sentence that holds nothing the lines could lack.
+  await page.route("**/api/run/verdict", async (route) => {
+    calls.verdict++;
+    await route.fulfill({ json: { ok: true, mode: "full", result: { verdict: VERDICT_LINE, refused: [] }, tokens: 900, usage: { "qwen/qwen3.8-27b": { calls: 1, promptTokens: 850, completionTokens: 50 } } } });
+  });
   await page.route("**/api/run/confirm", async (route) => {
     calls.confirm++;
     calls.confirmBody = route.request().postDataJSON() as Calls["confirmBody"];
@@ -284,7 +291,7 @@ async function fakeSteps(page: Page, calls: Calls, propose?: () => object, facts
   });
 }
 
-const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, offer: 0, selling: 0, lessons: 0, lessonsBody: [], factsBody: [], confirmBody: null, code: null });
+const newCalls = (): Calls => ({ propose: 0, check: 0, confirm: 0, pages: 0, history: 0, facts: 0, reviews: 0, tags: 0, offer: 0, selling: 0, lessons: 0, verdict: 0, lessonsBody: [], factsBody: [], confirmBody: null, code: null });
 
 async function startReport(page: Page) {
   await page.goto("/start", { waitUntil: "networkidle" });
@@ -507,7 +514,10 @@ for (const theme of ["light", "dark"] as const) {
       expect(calls.lessonsBody[0].usedTokens).toBe(2480 + 1000 + 5 * 3100 + 3000 + 5 * 1500 + 2 * 800);
       // Each request counts what the report had used before it: 2,480 for the proposals, then 3,100 more for each competitor.
       expect(calls.factsBody.map((b) => b.usedTokens)).toEqual([3480, 6580, 9680, 12780, 15880]);
-      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000 + 5 * 1500 + 2 * 800 + 4000, 150000))).toBeVisible();
+      await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000 + 5 * 1500 + 2 * 800 + 4000 + 900, 150000))).toBeVisible();
+      // One request for the one-line verdict, after the lessons, and the brief shows the sentence (RR-15).
+      expect(calls.verdict).toBe(1);
+      await expect(reopened.locator("[data-verdict]").getByText(VERDICT_LINE)).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
 
       // What changed over time: a dated list with both quotes, a price held back, a change set aside, "no change", and a reason when none could be read.
@@ -1026,7 +1036,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(sources.getByText(REPORT_VIEW.lessonsDropped(1), { exact: true })).toBeVisible();
       await sources.getByText(REPORT_VIEW.lessonsDroppedWhy).click();
       await expect(sources.getByText(/Everyone wants a better app\. \(it holds the generic phrase/)).toBeVisible();
-      await expect(sources.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 1, 3200, 800), { exact: true })).toBeVisible();
+      await expect(sources.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 2, 3200 + 850, 800 + 50), { exact: true })).toBeVisible();
 
       await linksShowTheirAddress(page);
       await accessible(page);
@@ -1113,7 +1123,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.tokens(0, 150000))).toHaveCount(0);
       await expect(page.getByText(IDEA, { exact: true })).toBeVisible();
       await expect(page.locator("#section-lessons > ol > li")).toHaveCount(3);
-      await expect(page.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 1, 3200, 800), { exact: true })).toBeVisible();
+      await expect(page.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 2, 3200 + 850, 800 + 50), { exact: true })).toBeVisible();
       await page.locator("#section-positioning").getByText(REPORT_VIEW.showQuote).first().click();
       await expect(page.locator("#section-positioning blockquote").first()).toHaveText("Built for flatmates");
       await accessible(page);

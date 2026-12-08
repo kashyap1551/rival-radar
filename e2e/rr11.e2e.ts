@@ -44,7 +44,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.screenshot({ path: `screenshots/rr-11/wrong-code-${info.project.name}-${theme}.png`, fullPage: true });
 
       // Nine more wrong codes from the same address, on nine different routes: the tenth wrong code in all locks the address.
-      const routes = ["check", "pages", "facts", "history", "reviews", "tags", "offer", "selling", "lessons", "confirm"];
+      const routes = ["check", "pages", "facts", "history", "reviews", "tags", "offer", "selling", "lessons", "confirm", "verdict"];
       const nine = routes.slice(0, 9);
       for (const [i, route] of nine.entries()) {
         const answer = await request.post(`/api/run/${route}`, { headers: { "x-forwarded-for": address, [ACCESS_HEADER]: `another-wrong-code-${i}-0000000` }, data: {} });
@@ -60,7 +60,7 @@ for (const theme of ["light", "dark"] as const) {
         }
       }
 
-      // Locked: all 11 routes turn the address away, even with the right code, and no answer holds a stack.
+      // Locked: all 12 routes turn the address away, even with the right code, and no answer holds a stack.
       for (const route of ["propose", ...routes]) {
         const answer = await request.post(`/api/run/${route}`, { headers: { "x-forwarded-for": address, [ACCESS_HEADER]: "invented-e2e-access-code-000000" }, data: {} });
         expect(answer.status(), route).toBe(429);

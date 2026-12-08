@@ -333,6 +333,9 @@ export const REPORT_VIEW = {
 // price ladder's gap, "Price on request", "Possible opening", the line under the market map, and the example second line. Every other sentence here is DRAFT.
 export const BRIEF_VIEW = {
   brief: "The brief",
+  // The one-line verdict (RR-15, part C). DRAFT.
+  verdictTitle: "In one line",
+  verdictNote: "Written by AI from the lines below and checked against them.",
   battlecards: "Battlecards",
   evidence: "The evidence",
   // The four cards

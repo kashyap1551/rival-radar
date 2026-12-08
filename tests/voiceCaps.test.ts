@@ -116,6 +116,7 @@ describe("which texts are tagged (answer 3)", () => {
       history: unused,
     historyPair: unused,
       confirm: unused,
+      verdict: unused,
       lessons: unused,
       offer: unused,
       selling: unused,

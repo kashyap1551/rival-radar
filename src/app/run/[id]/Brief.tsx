@@ -2,6 +2,7 @@ import { buildBrief, type Brief as BriefData, type Corner, type Ladder, type Les
 import { money } from "@/lib/brief/money";
 import { footerText } from "@/lib/brief/print";
 import { shortAudience, type Profile } from "@/lib/brief/profile";
+import { shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
@@ -33,6 +34,8 @@ export function SheetFooter({ idea, page }: { idea: string; page: number }) {
 }
 
 function Head({ report, brief }: { report: Report; brief: BriefData }) {
+  // Checked again here, so that a line from a file or from an older rule is never shown unchecked.
+  const verdict = shownVerdict(report, brief);
   return (
     <header className="b-head">
       <p className="b-product">{UI.title}</p>
@@ -42,6 +45,13 @@ function Head({ report, brief }: { report: Report; brief: BriefData }) {
         <li>{dateInWords(report.createdAt)}</li>
       </ul>
       <p className="b-idea">{report.idea}</p>
+      {verdict ? (
+        <div className="b-verdict" data-verdict="">
+          <h3 className="b-label">{WORDS.verdictTitle}</h3>
+          <p className="b-verdict-line">{verdict}</p>
+          <p className="b-note">{WORDS.verdictNote}</p>
+        </div>
+      ) : null}
       <p className="b-headline">{brief.headline}</p>
       {brief.second ? <p className="b-second">{brief.second}</p> : null}
     </header>

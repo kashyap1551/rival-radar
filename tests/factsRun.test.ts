@@ -58,6 +58,7 @@ const apiWith = (over: Partial<Api>): Api => ({
     throw new Error("unused");
   },
   confirm: unused,
+  verdict: unused,
   lessons: unused,
   ...over,
 });

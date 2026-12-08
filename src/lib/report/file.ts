@@ -70,6 +70,7 @@ export const reportSchema = z.object({
   ),
   offer: z.array(z.object({ name: text, claimIdByCompetitor: z.record(text, text), onlyOne: text.nullable() })),
   offerRead: z.boolean().optional(),
+  verdict: text.nullable().optional(),
   selling: z.array(
     z.object({
       competitor: text,

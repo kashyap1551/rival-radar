@@ -74,6 +74,7 @@ export type ServeDeps = {
   offerLimiter?: RateLimiter;
   /** The same for the route that reads one competitor's careers page, which reads a website and uses the free AI allowance (RR-06). */
   sellingLimiter?: RateLimiter;
+  verdictLimiter?: RateLimiter;
   /** Called with the raw answer of every request that Groq answers, usable or not, so that a script can keep what a failed ask said (RR-09, part B1). Left out: nothing is kept. */
   onAnswer?: (answer: AnswerRecord) => void;
   /** Counts the wrong access codes of each visitor and locks an address that sends ten (RR-11, part C1). Left out: no lock (tests). */

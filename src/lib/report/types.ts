@@ -176,6 +176,8 @@ export type Report = {
   voice: CustomerVoice[];
   lessons: Lesson[];
   sources: SourcesAndLimits;
+  /** The brief's one-line verdict, written by AI and checked by code (RR-15). It is checked again every time it is drawn (src/lib/brief/verdict.ts). Absent in an older report; null when no answer passed. */
+  verdict?: string | null;
 };
 
 // ── What the AI returns ─────────────────────────────────────────────────────────────────────────────────────────────

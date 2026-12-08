@@ -2,16 +2,19 @@ import type { Metadata } from "next";
 import { ContinueList } from "./ContinueList";
 import { OpenSaved } from "./OpenSaved";
 import { StartForm } from "./StartForm";
+import { card, title } from "../styles";
 import { START, UI } from "../wording";
 
 export const metadata: Metadata = { title: `${START.title} - ${UI.title}` };
 
 export default function StartPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
-      <h1 className="text-3xl font-semibold">{START.title}</h1>
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
+      <h1 className={title}>{START.title}</h1>
       <p className="mt-3 text-muted">{START.intro}</p>
-      <StartForm />
+      <div className={`${card} mt-6`}>
+        <StartForm />
+      </div>
       <ContinueList />
       <OpenSaved />
     </main>

@@ -42,7 +42,7 @@ export function StartForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 space-y-7">
+    <form onSubmit={submit} noValidate className="space-y-7">
       <div>
         <label htmlFor="idea" className="block font-medium">
           {START.ideaLabel}

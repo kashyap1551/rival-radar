@@ -116,8 +116,8 @@ export function Confirm({ mode, proposals, onChange, onAdd, onConfirm }: Props) 
         ) : null}
       </div>
 
-      <form onSubmit={add} noValidate className="mt-10 border-t border-edge pt-6">
-        <h3 className="text-lg font-semibold">{CONFIRM.addTitle}</h3>
+      <form onSubmit={add} noValidate className={`${card} mt-8`}>
+        <h3 className="font-semibold">{CONFIRM.addTitle}</h3>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="add-domain" className="block font-medium">

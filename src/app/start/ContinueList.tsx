@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { openRunStore } from "@/lib/run/idb";
 import { isSettled } from "@/lib/run/steps";
 import { STEP_IDS, type RunRecord } from "@/lib/run/types";
-import { link } from "../styles";
+import { card, link } from "../styles";
 import { RUN, START } from "../wording";
 
 /** Where a report stands, in a few words. */
@@ -31,11 +31,11 @@ export function ContinueList() {
   }, []);
 
   if (!state) return null;
-  if (!state.saved) return <p className="mt-12 text-sm text-muted">{START.noStorage}</p>;
+  if (!state.saved) return <p className="mt-6 text-sm text-muted">{START.noStorage}</p>;
   if (state.runs.length === 0) return null;
   return (
-    <section aria-labelledby="your-reports" className="mt-14 border-t border-edge pt-8">
-      <h2 id="your-reports" className="text-xl font-semibold">
+    <section aria-labelledby="your-reports" className={`${card} mt-4`}>
+      <h2 id="your-reports" className="font-semibold">
         {START.continueTitle}
       </h2>
       <p className="mt-2 text-sm text-muted">{START.continueIntro}</p>

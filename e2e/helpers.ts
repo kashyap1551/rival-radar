@@ -1,5 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import { buildBrief } from "../src/lib/brief/brief";
+import { shownVerdict } from "../src/lib/brief/verdict";
+import type { Report } from "../src/lib/report/types";
+
+/** The headline of a report's page (RR-16): its one-line verdict when it has one that passes the check, else the brief's first line. */
+export function headlineOf(report: Report): string {
+  const brief = buildBrief(report);
+  return shownVerdict(report, brief) ?? brief.headline;
+}
 
 /** Collects what must stay empty: requests to other hosts, and console and page errors. */
 export function watch(page: Page, baseURL: string) {

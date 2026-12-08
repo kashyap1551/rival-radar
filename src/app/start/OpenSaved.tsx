@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { parseReportFile, runFromReport } from "@/lib/report/file";
 import { openRunStore } from "@/lib/run/idb";
 import { newRunId } from "@/lib/run/runner";
-import { input } from "../styles";
+import { card, input } from "../styles";
 import { OPEN_SAVED } from "../wording";
 
 /** "Open a saved report" (RR-05, part E1): a JSON file saved from a report is checked with the schema and, if it is whole, opened as a finished report. A broken or old file is refused with a sentence. */
@@ -34,8 +34,8 @@ export function OpenSaved() {
   }
 
   return (
-    <section aria-labelledby="open-saved" className="mt-14 border-t border-edge pt-8">
-      <h2 id="open-saved" className="text-xl font-semibold">
+    <section aria-labelledby="open-saved" className={`${card} mt-4`}>
+      <h2 id="open-saved" className="font-semibold">
         {OPEN_SAVED.title}
       </h2>
       <p className="mt-2 text-sm text-muted">{OPEN_SAVED.help}</p>

@@ -7,9 +7,10 @@ import { dateInWords } from "@/lib/facts/words";
 import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import type { Change, Claim, Report } from "@/lib/report/types";
-import { button, card, link, quietButton } from "../../styles";
+import { card, link, pill, quietButton } from "../../styles";
 import { BRIEF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
+import { Answer } from "./Answer";
 import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { Quote, ShortList } from "./PrintShort";
@@ -30,7 +31,7 @@ const SECTIONS = [
   ["sources", REPORT_VIEW.sections.sources],
 ] as const;
 
-const badge = "rounded border border-line px-1.5 py-0.5 text-xs font-medium";
+const badge = pill;
 
 function Source({ url, capturedAt, fromArchive }: { url: string; capturedAt: string; fromArchive?: boolean }) {
   return (
@@ -54,7 +55,7 @@ export function ClaimLine({ claim, anchor }: { claim: Claim; anchor?: string }) 
       </p>
       <details className="mt-1 text-sm">
         <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
-        <Quote text={claim.quote} className="mt-2 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
+        <Quote text={claim.quote} className="mt-2 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
         <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
       </details>
     </div>
@@ -69,10 +70,10 @@ function ChangeLine({ change, anchor }: { change: Change; anchor?: string }) {
       <details className="mt-1 text-sm">
         <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
         <p className="mt-2 font-medium">{REPORT_VIEW.quoteBefore}</p>
-        <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere print:hidden">{change.before.quote}</blockquote>
+        <blockquote className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere print:hidden">{change.before.quote}</blockquote>
         <Source url={change.before.sourceUrl} capturedAt={change.before.capturedAt} fromArchive={change.before.sourceUrl.includes("web.archive.org")} />
         <p className="mt-3 font-medium">{REPORT_VIEW.quoteAfter}</p>
-        <Quote text={change.quote} className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
+        <Quote text={change.quote} className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
         <Source url={change.sourceUrl} capturedAt={change.capturedAt} fromArchive={change.sourceUrl.includes("web.archive.org")} />
       </details>
     </div>
@@ -108,7 +109,8 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   );
 }
 
-export function ReportView({ report }: { report: Report }) {
+/** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. */
+export function ReportView({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
   const claims = useMemo(() => new Map(report.claims.map((c) => [c.id, c])), [report]);
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
@@ -160,20 +162,19 @@ export function ReportView({ report }: { report: Report }) {
   const name = `rival-radar-report-${day}`;
 
   return (
-    <article aria-label="Report" className="mt-8 print:mt-0">
+    <article aria-label="Report" className="mt-4 print:mt-0">
       <style>{printPageCss(report.idea)}</style>
-      <div className="no-print rounded-xl border border-edge bg-surface p-4 sm:p-5">
-        <h2 className="text-lg font-semibold">{REPORT_VIEW.exportTitle}</h2>
+      <Answer report={report} startup={startup} meta={meta} />
+
+      <div className={`no-print ${card} mt-4`}>
+        <h2 className="font-semibold">{REPORT_VIEW.exportTitle}</h2>
         <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <button type="button" className={button} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
+          <button type="button" className={quietButton} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
             {REPORT_VIEW.downloadJson}
           </button>
           <button type="button" className={quietButton} onClick={() => download(`${name}.md`, reportToMarkdown(report), "text/markdown")}>
             {REPORT_VIEW.downloadMarkdown}
-          </button>
-          <button type="button" className={quietButton} onClick={() => window.print()}>
-            {REPORT_VIEW.print}
           </button>
         </div>
       </div>
@@ -341,16 +342,16 @@ export function ReportView({ report }: { report: Report }) {
             <>
               <p className="mt-2 text-sm text-muted">{REPORT_VIEW.offerNote}</p>
               {/* `relative` keeps the screen-reader-only words of an empty cell inside the box that scrolls, so that they cannot widen the page. */}
-              <div role="region" aria-label={REPORT_VIEW.offerGridLabel} tabIndex={0} className="offer-grid relative mt-4 overflow-x-auto rounded-lg border border-line">
-                <table className="w-full min-w-max border-collapse text-left text-sm">
+              <div role="region" aria-label={REPORT_VIEW.offerGridLabel} tabIndex={0} className={`offer-grid ${card} relative mt-4 overflow-x-auto !p-2`}>
+                <table className="ui-table min-w-max">
                   <caption className="sr-only">{REPORT_VIEW.offerGridLabel}</caption>
                   <thead>
-                    <tr className="border-b border-line">
-                      <th scope="col" className="px-3 py-2 font-semibold">
+                    <tr>
+                      <th scope="col">
                         {REPORT_VIEW.offerFeature}
                       </th>
                       {report.competitors.map((c) => (
-                        <th key={c.domain} scope="col" className="px-3 py-2 font-semibold">
+                        <th key={c.domain} scope="col">
                           {c.name}
                         </th>
                       ))}
@@ -358,15 +359,15 @@ export function ReportView({ report }: { report: Report }) {
                   </thead>
                   <tbody>
                     {report.offer.map((feature) => (
-                      <tr key={feature.name} className="border-b border-line align-top last:border-b-0">
-                        <th scope="row" className="px-3 py-2 font-medium">
+                      <tr key={feature.name}>
+                        <th scope="row" className="font-medium">
                           {feature.name}
                           {feature.onlyOne ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.offerOnlyOne(feature.onlyOne)}</span> : null}
                         </th>
                         {report.competitors.map((c) => {
                           const claim = claims.get(feature.claimIdByCompetitor[c.name] ?? "");
                           return (
-                            <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs px-3 py-2">
+                            <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs">
                               {claim ? (
                                 <details>
                                   <summary className="min-h-6 cursor-pointer">
@@ -374,7 +375,7 @@ export function ReportView({ report }: { report: Report }) {
                                     {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
                                   </summary>
                                   <p className="mt-2 wrap-anywhere">{claim.text}</p>
-                                  <blockquote className="mt-2 border-l-2 border-line pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
+                                  <blockquote className="mt-2 border-l-2 border-edge pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
                                   <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
                                 </details>
                               ) : (
@@ -407,7 +408,7 @@ export function ReportView({ report }: { report: Report }) {
                                 {claim.text}
                                 {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
                               </p>
-                              <Quote text={claim.quote} className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
+                              <Quote text={claim.quote} className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
                               <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
                             </>
                           )}
@@ -466,7 +467,7 @@ export function ReportView({ report }: { report: Report }) {
                                     <p className="font-medium wrap-anywhere">
                                       {role.title} <span className="font-normal text-muted">({role.team})</span>
                                     </p>
-                                    <Quote text={role.quote} className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
+                                    <Quote text={role.quote} className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
                                   </>
                                 )}
                               </ShortList>

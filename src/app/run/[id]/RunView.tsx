@@ -12,7 +12,7 @@ import { asBrief, needsCode } from "@/lib/run/mode";
 import { createRunner, type Runner } from "@/lib/run/runner";
 import { isSettled, secondsLeft, STEPS, timeLeftText, waitLeftMs } from "@/lib/run/steps";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
-import { button, card, link } from "../../styles";
+import { button, card, link, title as heading } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
 import { CodePrompt } from "./CodePrompt";
 import { FactsList } from "./FactsList";
@@ -35,8 +35,8 @@ function Fold({ folded, id, title, children }: { folded: boolean; id: string; ti
       </section>
     );
   return (
-    <details className="no-print mt-6 rounded-xl border border-edge bg-surface p-4">
-      <summary className="min-h-6 cursor-pointer text-lg font-semibold">{title}</summary>
+    <details className={`no-print mt-6 ${card}`}>
+      <summary className="min-h-6 cursor-pointer font-semibold">{title}</summary>
       {children}
     </details>
   );
@@ -107,7 +107,7 @@ export function RunView({ id }: { id: string }) {
   if (view.kind === "missing") {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
-        <h1 className="text-3xl font-semibold">{RUN.missingTitle}</h1>
+        <h1 className={heading}>{RUN.missingTitle}</h1>
         <p className="mt-3 text-muted">{RUN.missing}</p>
         <p className="mt-6">
           <Link href="/start" className={button}>
@@ -184,10 +184,11 @@ export function RunView({ id }: { id: string }) {
   }
 
   return (
-    <main className={`mx-auto px-4 py-10 sm:py-16 ${run.report ? "max-w-3xl" : "max-w-2xl"}`}>
+    <main className={`mx-auto px-4 py-8 sm:px-6 sm:py-10 ${run.report ? "max-w-4xl" : "max-w-2xl"}`}>
       {/* Once the report is made, its first page says the idea, the kind and the countries, and none of this is printed: the print starts with that page. */}
-      <div className={run.report ? "no-print" : undefined}>
-        <h1 className="text-3xl font-semibold">{RUN.title}</h1>
+      {/* Once the report is made, its answer is the page's headline, and these lines stand quietly above it. */}
+      <div className={run.report ? "no-print mb-3 text-sm text-muted" : undefined}>
+        {run.report ? null : <h1 className={heading}>{RUN.title}</h1>}
         {!run.report ? (
           <>
             <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
@@ -199,7 +200,7 @@ export function RunView({ id }: { id: string }) {
         ) : null}
         {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
-        <p role="status" className="mt-6 font-medium">
+        <p role="status" className={run.report ? "font-medium" : "mt-6 font-medium"}>
           {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? (run.steps[stoppedStep.id].message === TOKEN_LIMIT_REACHED ? RUN.stoppedAtLimit(stoppedStep.label) : RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused")) : ""}
         </p>
         {run.openedFromFile ? (

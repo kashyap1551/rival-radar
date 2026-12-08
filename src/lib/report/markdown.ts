@@ -2,6 +2,7 @@ import { REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
 import { motionShown } from "../brief/profile";
 import { dateInWords } from "../facts/words";
 import { COUNTRY_NAMES } from "../intake/types";
+import { playerLabel } from "./players";
 import { HN_MIN_ABOUT, type Change, type Claim, type Report, type VoiceCounts } from "./types";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
@@ -76,7 +77,7 @@ export function reportToMarkdown(report: Report): string {
     "",
     `### ${REPORT_VIEW.playersTitle}`,
     "",
-    ...report.market.players.map((p) => `- **${escape(p.competitor)}:** ${p.role ? REPORT_VIEW.roles[p.role] : REPORT_VIEW.noRole}${p.claimIds.length ? `. ${REPORT_VIEW.citesTitle}: ${cited(p.claimIds)}` : ""}`),
+    ...report.market.players.map((p) => `- **${escape(p.competitor)}:** ${playerLabel(report, p)}${p.claimIds.length ? `. ${REPORT_VIEW.citesTitle}: ${cited(p.claimIds)}` : ""}`),
     "",
     `### ${REPORT_VIEW.changingTitle}`,
     "",

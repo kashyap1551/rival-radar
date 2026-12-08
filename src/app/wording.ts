@@ -254,6 +254,10 @@ export const REPORT_VIEW = {
   playersTitle: "The players",
   roles: { leader: "Leader", challenger: "Challenger", newcomer: "Newcomer" },
   noRole: "Not enough evidence",
+  // DRAFT (RR-17, part D): a leader's label says what it rests on; one kind of thing alone is not called leading (src/lib/report/players.ts).
+  leaderOn: (what: string) => `Leader, judged on ${what}`,
+  judgedOnly: (what: string) => `Judged on ${what} only`,
+  signals: { appstore: "App Store reviews", hn: "Hacker News comments", roles: "open roles", prices: "published prices", features: "listed features" },
   playersIntro: "A role is the AI's reading of the evidence. It is shown only when it cites a claim or a counted number.",
   changingTitle: "What is changing",
   noChanging: "Nothing could be said about what is changing from the evidence read.",

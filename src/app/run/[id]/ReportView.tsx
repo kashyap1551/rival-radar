@@ -6,6 +6,7 @@ import { motionShown } from "@/lib/brief/profile";
 import { dateInWords } from "@/lib/facts/words";
 import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
+import { playerLabel } from "@/lib/report/players";
 import type { Change, Claim, Report } from "@/lib/report/types";
 import { card, link, pill, quietButton } from "../../styles";
 import { BRIEF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
@@ -223,7 +224,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
             {report.market.players.map((player) => (
               <li key={player.competitor} className={card}>
                 <p>
-                  <span className="font-medium">{player.competitor}</span> <span className={badge}>{player.role ? REPORT_VIEW.roles[player.role] : REPORT_VIEW.noRole}</span>
+                  <span className="font-medium">{player.competitor}</span> <span className={badge}>{playerLabel(report, player)}</span>
                 </p>
                 {player.claimIds.length > 0 ? (
                   <details className="mt-2 text-sm">

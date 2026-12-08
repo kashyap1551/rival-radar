@@ -14,7 +14,7 @@ import { COUNTRY_NAMES } from "../intake/types";
 import { evidenceOf } from "../report/assemble";
 import { evidenceItems, evidenceLines, type EvidenceItem } from "../report/evidence";
 import { askLessonCheck, entryLines } from "../report/lessonCheck";
-import { CHECK_NO, LESSONS_PROMPT, LESSONS_STEP, writeLessons, type LessonsResult } from "../report/lessons";
+import { CHECK_NO, dropRepeats, judgeLessons, LESSONS_PROMPT, LESSONS_STEP, REPEATS_ANOTHER, shownEvidence, writeLessons, type LessonsResult } from "../report/lessons";
 import { LESSONS_AI_LIMITS, lessonsTimes } from "../report/serve";
 import type { Lesson, Report } from "../report/types";
 import type { RunRecord } from "../run/types";
@@ -38,7 +38,7 @@ export const THINKING_CHECK = {
   go: "RR_OPENROUTER_GO",
   /** At least this part of a market's lessons must be rated specific. */
   specificShare: 0.7,
-  /** In each market the checks may drop at most this many lessons more than they dropped in the saved Qwen run (bar 1, added in RR-15b). */
+  /** In each market the checks may drop at most this many lessons more than the saved Qwen lessons lose (bar 1, added in RR-15b; the baseline recounted in RR-15c). */
   extraDrops: 1,
 } as const;
 
@@ -51,7 +51,7 @@ export function liveRefusal(env: Record<string, string | undefined>): string | n
 
 // ── The cases ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type LessonsCase = { id: string; sample: SampleInfo; idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; saved: Lesson[]; savedDropped: number | null; published: Report };
+export type LessonsCase = { id: string; sample: SampleInfo; idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; saved: Lesson[]; baseline: Baseline | null; published: Report };
 export type ProposalCase = { id: string; idea: Idea2 };
 export type VerdictCase = { id: string; sample: SampleInfo; lines: string[] };
 export type Cases = { lessons: LessonsCase[]; proposals: ProposalCase[]; verdicts: VerdictCase[]; problems: string[] };
@@ -65,10 +65,34 @@ export function sameEvidence(items: readonly EvidenceItem[], published: Report):
   return JSON.stringify(items.map(key).sort()) === JSON.stringify(wanted) && items.every((item) => item.support.includes(quotes.get(item.id) ?? ""));
 }
 
-/** How many lessons the checks dropped in the run the sample was made from. A sample with no lesson shown and none dropped records nothing, so it is not known. */
-export const savedDroppedOf = (published: Report): number | null => (published.lessons.length + published.sources.lessonsDropped.length > 0 ? published.sources.lessonsDropped.length : null);
+/** One dropped lesson of the saved Qwen run. `id` is the lesson's id in the sample, when it was shown there. */
+export type BaselineDrop = { when: "as saved" | "today"; id: string | null; reasons: string[] };
+export type Baseline = { shown: number; dropped: BaselineDrop[] };
 
-const savedCount = (n: number | null) => (n === null ? "not known" : String(n));
+/**
+ * The saved Qwen lessons under today's code checks, with no AI call (RR-15c), so that bar 1 holds both writers to the same checks. The lessons the sample shows go through the step's own
+ * checks again. The ones the run dropped stay dropped: only their words and reason were saved, and the lesson check's answers are kept as they are.
+ * A sample with no lesson shown and none dropped records nothing, so it is not known.
+ */
+export function recountSaved(published: Report, items: readonly EvidenceItem[], names: readonly string[]): Baseline | null {
+  const { lessons, sources } = published;
+  if (lessons.length + sources.lessonsDropped.length === 0) return null;
+  const judged = judgeLessons(lessons.map((l) => ({ kind: l.kind, text: l.text, claim_ids: l.claimIds })), shownEvidence(items).known, names);
+  const repeats = dropRepeats(judged.accepted);
+  const today = [...judged.rejected, ...repeats.dropped.map((l) => ({ text: l.text, reasons: [REPEATS_ANOTHER] }))];
+  return {
+    shown: repeats.kept.length,
+    dropped: [
+      ...sources.lessonsDropped.map((d) => ({ when: "as saved" as const, id: null, reasons: d.reasons })),
+      ...today.map((d) => ({ when: "today" as const, id: lessons.find((l) => l.text === d.text)?.id ?? null, reasons: d.reasons })),
+    ],
+  };
+}
+
+/** "9 shown, 1 dropped", as the sample was saved. */
+const asSaved = (c: LessonsCase) => `${c.saved.length} shown, ${c.baseline ? c.published.sources.lessonsDropped.length : "not known"} dropped`;
+const recounted = (baseline: Baseline | null) => (baseline ? `${baseline.shown} shown, ${baseline.dropped.length} dropped` : "not known");
+const mayDrop = (baseline: Baseline) => baseline.dropped.length + THINKING_CHECK.extraDrops;
 
 /** `runOf`: the run saved when the sample was made, or null. `publishedOf`: the published sample. */
 export function buildCases(runOf: (id: string) => RunRecord | null, publishedOf: (id: string) => Report | null): Cases {
@@ -82,6 +106,7 @@ export function buildCases(runOf: (id: string) => RunRecord | null, publishedOf:
     cases.verdicts.push({ id: `V${i + 1}`, sample, lines: briefLines(published) });
     const run = runOf(sample.id);
     const items = run ? evidenceItems(evidenceOf(run)) : [];
+    const names = (run?.confirmed ?? []).map((c) => c.product);
     if (!run || !sameEvidence(items, published)) {
       cases.problems.push(`L${i + 1}: ${run ? "the saved run's evidence is not the published sample's" : `the saved run of ${sample.id} is missing (.cache/samples/${sample.id}.json)`}.`);
       return;
@@ -91,10 +116,10 @@ export function buildCases(runOf: (id: string) => RunRecord | null, publishedOf:
       sample,
       idea: run.idea,
       countryNames: run.countries.map((code) => COUNTRY_NAMES[code]).join(", "),
-      names: (run.confirmed ?? []).map((c) => c.product),
+      names,
       items,
       saved: published.lessons,
-      savedDropped: savedDroppedOf(published),
+      baseline: recountSaved(published, items, names),
       published,
     });
   });
@@ -270,10 +295,10 @@ const notRun = (id: string, state: State): CodeBar => ({ id, pass: false, why: s
 
 /** Bar 1's added line: a model must not pass by writing many lessons and having the checks drop the weak ones. */
 function dropBar(id: string, c: LessonsCase | undefined, result: LessonsResult): CodeBar {
-  const savedDropped = c?.savedDropped ?? null;
-  const allowed = savedDropped === null ? null : savedDropped + THINKING_CHECK.extraDrops;
+  const baseline = c?.baseline ?? null;
+  const allowed = baseline ? mayDrop(baseline) : null;
   const dropped = result.rejected.length;
-  const counts = `Sonnet: ${result.lessons.length} shown, ${dropped} dropped; saved Qwen run: ${c ? c.saved.length : "not known"} shown, ${savedCount(savedDropped)} dropped`;
+  const counts = `Sonnet: ${result.lessons.length} shown, ${dropped} dropped; saved Qwen run under today's code checks: ${recounted(baseline)}`;
   // Without the lesson check, more lessons could still be dropped.
   const why = result.checkNote ? "the lesson check was not made, so the count is not final" : allowed === null ? "nothing to compare with" : `at most ${allowed} may be dropped`;
   return { id: `${id} dropped`, pass: !result.checkNote && allowed !== null && dropped <= allowed, why: `${counts} (${why})` };
@@ -335,12 +360,12 @@ export function renderResults(cases: Cases, state: State, info: { searched: bool
     "",
     "## Lessons",
     "",
-    "| Case | Written | Shown | Dropped by the checks | Check: yes, partly, no, unanswered | Saved Qwen lessons shown | Saved Qwen lessons dropped | Rated specific: Sonnet | Rated specific: saved |",
+    "| Case | Written | Shown | Dropped by the checks | Check: yes, partly, no, unanswered | Saved Qwen run, as saved | Saved Qwen run, today's code checks | Rated specific: Sonnet | Rated specific: saved |",
     "|---|---|---|---|---|---|---|---|---|",
     ...cases.lessons.map((c) => {
       const r = state.lessons[c.id];
       const k = r?.checked;
-      return `| ${c.id} (${c.sample.id}) | ${r?.written ?? "-"} | ${r?.lessons.length ?? "-"} | ${r?.rejected.length ?? "-"} | ${k ? `${k.yes}, ${k.partly}, ${k.no}, ${k.unanswered}` : "-"} | ${c.saved.length} | ${savedCount(c.savedDropped)} | | |`;
+      return `| ${c.id} (${c.sample.id}) | ${r?.written ?? "-"} | ${r?.lessons.length ?? "-"} | ${r?.rejected.length ?? "-"} | ${k ? `${k.yes}, ${k.partly}, ${k.no}, ${k.unanswered}` : "-"} | ${asSaved(c)} | ${recounted(c.baseline)} | | |`;
     }),
     "",
     "## Proposals",
@@ -453,8 +478,12 @@ export function renderDryRun(cases: Cases, state: State, dry = true): string {
     `Cases: ${cases.lessons.length} lessons, ${cases.proposals.length} proposals, ${cases.verdicts.length} verdicts.`,
     `Lesson inputs the same as the published samples: ${cases.lessons.map((c) => `${c.id} yes (${c.items.length} claims and counted numbers)`).join(", ") || "none"}.`,
     ...cases.problems.map((problem) => `NOT READY: ${problem}`),
-    `Bar 1, dropped lessons: in each market the checks may drop at most ${THINKING_CHECK.extraDrops} more than in the saved Qwen run.`,
-    ...cases.lessons.map((c) => `  ${c.id}: saved Qwen run ${c.saved.length} shown, ${savedCount(c.savedDropped)} dropped; ${c.savedDropped === null ? "so this line FAILS" : `Sonnet may drop at most ${c.savedDropped + THINKING_CHECK.extraDrops}`}.`),
+    `Bar 1, dropped lessons: in each market the checks may drop at most ${THINKING_CHECK.extraDrops} more than the saved Qwen lessons lose.`,
+    "Baseline: the saved Qwen lessons under today's code checks. No AI call; the lesson check's answers are the saved ones.",
+    ...cases.lessons.flatMap((c) => [
+      `  ${c.id}: as saved ${asSaved(c)}; today ${recounted(c.baseline)}; ${c.baseline ? `Sonnet may drop at most ${mayDrop(c.baseline)}` : "so this line FAILS"}.`,
+      ...(c.baseline?.dropped ?? []).map((d) => `    dropped ${d.when}${d.id ? ` (${d.id})` : ""}: ${d.reasons.join("; ")}`),
+    ]),
     "",
     "Case | tokens in (guess) | most tokens out for one ask | most asks",
     ...list.map((e) => `${e.id} | ${e.input} | ${e.outputMax} | ${e.asks}`),

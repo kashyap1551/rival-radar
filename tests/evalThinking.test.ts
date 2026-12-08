@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROQ_URL } from "@/lib/ai/groq";
 import { MODELS } from "@/lib/ai/models";
@@ -7,8 +8,10 @@ import { buildCases, codeBars, dollarCap, emptyState, liveRefusal, ratingSheet, 
 import { PROPOSE } from "@/lib/intake/prompts";
 import { assembleReport, evidenceOf } from "@/lib/report/assemble";
 import { evidenceItems } from "@/lib/report/evidence";
-import { LESSONS_PROMPT } from "@/lib/report/lessons";
+import { parseReportFile } from "@/lib/report/file";
+import { dropRepeats, LESSONS_PROMPT, REPEATS_ANOTHER } from "@/lib/report/lessons";
 import type { Report } from "@/lib/report/types";
+import { SAMPLES, sampleFile } from "@/lib/samples/list";
 import { createWebsiteReader } from "@/lib/sources/website";
 import { fakeClock, fakeFetch, htmlResponse, jsonResponse, textResponse } from "./helpers/fakeNet";
 import { LESSONS, readRun } from "./helpers/reportRun";
@@ -50,8 +53,9 @@ describe("before a live run", () => {
     expect(text).toMatch(/Dollar estimate: about \$\d+\.\d\d\./);
     expect(text).toMatch(/Token estimate, one ask for each case: about \d+ in and \d+ out/);
     expect(text).toContain("The cap is $1.00");
-    expect(text).toContain("Bar 1, dropped lessons: in each market the checks may drop at most 1 more than in the saved Qwen run.");
-    expect(text).toContain(`L1: saved Qwen run ${published.lessons.length} shown, 1 dropped; Sonnet may drop at most 2.`);
+    expect(text).toContain("Bar 1, dropped lessons: in each market the checks may drop at most 1 more than the saved Qwen lessons lose.");
+    expect(text).toContain(`L1: as saved ${published.lessons.length} shown, 1 dropped; today ${published.lessons.length} shown, 1 dropped; Sonnet may drop at most 2.`);
+    expect(text).toContain("    dropped as saved: it cites fewer than 2 ids from the list");
   });
 });
 
@@ -66,23 +70,67 @@ describe("bar 1, the dropped lessons", () => {
 
   it("allows one more dropped lesson than the saved run, and not two more", () => {
     expect(published.sources.lessonsDropped).toHaveLength(1);
-    expect(bar(answered(2))).toEqual({ id: "L1 dropped", pass: true, why: `Sonnet: ${shown.length} shown, 2 dropped; saved Qwen run: ${published.lessons.length} shown, 1 dropped (at most 2 may be dropped)` });
+    expect(bar(answered(2))).toEqual({ id: "L1 dropped", pass: true, why: `Sonnet: ${shown.length} shown, 2 dropped; saved Qwen run under today's code checks: ${published.lessons.length} shown, 1 dropped (at most 2 may be dropped)` });
     expect(bar(answered(3)).pass).toBe(false);
   });
 
   it("fails when the saved sample records no count, when the lesson check was not made, and when the case was not run", () => {
     const silent: Report = { ...published, lessons: [], sources: { ...published.sources, lessonsDropped: [] } };
     const unknown = buildCases(() => run, () => silent);
-    expect(bar(answered(0), unknown)).toMatchObject({ pass: false, why: expect.stringContaining("not known dropped") });
-    expect(renderDryRun(unknown, emptyState())).toContain("L1: saved Qwen run 0 shown, not known dropped; so this line FAILS.");
+    expect(bar(answered(0), unknown)).toMatchObject({ pass: false, why: expect.stringContaining("checks: not known (nothing to compare with)") });
+    expect(renderDryRun(unknown, emptyState())).toContain("L1: as saved 0 shown, not known dropped; today not known; so this line FAILS.");
     expect(bar(answered(0, "not made")).pass).toBe(false);
     expect(bar(emptyState())).toEqual({ id: "L1 dropped", pass: false, why: "not run" });
   });
 
   it("writes the counts and PASS or FAIL in the result", () => {
     const results = renderResults(cases(), answered(3), { searched: false, stopped: null, at: "2026-12-08" });
-    expect(results).toContain(`| L1 dropped | FAIL | Sonnet: ${shown.length} shown, 3 dropped; saved Qwen run: ${published.lessons.length} shown, 1 dropped (at most 2 may be dropped) |`);
-    expect(results).toContain(`| ${published.lessons.length} | 1 | | |`);
+    expect(results).toContain(`| L1 dropped | FAIL | Sonnet: ${shown.length} shown, 3 dropped; saved Qwen run under today's code checks: ${published.lessons.length} shown, 1 dropped (at most 2 may be dropped) |`);
+    expect(results).toContain(`| ${published.lessons.length} shown, 1 dropped | ${published.lessons.length} shown, 1 dropped | | |`);
+  });
+});
+
+// RR-15c: both writers face the same code checks, so the saved lessons are counted again through today's.
+describe("bar 1's baseline, recounted", () => {
+  // A sample saved before today's checks: it shows a lesson that makes the same point as another, and one whose number no entry writes.
+  const [first] = published.lessons;
+  const old: Report = {
+    ...published,
+    lessons: [...published.lessons, { ...first, id: "l8", text: "Acme's reviews are about bugs, so fix them." }, { id: "l9", kind: "avoid", text: "Do not charge $999 as Acme does.", claimIds: ["c001", "c003"] }],
+  };
+  const recounted = () => buildCases(() => run, () => old);
+  const dropped = (n: number): State => ({ ...emptyState(), lessons: { L1: { ...LESSONS, rejected: Array.from({ length: n }, (_, i) => ({ text: `Dropped ${i}.`, reasons: ["x"] })) } } });
+
+  it("is what today's code checks leave, not what was saved", () => {
+    expect(old.sources.lessonsDropped).toHaveLength(1);
+    expect(recounted().lessons[0].baseline).toEqual({
+      shown: published.lessons.length,
+      dropped: [
+        { when: "as saved", id: null, reasons: ["it cites fewer than 2 ids from the list"] },
+        { when: "today", id: "l9", reasons: ["the number 999 is not written in any entry it cites"] },
+        { when: "today", id: "l8", reasons: [REPEATS_ANOTHER] },
+      ],
+    });
+    // As saved, 2 would be the most. Recounted, it is 4.
+    const bar = (n: number) => codeBars(recounted(), dropped(n)).find((b) => b.id === "L1 dropped")!;
+    expect(bar(4).pass).toBe(true);
+    expect(bar(5).pass).toBe(false);
+  });
+
+  it("is printed by the dry run, with the check that dropped each lesson", () => {
+    const text = renderDryRun(recounted(), emptyState());
+    expect(text).toContain(`L1: as saved ${old.lessons.length} shown, 1 dropped; today ${published.lessons.length} shown, 3 dropped; Sonnet may drop at most 4.`);
+    expect(text).toContain("    dropped today (l9): the number 999 is not written in any entry it cites");
+    expect(text).toContain(`    dropped today (l8): ${REPEATS_ANOTHER}`);
+  });
+
+  it("finds one repeated point in the published US sample and none in the other two, as THINKING-1.md says", () => {
+    const repeats = SAMPLES.map((sample) => {
+      const read = parseReportFile(readFileSync(`public${sampleFile(sample.id)}`, "utf8"));
+      if (!read.ok) throw new Error(read.message);
+      return dropRepeats(read.report.lessons).dropped.map((l) => l.id);
+    });
+    expect(repeats).toEqual([["l3"], [], []]);
   });
 });
 

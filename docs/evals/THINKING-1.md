@@ -49,6 +49,7 @@ A case that is not run, for any reason, fails its bar.
 - The 70% is of the lessons shown in that market. A market with none fails.
 - "Fewer specific lessons than the saved Qwen lessons" compares the two counts from the same blind rating below. The earlier ratings (US 7 of 9, India 7 of 8, UK 8 of 8) are for reference only.
 - Added by the reviewer on 2026-12-08, before any call: in each market, the lessons the checks drop may be at most one more than the saved Qwen run dropped for the same input.
+- Baseline recounted on 2026-12-08 with today's code checks, before any call: US 8 shown and 2 dropped (as saved: 9 and 1), India 8 and 2 (as saved: 8 and 2), UK 8 and 2 (as saved: 8 and 2). The saved lesson-check answers are kept as they are. So the checks may drop at most 3 of Sonnet's lessons in each market.
 
 ## Blind rating
 

@@ -5,6 +5,7 @@ import { cssString, footerIdea, footerText, printPageCss } from "@/lib/brief/pri
 import { featuresOf, levelOf, newestChange, profilesOf, shortAudience, type Profile } from "@/lib/brief/profile";
 import { motionOf } from "@/lib/report/assemble";
 import type { Change, Claim, Report } from "@/lib/report/types";
+import { BRIEF_VIEW } from "@/app/wording";
 
 // RR-14, part B: the brief is counted and chosen by code from the report. Every name, price and sentence here is invented.
 
@@ -242,6 +243,12 @@ describe("the lessons, the changes and the features", () => {
     });
     expect(featuresOf(report, "Alpha")).toEqual([{ name: "exports", claimId: "f1" }]);
     expect(featuresOf(report, "Gamma")).toEqual([]);
+  });
+});
+
+describe("the ladder's sentence (RR-14b, part D)", () => {
+  it("speaks only of the published prices that were counted", () => {
+    expect(BRIEF_VIEW.ladderGap("$200", "$4,000")).toBe("No published entry price between $200 and $4,000 a year");
   });
 });
 

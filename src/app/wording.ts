@@ -381,7 +381,7 @@ export const BRIEF_VIEW = {
   // The price ladder
   ladderTitle: "The price ladder",
   ladderNote: "Each published entry price for a year, on a log scale. A monthly price is multiplied by 12. Nothing is converted.",
-  ladderGap: (low: string, high: string) => `No one sells between ${low} and ${high} a year`,
+  ladderGap: (low: string, high: string) => `No published entry price between ${low} and ${high} a year`,
   ladderOnRequest: "Price on request",
   ladderNoPeriod: "Period not stated on the page",
   ladderMixed: (currencies: string) => `Published prices are in ${currencies}, so they are not put on one scale.`,

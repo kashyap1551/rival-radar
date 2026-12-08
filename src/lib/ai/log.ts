@@ -1,0 +1,42 @@
+import { MODEL_FOR_JOB, MODELS, type ModelId } from "./models";
+
+// One log line for every request sent to a provider (RR-15, part E). It holds only what is listed here, so that no address, domain, company name, idea, quote, access code or IP address can
+// reach a log: a field that is not listed is dropped, and a value of the wrong kind is written as null.
+
+const whole = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
+
+const ALLOWED = {
+  job: (value: unknown) => typeof value === "string" && Object.hasOwn(MODEL_FOR_JOB, value),
+  provider: (value: unknown) => value === "groq" || value === "openrouter",
+  model: (value: unknown) => Object.values(MODELS).includes(value as ModelId),
+  /** The first 10 hex digits of the SHA-256 of the system instruction: says which wording ran, never what was asked about. */
+  promptHash: (value: unknown) => typeof value === "string" && /^[0-9a-f]{10}$/.test(value),
+  ok: (value: unknown) => typeof value === "boolean",
+  status: (value: unknown) => whole(value),
+  ms: whole,
+  tokensIn: whole,
+  tokensOut: whole,
+  /** An estimate from the listed prices, in US cents: 0 on Groq's free plan. */
+  costEstimateCents: (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0,
+  attempt: (value: unknown) => whole(value) && value !== 0,
+} as const;
+
+export const AI_CALL_FIELDS = Object.keys(ALLOWED) as (keyof typeof ALLOWED)[];
+
+export function aiCallLine(fields: Record<string, unknown>): string {
+  return JSON.stringify({ event: "ai-call", ...Object.fromEntries(AI_CALL_FIELDS.map((name) => [name, ALLOWED[name](fields[name]) ? fields[name] : null])) });
+}
+
+/** The one place that writes the line. */
+export function logAiCall(fields: Record<string, unknown>): void {
+  console.log(aiCallLine(fields));
+}
+
+/**
+ * Without waiting, so that logging changes nothing about when a request goes out. Node's crypto is asked for when it is needed and is not imported, because the browser's code reaches this file
+ * too (through the client's other exports); only the server sends requests.
+ */
+export function promptHash(system: string): string | null {
+  const crypto = globalThis.process?.getBuiltinModule?.("node:crypto");
+  return crypto ? crypto.createHash("sha256").update(system).digest("hex").slice(0, 10) : null;
+}

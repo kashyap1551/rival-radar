@@ -2,9 +2,10 @@ import type { z } from "zod";
 import { realClock, USER_AGENT, type Clock, type Fetcher } from "../sources/http";
 import { TokenCapError, type Budget } from "./budget";
 import { Ledger } from "./ledger";
+import { logAiCall, promptHash } from "./log";
 import { modelFor, PROVIDER_OF_MODEL, type GroqModelId, type Job, type ModelId, type Provider, type ReasoningEffort } from "./models";
 import { createPacer, type Pacer } from "./pacer";
-import { GROQ_URL, outputLimit, PROVIDER_NAME, PROVIDER_URL, requestBody, type Message } from "./providers";
+import { dollarsOf, GROQ_URL, outputLimit, PROVIDER_NAME, PROVIDER_URL, requestBody, type Message } from "./providers";
 
 // One way to talk to the AI: ask for JSON, check it against a schema, try once more if it will not do, wait out a "too many requests", and write down every token. Server code and
 // scripts only. The keys are handed in; no message here ever holds one. It was written for Groq (https://console.groq.com/docs/api-reference#chat-create) and keeps its name; since
@@ -203,6 +204,8 @@ export function createGroqClient(options: {
   /** Called with the raw answer of every request that Groq answered, usable or not (RR-04, part C1). */
   onAnswer?: (answer: AnswerRecord) => void;
   timeoutMs?: number;
+  /** Where the line of each request goes (log.ts). Left out: the console. */
+  log?: (fields: Record<string, unknown>) => void;
   /** A longer "retry-after" than this means the day's allowance is used up: we stop instead of waiting. */
   maxWaitMs?: number;
 }) {
@@ -212,9 +215,10 @@ export function createGroqClient(options: {
   const ledger = options.ledger ?? new Ledger();
   const timeoutMs = options.timeoutMs ?? 90_000;
   const maxWaitMs = options.maxWaitMs ?? 10 * 60_000;
+  const log = options.log ?? logAiCall;
 
-  /** One answered request: waits for room, retries what may be retried, records tokens. */
-  async function send(model: ModelId, label: string, request: object, estimate: Estimate, requestLimitMs: number, stats: CallStats, deadlineAt?: number): Promise<{ status: number; body: Body }> {
+  /** One answered request: waits for room, retries what may be retried, records tokens, and logs one line for each request sent. `done` logs the line of the answer that is given back. */
+  async function send(model: ModelId, label: string, request: object, estimate: Estimate, requestLimitMs: number, stats: CallStats, about: { job: Job; promptHash: string | null }, deadlineAt?: number): Promise<{ status: number; body: Body; done: (ok: boolean) => void }> {
     const provider = PROVIDER_OF_MODEL[model];
     const name = PROVIDER_NAME[provider];
     const paid = provider === "openrouter";
@@ -226,6 +230,7 @@ export function createGroqClient(options: {
       const [prompt, completion] = paid ? [estimate.input, estimate.output] : [total, 0];
       ledger.record(model, prompt, completion, true);
       options.onUsage?.(model, prompt, completion);
+      return [prompt, completion] as const;
     };
     const failed = (why: string) => new AiError("unavailable", `The AI step "${label}" failed: ${why}.`);
 
@@ -247,6 +252,11 @@ export function createGroqClient(options: {
         const sentAt = clock.now();
         stats.heldMs += sentAt - heldFrom;
         stats.requests++;
+        const attempt = stats.requests;
+        /** The log line of this request: what it was answered and what it is counted as having used. */
+        const line = (status: number | null, used: readonly [number, number], ok: boolean) =>
+          log({ job: about.job, provider, model, promptHash: about.promptHash, ok, status, ms: Math.max(0, Math.round(clock.now() - sentAt)), tokensIn: used[0], tokensOut: used[1], costEstimateCents: Math.round(dollarsOf(model, used[0], used[1]) * 1_000_000) / 10_000, attempt });
+        const nothing = [0, 0] as const;
         let response: Response;
         let body: Body;
         let unread: unknown = null;
@@ -270,11 +280,11 @@ export function createGroqClient(options: {
           if (timedOut) stats.timeouts++;
           // The paid request may have been worked on and billed: it is counted as used and never sent again by itself (RR-15, part B6).
           if (paid) {
-            countGuess();
+            line(null, countGuess(), false);
             throw failed(`${name} could not be reached`);
           }
           // The request reached Groq and may have been worked on: count the guess.
-          if (timedOut) countGuess();
+          line(null, timedOut ? countGuess() : nothing, false);
           if (++failures > MAX_FAILURES) throw failed(`${name} could not be reached`);
           await clock.sleep(2_000 * failures);
           continue;
@@ -283,6 +293,7 @@ export function createGroqClient(options: {
 
         if (response.status === 429) {
           // Not billed: it may wait and be sent again.
+          line(429, nothing, false);
           reservation?.settle(0);
           const header = Number(response.headers.get("retry-after"));
           const waitMs = Math.ceil((Number.isFinite(header) && header > 0 ? header : DEFAULT_RETRY_AFTER_S) * 1000);
@@ -306,18 +317,23 @@ export function createGroqClient(options: {
         const code = broke ? Number(body.error?.code) : response.status;
 
         // No credit left, or the key's own limit is spent (https://openrouter.ai/docs/api-reference/errors): nothing more is asked.
-        if (paid && (code === 402 || code === 403)) throw new AiError("no_credit", CREDITS_USED_UP);
+        if (paid && (code === 402 || code === 403)) {
+          line(response.status, nothing, false);
+          throw new AiError("no_credit", CREDITS_USED_UP);
+        }
         if (response.status >= 500 || (paid && response.status === 408)) {
           if (paid) {
             // 503 is "no available model provider that meets your routing requirements": nothing ran. Anything else may have.
-            if (response.status !== 503) countGuess();
+            line(response.status, response.status !== 503 ? countGuess() : nothing, false);
             throw failed(`${name} answered ${response.status}`);
           }
+          line(response.status, nothing, false);
           if (++failures > MAX_FAILURES) throw failed(`${name} answered ${response.status}`);
           await clock.sleep(2_000 * failures);
           continue;
         }
 
+        let used: readonly [number, number] = nothing;
         if (counted) {
           // Whatever the total holds beyond the prompt was generated, thinking included.
           const generated = Math.max(completion, (body.usage?.total_tokens ?? 0) - prompt);
@@ -326,14 +342,19 @@ export function createGroqClient(options: {
           ledger.record(model, prompt, generated);
           reservation?.settle(prompt + generated);
           options.onUsage?.(model, prompt, generated);
+          used = [prompt, generated];
         } else if (response.status === 200 || isFailedJson(response.status, body)) {
           // Something was generated but not counted for us: count the guess.
-          countGuess();
+          used = countGuess();
         } else {
           reservation?.settle(0);
         }
-        if (broke) throw failed(`${name} answered with an error`);
-        return { status: response.status, body };
+        if (broke) {
+          line(response.status, used, false);
+          throw failed(`${name} answered with an error`);
+        }
+        const status = response.status;
+        return { status, body, done: (ok) => line(status, used, ok) };
       } finally {
         release?.();
       }
@@ -374,6 +395,7 @@ export function createGroqClient(options: {
   async function converse<T>(request: ChatRequest<T>, model: ModelId, stats: CallStats): Promise<ChatResult<T>> {
     let user = request.user;
     let effort = request.reasoningEffort;
+    const about = { job: request.job, promptHash: promptHash(request.system) };
 
     for (let attempt = 1; ; attempt++) {
       const messages: Message[] = [
@@ -383,8 +405,10 @@ export function createGroqClient(options: {
       const payload = requestBody(model, messages, request.maxCompletionTokens, effort);
       const estimate = { input: estimateTokens(request.system) + estimateTokens(user), output: outputLimit(model, request.maxCompletionTokens) };
       const provider = PROVIDER_NAME[PROVIDER_OF_MODEL[model]];
-      const { status, body } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs, stats, request.deadlineAt);
+      const { status, body, done } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs, stats, about, request.deadlineAt);
 
+      // An answer that is not a 200 is never used.
+      if (status !== 200) done(false);
       let problem: string;
       if (status === 200) {
         const choice = body.choices?.[0];
@@ -393,7 +417,9 @@ export function createGroqClient(options: {
         const whole = choice?.message?.content ?? "";
         options.onAnswer?.({ label: request.label, model, attempt, finishReason: choice?.finish_reason ?? null, usable: checked?.success === true, content: whole.slice(0, 4_000), whole, usage: usageOf(body.usage), refusal: null });
         const cutOff = choice?.finish_reason === "length";
-        if (checked?.success && !(cutOff && request.requireComplete)) return { data: checked.data, model, attempts: attempt };
+        const used = checked?.success === true && !(cutOff && request.requireComplete);
+        done(used);
+        if (used) return { data: checked.data, model, attempts: attempt };
         if (cutOff) {
           problem = "the answer was cut off before its end";
           effort = undefined;

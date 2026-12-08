@@ -13,6 +13,8 @@ import { accessible, watch } from "./helpers";
 // A4 at 96 dots an inch, the browser's own measure of a printed page. The appendix has 12 mm margins at the sides, so it is 704 dots wide.
 const A4 = { width: 794, height: 1123 };
 const APPENDIX_WIDTH = 704;
+// The room a printed sheet keeps between its body and its footer (RR-14b, part B2), so that a computer that draws the words a little differently still fits them.
+const ROOM = 24;
 
 /** How many pages a printed file has. */
 const pagesOf = (pdf: Buffer) => pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
@@ -37,7 +39,27 @@ async function open(page: Page, found: Case) {
   await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.brief })).toBeVisible();
 }
 
-/** What does not fit on each sheet: content under its footer or past an edge. Empty when every sheet is one whole page. */
+/** The words are measured in the Inter the site serves, not in a stand-in or in one the computer happens to have. */
+async function interLoaded(page: Page) {
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].some((font) => font.family.replace(/["']/g, "") === "Inter" && font.status === "loaded");
+  });
+  expect(loaded, "the site's own Inter is loaded").toBe(true);
+  const family = await page.locator('[data-sheet="brief-1"]').evaluate((e) => getComputedStyle(e).fontFamily);
+  expect(family.replace(/["']/g, ""), "the brief is set in it first").toMatch(/^Inter,/);
+}
+
+/** The room of each sheet, in pixels: from the bottom of its body to the top of its footer. */
+const rooms = (page: Page) =>
+  page.locator(".sheet").evaluateAll((sheets) =>
+    sheets.map((sheet) => ({
+      name: sheet.getAttribute("data-sheet")!,
+      room: Math.floor(sheet.querySelector(".sheet-footer")!.getBoundingClientRect().top - sheet.querySelector(".sheet-body")!.getBoundingClientRect().bottom),
+    })),
+  );
+
+/** What does not fit on each sheet: too little room above its footer, or content past an edge. Empty when every sheet is one whole page with room to spare. */
 async function misfits(page: Page) {
   return page.locator(".sheet").evaluateAll(
     (sheets, limit) =>
@@ -49,12 +71,12 @@ async function misfits(page: Page) {
         const wide = [...sheet.querySelectorAll(".sheet-body *")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > box.right + 0.5).length;
         return [
           ...(box.height > limit.height ? [`${name}: the page is ${box.height} high`] : []),
-          ...(body.bottom > footer.top ? [`${name}: ${Math.ceil(body.bottom - footer.top)} px do not fit`] : []),
+          ...(footer.top - body.bottom < limit.room ? [`${name}: ${Math.floor(footer.top - body.bottom)} px of room, ${limit.room} are needed`] : []),
           ...(footer.height === 0 ? [`${name}: no footer`] : []),
           ...(wide > 0 ? [`${name}: ${wide} things stand past the right edge`] : []),
         ];
       }),
-    A4,
+    { height: A4.height, room: ROOM },
   );
 }
 
@@ -98,6 +120,10 @@ for (const theme of ["light", "dark"] as const) {
         await open(page, found);
         await page.setViewportSize(A4);
         await page.emulateMedia({ media: "print", colorScheme: theme });
+        await interLoaded(page);
+        const all = await rooms(page);
+        const smallest = all.reduce((a, b) => (b.room < a.room ? b : a));
+        console.log(`smallest room, ${found.name}, ${theme}: ${smallest.room} px on ${smallest.name} (${all.map((s) => `${s.name} ${s.room}`).join(", ")})`);
         expect(await misfits(page)).toEqual([]);
         // Print is light whatever the screen is.
         expect(await page.locator('[data-sheet="brief-1"]').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");

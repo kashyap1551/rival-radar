@@ -55,7 +55,12 @@ export function amountsIn(text: string): string[] {
 const AMOUNT = String.raw`\d+(?:[.,]\d+)*`;
 const PRICE = String.raw`(?:(?:(?:[a-z]{1,2})?\$|[€£₹¥]|(?<![\p{L}])(?:Rs\.?|INR|USD|EUR|GBP))\s?${AMOUNT}|${AMOUNT}\s?(?:[€£₹]|(?:USD|EUR|GBP|INR)(?![\p{L}])))`;
 
-/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "Save" and "was … now" of RR-16b). */
+/** A count of days, weeks, months or years, in digits or words. */
+const NUM = String.raw`(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)`;
+/** The terms an introductory price runs for when it is said as "the first …". Days are left out: a free trial is counted in them. */
+const FIRST_TERM = String.raw`(?:weeks?|months?|years?|billing (?:cycles?|periods?))`;
+
+/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "Save" and "was … now" of RR-16b; introductory offers of RR-17). */
 const PROMOTION = new RegExp(
   [
     String.raw`\b\d+(?:\.\d+)?\s?%\s?(?:off|discount)`,
@@ -65,6 +70,13 @@ const PROMOTION = new RegExp(
     String.raw`\bsave\s+(?:up to\s+)?(?:${PRICE}|${AMOUNT}\s?%|\d\b)`,
     // The usual price beside today's: "Usually £16 Now £1.60", "Was $20, now $12". A price must follow each word.
     String.raw`\b(?:was|usually)\b\s*:?\s*${PRICE}[^$€£₹¥]{0,40}?\bnow\b\s*:?\s*(?:(?:only|just)\s+)?${PRICE}`,
+    // A price for a while, then another: "£1.60 for 3 months, then £16". A price must stand on both sides, so "£750 for one month" is a price, and "Free for 14 days, then $12" is a trial.
+    String.raw`${PRICE}(?:(?!\bfree\b)[^$€£₹¥]){0,40}?\bfor\s+(?:(?:the|your)\s+)?(?:first\s+)?${NUM}[\s-]+(?:days?|weeks?|months?|years?)\b[\s,.;]*(?:and\s+)?then\b[^$€£₹¥]{0,30}?${PRICE}`,
+    // "for your first 3 months", "for the first year".
+    String.raw`\bfor\s+(?:(?:the|your)\s+)?first\s+(?:${NUM}\s+)?${FIRST_TERM}\b`,
+    String.raw`\bhalf[- ]price\b`,
+    // "First month free", "Your first 3 months are free".
+    String.raw`\bfirst\s+(?:${NUM}\s+)?${FIRST_TERM}\s+(?:(?:is|are)\s+)?free\b`,
   ].join("|"),
   "iu",
 );

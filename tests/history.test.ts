@@ -627,3 +627,45 @@ describe("a discount that ends is not a price rise (RR-16b)", () => {
     }
   });
 });
+
+// RR-17, part B: an introductory offer, in the wordings of the round file, with each currency, decimals and thousands separators.
+const MONEY = [
+  { now: "£1.60", usual: "£16" },
+  { now: "£1,299.50", usual: "£2,499.00" },
+  { now: "$1.60", usual: "$16" },
+  { now: "US$1,299.50", usual: "US$2,499.00" },
+  { now: "€1,60", usual: "€16" },
+  { now: "1.299,50 €", usual: "2.499 €" },
+  { now: "₹1.60", usual: "₹16" },
+  { now: "₹1,299.50", usual: "₹1,00,000" },
+  { now: "Rs. 99", usual: "Rs. 999" },
+];
+
+describe("introductory offers (RR-17, part B)", () => {
+  const caught = (texts: readonly string[]) => expect(texts.filter((text) => !speaksOfPromotion(text))).toEqual([]);
+
+  it("reads a price for some months, then another price", () => {
+    caught(MONEY.flatMap(({ now, usual }) => [`${now} for 3 months, then ${usual}`, `${now}/mo for 3 months then ${usual}/mo`, `${now} GBP per month for three months, then just ${usual}`, `${now} for 1 year, then renews at ${usual}`]));
+  });
+
+  it("reads a price for the first months", () => {
+    caught(MONEY.flatMap(({ now }) => [`${now} a month for your first 3 months`, `${now} per user per month for the first three months`, `${now} for your first month`, `${now} for first 2 months`, `For your first year: ${now}`]));
+  });
+
+  it("reads half price, a first month free, a percentage off, an introductory price, and was … now", () => {
+    caught(["Half price for 3 months", "Half-price for your first year", "First month free", "Your first 3 months are free", "First two months free", "50% off for the first 6 months", "Introductory price"]);
+    caught(MONEY.flatMap(({ now, usual }) => [`Half price: ${now} for 3 months`, `${usual} a month, first month free`, `50% off for the first 6 months, then ${usual}`, `Introductory price ${now}`, `Was ${usual}, now ${now}`]));
+  });
+
+  it("leaves a plain price, a price for a fixed term, and a free trial before the usual price", () => {
+    const plain = MONEY.flatMap(({ now, usual }) => [
+      // TallyPrime sells one month at this price: it is the price, not an offer.
+      `The Silver single-user plan costs ${now} for one month.`,
+      `${usual} for 12 months`,
+      `${usual} per month. Free for 14 days, then ${usual}`,
+      `Free for 30 days, then ${usual} a month`,
+    ]);
+    const words = ["Try free for the first 14 days", "Get started for your first project", "Free for your first 5 users", "Your first month starts today", "Half the work, for 3 months of the year"];
+    expect([...plain, ...words].filter((text) => speaksOfPromotion(text))).toEqual([]);
+  });
+});

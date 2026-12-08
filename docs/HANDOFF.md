@@ -3,7 +3,7 @@
 ## Start here
 
 - Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-18 are merged. RR-19 (Rival Radar's own look, "Operator") is on the branch `rr-19-operator`, not merged.
-- The next step is the reviewer's: read [docs/rounds/RR-19-report.md](rounds/RR-19-report.md), **starting with "Decide before merging"** (two cells in place of three, the owner's name in the live footer, a folder still to delete, and two blips that read alike), and open the pull request.
+- The next step is the reviewer's: read [docs/rounds/RR-19-report.md](rounds/RR-19-report.md), **starting with "Decide before merging"** (two cells in place of three, the owner's name in the live footer, a folder still to delete, two blips that read alike, and the browser tests close to their time limit), and open the pull request.
 - Then the owner's: look at the live site on a phone and a computer, in light and dark, and approve the DRAFT words of that report, with the ones of RR-16 and RR-18 that are left.
 - `docs/design/new-direction/` is still on this computer and not committed. RR-19 asked for it to be deleted, and the command was refused: `rm -rf docs/design/new-direction`.
 - The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on this round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).

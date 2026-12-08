@@ -781,6 +781,11 @@ describe("a change in how a plan bills is not a price change (RR-17b, part B1)",
       ["¤12 per month", "¤120 per year"],
       ["¤12 billed monthly", "¤10 billed annually"],
       ["¤12pm", "¤10pm, billed annually"],
+      ["¤12/mo", "¤10/mo (annual)"],
+      ["¤12/m", "¤10/m, billed every 12 months"],
+      ["¤12 per month", "¤10 per month on an annual basis"],
+      ["¤12 per month", "¤10 per month, 12-month commitment"],
+      ["¤12 per month", "¤10 per month, billed ¤120 annually"],
       // One copy says and the other does not.
       ["¤12 per month", "¤10"],
       ["¤120 per year", "¤100"],
@@ -788,6 +793,8 @@ describe("a change in how a plan bills is not a price change (RR-17b, part B1)",
       ["¤12 per month billed annually", "¤120 per year"],
       // A copy that names both cannot say which one its price is.
       ["¤12 per month or ¤120 per year", "¤10 per month or ¤120 per year"],
+      // A year's contract paid by the month names both, so it is left out though the two copies may be alike (RR-17, record 2).
+      ["¤12 billed monthly, 12-month contract", "¤10 billed monthly, 12-month contract"],
       // The note about the billing stands on the line below the cited price.
       ["¤12 per month", "¤10 per month\nbilled annually"],
     ] as const;
@@ -807,7 +814,11 @@ describe("a change in how a plan bills is not a price change (RR-17b, part B1)",
       // An invitation to pay by the year does not say how this price is billed.
       ["¤12 per month", "¤10 per month, save 20% with annual billing"],
       ["¤12 per month. Pay annually and save 20%", "¤10 per month"],
+      ["¤12 per month, billed ¤144 annually", "¤10 per month, billed ¤120 annually"],
       // What the plan includes each month or year is not its billing.
+      ["¤12 per month Includes your annual accounts", "¤10 per month Includes your annual accounts"],
+      ["¤12 per month Yearly tax return included", "¤10 per month Yearly tax return included"],
+      ["¤12 Send monthly invoices", "¤10"],
       ["¤12 Send 20 invoices per month", "¤10 Send unlimited invoices"],
       ["¤12 Includes your annual accounts", "¤10 Includes your annual accounts"],
     ] as const;

@@ -136,22 +136,25 @@ function withoutAnnualInvitations(text: string): string {
   return out;
 }
 
-const BILLED = String.raw`\b(?:billed|charged|paid|invoiced|payable|renews?|renewed|pay|paying)\s+(?:(?:once|up ?front)\s+)?`;
-const TERMS = String.raw`(?:billing|plans?|payments?|subscriptions?|pricing|price|licen[cs]es?|commitment|contract|term)`;
-const BILLED_YEARLY = new RegExp(String.raw`${BILLED}(?:${ANNUAL}\b|(?:an?|per|each|every)\s+year\b)|\b${ANNUAL}\s+${TERMS}\b`, "iu");
+const BILLED = String.raw`\b(?:billed|charged|paid|invoiced|payable|renews?|renewed|pay|paying)\s+(?:(?:once|up ?front)\s+)?(?:(?:as|at)\s+)?(?:${PRICE}\s+)?`;
+const TERMS = String.raw`(?:billing|basis|plans?|payments?|subscriptions?|pricing|price|licen[cs]es?|commitment|contract|term)`;
+const BILLED_YEARLY = new RegExp(String.raw`${BILLED}(?:${ANNUAL}\b|(?:an?|per|each|every)\s+(?:year|12\s+months)\b)|\b(?:${ANNUAL}|(?:1|one)[- ]year|12[- ]months?)\s+${TERMS}\b`, "iu");
 const BILLED_MONTHLY = new RegExp(String.raw`${BILLED}(?:monthly\b|(?:a|per|each|every)\s+month\b)|\bmonthly\s+${TERMS}\b|\bmonth[- ](?:to|by)[- ]month\b`, "iu");
 /** The two words side by side are a choice or a switch: "billed monthly or annually", "Monthly Annually". */
 const EITHER = new RegExp(String.raw`\bmonthly\s*(?:or|and|&|/|\|)?\s*${ANNUAL}\b|\b${ANNUAL}\s*(?:or|and|&|/|\|)?\s*monthly\b`, "iu");
+
+/** "monthly reports" and "yearly tax return" are things the plan does, not how its price is billed. */
+const NOT_A_THING = String.raw`(?!\s+(?:accounts?|returns?|tax|reports?|invoices?|statements?|summar|filings?|reviews?|updates?|payroll|budgets?|transactions?))`;
 
 /** The words of a period, after a price ("£12/mo", "$39 per seat per month", "₹750 for one month") or before it ("1 Month ₹ 750", "Annual: €99"). */
 const periodBeside = (after: string, before: string) =>
   new RegExp(String.raw`${PRICE}(?:(?![.!?]\s)[^$€£₹¥\d]){0,40}?(?:${after})|\b(?:${before})\s*[:–—-]?\s*${PRICE}`, "iu");
 const PER_MONTH = periodBeside(
-  String.raw`(?:/\s*|\b(?:per|a|each|every)\s+(?:calendar\s+)?)(?:month|mo|mth)\b|\bmonthly\b|(?<![\p{L}])pc?m\b|\bfor\s+(?:1|one|a)\s+month\b|(?:/\s*)?\b(?:1|one)\s+month\b`,
+  String.raw`(?:/\s*|\b(?:per|a|each|every)\s+(?:calendar\s+)?)(?:month|mo|mth)\b|/\s*m\b|\bmonthly\b${NOT_A_THING}|(?<![\p{L}])pc?m\b|\bfor\s+(?:1|one|a)\s+month\b|(?:/\s*)?\b(?:1|one)\s+month\b`,
   String.raw`monthly|per month|(?:1|one)\s+month`,
 );
 const PER_YEAR = periodBeside(
-  String.raw`(?:/\s*|\b(?:per|a|each|every)\s+)(?:year|yr|annum)\b|\b${ANNUAL}\b|\bp\.\s?a\.|\bfor\s+(?:(?:1|one|a)\s+year|12\s+months)\b|(?:/\s*)?\b(?:(?:1|one)\s+year|12\s+months)\b`,
+  String.raw`(?:/\s*|\b(?:per|a|each|every)\s+)(?:year|yr|annum)\b|\b${ANNUAL}\b${NOT_A_THING}|\bp\.\s?a\.|\bfor\s+(?:(?:1|one|a)\s+year|12\s+months)\b|(?:/\s*)?\b(?:(?:1|one)\s+year|12\s+months)\b`,
   String.raw`${ANNUAL}|annual price|per year|(?:1|one)\s+year|12\s+months`,
 );
 

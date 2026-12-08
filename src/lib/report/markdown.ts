@@ -1,9 +1,10 @@
-import { REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
+import { RECHECK_VIEW, REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
 import { motionShown } from "../brief/profile";
 import { dateInWords } from "../facts/words";
 import { COUNTRY_NAMES } from "../intake/types";
+import { statusOf } from "../recheck/status";
 import { playerLabel } from "./players";
-import { HN_MIN_ABOUT, type Change, type Claim, type Report, type VoiceCounts } from "./types";
+import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type VoiceCounts } from "./types";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
 // uses only headings, lists, links and quotes. Pure; the same words as the page (src/app/wording.ts, DRAFT).
@@ -49,6 +50,30 @@ function voiceLines(counts: VoiceCounts): string[] {
   return out;
 }
 
+/** The last re-check (RR-20): the changed lines as they are written, with both days and the address. Nothing about what they mean. */
+function recheckLines(recheck: Recheck): string[] {
+  const out = [`## ${RECHECK_VIEW.title}`, "", RECHECK_VIEW.checkedOn(dateInWords(recheck.checkedAt))];
+  for (const { competitor, pages } of recheck.competitors) {
+    out.push("", `### ${escape(competitor)}`, "");
+    if (pages.length === 0) out.push(RECHECK_VIEW.noPages);
+    for (const page of pages) {
+      const head = `- **${RECHECK_VIEW.page[page.page]}** (${link(page.url, page.url)})`;
+      const status = statusOf(page);
+      if (status === "unread") out.push(`${head}: ${escape(page.problem!)}`);
+      else if (status === "same") out.push(`${head}: ${RECHECK_VIEW.noChange(dateInWords(page.savedAt!))}`);
+      else out.push(head);
+      if (page.cut) out.push(`  ${RECHECK_VIEW.cut}`);
+      for (const line of page.lines) {
+        out.push(`  - **${RECHECK_VIEW.changed}.**`);
+        out.push(`    - ${RECHECK_VIEW.before(dateInWords(page.savedAt!))}:`, line.before === null ? `      ${RECHECK_VIEW.notThen}` : quote(line.before, "      "));
+        out.push(`    - ${RECHECK_VIEW.after(dateInWords(page.readAt!))}:`, line.after === null ? `      ${RECHECK_VIEW.notNow}` : quote(line.after, "      "));
+      }
+      if (page.otherLines > 0) out.push(`  - ${RECHECK_VIEW.others(page.otherLines)}`);
+    }
+  }
+  return [...out, ""];
+}
+
 export function reportToMarkdown(report: Report): string {
   const byId = new Map<string, { text: string; url: string | null; label?: string }>();
   for (const claim of report.claims) byId.set(claim.id, { text: claim.text, url: claim.sourceUrl });
@@ -69,6 +94,7 @@ export function reportToMarkdown(report: Report): string {
     "",
     REPORT_VIEW.readingHelp,
     "",
+    ...(report.recheck ? recheckLines(report.recheck) : []),
     `## ${REPORT_VIEW.contents}`,
     "",
     ...Object.values(SECTION).map((name, i) => `${i + 1}. ${name}`),

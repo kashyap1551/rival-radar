@@ -137,7 +137,7 @@ describe("the saved file", () => {
     expect(parseReportFile("[]")).toEqual({ ok: false, message: FILE_PROBLEM.notOurs });
     expect(parseReportFile(JSON.stringify({ ...saved(), app: "other" }))).toEqual({ ok: false, message: FILE_PROBLEM.notOurs });
     expect(parseReportFile(JSON.stringify({ ...saved(), version: 0 }))).toEqual({ ok: false, message: FILE_PROBLEM.version(0) });
-    expect(parseReportFile(JSON.stringify({ ...saved(), version: 2 }))).toEqual({ ok: false, message: FILE_PROBLEM.version(2) });
+    expect(parseReportFile(JSON.stringify({ ...saved(), version: 3 }))).toEqual({ ok: false, message: FILE_PROBLEM.version(3) });
     const noVersion = saved();
     delete noVersion.version;
     expect(parseReportFile(JSON.stringify(noVersion))).toEqual({ ok: false, message: FILE_PROBLEM.version(undefined) });

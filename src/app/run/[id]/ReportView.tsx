@@ -17,6 +17,7 @@ import { Answer } from "./Answer";
 import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { Quote, ShortList } from "./PrintShort";
+import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
 
 // The finished report (RR-05, part D; RR-14): the brief first, then the evidence: a contents list and the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
@@ -172,6 +173,13 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
       <style>{printPageCss(report.idea)}</style>
       <Answer report={report} startup={startup} meta={meta} />
 
+      {/* A re-check (RR-20) stands under the top of the report on the screen. On paper it follows the battlecards, so that the print still starts with the brief. */}
+      {report.recheck ? (
+        <div className="report-body no-print">
+          <RecheckResults recheck={report.recheck} anchor="recheck" />
+        </div>
+      ) : null}
+
       <div className="report-body">
         <div className={`no-print ${card} mt-6`}>
           <h2 className="section-name font-semibold">{REPORT_VIEW.exportTitle}</h2>
@@ -188,6 +196,11 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
 
         <Brief report={report} />
         <Battlecards report={report} />
+        {report.recheck ? (
+          <div className="hidden print:block">
+            <RecheckResults recheck={report.recheck} />
+          </div>
+        ) : null}
 
         {/* Everything from here on is the appendix of the print: it starts a new page, and flows with a footer on each (src/lib/brief/print.ts). */}
         <div className="evidence">

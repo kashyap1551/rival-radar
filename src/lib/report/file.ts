@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAGE_KINDS } from "../facts/types";
 import { emptySteps } from "../run/steps";
 import type { RunRecord } from "../run/types";
 import { STEP_IDS } from "../run/types";
@@ -16,7 +17,7 @@ export const FILE_PROBLEM = {
   tooBig: "This file is too big to be a saved report.",
   notJson: "This file is not a saved report: it could not be read as JSON.",
   notOurs: "This file is not a saved report from Rival Radar.",
-  version: (found: unknown) => `This saved report is from another version (${typeof found === "number" ? found : "unknown"}). This page opens version ${REPORT_VERSION}.`,
+  version: (found: unknown) => `This saved report is from another version (${typeof found === "number" ? found : "unknown"}). This page opens versions 1 to ${REPORT_VERSION}.`,
   damaged: (where: string, why: string) => `This saved report is damaged or has been changed by hand, so it was not opened. First problem: ${where || "the file"}: ${why}.`,
 } as const;
 
@@ -40,6 +41,19 @@ const voiceCounts = z.object({
   topics: z.array(topicCount),
 });
 const usage = z.object({ calls: count, promptTokens: count, completionTokens: count, guessed: count.optional() });
+
+const recheckPage = z.object({
+  page: z.enum(PAGE_KINDS),
+  url,
+  savedUrl: url.nullable(),
+  savedAt: text.nullable(),
+  readAt: text.nullable(),
+  lines: z.array(z.object({ before: text.nullable(), after: text.nullable() })),
+  otherLines: count,
+  problem: text.nullable(),
+  cut: z.literal(true).optional(),
+});
+const recheck = z.object({ checkedAt: text.min(1), competitors: z.array(z.object({ competitor: text.min(1), pages: z.array(recheckPage) })) });
 
 export const reportSchema = z.object({
   mode: z.enum(["full", "brief"]),
@@ -71,6 +85,7 @@ export const reportSchema = z.object({
   offer: z.array(z.object({ name: text, claimIdByCompetitor: z.record(text, text), onlyOne: text.nullable() })),
   offerRead: z.boolean().optional(),
   verdict: text.nullable().optional(),
+  recheck: recheck.optional(),
   selling: z.array(
     z.object({
       competitor: text,
@@ -117,6 +132,9 @@ export function exportReportJson(report: Report, exportedAt: Date): string {
   return `${JSON.stringify({ app: REPORT_FILE_APP, version: REPORT_VERSION, exportedAt: exportedAt.toISOString(), report }, null, 2)}\n`;
 }
 
+/** Version 1 is version 2 without a re-check, which the schema leaves optional. */
+const OPENS: readonly number[] = [1, REPORT_VERSION];
+
 export type OpenedFile = { ok: true; report: Report } | { ok: false; message: string };
 
 /** Reads a saved file. Anything that is not exactly a saved report of this version is refused with a sentence. */
@@ -130,7 +148,7 @@ export function parseReportFile(content: string): OpenedFile {
   }
   if (typeof parsed !== "object" || parsed === null || (parsed as { app?: unknown }).app !== REPORT_FILE_APP) return { ok: false, message: FILE_PROBLEM.notOurs };
   const version = (parsed as { version?: unknown }).version;
-  if (version !== REPORT_VERSION) return { ok: false, message: FILE_PROBLEM.version(version) };
+  if (!OPENS.includes(version as number)) return { ok: false, message: FILE_PROBLEM.version(version) };
   const checked = reportSchema.safeParse((parsed as { report?: unknown }).report);
   if (!checked.success) {
     const issue = checked.error.issues[0];

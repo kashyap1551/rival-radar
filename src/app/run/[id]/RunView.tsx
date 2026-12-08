@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, TOKEN_LIMIT_REACHED, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
+import type { Recheck } from "@/lib/report/types";
 import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
 import { openRunStore } from "@/lib/run/idb";
@@ -17,6 +18,7 @@ import { CONFIRM, RUN } from "../../wording";
 import { CodePrompt } from "./CodePrompt";
 import { FactsList } from "./FactsList";
 import { HistoryList } from "./HistoryList";
+import { RecheckControl } from "./RecheckControl";
 import { VoiceList } from "./VoiceList";
 import { ReportView } from "./ReportView";
 import { Confirm } from "./Confirm";
@@ -171,6 +173,20 @@ export function RunView({ id }: { id: string }) {
     else await runner.current?.advance(next);
   }
 
+  function keepCode(typed: string) {
+    storeAccessCode(typed);
+    setCode(storedAccessCode());
+  }
+
+  /** The re-check is saved with the report, in this browser (RR-20, part B6). */
+  async function keepRecheck(recheck: Recheck) {
+    const shown = latest.current ?? run;
+    if (!shown.report) return;
+    const next = { ...shown, report: { ...shown.report, recheck } };
+    show(next);
+    await runner.current?.edit(next);
+  }
+
   /** Returns a sentence when it could not be done. */
   async function confirm(): Promise<string | null> {
     const shown = latest.current ?? run;
@@ -216,7 +232,7 @@ export function RunView({ id }: { id: string }) {
       {askForCode ? <CodePrompt onCarryOn={carryOn} /> : null}
       {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
 
-      {run.report ? <ReportView report={run.report} /> : null}
+      {run.report ? <ReportView report={run.report} meta={<RecheckControl run={run} api={api} code={code} onCode={keepCode} onFound={keepRecheck} />} /> : null}
 
       {/* Under a finished report these keep the width of its evidence. */}
       <div className={run.report ? "report-body" : undefined}>

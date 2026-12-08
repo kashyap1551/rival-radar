@@ -6,6 +6,8 @@ import { bodyOf, fail, guard, NOT_USABLE, send, stopped, tooMany, NOT_SET_UP, ty
 import { TOKEN_CAP } from "../intake/types";
 import { COUNTRIES } from "../report/types";
 import { within } from "../intake/within";
+import { RECHECKS_USED_UP } from "../intake/dailyCap";
+import { RECHECK_NEEDS_CODE } from "../recheck/words";
 import { normalizeDomain } from "../sources/address";
 import { realClock } from "../sources/http";
 import { findFacts } from "./find";
@@ -44,6 +46,8 @@ const pagesBody = z.object({
   country: z.enum(COUNTRIES).optional(),
   /** The report's id: each page's signature covers it, so a page read for one report cannot be used in another. */
   reportId: z.string().trim().min(1).max(100),
+  /** Set when a finished report's pages are read again (RR-20): the re-check's own id, and whether the report is a full one. */
+  recheck: z.object({ id: z.string().trim().min(1).max(100), mode: z.enum(["full", "brief"]) }).optional(),
 });
 
 export async function handlePages(request: Request, deps: ServeDeps): Promise<Response> {
@@ -55,11 +59,14 @@ export async function handlePages(request: Request, deps: ServeDeps): Promise<Re
   if (turned) return turned;
   const body = await bodyOf(request, pagesBody);
   if (!body) return fail("invalid", NOT_USABLE);
+  // A full report is checked again only with the code. The route itself stays open as before: reading pages asks no AI.
+  if (body.recheck?.mode === "full" && mode !== "full") return fail("access", RECHECK_NEEDS_CODE);
   const domain = normalizeDomain(body.domain);
   if (!domain) return fail("invalid", "That is not a usable domain.");
   // The pages are signed with a key made from the Groq key, so without it there is nothing the facts route would accept.
   if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);
   const key = signingKey(deps.groqKey);
+  if (body.recheck && deps.recheckCap && deps.rechecksDailyCap !== undefined && !deps.recheckCap.take(body.recheck.id, domain, deps.rechecksDailyCap)) return fail("daily_cap", RECHECKS_USED_UP);
 
   const clock = deps.clock ?? realClock;
   const out: PagesOutput = { pages: [], notes: [], sources: [] };

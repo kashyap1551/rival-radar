@@ -1,0 +1,376 @@
+{
+  "app": "rival-radar",
+  "version": 1,
+  "exportedAt": "2026-12-06T12:00:00.000Z",
+  "report": {
+    "mode": "full",
+    "idea": "An invoicing app for small shops that sell on credit.",
+    "countries": [
+      "US"
+    ],
+    "createdAt": "2026-12-06T12:00:00.000Z",
+    "competitors": [
+      {
+        "name": "Acme",
+        "domain": "acme.example.com",
+        "reason": "Invoicing for small shops."
+      },
+      {
+        "name": "Bolt",
+        "domain": "bolt.example.com",
+        "reason": "Billing for traders."
+      }
+    ],
+    "claims": [
+      {
+        "id": "c001",
+        "text": "The Pro plan costs $19 a user a month.",
+        "competitor": "Acme",
+        "sourceUrl": "https://acme.example.com/pricing",
+        "quote": "Pro $19 per user per month",
+        "capturedAt": "2026-12-06T10:00:00.000Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c002",
+        "text": "There is a free plan for one user.",
+        "competitor": "Acme",
+        "sourceUrl": "https://acme.example.com/pricing",
+        "quote": "Free plan for one user",
+        "capturedAt": "2026-12-06T10:00:00.000Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c003",
+        "text": "A free trial is offered.",
+        "competitor": "Acme",
+        "sourceUrl": "https://acme.example.com/pricing",
+        "quote": "Start a free trial",
+        "capturedAt": "2026-12-06T10:00:00.000Z",
+        "kind": "reading"
+      },
+      {
+        "id": "c004",
+        "text": "It is built for small shops.",
+        "competitor": "Acme",
+        "sourceUrl": "https://acme.example.com/pricing",
+        "quote": "Built for small shops",
+        "capturedAt": "2026-12-06T10:00:00.000Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c005",
+        "text": "Pro went from $15 to $19 a user a month. Seen on 1 June 2025, then on 6 December 2026.",
+        "competitor": "Acme",
+        "sourceUrl": "https://acme.example.com/pricing",
+        "quote": "Pro $19 per user per month",
+        "capturedAt": "2026-12-06T10:00:00Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c006",
+        "text": "Bolt's plan costs $9 a month.",
+        "competitor": "Bolt",
+        "sourceUrl": "https://bolt.example.com/pricing",
+        "quote": "Bolt $9 per month",
+        "capturedAt": "2026-12-06T10:00:00.000Z",
+        "kind": "fact"
+      }
+    ],
+    "counted": [
+      {
+        "id": "n001",
+        "competitor": "Acme",
+        "text": "Acme moved a price: Pro went from $15 to $19 a user a month. It was seen on 1 June 2025 and again on 6 December 2026."
+      },
+      {
+        "id": "n002",
+        "competitor": "Acme",
+        "text": "Acme: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 21 about ease of use, 16 about bugs. By tone: 25 negative, 5 mixed and 20 positive."
+      },
+      {
+        "id": "n003",
+        "competitor": "Acme",
+        "text": "Acme: 15 of the 16 App Store reviews about bugs gave 1 or 2 stars."
+      },
+      {
+        "id": "n004",
+        "competitor": null,
+        "text": "1 of 2 competitors show a free plan on the pages read: Acme."
+      },
+      {
+        "id": "n005",
+        "competitor": null,
+        "text": "1 of 2 competitors show a free trial on the pages read: Acme."
+      }
+    ],
+    "market": {
+      "players": [
+        {
+          "competitor": "Acme",
+          "role": "leader",
+          "claimIds": [
+            "c001"
+          ]
+        },
+        {
+          "competitor": "Bolt",
+          "role": null,
+          "claimIds": []
+        }
+      ],
+      "summary": [
+        {
+          "text": "Acme moved a price up.",
+          "claimIds": [
+            "n001"
+          ]
+        }
+      ]
+    },
+    "positioning": [
+      {
+        "competitor": "Acme",
+        "audience": {
+          "id": "c004",
+          "text": "It is built for small shops.",
+          "competitor": "Acme",
+          "sourceUrl": "https://acme.example.com/pricing",
+          "quote": "Built for small shops",
+          "capturedAt": "2026-12-06T10:00:00.000Z",
+          "kind": "fact"
+        },
+        "promise": null,
+        "changes": [],
+        "notFound": []
+      },
+      {
+        "competitor": "Bolt",
+        "audience": null,
+        "promise": null,
+        "changes": [],
+        "notFound": []
+      }
+    ],
+    "pricing": [
+      {
+        "competitor": "Acme",
+        "plans": [
+          {
+            "name": "Pro",
+            "claimId": "c001"
+          }
+        ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c002",
+        "trial": "yes",
+        "trialClaimId": "c003",
+        "priceMoves": [
+          {
+            "id": "c005",
+            "text": "Pro went from $15 to $19 a user a month. Seen on 1 June 2025, then on 6 December 2026.",
+            "competitor": "Acme",
+            "sourceUrl": "https://acme.example.com/pricing",
+            "quote": "Pro $19 per user per month",
+            "capturedAt": "2026-12-06T10:00:00Z",
+            "kind": "fact",
+            "field": "price",
+            "before": {
+              "sourceUrl": "https://web.archive.org/web/20250601000000/https://acme.example.com/pricing",
+              "quote": "Pro $15 per user per month",
+              "capturedAt": "2025-06-01T00:00:00Z"
+            }
+          }
+        ],
+        "notFound": [],
+        "olderFreeTier": null,
+        "olderTrial": null
+      },
+      {
+        "competitor": "Bolt",
+        "plans": [
+          {
+            "name": "Bolt",
+            "claimId": "c006"
+          }
+        ],
+        "freeTier": "unknown",
+        "freeTierClaimId": null,
+        "trial": "unknown",
+        "trialClaimId": null,
+        "priceMoves": [],
+        "notFound": [
+          "Not found on the pages read: a free plan (pricing page, read on 6 December 2026).",
+          "Not found on the pages read: a free trial (pricing page, read on 6 December 2026)."
+        ],
+        "olderFreeTier": null,
+        "olderTrial": null
+      }
+    ],
+    "offer": [],
+    "selling": [],
+    "voice": [
+      {
+        "competitor": "Acme",
+        "counts": [
+          {
+            "source": "appstore",
+            "read": 100,
+            "tagged": 50,
+            "notAbout": 0,
+            "untagged": 0,
+            "notTagged": 50,
+            "sentiments": {
+              "positive": 20,
+              "mixed": 5,
+              "negative": 25
+            },
+            "topics": [
+              {
+                "topic": "bugs",
+                "count": 16,
+                "lowStar": 15,
+                "examples": [
+                  {
+                    "id": "ex1",
+                    "text": "Bugs: the app crashes",
+                    "competitor": "Acme",
+                    "sourceUrl": "https://apps.apple.com/us/app/id1?see-all=reviews#review-1",
+                    "quote": "It keeps crashing on my phone.",
+                    "capturedAt": "2026-11-01T10:00:00Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "ease of use",
+                "count": 21,
+                "lowStar": 6,
+                "examples": []
+              }
+            ]
+          }
+        ],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [
+          {
+            "country": "US",
+            "id": 1,
+            "name": "Acme: Invoices",
+            "seller": "Acme Inc.",
+            "matchedBy": "domain",
+            "reviewsUrl": "https://apps.apple.com/us/app/id1?see-all=reviews",
+            "read": 100
+          }
+        ],
+        "noApp": [],
+        "notes": []
+      },
+      {
+        "competitor": "Bolt",
+        "counts": [],
+        "whyPay": [],
+        "whyLeave": [],
+        "apps": [],
+        "noApp": [
+          {
+            "country": "US",
+            "reason": "no app that is clearly theirs was found"
+          }
+        ],
+        "notes": []
+      }
+    ],
+    "lessons": [
+      {
+        "id": "l1",
+        "kind": "gap",
+        "text": "Acme's Pro plan is $19 and 16 of its reviews are about bugs, so price below it and fix the bugs.",
+        "claimIds": [
+          "c001",
+          "n002"
+        ]
+      },
+      {
+        "id": "l2",
+        "kind": "copy",
+        "text": "Acme shows a free trial, a reading, so offer one too.",
+        "claimIds": [
+          "c001",
+          "c003"
+        ]
+      }
+    ],
+    "sources": {
+      "used": [
+        {
+          "url": "https://acme.example.com/pricing",
+          "what": "Acme: pricing page",
+          "capturedAt": "2026-12-06T10:00:00.000Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20250601000000/https://acme.example.com/pricing",
+          "what": "Acme: pricing page, an earlier copy",
+          "capturedAt": "2025-06-01T00:00:00Z",
+          "readFromArchive": true
+        },
+        {
+          "url": "https://apps.apple.com/us/app/id1?see-all=reviews",
+          "what": "Acme: App Store reviews in US (Acme: Invoices)",
+          "capturedAt": "2026-12-06T12:00:00.000Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://bolt.example.com/pricing",
+          "what": "Bolt: pricing page",
+          "capturedAt": "2026-12-06T10:00:00.000Z",
+          "readFromArchive": false
+        },
+        {
+          "url": "https://web.archive.org/web/20250601000000/https://bolt.example.com/pricing",
+          "what": "Bolt: pricing page, an earlier copy",
+          "capturedAt": "2025-06-01T00:00:00Z",
+          "readFromArchive": true
+        }
+      ],
+      "couldNotRead": [
+        {
+          "what": "Pages of Bolt",
+          "reason": "Bolt: its robots.txt asks us not to read the product page."
+        },
+        {
+          "what": "Bolt: App Store reviews in US",
+          "reason": "no app that is clearly theirs was found"
+        }
+      ],
+      "claimsDropped": 2,
+      "lessonsDropped": [
+        {
+          "text": "Focus on user experience.",
+          "reasons": [
+            "it cites fewer than 2 ids from the list"
+          ]
+        }
+      ],
+      "tokens": {
+        "openai/gpt-oss-120b": {
+          "calls": 3,
+          "promptTokens": 2200,
+          "completionTokens": 800
+        },
+        "qwen/qwen3.8-27b": {
+          "calls": 2,
+          "promptTokens": 2000,
+          "completionTokens": 500
+        },
+        "openai/gpt-oss-20b": {
+          "calls": 5,
+          "promptTokens": 1100,
+          "completionTokens": 400
+        }
+      }
+    }
+  }
+}

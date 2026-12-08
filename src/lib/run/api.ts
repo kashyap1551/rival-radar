@@ -40,7 +40,8 @@ export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: Source
 export function createApi(options: { code: () => string; fetcher?: typeof fetch; /** Called when the server says the code is wrong, so that the page can ask for it again. */ onAccessRefused?: () => void }) {
   const doFetch: typeof fetch = options.fetcher ?? ((input, init) => fetch(input, init));
 
-  async function call<T>(path: string, body: object): Promise<T> {
+  /** `accessHelp`: what to add when the code is refused; the steps of a report and a re-check offer different ways on. */
+  async function call<T>(path: string, body: object, accessHelp: string = ACCESS_HELP): Promise<T> {
     let response: Response;
     try {
       response = await doFetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...accessHeaders(options.code()) }, body: JSON.stringify(body) });
@@ -52,11 +53,12 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     const kind = answer?.kind ?? "failed";
     if (kind === "access") options.onAccessRefused?.();
     const message = answer?.message ?? `The server answered ${response.status}.`;
-    throw new StepError(kind === "access" ? `${message} ${ACCESS_HELP}` : message, {
+    throw new StepError(kind === "access" && accessHelp ? `${message} ${accessHelp}` : message, {
       // Anything that is a wait (a cap, the free allowance, too many requests, a locked address, the day's number of reports, or any 429) stops the step "for now" (RR-11, part C3).
       refused: STOPS_FOR_NOW.has(kind) || response.status === 429,
       tokens: answer?.tokens ?? 0,
       ...(kind === "capacity" && typeof answer?.retryAfterMs === "number" ? { retryAfterMs: answer.retryAfterMs } : {}),
+      ...(kind === "access" ? { access: true as const } : {}),
     });
   }
 
@@ -64,6 +66,8 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     propose: (body: { idea: string; countries: Country[]; usedTokens: number }) => call<ProposeAnswer & { ok: true }>("/api/run/propose", body),
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
     pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
+    // The same route, asked again about a finished report (RR-20): the server counts the re-check and, for a full report, wants the code.
+    recheckPages: (body: { reportId: string; domain: string; productPage: string; country?: Country; recheck: { id: string; mode: Mode } }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body, ""),
     facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
     history: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<HistoryPlanAnswer & { ok: true }>("/api/run/history", body),
     historyPair: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number; ask: string; asOf: string }) => call<HistoryPairAnswer & { ok: true }>("/api/run/history", body),
@@ -77,4 +81,6 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
   };
 }
 
-export type Api = ReturnType<typeof createApi>;
+/** What the steps of a report call. A re-check of a finished report is not a step, so it is apart (RR-20). */
+export type Api = Omit<ReturnType<typeof createApi>, "recheckPages">;
+export type RecheckApi = Pick<ReturnType<typeof createApi>, "recheckPages">;

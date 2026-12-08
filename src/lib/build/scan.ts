@@ -3,8 +3,8 @@ import { SETTING_NAMES } from "../config";
 // What a visitor can download must hold no key (RR-11, part C2). The names of the settings and the shape of a Groq or Tavily key are looked for in every file the site serves: the
 // client bundle, the pages built ahead of time, and public/. A hit names the file, what was found and how many times, and never the value. Pure: the callers read the files.
 
-/** The names of the settings the server reads: none of them may appear in a file that is served. `REPORTS_DAILY_CAP`, `BRIEFS_DAILY_CAP` and `THINKING_PROVIDER` are not secrets, but they are server settings and have no place in a page. */
-export const SERVER_SETTINGS: readonly string[] = [...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP", "THINKING_PROVIDER"];
+/** The names of the settings the server reads: none of them may appear in a file that is served. `REPORTS_DAILY_CAP`, `BRIEFS_DAILY_CAP`, `RECHECKS_DAILY_CAP` and `THINKING_PROVIDER` are not secrets, but they are server settings and have no place in a page. */
+export const SERVER_SETTINGS: readonly string[] = [...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP", "RECHECKS_DAILY_CAP", "THINKING_PROVIDER"];
 
 /** The shape of a key: Groq's start with `gsk_`, Tavily's with `tvly-`, OpenRouter's with `sk-or-`. The lengths are a floor, so that a word that merely starts like one is not a hit. */
 export const KEY_SHAPES: readonly { what: string; pattern: RegExp }[] = [

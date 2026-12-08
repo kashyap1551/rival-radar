@@ -254,6 +254,8 @@ export const REPORT_VIEW = {
   quoteAfter: "After:",
   readOn: (date: string) => `Read on ${date}.`,
   archiveCopy: "A copy from the web archive.",
+  // DRAFT (RR-14b, part E): the printed appendix shows 5 items of a longer list.
+  printMore: (n: number) => `and ${n} more in the report on screen`,
   counted: "Counted by code",
   // DRAFT (RR-07, part B2): a recent review or comment that code picked as an example of a counted topic; it is not a count.
   picked: "Picked by code",

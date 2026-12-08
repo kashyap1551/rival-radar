@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { printPageCss } from "@/lib/brief/print";
+import { linkedClaims, printPageCss } from "@/lib/brief/print";
 import { motionShown } from "@/lib/brief/profile";
 import { dateInWords } from "@/lib/facts/words";
 import { exportReportJson } from "@/lib/report/file";
@@ -12,10 +12,12 @@ import { BRIEF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
 import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
+import { Quote, ShortList } from "./PrintShort";
 import { VoiceBody } from "./VoiceList";
 
 // The finished report (RR-05, part D; RR-14): the brief first, then the evidence: a contents list and the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
 // A reading carries the reading mark. All wording is in src/app/wording.ts (DRAFT).
+// On paper the evidence is shorter than on the screen: quotes and long lists are cut (PrintShort.tsx; RR-14b, part E).
 
 const SECTIONS = [
   ["market", REPORT_VIEW.sections.market],
@@ -52,7 +54,7 @@ export function ClaimLine({ claim, anchor }: { claim: Claim; anchor?: string }) 
       </p>
       <details className="mt-1 text-sm">
         <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
-        <blockquote className="mt-2 border-l-2 border-line pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
+        <Quote text={claim.quote} className="mt-2 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
         <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
       </details>
     </div>
@@ -67,10 +69,10 @@ function ChangeLine({ change, anchor }: { change: Change; anchor?: string }) {
       <details className="mt-1 text-sm">
         <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
         <p className="mt-2 font-medium">{REPORT_VIEW.quoteBefore}</p>
-        <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{change.before.quote}</blockquote>
+        <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere print:hidden">{change.before.quote}</blockquote>
         <Source url={change.before.sourceUrl} capturedAt={change.before.capturedAt} fromArchive={change.before.sourceUrl.includes("web.archive.org")} />
         <p className="mt-3 font-medium">{REPORT_VIEW.quoteAfter}</p>
-        <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{change.quote}</blockquote>
+        <Quote text={change.quote} className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
         <Source url={change.sourceUrl} capturedAt={change.capturedAt} fromArchive={change.sourceUrl.includes("web.archive.org")} />
       </details>
     </div>
@@ -80,35 +82,29 @@ function ChangeLine({ change, anchor }: { change: Change; anchor?: string }) {
 /** The number of a section, on the screen only: the print leaves the market section out, so it numbers none. */
 const SectionNumber = ({ n }: { n: number }) => <span className="no-print">{n}. </span>;
 
-const List = ({ children }: { children: React.ReactNode }) => <ul className="mt-2 space-y-3">{children}</ul>;
-
 type Known = { claims: Map<string, Claim>; counted: Map<string, Report["counted"][number]>; changes: Map<string, Change> };
 
 /** What a lesson or a role rests on: the claims (with their quotes) and the counted numbers. */
 function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   return (
-    <List>
-      {ids.map((id) => {
+    <ShortList items={ids} keyOf={(id) => id} className="mt-2 space-y-3">
+      {(id) => {
         const change = known.changes.get(id);
         const claim = known.claims.get(id);
         const number = known.counted.get(id);
-        return (
-          <li key={id}>
-            {change ? (
-              <ChangeLine change={change} />
-            ) : claim ? (
-              <ClaimLine claim={claim} />
-            ) : number ? (
-              <p className="wrap-anywhere">
-                {number.text} <span className={badge}>{number.example ? REPORT_VIEW.picked : REPORT_VIEW.counted}</span>
-              </p>
-            ) : (
-              <p className="text-muted">{REPORT_VIEW.unknownId(id)}</p>
-            )}
-          </li>
+        return change ? (
+          <ChangeLine change={change} />
+        ) : claim ? (
+          <ClaimLine claim={claim} />
+        ) : number ? (
+          <p className="wrap-anywhere">
+            {number.text} <span className={badge}>{number.example ? REPORT_VIEW.picked : REPORT_VIEW.counted}</span>
+          </p>
+        ) : (
+          <p className="text-muted">{REPORT_VIEW.unknownId(id)}</p>
         );
-      })}
-    </List>
+      }}
+    </ShortList>
   );
 }
 
@@ -117,6 +113,8 @@ export function ReportView({ report }: { report: Report }) {
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
   const known: Known = { claims, counted, changes };
+  // What the brief and the battlecards link to is printed even where a list is cut.
+  const linked = useMemo(() => linkedClaims(report), [report]);
 
   // The brief and the battlecards link to a claim in the evidence. Each claim carries its name in the first place it stands, and only there, so that no name is on the page twice.
   const anchored = new Set<string>();
@@ -271,13 +269,9 @@ export function ReportView({ report }: { report: Report }) {
                 {row.changes.length === 0 ? (
                   <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
                 ) : (
-                  <List>
-                    {row.changes.map((c) => (
-                      <li key={c.id}>
-                        <ChangeLine change={c} anchor={anchor(c.id)} />
-                      </li>
-                    ))}
-                  </List>
+                  <ShortList items={row.changes} keyOf={(c) => c.id} linked={(c) => linked.has(c.id)} className="mt-2 space-y-3">
+                    {(c) => <ChangeLine change={c} anchor={anchor(c.id)} />}
+                  </ShortList>
                 )}
                 {row.notFound.length > 0 ? (
                   <ul className="mt-3 space-y-1 text-sm">
@@ -308,16 +302,9 @@ export function ReportView({ report }: { report: Report }) {
                   {row.plans.length === 0 ? (
                     <p className="mt-1 text-sm">{REPORT_VIEW.noPlans}</p>
                   ) : (
-                    <List>
-                      {row.plans.map((plan) => {
-                        const claim = claims.get(plan.claimId);
-                        return claim ? (
-                          <li key={plan.claimId}>
-                            <ClaimLine claim={claim} anchor={anchor(claim.id)} />
-                          </li>
-                        ) : null;
-                      })}
-                    </List>
+                    <ShortList items={row.plans.flatMap((plan) => claims.get(plan.claimId) ?? [])} keyOf={(claim) => claim.id} linked={(claim) => linked.has(claim.id)} className="mt-2 space-y-3">
+                      {(claim) => <ClaimLine claim={claim} anchor={anchor(claim.id)} />}
+                    </ShortList>
                   )}
                   {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i, row.olderFreeTier], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i, row.olderTrial]] as const).map(([key, label, value, claim, find, older]) => (
                     <div key={key} className="mt-3">
@@ -332,13 +319,9 @@ export function ReportView({ report }: { report: Report }) {
                   {row.priceMoves.length === 0 ? (
                     <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
                   ) : (
-                    <List>
-                      {row.priceMoves.map((c) => (
-                        <li key={c.id}>
-                          <ChangeLine change={c} anchor={anchor(c.id)} />
-                        </li>
-                      ))}
-                    </List>
+                    <ShortList items={row.priceMoves} keyOf={(c) => c.id} linked={(c) => linked.has(c.id)} className="mt-2 space-y-3">
+                      {(c) => <ChangeLine change={c} anchor={anchor(c.id)} />}
+                    </ShortList>
                   )}
                 </li>
               );
@@ -417,18 +400,18 @@ export function ReportView({ report }: { report: Report }) {
                     return listed.length > 0 ? (
                       <li key={c.domain}>
                         <h3 className="font-medium">{c.name}</h3>
-                        <ul className="mt-2 space-y-2 text-sm">
-                          {listed.map((claim, i) => (
-                            <li key={`${claim.id}-${i}`}>
+                        <ShortList items={listed} keyOf={(claim, i) => `${claim.id}-${i}`} linked={(claim) => linked.has(claim.id)} className="mt-2 space-y-2 text-sm">
+                          {(claim) => (
+                            <>
                               <p className="wrap-anywhere">
                                 {claim.text}
                                 {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
                               </p>
-                              <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
+                              <Quote text={claim.quote} className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
                               <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
-                            </li>
-                          ))}
-                        </ul>
+                            </>
+                          )}
+                        </ShortList>
                       </li>
                     ) : null;
                   })}
@@ -477,16 +460,16 @@ export function ReportView({ report }: { report: Report }) {
                           {row.roles && row.roles.length > 0 ? (
                             <details className="mt-1 text-sm">
                               <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showRoles}</summary>
-                              <ul className="mt-2 space-y-3">
-                                {row.roles.map((role, i) => (
-                                  <li key={`${i}-${role.title}`}>
+                              <ShortList items={row.roles} keyOf={(role, i) => `${i}-${role.title}`} className="mt-2 space-y-3">
+                                {(role) => (
+                                  <>
                                     <p className="font-medium wrap-anywhere">
                                       {role.title} <span className="font-normal text-muted">({role.team})</span>
                                     </p>
-                                    <blockquote className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere">{role.quote}</blockquote>
-                                  </li>
-                                ))}
-                              </ul>
+                                    <Quote text={role.quote} className="mt-1 border-l-2 border-line pl-3 text-muted wrap-anywhere" />
+                                  </>
+                                )}
+                              </ShortList>
                               {row.careers ? <Source url={row.careers.url} capturedAt={row.careers.capturedAt} /> : null}
                             </details>
                           ) : null}
@@ -520,7 +503,7 @@ export function ReportView({ report }: { report: Report }) {
             {report.voice.map((row) => (
               <li key={row.competitor} className={card}>
                 <h3 className="font-medium">{row.competitor}</h3>
-                {report.mode === "brief" ? <p className="mt-2 text-sm">{REPORT_VIEW.notInBrief}</p> : <VoiceBody apps={row.apps} noApp={row.noApp} counts={row.counts} notes={row.notes} noTexts={row.counts.length === 0 && row.apps.every((app) => app.read === 0)} />}
+                {report.mode === "brief" ? <p className="mt-2 text-sm">{REPORT_VIEW.notInBrief}</p> : <VoiceBody short apps={row.apps} noApp={row.noApp} counts={row.counts} notes={row.notes} noTexts={row.counts.length === 0 && row.apps.every((app) => app.read === 0)} />}
               </li>
             ))}
           </ul>
@@ -571,28 +554,28 @@ export function ReportView({ report }: { report: Report }) {
             {REPORT_VIEW.sections.sources}
           </h2>
           <h3 className="mt-4 font-medium">{REPORT_VIEW.usedTitle}</h3>
-          <ul className="mt-2 space-y-1 text-sm">
-            {report.sources.used.map((source) => (
-              <li key={source.url} className="wrap-anywhere">
+          <ShortList items={report.sources.used} keyOf={(source) => source.url} className="mt-2 space-y-1 text-sm">
+            {(source) => (
+              <>
                 {source.what}, {dateInWords(source.capturedAt)}
                 {source.readFromArchive ? ` (${REPORT_VIEW.archive})` : ""}:{" "}
                 <a href={source.url} target="_blank" rel="noopener noreferrer" className={link}>
                   {source.url}
                 </a>
-              </li>
-            ))}
-          </ul>
+              </>
+            )}
+          </ShortList>
           <h3 className="mt-6 font-medium">{REPORT_VIEW.couldNotReadTitle}</h3>
           {report.sources.couldNotRead.length === 0 ? (
             <p className="mt-2 text-sm">{REPORT_VIEW.nothingMissed}</p>
           ) : (
-            <ul className="mt-2 space-y-1 text-sm">
-              {report.sources.couldNotRead.map((miss, i) => (
-                <li key={i}>
+            <ShortList items={report.sources.couldNotRead} keyOf={(_, i) => i} className="mt-2 space-y-1 text-sm">
+              {(miss) => (
+                <>
                   {miss.what}: {miss.reason}
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+            </ShortList>
           )}
           <h3 className="mt-6 font-medium">{REPORT_VIEW.droppedTitle}</h3>
           <p className="mt-2 text-sm">{REPORT_VIEW.claimsDropped(report.sources.claimsDropped)}</p>
@@ -600,13 +583,13 @@ export function ReportView({ report }: { report: Report }) {
           {report.sources.lessonsDropped.length > 0 ? (
             <details className="mt-1 text-sm">
               <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.lessonsDroppedWhy}</summary>
-              <ul className="mt-2 space-y-2">
-                {report.sources.lessonsDropped.map((dropped, i) => (
-                  <li key={i} className="wrap-anywhere">
+              <ShortList items={report.sources.lessonsDropped} keyOf={(_, i) => i} className="mt-2 space-y-2">
+                {(dropped) => (
+                  <>
                     {dropped.text} ({dropped.reasons.join("; ")})
-                  </li>
-                ))}
-              </ul>
+                  </>
+                )}
+              </ShortList>
             </details>
           ) : null}
           <h3 className="mt-6 font-medium">{REPORT_VIEW.tokensTitle}</h3>

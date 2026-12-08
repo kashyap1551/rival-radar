@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { BRIEF_VIEW } from "../src/app/wording";
+import { BRIEF_VIEW, REPORT_VIEW } from "../src/app/wording";
+import { PRINT_LIST_ITEMS, PRINT_QUOTE_CHARS } from "../src/lib/brief/print";
 import { parseReportFile } from "../src/lib/report/file";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
 import { fullReportFile } from "./briefFixture";
@@ -32,6 +33,32 @@ const CASES: Case[] = [
   // The invented full report is served under the address of the first sample.
   { name: "full-fixture", sample: SAMPLES[0].id, body: fullReportFile() },
 ];
+
+/** The words of the line that counts what a printed list leaves out. */
+const MORE = new RegExp(`^${REPORT_VIEW.printMore(1).replace("1", "(\\d+)")}$`);
+
+/** The printed appendix, as it stands now: what its cuts leave on the paper. Call it in print, with every quote open. */
+const appendix = (page: Page) =>
+  page.evaluate(
+    ({ pattern }) => {
+      const more = new RegExp(pattern);
+      const shown = (e: Element) => e.getClientRects().length > 0;
+      const evidence = document.querySelector(".evidence")!;
+      const lists = [...evidence.querySelectorAll("ul")].flatMap((list) => {
+        const items = [...list.children];
+        const last = items[items.length - 1];
+        const said = last && more.exec(last.textContent ?? "");
+        return said && shown(list) ? [{ printed: items.slice(0, -1).filter(shown).length, left: Number(said[1]), all: items.length - 1, line: shown(last) }] : [];
+      });
+      return {
+        quotes: [...evidence.querySelectorAll("blockquote")].filter(shown).map((q) => [...(q as HTMLElement).innerText].length),
+        lists,
+        // The targets of the brief's and the battlecards' links that are not on the paper.
+        missing: [...document.querySelectorAll("#brief a[href^='#claim-'], #battlecards a[href^='#claim-']")].map((a) => a.getAttribute("href")!.slice(1)).filter((id) => !shown(document.getElementById(id)!)),
+      };
+    },
+    { pattern: MORE.source },
+  );
 
 async function open(page: Page, found: Case) {
   await page.route(`**/samples/${found.sample}.json`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: found.body }));
@@ -101,6 +128,8 @@ for (const theme of ["light", "dark"] as const) {
         const ids = await page.locator("[id]").evaluateAll((all) => all.map((e) => e.id));
         expect(ids.length, "names on the page are not repeated").toBe(new Set(ids).size);
         await accessible(page);
+        // The screen leaves nothing out: the lines that count what the print leaves out are not on it (RR-14b, part E).
+        await expect(page.getByText(MORE).filter({ visible: true })).toHaveCount(0);
         for (const sheet of ["brief-1", "brief-2"]) await page.locator(`[data-sheet="${sheet}"]`).screenshot({ path: `screenshots/rr-14/${found.name}-${sheet}-${info.project.name}-${theme}.png` });
         // One battlecard for each competitor, two to a page, and every link of a card leads to its claim.
         const opened = parseReportFile(found.body);
@@ -146,6 +175,16 @@ for (const theme of ["light", "dark"] as const) {
           return [...root.querySelectorAll("*")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > edge).map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`);
         });
         expect(wide, "things wider than the paper").toEqual([]);
+        // The shorter appendix (RR-14b, part E): no quote over 300 characters, long lists cut to 5 and counted, and no link of the front pages left without its target.
+        const cut = await appendix(page);
+        expect(Math.max(...cut.quotes), "the longest printed quote").toBeLessThanOrEqual(PRINT_QUOTE_CHARS);
+        expect(cut.lists.length, "lists that are cut").toBeGreaterThan(0);
+        for (const list of cut.lists) {
+          expect(list.line, "the line that counts the rest is printed").toBe(true);
+          expect(list.printed).toBeGreaterThanOrEqual(PRINT_LIST_ITEMS);
+          expect(list.printed + list.left, "what is printed and what is counted are the whole list").toBe(list.all);
+        }
+        expect(cut.missing, "claims that the brief or a card links to and the paper leaves out").toEqual([]);
         const rules = await page.locator("article > style").textContent();
         expect(rules).toContain("@page evidence");
         expect(rules).toContain("counter(page)");
@@ -155,6 +194,7 @@ for (const theme of ["light", "dark"] as const) {
         const front = await print(page);
         expect(pagesOf(front)).toBe(sheets);
         expect(pagesOf(whole)).toBeGreaterThan(sheets);
+        console.log(`printed pages, ${found.name}: ${pagesOf(whole)}`);
       });
     }
 

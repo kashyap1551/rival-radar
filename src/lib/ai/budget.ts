@@ -14,7 +14,8 @@ export class TokenCapError extends Error {
   }
 }
 
-export type Budget = { reserve: (tokens: number, model?: string) => () => void };
+/** `parts`: the request's guessed input and its largest answer, for a cap that counts money (the two have different prices). */
+export type Budget = { reserve: (tokens: number, model?: string, parts?: { input: number; output: number }) => () => void };
 
 export function createBudget(caps: Cap[]): Budget {
   let inFlight = 0;

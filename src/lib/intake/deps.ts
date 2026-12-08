@@ -1,4 +1,5 @@
 import { createCodeLock } from "../access/lockout";
+import { thinkingProvider } from "../ai/setting";
 import { optionalSetting } from "../config";
 import { createAppStoreClient } from "../sources/appstore";
 import { createHnClient } from "../sources/hn";
@@ -38,6 +39,8 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     accessCode: optionalSetting("ACCESS_CODE", env),
     groqKey: optionalSetting("GROQ_API_KEY", env),
     tavilyKey: optionalSetting("TAVILY_API_KEY", env),
+    openrouterKey: optionalSetting("OPENROUTER_API_KEY", env),
+    thinking: thinkingProvider(env),
     // New for each request: robots.txt rules are read afresh. The reader connects only to public addresses (src/lib/sources/safeFetch.ts).
     web: createWebsiteReader(),
     // New for each request, like the reader: Apple's limit is about 20 searches a minute, and the client spaces its own.

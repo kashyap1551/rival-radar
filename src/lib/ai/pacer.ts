@@ -1,5 +1,5 @@
 import { realClock, type Clock } from "../sources/http";
-import { MODEL_LIMITS, type ModelId, type ModelLimits } from "./models";
+import { MODEL_LIMITS, type GroqModelId, type ModelLimits } from "./models";
 
 // Keeps each model under its requests and tokens per minute, with a sliding window of one minute. It also listens to Groq:
 // the limit headers of each answer (https://console.groq.com/docs/rate-limits: "tokens" headers are per minute) and the
@@ -30,20 +30,20 @@ type State = {
   queue: Promise<unknown>;
 };
 
-export function createPacer(options: { limits?: Record<ModelId, ModelLimits>; clock?: Clock; windowMs?: number } = {}) {
+export function createPacer(options: { limits?: Record<GroqModelId, ModelLimits>; clock?: Clock; windowMs?: number } = {}) {
   const limits = options.limits ?? MODEL_LIMITS;
   const clock = options.clock ?? realClock;
   const windowMs = options.windowMs ?? 60_000;
-  const states = new Map<ModelId, State>();
+  const states = new Map<GroqModelId, State>();
 
-  function stateOf(model: ModelId): State {
+  function stateOf(model: GroqModelId): State {
     let state = states.get(model);
     if (!state) states.set(model, (state = { events: [], blockedUntil: 0, server: null, queue: Promise.resolve() }));
     return state;
   }
 
   /** The time before which a request of this size must not go out; 0 when it may go now. */
-  function earliest(model: ModelId, tokens: number): number {
+  function earliest(model: GroqModelId, tokens: number): number {
     const state = stateOf(model);
     const { requestsPerMinute, tokensPerMinute } = limits[model];
     const now = clock.now();
@@ -61,7 +61,7 @@ export function createPacer(options: { limits?: Record<ModelId, ModelLimits>; cl
     return 0;
   }
 
-  function acquire(model: ModelId, tokens: number): Promise<Reservation> {
+  function acquire(model: GroqModelId, tokens: number): Promise<Reservation> {
     const { tokensPerMinute } = limits[model];
     if (tokens > tokensPerMinute) return Promise.reject(new RequestTooLargeError(model, tokens, tokensPerMinute));
     const state = stateOf(model);
@@ -77,12 +77,12 @@ export function createPacer(options: { limits?: Record<ModelId, ModelLimits>; cl
     return turn;
   }
 
-  function block(model: ModelId, ms: number): void {
+  function block(model: GroqModelId, ms: number): void {
     const state = stateOf(model);
     state.blockedUntil = Math.max(state.blockedUntil, clock.now() + ms);
   }
 
-  function observe(model: ModelId, headers: Headers): void {
+  function observe(model: GroqModelId, headers: Headers): void {
     const remaining = headers.get("x-ratelimit-remaining-tokens");
     const reset = parseDuration(headers.get("x-ratelimit-reset-tokens"));
     if (remaining === null || reset === null || !Number.isFinite(Number(remaining))) return;

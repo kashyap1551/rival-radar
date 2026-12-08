@@ -2,19 +2,37 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
+import type { Provider } from "../ai/models";
+import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { realClock } from "../sources/http";
-import { writeLessons } from "./lessons";
+import { writeLessons, type LessonsInput } from "./lessons";
 
 // The route of RR-05, part C: "Write the lessons". One request for one report. The evidence (every kept claim with its quote, every counted number) comes from the browser:
 // it is the user's own report, so nothing here needs signing. The most it can do is spend the report's own tokens, under the same cap as every other step.
 
-/** The first call may take until 70 seconds after the start, the second until 105: a route lives 120 seconds (Vercel Hobby allows 300). `src/app/api/run/lessons/route.ts` says the same number (a test checks). */
-export const LESSONS_ROUTE_SECONDS = 120;
+/** On Groq the first call may take until 70 seconds after the start, the second until 105. The route lives 300 seconds, the most Vercel Hobby allows: `src/app/api/run/lessons/route.ts` says the same number (a test checks). */
+export const LESSONS_ROUTE_SECONDS = 300;
 export const LESSONS_AI_LIMITS = { timeoutMs: 60_000, maxWaitMs: 20_000 } as const;
 export const LESSONS_FIRST_DEADLINE_MS = 70_000;
 export const LESSONS_REWRITE_DEADLINE_MS = 105_000;
+/**
+ * The paid model may think before it answers, and a request that runs out of time is billed all the same, so each is given longer (RR-15): a call 110 seconds, the first until 130 and
+ * the second until 230 seconds after the start. The check of the lessons stays on Groq and has until 280.
+ */
+export const LESSONS_PAID_LIMITS = { timeoutMs: 110_000, firstDeadlineMs: 130_000, rewriteDeadlineMs: 230_000, checkDeadlineMs: 280_000 } as const;
+
+/** The times of the lessons step, from its start, by where it runs. Used by the route and by the test of the paid model (src/lib/eval/thinking.ts). */
+export function lessonsTimes(thinking: Provider, started: number): NonNullable<LessonsInput["limits"]> {
+  if (thinking !== "openrouter") return { timeoutMs: LESSONS_AI_LIMITS.timeoutMs, firstDeadlineAt: started + LESSONS_FIRST_DEADLINE_MS, rewriteDeadlineAt: started + LESSONS_REWRITE_DEADLINE_MS };
+  return {
+    timeoutMs: LESSONS_PAID_LIMITS.timeoutMs,
+    firstDeadlineAt: started + LESSONS_PAID_LIMITS.firstDeadlineMs,
+    rewriteDeadlineAt: started + LESSONS_PAID_LIMITS.rewriteDeadlineMs,
+    checkTimeoutMs: LESSONS_AI_LIMITS.timeoutMs,
+    checkDeadlineAt: started + LESSONS_PAID_LIMITS.checkDeadlineMs,
+  };
+}
 
 const MAX_LESSONS_BODY_BYTES = 300_000;
 
@@ -48,8 +66,10 @@ export async function handleLessons(request: Request, deps: ServeDeps): Promise<
   const started = clock.now();
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
+  const thinking = thinkingFor(mode, deps);
   const ai = createGroqClient({
     apiKey: deps.groqKey,
+    ...thinking,
     fetcher: deps.fetcher,
     clock,
     ledger,
@@ -65,7 +85,7 @@ export async function handleLessons(request: Request, deps: ServeDeps): Promise<
       countryNames: body.countryNames,
       names: body.names,
       items: body.items,
-      limits: { timeoutMs: LESSONS_AI_LIMITS.timeoutMs, firstDeadlineAt: started + LESSONS_FIRST_DEADLINE_MS, rewriteDeadlineAt: started + LESSONS_REWRITE_DEADLINE_MS },
+      limits: lessonsTimes(thinking.thinking, started),
     });
     return send(200, { ok: true, mode, result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {

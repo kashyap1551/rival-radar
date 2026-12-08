@@ -68,13 +68,13 @@ The routes set these limits themselves (`export const maxDuration`, in `src/app/
 | Route | `maxDuration` (seconds) | What one request does |
 |---|---|---|
 | `check` | 60 | Checks one competitor's address and pages |
-| `propose` | 60 | Asks for competitor proposals |
+| `propose` | 120 | Asks for competitor proposals |
 | `confirm` | 60 | Cleans and checks the competitors the user ticked (addresses and product pages) |
 | `pages` | 60 | Reads one competitor's pages |
 | `tags` | 60 | Tags one group of reviews or comments |
 | `reviews` | 120 | Reads reviews and comments for one competitor |
 | `selling` | 120 | Reads the careers page and counts open roles for one competitor |
-| `lessons` | 120 | Writes the lessons |
+| `lessons` | 300 | Writes the lessons |
 | `offer` | 180 | Finds the features one competitor lists |
 | `facts` | 300 | Finds the facts of one competitor |
 | `history` | 300 | Reads the web archive and asks about one pair of copies |

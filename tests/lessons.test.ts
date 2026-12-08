@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ACCESS_HEADER } from "@/lib/access/header";
 import { AiError, GROQ_URL } from "@/lib/ai/groq";
 import { MODELS } from "@/lib/ai/models";
+import { OPENROUTER_URL } from "@/lib/ai/providers";
 import type { FactClaim, FactsOutcome } from "@/lib/facts/types";
 import type { HistoryChange, HistoryOutcome } from "@/lib/history/types";
 import { createRateLimiter } from "@/lib/intake/rateLimit";
@@ -502,6 +503,30 @@ describe("the route that writes the lessons", () => {
     expect(await busy.json()).toMatchObject({ ok: false, kind: "capacity" });
     const cap = await handleLessons(post(body({ usedTokens: 149_999 })), world().deps);
     expect(await cap.json()).toMatchObject({ ok: false, kind: "cap" });
+  });
+
+  it("asks OpenRouter for the lessons of a full report when the setting says so, keeps the check on Groq, and keeps a free brief on Groq (RR-15)", async () => {
+    const run = async (code: string | null) => {
+      const w = world();
+      const asked: { url: string; model: string }[] = [];
+      const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+        const url = String(input);
+        asked.push({ url, model: (JSON.parse(String(init?.body)) as { model: string }).model });
+        // The invented Groq answers for both providers: only where a request goes is under test here.
+        return w.deps.fetcher!(GROQ_URL, init);
+      }) as typeof fetch;
+      const response = await handleLessons(post(body(), code), { ...w.deps, fetcher, openrouterKey: "invented-openrouter-key", thinking: "openrouter" });
+      expect(response.status).toBe(200);
+      return asked;
+    };
+    expect(await run(CODE)).toEqual([
+      { url: OPENROUTER_URL, model: MODELS.sonnet },
+      { url: GROQ_URL, model: MODELS.gptOss20b },
+    ]);
+    expect(await run(null)).toEqual([
+      { url: GROQ_URL, model: MODELS.gptOss120b },
+      { url: GROQ_URL, model: MODELS.gptOss120b },
+    ]);
   });
 
   it("is turned away when a visitor asks too often, and lives as long as its route file says", async () => {

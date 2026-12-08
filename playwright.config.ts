@@ -26,6 +26,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 300_000,
     // Set to empty so that a local settings file cannot hand a real key to the test server.
-    env: { GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: E2E_ACCESS_CODE, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: E2E_ACCESS_CODE, OPENROUTER_API_KEY: "", THINKING_PROVIDER: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });

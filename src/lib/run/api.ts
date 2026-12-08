@@ -17,7 +17,7 @@ import { StepError } from "./runner";
 
 export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
 /** The answers of the server that mean "not now": the step is shown as stopped for now, with the server's sentence. */
-const STOPS_FOR_NOW = new Set(["cap", "capacity", "too_many", "locked", "daily_cap"]);
+const STOPS_FOR_NOW = new Set(["cap", "capacity", "credits", "too_many", "locked", "daily_cap"]);
 export const ACCESS_HELP = "Enter it again above, or leave it empty to continue as a free brief.";
 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };

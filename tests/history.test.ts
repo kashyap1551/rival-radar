@@ -605,7 +605,7 @@ describe("a discount that ends is not a price rise (RR-16b)", () => {
   });
 
   it("reads an amount after \"Save\" with decimals and thousands separators, in any of the currencies", () => {
-    const save = ["Save £43.20 over 3 months", "Save £43 over 3 months", "Save $50", "Save $1,200 a year", "Save $1,200.50", "Save US$120", "Save €89,10", "Save 1.234,50 €", "Save ₹500", "Save ₹ 1,00,000", "Save Rs. 2,400", "Save INR 999.00", "Save 120 USD", "save up to £159.30", "Save 20% with annual billing", "Save 12.5%"];
+    const save = ["Save £43.20 over 3 months", "Save £43 over 3 months", "Save $50", "Save $1,200 a year", "Save $1,200.50", "Save US$120", "Save €89,10", "Save 1.234,50 €", "Save ₹500", "Save ₹ 1,00,000", "Save Rs. 2,400", "Save INR 999.00", "Save 120 USD", "save up to £159.30", "Save 20%", "Save 12.5%"];
     for (const text of save) expect(speaksOfPromotion(text), text).toBe(true);
     // Time saved is not money saved.
     for (const text of ["Save 10 hours a week", "Save 100+ hours of admin", "Save time on your tax return"]) expect(speaksOfPromotion(text), text).toBe(false);
@@ -667,5 +667,56 @@ describe("introductory offers (RR-17, part B)", () => {
     ]);
     const words = ["Try free for the first 14 days", "Get started for your first project", "Free for your first 5 users", "Your first month starts today", "Half the work, for 3 months of the year"];
     expect([...plain, ...words].filter((text) => speaksOfPromotion(text))).toEqual([]);
+  });
+});
+
+// RR-17, part C: a saving for paying by the year is not an offer on the monthly price.
+describe("a saving for annual billing (RR-17, part C)", () => {
+  it("is not a promotion of the price beside it, when the saving names annual or yearly billing", () => {
+    const texts = [
+      "$12 per month, save 20% with annual billing",
+      "Pro $12. Save 2 months with annual billing",
+      ...MONEY.flatMap(({ now, usual }) => [`${now} per month. Save ${usual} with yearly billing`, `${now} a month, save up to ${usual} a year on annual plans`]),
+      "$12/mo. Save 20% when billed annually",
+      "$12/mo. Save 20% when you pay yearly",
+      "$12/mo (save 20% by paying annually)",
+      "$12/mo. Save 20% if you choose an annual plan",
+      "$12/mo. Save 20% (billed annually)",
+      "$12/mo. Save 2 months free with a yearly subscription",
+      "Annual billing: save 20%. Pro $12",
+      "Pay annually and save 20%. Pro $12",
+      "Billed yearly (save £43.20). Pro £16",
+    ];
+    expect(texts.filter((text) => speaksOfPromotion(text))).toEqual([]);
+  });
+
+  it("is still a promotion for any other saving, and for an offer that stands beside an annual saving", () => {
+    const texts = [
+      "£1.60 now, usually £16 (save 90%)",
+      "Save £43.20 over 3 months",
+      "Billed annually. Save £43.20",
+      "Billed annually, save £43.20 over 3 months",
+      "Billed annually, save 50% on your first year",
+      "Save £43.20 over 3 months with annual billing",
+      "Save 50% on your first year with annual billing",
+      "Save 50% on annual plans for your first year",
+      "Save 50% on annual plans, limited time",
+      "Save 20% with annual billing. Save $5 today",
+      "Half price with annual billing",
+      "20% off annual plans",
+      // Not clearly the billing, so the change is left out (the order of harm).
+      "Save 20% annually",
+      "Save $1,200 a year",
+      "Save 20%. Annual billing also available",
+    ];
+    expect(texts.filter((text) => !speaksOfPromotion(text))).toEqual([]);
+  });
+
+  it("keeps a real change of the monthly price quoted beside an annual saving", () => {
+    const side = (price: string) => `Pro\n$${price} per month, save 20% with annual billing`;
+    const copies = [copy("pricing", "2025-01-10", `Plans\n${side("10")}`), copy("pricing", "2025-04-10", `Plans\n${side("12")}`), copy("pricing", "2025-07-10", `Plans\n${side("12")}`)];
+    const n = numberPages(copies);
+    const draft: DraftChange = { kind: "price", plan: "Pro", text: "Pro went from $10 to $12 per month.", before_text: "Pro $10 per month", after_text: "Pro $12 per month", before_first: lineOf(n, 0, "Pro"), before_last: lineOf(n, 0, "$10"), after_first: lineOf(n, 1, "Pro"), after_last: lineOf(n, 1, "$12") };
+    expect(judgeChange(draft, n)).toMatchObject({ kind: "kept" });
   });
 });

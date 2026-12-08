@@ -60,14 +60,12 @@ const NUM = String.raw`(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight|ni
 /** The terms an introductory price runs for when it is said as "the first …". Days are left out: a free trial is counted in them. */
 const FIRST_TERM = String.raw`(?:weeks?|months?|years?|billing (?:cycles?|periods?))`;
 
-/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "Save" and "was … now" of RR-16b; introductory offers of RR-17). */
+/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "was … now" of RR-16b; introductory offers of RR-17). A saving ("Save …") is read below. */
 const PROMOTION = new RegExp(
   [
     String.raw`\b\d+(?:\.\d+)?\s?%\s?(?:off|discount)`,
     String.raw`(?<![\p{L}\p{N}])-\s?\d+(?:\.\d+)?\s?%`,
     String.raw`\b(?:coupon|promo(?:tion(?:al)?)?|discount(?:ed)?|limited[- ]time|introductory|special offer|off for (?:the )?(?:first )?\d+)\b`,
-    // Money or a share saved: "Save £43.20", "Save 20%". A bare number counts when it is one digit ("save 5"), so that "save 10 hours" is not read as a discount.
-    String.raw`\bsave\s+(?:up to\s+)?(?:${PRICE}|${AMOUNT}\s?%|\d\b)`,
     // The usual price beside today's: "Usually £16 Now £1.60", "Was $20, now $12". A price must follow each word.
     String.raw`\b(?:was|usually)\b\s*:?\s*${PRICE}[^$€£₹¥]{0,40}?\bnow\b\s*:?\s*(?:(?:only|just)\s+)?${PRICE}`,
     // A price for a while, then another: "£1.60 for 3 months, then £16". A price must stand on both sides, so "£750 for one month" is a price, and "Free for 14 days, then $12" is a trial.
@@ -81,8 +79,32 @@ const PROMOTION = new RegExp(
   "iu",
 );
 
+/** Money or a share saved: "Save £43.20", "Save 20%". A bare number counts when it is one digit ("save 5"), so that "save 10 hours" is not read as a discount. */
+const SAVING = new RegExp(String.raw`\bsave\s+(?:up to\s+)?(?:${PRICE}|${AMOUNT}\s?%|\d\b)`, "giu");
+
+// A saving for paying by the year is the plan's standing offer, not a discount on its monthly price (RR-17, part C). The words beside the amount must say so:
+// a saving that does not clearly name the billing stays a promotion, as a false change costs more than a true one left out.
+const ANNUAL = String.raw`(?:annual(?:ly)?|yearly)`;
+const BILLING = String.raw`(?:billing|plans?|payments?|subscriptions?|pricing)`;
+/** After the amount: "with annual billing", "when you pay yearly", "(billed annually)", "on annual plans". */
+const ANNUAL_AFTER = new RegExp(
+  String.raw`^(?:\s+months?(?:\s+free)?)?(?:\s+(?:a|per|each)\s+(?:year|user|seat))?(?:\s+off)?[\s,(:–—-]*(?:(?:with|on|by|when|if)\s+(?:you\s+)?(?:(?:pay|paying|billed|billing|choose|choosing|switch to|switching to|go|going)\s+)?(?:(?:an?|the|our)\s+)?${ANNUAL}\b|(?:billed|paid)\s+${ANNUAL}\b|${ANNUAL}\s+${BILLING}\b)`,
+  "iu",
+);
+/** Before "save", and joined to it: "Annual billing: save", "Pay annually and save", "Billed yearly (save". */
+const ANNUAL_BEFORE = new RegExp(String.raw`\b${ANNUAL}(?:\s+${BILLING})?\s*(?:(?:and|&|to)\s|[:(,|–—-])\s*$`, "iu");
+/** A saving over a few weeks or months, or on the first ones, is an offer, whatever billing is named before it. */
+const FOR_A_WHILE = new RegExp(String.raw`^(?:\s+off)?\s*(?:over|for|on|in)\s+(?:(?:the|your)\s+)?(?:first\b|${NUM}\s+(?:days?|weeks?|months?)\b)`, "iu");
+
+/** Does the text speak of a saving that is not one for paying by the year? */
+const speaksOfSaving = (text: string): boolean =>
+  [...text.matchAll(SAVING)].some((saving) => {
+    const after = text.slice(saving.index + saving[0].length);
+    return !ANNUAL_AFTER.test(after) && !(ANNUAL_BEFORE.test(text.slice(0, saving.index)) && !FOR_A_WHILE.test(after));
+  });
+
 /** Does the text speak of a discount or an offer? */
-export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text);
+export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text) || speaksOfSaving(text);
 
 /**
  * The copies that the AI was shown for this call, when it was shown one pair (RR-04, part B): the change's two sides must be these two copies.

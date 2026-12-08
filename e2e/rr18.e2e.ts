@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { ANSWER_VIEW, BRIEF_VIEW, FRAME, REPORT_VIEW, VOICE_VIEW } from "../src/app/wording";
+import { ANSWER_VIEW, BRIEF_VIEW, FRAME, VOICE_VIEW } from "../src/app/wording";
 import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
 import { accessible, watch } from "./helpers";
 
 // RR-18: the new look. Every number at the top of a report is the one that the saved file holds, counted here again from its lists; the Light, Dark and System switch; and nothing
-// scrolls sideways at 375 px. The pictures of part D are taken here too (screenshots/rr-18, not committed).
+// scrolls sideways at 375 px. The pictures are taken by rr19.e2e.ts.
 
 const sample = (id: string): Report => {
   const opened = parseReportFile(readFileSync(`public${sampleFile(id)}`, "utf8"));
@@ -93,8 +93,9 @@ test("the sidebar of a report goes to its parts and marks the one gone to; it sa
   await expect(page.getByText(FRAME.sourceTitle)).toHaveCount(0);
 });
 
-const LIGHT = "rgb(243, 244, 246)";
-const DARK = "rgb(10, 11, 13)";
+// The paper of the app, light and dark (RR-19).
+const LIGHT = "rgb(247, 244, 238)";
+const DARK = "rgb(6, 5, 4)";
 const canvas = (page: Page) => page.locator(".shell").evaluate((e) => getComputedStyle(e).backgroundColor);
 
 test("Light, Dark and System: the system is followed until a choice is made, the choice is kept, and paper is always light", async ({ page, baseURL }) => {
@@ -159,30 +160,3 @@ test("at 375 px nothing scrolls sideways, with every quote and fold open", async
     expect(await sideways(page), path).toEqual([]);
   }
 });
-
-// Part D: the pictures, 1440 by 1000 on a computer and 375 wide on a phone, light and dark.
-for (const theme of ["light", "dark"] as const) {
-  test(`pictures of the home page and of each sample, ${theme}`, async ({ page }, info) => {
-    const phone = info.project.name === "phone";
-    await page.setViewportSize(phone ? { width: 375, height: 812 } : { width: 1440, height: 1000 });
-    await page.emulateMedia({ colorScheme: theme });
-    const take = async (name: string, fullPage = false) => page.screenshot({ path: `screenshots/rr-18/${name}-${info.project.name}-${theme}${fullPage ? "-full" : ""}.png`, fullPage });
-
-    await page.goto("/", { waitUntil: "networkidle" });
-    await page.evaluate(() => document.fonts.ready);
-    await accessible(page);
-    await take("home");
-    await take("home", true);
-
-    for (const { id } of SAMPLES) {
-      await page.goto(`/samples/${id}`, { waitUntil: "networkidle" });
-      await expect(page.locator(".evidence")).toBeAttached();
-      await expect(page.getByRole("heading", { level: 2, name: ANSWER_VIEW.summaryTitle })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.exportTitle })).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
-      await accessible(page);
-      await take(id);
-      await take(id, true);
-    }
-  });
-}

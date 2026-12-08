@@ -34,6 +34,8 @@ export function watch(page: Page, baseURL: string) {
 
 /** No serious or critical accessibility issue (docs/PRD.md section 9), and the page never scrolls sideways. */
 export async function accessible(page: Page) {
+  // The home page fades its words in once (RR-19): they are read when that is over, not halfway. A movement that the browser drops partway has nothing left to wait for.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
   const scan = await new AxeBuilder({ page }).analyze();
   const bad = scan.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);

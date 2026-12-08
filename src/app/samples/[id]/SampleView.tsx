@@ -69,7 +69,7 @@ export function SampleView({ id, title }: { id: string; title: string }) {
             report={view.report}
             startup={title}
             meta={
-              <p role="status" className="mt-2 text-sm font-medium">
+              <p role="status" className="status-line mt-2 text-sm font-medium">
                 {SAMPLES_VIEW.banner(dateInWords(view.report.createdAt))}
               </p>
             }

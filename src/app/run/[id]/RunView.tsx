@@ -200,13 +200,13 @@ export function RunView({ id }: { id: string }) {
         ) : null}
         {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
-        <p role="status" className={run.report ? "font-medium" : "mt-6 font-medium"}>
+        <p role="status" className={run.report ? "status-line font-medium" : "status-line mt-6 font-medium"}>
           {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? (run.steps[stoppedStep.id].message === TOKEN_LIMIT_REACHED ? RUN.stoppedAtLimit(stoppedStep.label) : RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused")) : ""}
         </p>
         {run.openedFromFile ? (
           <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
         ) : (
-          <p className="mt-1 text-sm text-muted">
+          <p className="status-line mt-1 text-sm text-muted">
             {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
             {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
           </p>
@@ -234,7 +234,7 @@ export function RunView({ id }: { id: string }) {
                     <h3 className="font-medium">
                       {i + 1}. {def.label}
                     </h3>
-                    <span className={`text-sm font-medium ${stopped ? "text-danger" : "text-muted"}`}>{RUN.status[state.status]}</span>
+                    <span className={`meta text-sm font-medium ${stopped ? "text-danger" : "text-muted"}`}>{RUN.status[state.status]}</span>
                   </div>
                   {state.message && !quiet ? <p className={`mt-2 text-sm ${stopped ? "font-medium text-danger" : ""}`}>{state.message}</p> : null}
                   {!quiet && state.status !== "waiting" ? (

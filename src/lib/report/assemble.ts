@@ -1,11 +1,11 @@
 import { mergeUsage, type LedgerData } from "../ai/ledger";
-import { PAGE_NAME } from "../facts/types";
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
 import { buildEvidence, claimsOf, type BuiltEvidence, type CompetitorInput, type TaggedText } from "./evidence";
 import type { LessonsResult } from "./lessons";
 import { countByTeam } from "../selling/count";
+import { SOURCE_WHAT } from "./sourceKinds";
 import type { CustomerVoice, Feature, Player, PricingRow, Positioning, Report, SalesMotion, Selling, YesNoUnknown } from "./types";
 
 // The last step (RR-05, part D): the report is put together from what the steps kept. Pure and without the AI: every number, address and date here comes from
@@ -58,13 +58,13 @@ function sourcesOf(run: RunRecord): Report["sources"]["used"] {
   };
   const readAt = new Date(run.steps.reviews.finishedAt ?? run.createdAt).toISOString();
   for (const c of run.confirmed ?? []) {
-    for (const page of run.evidence?.pages[c.domain]?.pages ?? []) add(page.url, `${c.product}: ${PAGE_NAME[page.kind]}`, page.capturedAt, page.fromArchive);
-    for (const copy of run.evidence?.history?.[c.domain]?.copies ?? []) add(copy.url, `${c.product}: ${PAGE_NAME[copy.page]}, an earlier copy`, copy.capturedAt, copy.fromArchive);
+    for (const page of run.evidence?.pages[c.domain]?.pages ?? []) add(page.url, `${c.product}: ${SOURCE_WHAT.page(page.kind)}`, page.capturedAt, page.fromArchive);
+    for (const copy of run.evidence?.history?.[c.domain]?.copies ?? []) add(copy.url, `${c.product}: ${SOURCE_WHAT.earlierCopy(copy.page)}`, copy.capturedAt, copy.fromArchive);
     const careers = run.evidence?.selling?.[c.domain]?.page;
-    if (careers) add(careers.url, `${c.product}: careers page`, careers.capturedAt, false);
+    if (careers) add(careers.url, `${c.product}: ${SOURCE_WHAT.careers}`, careers.capturedAt, false);
     const read = run.evidence?.reviews?.[c.domain];
-    for (const app of read?.apps ?? []) add(app.reviewsUrl, `${c.product}: App Store reviews in ${app.country} (${app.name})`, readAt, false);
-    if (read?.texts.some((t) => t.source === "hn")) add(`https://hn.algolia.com/api#${c.domain}`, `${c.product}: Hacker News comments`, readAt, false);
+    for (const app of read?.apps ?? []) add(app.reviewsUrl, `${c.product}: ${SOURCE_WHAT.appstore(app.country, app.name)}`, readAt, false);
+    if (read?.texts.some((t) => t.source === "hn")) add(`https://hn.algolia.com/api#${c.domain}`, `${c.product}: ${SOURCE_WHAT.hn}`, readAt, false);
   }
   return used;
 }

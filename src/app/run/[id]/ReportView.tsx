@@ -174,7 +174,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
 
       <div className="report-body">
         <div className={`no-print ${card} mt-6`}>
-          <h2 className="font-semibold">{REPORT_VIEW.exportTitle}</h2>
+          <h2 className="section-name font-semibold">{REPORT_VIEW.exportTitle}</h2>
           <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" className={quietButton} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
@@ -191,11 +191,11 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
 
         {/* Everything from here on is the appendix of the print: it starts a new page, and flows with a footer on each (src/lib/brief/print.ts). */}
         <div className="evidence">
-          <h2 className="mt-12 text-2xl font-semibold print:mt-0">{BRIEF_VIEW.evidence}</h2>
+          <h2 className="section-name mt-12 text-2xl font-semibold print:mt-0">{BRIEF_VIEW.evidence}</h2>
           <p className="mt-2 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
           <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
           <nav aria-label={REPORT_VIEW.contents} className="no-print mt-4">
-            <h2 className="text-lg font-semibold">{REPORT_VIEW.contents}</h2>
+            <h2 className="section-name text-lg font-semibold">{REPORT_VIEW.contents}</h2>
             <ul className="mt-2 space-y-1">
               <li>
                 <a href="#brief" className={link}>

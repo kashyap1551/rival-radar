@@ -21,7 +21,7 @@ export type Stat = {
 const priceMoves = (report: Report) => report.pricing.flatMap((row) => row.priceMoves.filter((c) => c.field === "price"));
 
 /**
- * At most three numbers, the first one filled with the accent: the price changes found, or else the competitors compared; then what was read (pages, copies and reviews), with what
+ * At most three numbers, the first one filled (black with amber, RR-19): the price changes found, or else the competitors compared; then what was read (pages, copies and reviews), with what
  * could not be read beside it, and the App Store reviews. A count of nothing is left out: a report cannot show that nothing changed.
  */
 export function statsOf(report: Report): Stat[] {

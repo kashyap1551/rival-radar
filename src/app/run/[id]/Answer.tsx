@@ -22,10 +22,10 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 flex-1 basis-96">
         <h1 className={title}>{verdict ?? brief.headline}</h1>
-        {verdict ? <p className="mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote}</p> : null}
+        {verdict ? <p className="meta mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote}</p> : null}
         <p className="mt-1 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>
         {startup ? null : (
-          <p className="text-sm text-muted">
+          <p className="meta text-sm text-muted">
             {report.mode === "brief" ? RUN.brief : RUN.full} · {report.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
           </p>
         )}
@@ -79,8 +79,8 @@ function Numbers({ report }: { report: Report }) {
 function Where({ shown }: { shown: Shown }) {
   const { change, page } = shown;
   return (
-    <p className="mt-1 text-sm text-muted wrap-anywhere">
-      <a href={change.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>
+    <p className="meta mt-1 text-sm text-muted wrap-anywhere">
+      <a href={change.sourceUrl} target="_blank" rel="noopener noreferrer" className={page ? link : `${link} as-written`}>
         {page ?? change.sourceUrl}
       </a>
       . {REPORT_VIEW.readOn(dateInWords(change.capturedAt))}

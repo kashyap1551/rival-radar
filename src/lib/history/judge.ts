@@ -60,7 +60,7 @@ const NUM = String.raw`(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight|ni
 /** The terms an introductory price runs for when it is said as "the first …". Days are left out: a free trial is counted in them. */
 const FIRST_TERM = String.raw`(?:weeks?|months?|years?|billing (?:cycles?|periods?))`;
 
-/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "was … now" of RR-16b; introductory offers of RR-17). A saving ("Save …") is read below. */
+/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "was … now" of RR-16b; introductory offers of RR-17 and RR-17b). A saving ("Save …", "3 months free") is read below. */
 const PROMOTION = new RegExp(
   [
     String.raw`\b\d+(?:\.\d+)?\s?%\s?(?:off|discount)`,
@@ -75,22 +75,34 @@ const PROMOTION = new RegExp(
     String.raw`\bhalf[- ]price\b`,
     // "First month free", "Your first 3 months are free".
     String.raw`\bfirst\s+(?:${NUM}\s+)?${FIRST_TERM}\s+(?:(?:is|are)\s+)?free\b`,
+    // A price for the first days (RR-17b): "$1 for your first 30 days". Without a price before it, or with "free" between, it is a trial.
+    String.raw`${PRICE}(?:(?!\bfree\b|[.!?]\s)[^$€£₹¥]){0,40}?\bfor\s+(?:(?:the|your)\s+)?first\s+(?:${NUM}[\s-]+)?days?\b`,
+    // The first weeks or months, then their price: "first 3 months £1.60". A comma does not join them, so "the first 14 days, $12 after" stays a trial.
+    String.raw`\bfirst\s+(?:${NUM}\s+)?(?:days?|${FIRST_TERM})\s*[:–—-]?\s*(?:(?:for|at|just|only)\s+)*${PRICE}`,
+    // A price for a while, with the later one after it: "£1.60 for 3 months, £16 after".
+    String.raw`${PRICE}(?:(?!\bfree\b)[^$€£₹¥]){0,40}?\bfor\s+(?:(?:the|your)\s+)?(?:first\s+)?${NUM}[\s-]+(?:days?|weeks?|months?|years?)\b[\s,.;]*(?:and\s+)?${PRICE}[^$€£₹¥]{0,30}?\b(?:after(?:wards)?|thereafter|after that)\b`,
+    // An offer for a day or a week, whatever billing is named beside it.
+    String.raw`\b(?:today only|only today|this (?:week|weekend|month) only)\b`,
   ].join("|"),
   "iu",
 );
 
-/** Money or a share saved: "Save £43.20", "Save 20%". A bare number counts when it is one digit ("save 5"), so that "save 10 hours" is not read as a discount. */
-const SAVING = new RegExp(String.raw`\bsave\s+(?:up to\s+)?(?:${PRICE}|${AMOUNT}\s?%|\d\b)`, "giu");
+/** Months given away: "3 months free". Not "3 months free trial", which is a trial. */
+const MONTHS_FREE = String.raw`(?<![\p{N}.,$€£₹¥])\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+months?\s+free\b(?![\s-]*trial)`;
+
+/** Money or a share saved: "Save £43.20", "Save 20%", "3 months free". A bare number counts when it is one digit ("save 5"), so that "save 10 hours" is not read as a discount. */
+const SAVING = new RegExp(String.raw`\bsave\s+(?:up to\s+)?(?:${PRICE}|${AMOUNT}\s?%|\d\b)|${MONTHS_FREE}`, "giu");
 
 // A saving for paying by the year is the plan's standing offer, not a discount on its monthly price (RR-17, part C). The words beside the amount must say so:
 // a saving that does not clearly name the billing stays a promotion, as a false change costs more than a true one left out.
 const ANNUAL = String.raw`(?:annual(?:ly)?|yearly)`;
 const BILLING = String.raw`(?:billing|plans?|payments?|subscriptions?|pricing)`;
-/** After the amount: "with annual billing", "when you pay yearly", "(billed annually)", "on annual plans". */
-const ANNUAL_AFTER = new RegExp(
-  String.raw`^(?:\s+months?(?:\s+free)?)?(?:\s+(?:a|per|each)\s+(?:year|user|seat))?(?:\s+off)?[\s,(:–—-]*(?:(?:with|on|by|when|if)\s+(?:you\s+)?(?:(?:pay|paying|billed|billing|choose|choosing|switch to|switching to|go|going)\s+)?(?:(?:an?|the|our)\s+)?${ANNUAL}\b|(?:billed|paid)\s+${ANNUAL}\b|${ANNUAL}\s+${BILLING}\b)`,
-  "iu",
-);
+/** What may stand between the amount of a saving and the words about the billing. */
+const SAVED_ON = String.raw`^(?:\s+months?(?:\s+free)?)?(?:\s+(?:a|per|each)\s+(?:year|user|seat))?(?:\s+off)?[\s,(:–—-]*`;
+/** The saving for those who pay by the year: "with annual billing", "when you pay yearly", "on annual plans". */
+const IF_ANNUAL = String.raw`(?:with|on|by|when|if)\s+(?:you\s+)?(?:(?:pay|paying|billed|billing|choose|choosing|switch to|switching to|go|going)\s+)?(?:(?:an?|the|our)\s+)?${ANNUAL}\b(?:\s+${BILLING}\b)?`;
+/** After the amount: the same, or "(billed annually)", "annual billing". */
+const ANNUAL_AFTER = new RegExp(String.raw`${SAVED_ON}(?:${IF_ANNUAL}|(?:billed|paid)\s+${ANNUAL}\b|${ANNUAL}\s+${BILLING}\b)`, "iu");
 /** Before "save", and joined to it: "Annual billing: save", "Pay annually and save", "Billed yearly (save". */
 const ANNUAL_BEFORE = new RegExp(String.raw`\b${ANNUAL}(?:\s+${BILLING})?\s*(?:(?:and|&|to)\s|[:(,|–—-])\s*$`, "iu");
 /** A saving over a few weeks or months, or on the first ones, is an offer, whatever billing is named before it. */
@@ -105,6 +117,76 @@ const speaksOfSaving = (text: string): boolean =>
 
 /** Does the text speak of a discount or an offer? */
 export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text) || speaksOfSaving(text);
+
+// ── How a plan bills (RR-17b, part B1) ──
+// "$12 per month" and "$10 per month billed annually" are two ways to pay, not a price that fell. Read from words only: those that say how the plan is billed,
+// and the period that stands beside a price. "20 invoices per month" and "annual accounts" are neither.
+
+/** The saving offered for paying by the year is about the other way to pay, so it says nothing about how the price beside it is billed. */
+const SAVING_IF_ANNUAL = new RegExp(String.raw`${SAVED_ON}${IF_ANNUAL}`, "iu");
+const PAY_AND_SAVE = new RegExp(String.raw`\b(?:pay|paying|go|choose|switch to)\s+(?:an?\s+)?${ANNUAL}(?:\s+${BILLING})?\s+(?:and|&|to)\s+save\b`, "giu");
+
+function withoutAnnualInvitations(text: string): string {
+  let out = text.replace(PAY_AND_SAVE, " ");
+  for (const saving of [...out.matchAll(SAVING)].reverse()) {
+    const end = saving.index + saving[0].length;
+    const invitation = SAVING_IF_ANNUAL.exec(out.slice(end));
+    if (invitation) out = `${out.slice(0, saving.index)} ${out.slice(end + invitation[0].length)}`;
+  }
+  return out;
+}
+
+const BILLED = String.raw`\b(?:billed|charged|paid|invoiced|payable|renews?|renewed|pay|paying)\s+(?:(?:once|up ?front)\s+)?`;
+const TERMS = String.raw`(?:billing|plans?|payments?|subscriptions?|pricing|price|licen[cs]es?|commitment|contract|term)`;
+const BILLED_YEARLY = new RegExp(String.raw`${BILLED}(?:${ANNUAL}\b|(?:an?|per|each|every)\s+year\b)|\b${ANNUAL}\s+${TERMS}\b`, "iu");
+const BILLED_MONTHLY = new RegExp(String.raw`${BILLED}(?:monthly\b|(?:a|per|each|every)\s+month\b)|\bmonthly\s+${TERMS}\b|\bmonth[- ](?:to|by)[- ]month\b`, "iu");
+/** The two words side by side are a choice or a switch: "billed monthly or annually", "Monthly Annually". */
+const EITHER = new RegExp(String.raw`\bmonthly\s*(?:or|and|&|/|\|)?\s*${ANNUAL}\b|\b${ANNUAL}\s*(?:or|and|&|/|\|)?\s*monthly\b`, "iu");
+
+/** The words of a period, after a price ("£12/mo", "$39 per seat per month", "₹750 for one month") or before it ("1 Month ₹ 750", "Annual: €99"). */
+const periodBeside = (after: string, before: string) =>
+  new RegExp(String.raw`${PRICE}(?:(?![.!?]\s)[^$€£₹¥\d]){0,40}?(?:${after})|\b(?:${before})\s*[:–—-]?\s*${PRICE}`, "iu");
+const PER_MONTH = periodBeside(
+  String.raw`(?:/\s*|\b(?:per|a|each|every)\s+(?:calendar\s+)?)(?:month|mo|mth)\b|\bmonthly\b|(?<![\p{L}])pc?m\b|\bfor\s+(?:1|one|a)\s+month\b|(?:/\s*)?\b(?:1|one)\s+month\b`,
+  String.raw`monthly|per month|(?:1|one)\s+month`,
+);
+const PER_YEAR = periodBeside(
+  String.raw`(?:/\s*|\b(?:per|a|each|every)\s+)(?:year|yr|annum)\b|\b${ANNUAL}\b|\bp\.\s?a\.|\bfor\s+(?:(?:1|one|a)\s+year|12\s+months)\b|(?:/\s*)?\b(?:(?:1|one)\s+year|12\s+months)\b`,
+  String.raw`${ANNUAL}|annual price|per year|(?:1|one)\s+year|12\s+months`,
+);
+
+export type Billing = "monthly" | "annual" | "both" | "unsaid";
+
+/** How the words say a price is billed, and whether they show it as an amount for each month. */
+export function billingOf(text: string): { billing: Billing; perMonth: boolean } {
+  const own = withoutAnnualInvitations(text.replace(/\s+/g, " "));
+  const perMonth = PER_MONTH.test(own);
+  const perYear = PER_YEAR.test(own);
+  const yearly = BILLED_YEARLY.test(own);
+  const monthly = BILLED_MONTHLY.test(own);
+  const billing: Billing =
+    EITHER.test(own) || (monthly && (yearly || perYear)) || (!yearly && perYear && perMonth) ? "both" : yearly || perYear ? "annual" : monthly || perMonth ? "monthly" : "unsaid";
+  return { billing, perMonth };
+}
+
+/** Do two sides name the same billing? A side that names both cannot say which one its price is. A yearly plan shown by the month on one side and by the year on the other is not the same either. */
+export function sameBilling(before: string, after: string): boolean {
+  const [a, b] = [billingOf(before), billingOf(after)];
+  return a.billing !== "both" && a.billing === b.billing && (a.billing !== "annual" || a.perMonth === b.perMonth);
+}
+
+/** A line that only goes on about the price above it: "billed annually", "per user per month", "/month". */
+const BILLING_NOTE = new RegExp(String.raw`^[("*\s]*(?:/|(?:per|a month|a year|each|billed|charged|paid|when|monthly|annually|yearly|annual billing|with annual|on annual|GBP|USD|EUR|INR|\+\s?VAT|ex\.? VAT)\b|${PRICE}\s+(?:billed|charged|paid)\b)`, "iu");
+
+/** A side's quote and, when the cited lines end at the price, up to 2 notes about its billing on the lines just below. */
+function withBillingNotes(copy: NumberedPage, last: number, quote: string): string {
+  const notes: string[] = [];
+  for (const line of copy.lines.slice(last - copy.first + 1).map((l) => l.trim()).filter(Boolean)) {
+    if (notes.length === 2 || line.length > 80 || !BILLING_NOTE.test(line)) break;
+    notes.push(line);
+  }
+  return [quote, ...notes].join(" ");
+}
 
 /**
  * The copies that the AI was shown for this call, when it was shown one pair (RR-04, part B): the change's two sides must be these two copies.
@@ -190,6 +272,8 @@ export function judgeChange(draft: DraftChange, numbered: readonly NumberedPage[
     if (speaksOfPromotion(beforeQuote) || speaksOfPromotion(afterQuote)) return refuse("promotion");
     const [from, to] = [currencyOf(draft.before_text + beforeQuote), currencyOf(draft.after_text + afterQuote)];
     if (from.size > 0 && to.size > 0 && ![...from].some((c) => to.has(c))) return refuse("currency_differs");
+    // Another way to pay is not another price (RR-17b, part B1).
+    if (!sameBilling(withBillingNotes(older, bHi, beforeQuote), withBillingNotes(newer, aHi, afterQuote))) return refuse("billing_differs");
   }
 
   // 7. The verifier: each quote stands in the saved text of its copy. It was copied from there, so a miss is a fault that must show.

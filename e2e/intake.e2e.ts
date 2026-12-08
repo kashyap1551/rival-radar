@@ -1085,7 +1085,7 @@ for (const theme of ["light", "dark"] as const) {
       const jsonText = await readFile(jsonPath, "utf8");
       const file = JSON.parse(jsonText) as { app: string; version: number; exportedAt: string; report: { idea: string; claims: unknown[]; lessons: { text: string }[] } };
       expect(file.app).toBe("rival-radar");
-      expect(file.version).toBe(1);
+      expect(file.version).toBe(2);
       expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
       expect(file.report.idea).toBe(IDEA);
       expect(file.report.claims).toHaveLength(19);
@@ -1123,7 +1123,7 @@ for (const theme of ["light", "dark"] as const) {
       };
       await refused(FILE_PROBLEM.notJson, "this is not json");
       await refused(FILE_PROBLEM.notOurs, JSON.stringify({ hello: "world" }));
-      await refused(FILE_PROBLEM.version(2), JSON.stringify({ ...file, version: 2 }));
+      await refused(FILE_PROBLEM.version(3), JSON.stringify({ ...file, version: 3 }));
       const broken = { ...file, report: { ...file.report, lessons: [{ ...file.report.lessons[0], kind: "nonsense" }] } };
       await refused(/damaged or has been changed by hand.*lessons\.0\.kind/, JSON.stringify(broken));
       await accessible(page);

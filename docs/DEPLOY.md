@@ -95,9 +95,9 @@ To change it, only if the reviewer asks: dashboard, **Settings**, then **Functio
 
 ## 5. The Node version
 
-`package.json` says `"engines": { "node": ">=22.9" }`; GitHub Actions runs Node 24. Vercel: "By default, a new project uses the latest Node.js LTS version available on Vercel." and "You can define the major Node.js version in the `engines#node` section of the `package.json`", which overrides the project setting (https://vercel.com/docs/functions/runtimes/node-js/node-js-versions). That page's list of versions is 26.x (marked default), 24.x and 22.x, and it maps `>=22.0.0` to "latest 26.x". A range of `>=22.9` is not mentioned there, so which version Vercel will pick is **NOT CONFIRMED**; it is probably 26.x, which the tests have not run on.
+`package.json` says `"engines": { "node": "24.x" }` (RR-14), the same version GitHub Actions runs. Vercel: "You can define the major Node.js version in the `engines#node` section of the `package.json` to override the one you have selected in the Project Settings." and "Only major versions are available." (https://vercel.com/docs/functions/runtimes/node-js/node-js-versions, last updated 2026-02-27, read 2026-12-08). Before this, `>=22.9` made Vercel pick Node.js 26, which the tests have not run on.
 
-**What to do:** after the first deploy, open the build log and write down the Node version it prints. If it is not 22 or 24, tell the reviewer: the fix is a one-line change of `engines` in a later round, not a setting for you.
+**What to do:** after the next deploy, check that the build log shows Node 24.
 
 ## 6. After the first deploy: check the site
 
@@ -127,7 +127,7 @@ Free Groq allowances per model are about 200,000 tokens a day. **About 4 full re
 Item 10 was answered afterwards (RR-12) and stays in the list so that the numbers do not move.
 
 1. Whether Fluid Compute is on for your project, and where its switch is (the pages say it is on by default).
-2. Which Node.js version Vercel picks for `>=22.9`.
+2. Answered: Vercel picked Node.js 26 for `>=22.9` on the first deploy; section 5 says how it is pinned now.
 3. What the dashboard calls the option that hides a variable's value (Secret or Sensitive).
 4. Whether a pull request from a fork of the public repository gets a preview deployment.
 5. Whether the Hobby plan may carry a commercial product (not in the pages read).

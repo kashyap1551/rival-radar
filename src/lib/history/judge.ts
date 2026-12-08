@@ -51,8 +51,23 @@ export function amountsIn(text: string): string[] {
   return [...text.matchAll(amount)].map((m) => String(Number((m[1] ?? m[2]).replace(/,/g, ""))));
 }
 
-/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2). */
-const PROMOTION = /\b\d+(?:\.\d+)?\s?%\s?(?:off|discount)|(?<![\p{L}\p{N}])-\s?\d+(?:\.\d+)?\s?%|\b(?:coupon|promo(?:tion(?:al)?)?|discount(?:ed)?|save\s+(?:up to\s+)?[$€£₹]?\d|limited[- ]time|introductory|special offer|off for (?:the )?(?:first )?\d+)\b/iu;
+/** An amount with decimals and separators ("43.20", "1,00,000", "1.234,50"), and the same as a price, with its currency before or after it. */
+const AMOUNT = String.raw`\d+(?:[.,]\d+)*`;
+const PRICE = String.raw`(?:(?:(?:[a-z]{1,2})?\$|[€£₹¥]|(?<![\p{L}])(?:Rs\.?|INR|USD|EUR|GBP))\s?${AMOUNT}|${AMOUNT}\s?(?:[€£₹]|(?:USD|EUR|GBP|INR)(?![\p{L}])))`;
+
+/** Words of a discount, a coupon or an offer: a price shown with them is a promotion, not the plan's price (RR-04, part B2; "Save" and "was … now" of RR-16b). */
+const PROMOTION = new RegExp(
+  [
+    String.raw`\b\d+(?:\.\d+)?\s?%\s?(?:off|discount)`,
+    String.raw`(?<![\p{L}\p{N}])-\s?\d+(?:\.\d+)?\s?%`,
+    String.raw`\b(?:coupon|promo(?:tion(?:al)?)?|discount(?:ed)?|limited[- ]time|introductory|special offer|off for (?:the )?(?:first )?\d+)\b`,
+    // Money or a share saved: "Save £43.20", "Save 20%". A bare number counts when it is one digit ("save 5"), so that "save 10 hours" is not read as a discount.
+    String.raw`\bsave\s+(?:up to\s+)?(?:${PRICE}|${AMOUNT}\s?%|\d\b)`,
+    // The usual price beside today's: "Usually £16 Now £1.60", "Was $20, now $12". A price must follow each word.
+    String.raw`\b(?:was|usually)\b\s*:?\s*${PRICE}[^$€£₹¥]{0,40}?\bnow\b\s*:?\s*(?:(?:only|just)\s+)?${PRICE}`,
+  ].join("|"),
+  "iu",
+);
 
 /** Does the text speak of a discount or an offer? */
 export const speaksOfPromotion = (text: string): boolean => PROMOTION.test(text);

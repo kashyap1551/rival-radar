@@ -139,3 +139,7 @@ One dated line for each round.
 - 2026-12-08 (RR-15b, record 2, the reviewer's answer to question 1 of RR-15's report, how bar 1 is read): yes, "every lesson" is every lesson the step shows. The reviewer adds one line to bar 1 before any call (part B of RR-15b): otherwise a model could pass by writing many lessons and having the checks drop the weak ones.
 - 2026-12-08 (RR-15b, record 3, the reviewer's answer to question 2, longer time limits for the paid steps): keep them. After the owner's test, set them from the seconds it records, with 50% to spare.
 - 2026-12-08 (RR-15b, record 4, the reviewer's answer to question 3, a 403 that is a moderation flag): leave it until it is seen once.
+
+## RR-15c
+
+- 2026-12-08 (RR-15c, record 1, the reviewer's answer to RR-15b's question, before any call): the saved Qwen lessons of each market are put through today's **code** checks, with no AI call. Their saved lesson-check answers (the AI check on Groq) are kept as they are. The counts that come out are the baseline of bar 1's dropped-lessons line.

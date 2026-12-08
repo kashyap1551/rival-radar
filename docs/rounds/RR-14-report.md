@@ -100,7 +100,7 @@ The builder's saved free brief used **11,892 tokens in 8 history calls**, about 
 - "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page, or on the job board that page links to. The roles are counted by code."
 - "This report reached its token limit. What was done is kept below." (the round file marks it DRAFT)
 - "The step "{label}" stopped. Everything done so far is kept."
-- "Their websites today, and how those changed over the last year" (the free brief's line on the home page)
+- "Their websites today, and how those changed over the last year" (the free brief's line on the plans page)
 
 ## Questions
 

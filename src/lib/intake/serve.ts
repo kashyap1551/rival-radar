@@ -8,6 +8,7 @@ import { Ledger, tokensOf } from "../ai/ledger";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
+import type { JobBoardClient } from "../sources/jobBoards";
 import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
 import { BRIEFS_USED_UP, REPORTS_USED_UP, type DailyCap } from "./dailyCap";
@@ -21,6 +22,7 @@ import {
   confirmProblem,
   countriesProblem,
   FREE_CAPACITY_USED_UP,
+  TOKEN_LIMIT_REACHED,
   ideaProblem,
   isCountry,
   TOKEN_CAP,
@@ -40,6 +42,8 @@ export type ServeDeps = {
   appStore?: (Pick<AppStoreClient, "discover"> & Partial<Pick<AppStoreClient, "findApp" | "readReviews">>) | null;
   /** Hacker News, for the comments in the reviews step. Left out: it is not read. */
   hn?: Pick<HnClient, "findMentions"> | null;
+  /** The public job boards a careers page may link to (RR-14, part E2). Left out: not read. */
+  jobBoards?: Pick<JobBoardClient, "read"> | null;
   clock?: Clock;
   /** For tests: the network that Groq and Tavily are reached through. */
   fetcher?: Fetcher;
@@ -215,7 +219,7 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
 
 /** What a request that stopped answers: a cap, a used-up allowance, a retired model, or a plain failure. */
 export function stopped(error: unknown, mode: Mode, tokens: number): Response {
-  if (error instanceof TokenCapError) return fail("cap", error.message, tokens);
+  if (error instanceof TokenCapError) return fail("cap", TOKEN_LIMIT_REACHED, tokens);
   if (error instanceof AiError) {
     if (error.kind === "capacity") return fail("capacity", mode === "brief" ? FREE_CAPACITY_USED_UP : error.message, tokens, error.retryAfterMs);
     if (error.kind === "model_gone") return fail("model_gone", error.message, tokens);
@@ -272,6 +276,9 @@ export async function handleConfirm(request: Request, deps: ServeDeps): Promise<
     seen.add(domain);
     confirmed.push({ company: c.company.trim().slice(0, 120), product: (c.product.trim() || c.company.trim()).slice(0, 120), domain, productPage: page.toString(), reason: c.reason.trim().slice(0, 300) });
   }
+  // The report tells its competitors apart by name: two sites that give themselves the same one are told apart by their addresses.
+  const names = confirmed.map((c) => c.product.toLowerCase());
+  for (const c of confirmed) if (names.filter((name) => name === c.product.toLowerCase()).length > 1) c.product = `${c.product.slice(0, 80)} (${c.domain})`.slice(0, 120);
   const problem = confirmProblem(mode, confirmed.length);
   if (problem) return fail("invalid", problem);
   return send(200, { ok: true, mode, confirmed, range: CONFIRM_RANGE[mode] });

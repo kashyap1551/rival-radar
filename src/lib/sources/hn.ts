@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { htmlToText } from "./html";
+import { htmlLinks, htmlToText } from "./html";
 import { createThrottle, fetchRaw, realClock, type Clock, type Fetcher, type Throttle } from "./http";
 
 // Hacker News through its search API, no key (https://hn.algolia.com/api): /search is ordered by relevance, /search_by_date
 // newest first; "tags" says which kinds (comma is "and", brackets are "or"); "numericFilters" bounds created_at_i (seconds).
 // Writers' names are never kept.
 
-export type HnItem = { id: string; type: "comment" | "story"; text: string; date: string; url: string; storyTitle: string };
+/** `links`: what the comment links to, when it links to anything. Read to tell what it is about, and never saved: a link in a person's words may carry their name. */
+export type HnItem = { id: string; type: "comment" | "story"; text: string; date: string; url: string; storyTitle: string; links?: string[] };
 
 export type HnQuery = {
   query: string;
@@ -49,6 +50,7 @@ export function parseHits(json: unknown): HnItem[] {
     const comment = hit.comment_text ?? "";
     const text = comment ? htmlToText(comment) : [hit.title ?? "", htmlToText(hit.story_text ?? "")].filter(Boolean).join("\n");
     if (!text) return [];
+    const links = htmlLinks(comment || (hit.story_text ?? ""));
     return [
       {
         id: hit.objectID,
@@ -57,6 +59,7 @@ export function parseHits(json: unknown): HnItem[] {
         date: hit.created_at,
         url: `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`,
         storyTitle: hit.story_title ?? hit.title ?? "",
+        ...(links.length > 0 ? { links } : {}),
       },
     ];
   });
@@ -111,7 +114,7 @@ export function createHnClient(options: { fetcher?: Fetcher; clock?: Clock; thro
         continue;
       }
       for (const item of result.items) {
-        if (mentions(`${item.text}`, competitor)) found.set(item.id, item);
+        if (mentions([item.text, ...(item.links ?? [])].join(" "), competitor)) found.set(item.id, item);
       }
     }
     const items = [...found.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, choice.max);

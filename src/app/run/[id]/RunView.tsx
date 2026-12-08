@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
-import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
+import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, TOKEN_LIMIT_REACHED, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
@@ -185,25 +185,32 @@ export function RunView({ id }: { id: string }) {
 
   return (
     <main className={`mx-auto px-4 py-10 sm:py-16 ${run.report ? "max-w-3xl" : "max-w-2xl"}`}>
-      <h1 className="text-3xl font-semibold">{RUN.title}</h1>
-      <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
-      <p className="mt-1 text-lg">{run.idea}</p>
-      <p className="mt-2 text-sm text-muted">
-        {run.mode === "brief" ? RUN.brief : RUN.full} · {run.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
-      </p>
-      {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
+      {/* Once the report is made, its first page says the idea, the kind and the countries, and none of this is printed: the print starts with that page. */}
+      <div className={run.report ? "no-print" : undefined}>
+        <h1 className="text-3xl font-semibold">{RUN.title}</h1>
+        {!run.report ? (
+          <>
+            <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
+            <p className="mt-1 text-lg">{run.idea}</p>
+            <p className="mt-2 text-sm text-muted">
+              {run.mode === "brief" ? RUN.brief : RUN.full} · {run.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
+            </p>
+          </>
+        ) : null}
+        {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
-      <p role="status" className="mt-6 font-medium">
-        {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused") : ""}
-      </p>
-      {run.openedFromFile ? (
-        <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
-      ) : (
-        <p className="mt-1 text-sm text-muted">
-          {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
-          {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
+        <p role="status" className="mt-6 font-medium">
+          {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? (run.steps[stoppedStep.id].message === TOKEN_LIMIT_REACHED ? RUN.stoppedAtLimit(stoppedStep.label) : RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused")) : ""}
         </p>
-      )}
+        {run.openedFromFile ? (
+          <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
+        ) : (
+          <p className="mt-1 text-sm text-muted">
+            {RUN.tokens(tokensOf(run), TOKEN_CAP[run.mode])}
+            {!allSettled ? ` · ${timeLeftText(remaining)}` : ""}
+          </p>
+        )}
+      </div>
 
       {askForCode ? <CodePrompt onCarryOn={carryOn} /> : null}
       {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
@@ -248,7 +255,7 @@ export function RunView({ id }: { id: string }) {
                   </details>
                 ) : null}
                 {/* While the page asks for the code, the button under it carries on (and tries a stopped step again), so that nothing is sent without the code. */}
-                {stopped && !askForCode ? (
+                {stopped && !askForCode && state.message !== TOKEN_LIMIT_REACHED ? (
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                     {/* Greyed, and saying when, while the wait that the server named is not over (RR-12, part C). No wait named: it works at once, as before. */}
                     <button type="button" disabled={waitLeft > 0} onClick={() => void runner.current?.retry(run, def.id)} className={button}>
@@ -277,7 +284,7 @@ export function RunView({ id }: { id: string }) {
       </Fold>
 
       {run.confirmed ? (
-        <section aria-labelledby="chosen" className="mt-10">
+        <section aria-labelledby="chosen" className={run.report ? "no-print mt-10" : "mt-10"}>
           <h2 id="chosen" className="text-xl font-semibold">
             {CONFIRM.confirmedTitle}
           </h2>

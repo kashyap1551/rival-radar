@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
-import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
+import { FREE_CAPACITY_USED_UP, TOKEN_LIMIT_REACHED, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
 import { accessible, watch } from "./helpers";
@@ -766,6 +766,24 @@ for (const theme of ["light", "dark"] as const) {
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
     });
 
+    test("a report that reaches its token limit says so, keeps what was done and offers no other try (RR-14, part E7)", async ({ page, baseURL }) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      await fakeSteps(page, calls, undefined, (n) => (n === 3 ? { status: 429, body: { ok: false, kind: "cap", message: TOKEN_LIMIT_REACHED, tokens: 0 } } : null));
+      await startReport(page);
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await page.getByRole("button", { name: CONFIRM.submit }).click();
+
+      const row = stepRow(page, "Find the facts");
+      await expect(row.getByText(TOKEN_LIMIT_REACHED, { exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText(RUN.stoppedAtLimit("Find the facts"))).toBeVisible();
+      await expect(row.getByRole("button")).toHaveCount(0);
+      await expect(page.getByText(RUN.retryLater)).toHaveCount(0);
+      await accessible(page);
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
     test("when the day's number of full reports is used up, the page says so in the server's words, points to the samples, and goes on when it is tried again (RR-11, part C4)", async ({ page, baseURL }, info) => {
       const seen = watch(page, baseURL!);
       await seen.start();
@@ -890,9 +908,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.progressNote, { exact: true })).toBeVisible();
       await expect(page.getByText(RUN.evidenceNote, { exact: true })).toBeVisible();
 
-      // The contents list has eight links, and each goes to its section.
+      // The contents list has a link to the brief, one to the battlecards and one to each of the eight sections.
       const contents = page.getByRole("navigation", { name: REPORT_VIEW.contents });
-      await expect(contents.getByRole("link")).toHaveCount(8);
+      await expect(contents.getByRole("link")).toHaveCount(10);
       const titles = Object.values(REPORT_VIEW.sections);
       for (const [i, title] of titles.entries()) await expect(article.getByRole("heading", { level: 2, name: `${i + 1}. ${title}` })).toBeVisible();
       await contents.getByRole("link", { name: REPORT_VIEW.sections.voice }).click();
@@ -1133,7 +1151,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.exportTitle })).toBeHidden();
       await expect(page.getByRole("navigation", { name: REPORT_VIEW.contents })).toBeHidden();
       await expect(page.getByRole("button", { name: REPORT_VIEW.print })).toBeHidden();
-      await expect(page.getByRole("heading", { level: 2, name: `1. ${REPORT_VIEW.sections.market}` })).toBeVisible();
+      // The print is the brief, then the appendix. The market section is left out of it (the brief says it), and the sections of the appendix are not numbered.
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.market })).toBeHidden();
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.positioning, exact: true })).toBeVisible();
       await linksShowTheirAddress(page);
       // The print is light whatever the screen is.
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");

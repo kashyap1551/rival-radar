@@ -215,24 +215,45 @@ describe("the runner", () => {
 });
 
 describe("the time left", () => {
-  it("adds up to about 13 minutes for a full report and about 5 for a free brief (the times the sample runs measured)", () => {
-    const full = newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
-    const brief = newRun({ id: "b", idea: "x".repeat(30), countries: ["US"], mode: "brief", now: 0 });
-    expect(secondsLeft(full, 0)).toBe(800);
-    expect(secondsLeft(brief, 0)).toBe(290);
-    expect(timeLeftText(800)).toBe("About 13 minutes left");
-    expect(timeLeftText(290)).toBe("About 5 minutes left");
+  const of = (mode: "full" | "brief") => newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode, now: 0 });
+  const chosen = (count: number) => Array.from({ length: count }, (_, i) => ({ company: `P${i}`, product: `P${i}`, domain: `p${i}.example.com`, productPage: `https://p${i}.example.com/`, reason: "" }));
+
+  it("adds up to about 24 minutes for a full report of 6 and about 5 for a free brief (the times of the live run on Vercel, RR-14)", () => {
+    expect(secondsLeft(of("full"), 0)).toBe(1457);
+    expect(secondsLeft(of("brief"), 0)).toBe(310);
+    expect(timeLeftText(1457)).toBe("About 24 minutes left");
+    expect(timeLeftText(310)).toBe("About 5 minutes left");
+    // 8 competitors take longer than 6: 207 seconds for each.
+    expect(secondsLeft({ ...of("full"), confirmed: chosen(8) }, 0)).toBe(1457 + 2 * 207);
   });
 
   it("counts down as steps finish, and shows what is left of a running step", () => {
-    const run = newRun({ id: "a", idea: "x".repeat(30), countries: ["US"], mode: "full", now: 0 });
+    const run = of("full");
     const running: RunRecord = { ...run, steps: { ...run.steps, propose: { ...run.steps.propose, status: "running", startedAt: 10_000 } } };
-    expect(secondsLeft(running, 20_000)).toBe(800 - 10);
-    expect(secondsLeft(running, 10_000 + 500_000)).toBe(800 - 40 + 5); // never less than 5 seconds for a running step
+    expect(secondsLeft(running, 20_000)).toBe(1457 - 10);
+    expect(secondsLeft(running, 10_000 + 500_000)).toBe(1457 - 40 + 5); // never less than 5 seconds for a running step
     const done: RunRecord = { ...run, steps: { ...run.steps, propose: { ...run.steps.propose, status: "done" }, confirm: { ...run.steps.confirm, status: "done" } } };
-    expect(secondsLeft(done, 0)).toBe(800 - 85);
+    expect(secondsLeft(done, 0)).toBe(1457 - 85);
     const all: RunRecord = { ...run, steps: Object.fromEntries(STEP_IDS.map((id) => [id, { ...run.steps[id], status: "not_built" }])) as RunRecord["steps"] };
     expect(secondsLeft(all, 0)).toBe(0);
+  });
+
+  it("falls with each competitor done in a long step, so it does not stay still for the whole step (RR-14)", () => {
+    const run = of("full");
+    const history = (read: number): RunRecord => ({
+      ...run,
+      confirmed: chosen(6),
+      steps: { ...run.steps, history: { ...run.steps.history, status: "running", startedAt: 0 } },
+      evidence: { pages: {}, facts: {}, history: Object.fromEntries(chosen(read).map((c) => [c.domain, {} as never])) },
+    });
+    const rest = 1457 - 900;
+    expect(secondsLeft(history(0), 0)).toBe(rest + 900);
+    expect(secondsLeft(history(0), 60_000)).toBe(rest + 840);
+    // Slower than usual: the first competitor's time is up, and the figure moves again as soon as it is done.
+    expect(secondsLeft(history(0), 400_000)).toBe(rest + 750);
+    expect(secondsLeft(history(1), 400_000)).toBe(rest + 600);
+    expect(secondsLeft(history(2), 400_000)).toBe(rest + 500);
+    expect(secondsLeft(history(5), 2_000_000)).toBe(rest + 5);
   });
 
   it("says 'less than a minute' and uses the singular", () => {

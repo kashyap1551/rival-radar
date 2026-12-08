@@ -204,7 +204,7 @@ describe("the propose step", () => {
     const { status, answer } = await ask(handlePropose, post(proposeBody({ usedTokens: 149_000 })), deps);
     expect(status).toBe(429);
     expect(answer).toMatchObject({ ok: false, kind: "cap" });
-    expect(answer.message).toContain("Nothing more was sent");
+    expect(answer.message).toBe("This report reached its token limit. What was done is kept below.");
     expect(sent(GROQ_URL)).toHaveLength(0);
 
     const brief = await ask(handlePropose, post(proposeBody({ usedTokens: 28_000 }), null), deps);
@@ -443,6 +443,40 @@ describe("the checks of one proposal", () => {
     expect(answer.proposals![1].check).toEqual({ ok: false, reason: "no answer within 10 seconds", where: "home page" });
   });
 
+  it("shows a competitor under its site's own name, and keeps what the AI said as the reason (RR-14, part E3)", async () => {
+    const routes = {
+      "https://alpha.example.com/": () => htmlResponse('<html><head><meta property="og:site_name" content="Alpha Desk"><title>Home</title></head><body><h1>Alpha Desk</h1></body></html>'),
+      "https://bravo.example.com/": () => htmlResponse(page("Bravo | Leads, ranked")),
+      "https://charlie.example.com/": () => htmlResponse(page("The fastest way to find leads")),
+    };
+    const answer = { competitors: ["Alpha", "Bravo", "Charlie"].map((n) => competitor(n, { company: n, product: `${n} Lead Engine`, reason: `${n} Lead Engine ranks leads.` })) };
+    const { deps } = setUp({ answer, routes });
+    const { answer: result } = await ask(handlePropose, post(proposeBody()), deps);
+    // The og:site_name, else the title before its first separator, else the AI's name without the suffix it added.
+    expect(result.proposals!.map((p) => p.product)).toEqual(["Alpha Desk", "Bravo", "Charlie"]);
+    expect(result.proposals![0].reason).toBe("Alpha Lead Engine ranks leads.");
+  });
+
+  it("names a competitor by its product page's title, and by the site's name when its address is the home page (RR-14b, part C)", async () => {
+    const home = () => htmlResponse('<html><head><meta property="og:site_name" content="Alpha"><title>Alpha</title></head><body><h1>Alpha</h1></body></html>');
+    const productPage = () => htmlResponse(page("Alpha Appointments | Booking software"));
+    const ai = { company: "Alpha", product: "Alpha Appointments" };
+    expect(await checked(competitor("Alpha", ai), { "https://alpha.example.com/": home, "https://alpha.example.com/product": productPage })).toMatchObject({ product: "Alpha Appointments" });
+    expect(await checked(competitor("Alpha", { ...ai, productPage: "https://alpha.example.com/" }), { "https://alpha.example.com/": home })).toMatchObject({ product: "Alpha" });
+    // A product page that was not found and is replaced by a link of the home page names the competitor too.
+    const links = () => htmlResponse('<html><head><meta property="og:site_name" content="Alpha"><title>Alpha</title></head><body><a href="/appointments">Alpha Appointments</a></body></html>');
+    const moved = await checked(competitor("Alpha", ai), { "https://alpha.example.com/": links, "https://alpha.example.com/product": () => htmlResponse("gone", 404), "https://alpha.example.com/appointments": productPage });
+    expect(moved).toMatchObject({ product: "Alpha Appointments", productPage: "https://alpha.example.com/appointments" });
+  });
+
+  it("tells two confirmed sites with the same name apart by their addresses, since the report tells competitors apart by name", async () => {
+    const { deps } = setUp();
+    const confirm = (domain: string, product = "Acme") => ({ company: "Acme", product, domain, productPage: `https://${domain}/`, reason: "It competes." });
+    const chosen = [confirm("alpha.example.com"), confirm("bravo.example.com"), confirm("charlie.example.com", "Charlie"), confirm("delta.example.com", "Delta"), confirm("echo.example.com", "Echo")];
+    const { answer } = await ask(handleConfirm, post({ confirmed: chosen }), deps);
+    expect((answer.confirmed as unknown as { product: string }[]).map((c) => c.product)).toEqual(["Acme (alpha.example.com)", "Acme (bravo.example.com)", "Charlie", "Delta", "Echo"]);
+  });
+
   it("makes a company name from a page title", () => {
     expect(companyNameFrom("Notewell – AI notes for sales teams", "notewell.example.com")).toBe("Notewell");
     expect(companyNameFrom("Home | Notewell", "www.notewell.com")).toBe("Notewell");
@@ -458,7 +492,8 @@ describe("the checks of one proposal", () => {
 const appInfo = (id: number, name: string, host: string, ratings: number, over: Partial<AppInfo> = {}): AppInfo => ({
   id,
   name,
-  seller: `${name} Labs`,
+  // The seller shares the word "lead" with the idea: an app that only the store found is shown only when it does (RR-14, part E4).
+  seller: `${name} Lead Labs`,
   sellerUrl: `https://${host}/`,
   bundleId: `com.example.app${id}`,
   ratingCount: ratings,
@@ -505,7 +540,7 @@ describe("the propose step with the App Store (RR-02)", () => {
     expect(list.map((p) => [p.product, p.origin])).toEqual([["Alpha", "ai"], ["Bravo", "ai"], ["Charlie", "ai"], ["Foxtrot", "app_store"], ["Delta", "app_store"], ["Echo", "app_store"]]);
     expect(list[0].appStore).toEqual({ name: "Alpha", ratingCount: 900, url: "https://apps.apple.com/us/app/id1" });
     expect(list[1].appStore).toBeUndefined();
-    expect(list[3]).toMatchObject({ company: "Foxtrot Labs", domain: "foxtrot.example.com", reason: "Found in the App Store (5,000 ratings).", appStore: { ratingCount: 5_000 } });
+    expect(list[3]).toMatchObject({ company: "Foxtrot Lead Labs", domain: "foxtrot.example.com", reason: "Found in the App Store (5,000 ratings).", appStore: { ratingCount: 5_000 } });
     // They went through the same checks, and enough passed for the AI not to be asked again.
     expect(list.every((p) => p.check.ok)).toBe(true);
     // Only the AI's are ticked: a product that only the App Store found is shown unticked, with its rating count.
@@ -515,6 +550,17 @@ describe("the propose step with the App Store (RR-02)", () => {
     expect(answer.appStoreCandidates).toBe(4);
     expect(sent(GROQ_URL)).toHaveLength(1);
     expect(sourcesOf(answer)).toContain("App Store listing: https://apps.apple.com/us/app/id4");
+  });
+
+  it("drops an app that only the store found and that shares no telling word with the idea, before the confirm step (RR-14)", async () => {
+    // "Tickets" and "Pro" are in many unrelated apps' names; "Sales" is a word of the idea.
+    const store = fakeAppStore({
+      "split rent|US": [appInfo(5, "Golf", "golf.example.com", 10, { name: "Golf Tickets Pro", seller: "Golf Mobile" }), appInfo(6, "Hotel", "hotel.example.com", 99_000, { name: "Hotel", seller: "Hotel Sales Ltd" })],
+    });
+    const { deps } = setUp({ answer: { competitors: [competitor("Alpha")], searchTerms: TERMS }, deps: { appStore: store } });
+    const { answer } = await ask(handlePropose, post(proposeBody()), deps);
+    expect(answer.proposals!.map((p) => p.product)).toEqual(["Alpha", "Hotel"]);
+    expect(answer.appStoreCandidates).toBe(2);
   });
 
   it("keeps the store's own order, not the order of ratings (RR-03 answer 1)", async () => {
@@ -528,7 +574,7 @@ describe("the propose step with the App Store (RR-02)", () => {
   it("shows at most 16 proposals for a full report and 10 for the free brief", async () => {
     const many = Array.from({ length: 15 }, (_, i) => appInfo(100 + i, `Extra${i}`, `extra${i}.example.com`, 1_000 - i));
     const names = Object.fromEntries(many.map((a) => [new URL(a.sellerUrl).hostname, ["93.184.216.34"]]));
-    const routes = Object.assign({}, ...many.map((a) => site(new URL(a.sellerUrl).hostname)));
+    const routes = Object.assign({}, ...many.map((a) => site(new URL(a.sellerUrl).hostname, a.name)));
     const run = async (full: boolean) => {
       const { deps } = setUp({ answer: { competitors: NAMES.map((n) => competitor(n)), searchTerms: TERMS }, names, routes, deps: { appStore: fakeAppStore({ "split rent|US": many }) } });
       return (await ask(handlePropose, post(proposeBody(), full ? CODE : null), deps)).answer;
@@ -610,14 +656,14 @@ describe("the propose step with the App Store (RR-02)", () => {
 
     it("lists the App Store products that did not fit in the list, with their ratings, for the AI to choose from", async () => {
       // The free brief has room for 10: 1 the AI named and 9 of the 12 found (which cannot be read, so they fail). 3 are left over.
-      const many = Array.from({ length: 12 }, (_, i) => appInfo(200 + i, `Unread${i}`, `unread${i}.example.org`, 10_000 - i * 100, { seller: `Maker${i}` }));
+      const many = Array.from({ length: 12 }, (_, i) => appInfo(200 + i, `Unread${i}`, `unread${i}.example.org`, 10_000 - i * 100, { seller: `Maker${i} Sales` }));
       const { deps, sent, groqBody } = setUp({ answers: [{ competitors: [competitor("Alpha")], searchTerms: TERMS }, { competitors: [competitor("Bravo"), competitor("Charlie")] }], deps: { accessCode: undefined, appStore: fakeAppStore({ "split rent|US": many }) } });
       const { answer } = await ask(handlePropose, post(proposeBody(), null), deps);
       expect(sent(GROQ_URL)).toHaveLength(2);
       const second = groqBody(1).messages[1].content;
       expect(second).toContain("Real products found in the App Store for this idea");
-      expect(second).toContain("- Unread9 (Maker9, unread9.example.org, 9,100 ratings)");
-      expect(second).toContain("- Unread11 (Maker11, unread11.example.org, 8,900 ratings)");
+      expect(second).toContain("- Unread9 (Maker9 Sales, unread9.example.org, 9,100 ratings)");
+      expect(second).toContain("- Unread11 (Maker11 Sales, unread11.example.org, 8,900 ratings)");
       expect(second).not.toContain("- Unread8 (");
       expect(second).toContain("Prefer real products from the App Store list");
       expect(answer.proposals!.map((p) => p.product).slice(-2)).toEqual(["Bravo", "Charlie"]);

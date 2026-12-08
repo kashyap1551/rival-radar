@@ -5,7 +5,8 @@ import type { MatchedBy } from "../sources/appstore";
 // What the "Read reviews and comments" step and the "Tag reviews and comments" step find, for one competitor (RR-04, part D).
 
 /** One review or comment as read: anything that could name a person is taken out (src/lib/day0/redact.ts), and the server has signed it. */
-export type VoiceText = SavedText & { source: VoiceSource; country: Country | null; signature: string };
+/** `offTopic`: a comment that code found is not about the product (RR-14): counted as read, never tagged. */
+export type VoiceText = SavedText & { source: VoiceSource; country: Country | null; signature: string; offTopic?: true };
 
 /** An App Store app whose reviews were read. The report names it, so that a reader can see which product the reviews are about. */
 export type AppUsed = { country: Country; id: number; name: string; seller: string; matchedBy: MatchedBy; reviewsUrl: string; read: number };

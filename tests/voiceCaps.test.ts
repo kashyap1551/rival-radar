@@ -80,7 +80,7 @@ describe("which texts are tagged (answer 3)", () => {
 
   it("tags everything when a competitor has fewer texts than the caps", () => {
     const texts = [text("r1", "appstore", 1), text("c1", "hn", 1)];
-    expect(chooseToTag(texts)).toEqual({ chosen: texts, left: [] });
+    expect(chooseToTag(texts)).toEqual({ chosen: texts, left: [], offTopic: [] });
   });
 
   it("counts the texts left out apart: read stays all, untagged is not inflated", () => {

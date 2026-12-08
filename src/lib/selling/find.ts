@@ -5,6 +5,7 @@ import { cutPageText } from "../facts/pages";
 import type { SourceNote } from "../intake/types";
 import { normalizeDomain } from "../sources/address";
 import { FAILURE_REASON } from "../sources/reasons";
+import { boardOf, PROVIDER_NAMES, type Board, type BoardRole, type JobBoardClient } from "../sources/jobBoards";
 import type { WebsiteReader } from "../sources/website";
 import { rolesAnswerSchema } from "./answer";
 import { CAREERS_LINE_CHARS, CAREERS_SHOWN_CHARS, MAX_ROLES, ROLES, rolesJob } from "./prompts";
@@ -19,13 +20,18 @@ export { countByTeam, rolesCountText };
 export const NO_CAREERS_NOTE = "No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.";
 export const NO_HOME_NOTE = (why: string) => `The careers page was not looked for, because the home page could not be read (${why}).`;
 export const CAREERS_CUT_NOTE = "The careers page is long, so only its first part is kept.";
-export const NO_ROLES_NOTE = "The careers page was read, and the AI found no open role on it.";
+export const NO_ROLES_NOTE = "The careers page was read, and the AI found no open role on it. The page may load its roles with scripts, which are not run.";
+export const EMPTY_BOARD_NOTE = (provider: string) => `The company's ${provider} job board lists no open role.`;
+export const BOARD_FAILED_NOTE = (provider: string, why: string) => `The careers page links to a ${provider} job board, which could not be read (${why}).`;
+export const MORE_BOARD_ROLES_NOTE = (given: number) => `The job board lists ${given} roles; the first ${MAX_ROLES} are counted.`;
+export const NO_TEAM = "Team not given";
 export const MORE_ROLES_NOTE = (given: number) => `The AI gave ${given} roles; the first ${MAX_ROLES} were checked, so the counts are of those.`;
 
-export type CareersRead = { page: CareersPage | null; notes: string[]; sources: SourceNote[] };
+/** `board`: what the company's public job board lists, when its careers page links to one and it could be read. */
+export type CareersRead = { page: CareersPage | null; notes: string[]; sources: SourceNote[]; board?: { found: Board; roles: BoardRole[]; readAt: string } };
 
-/** Finds and reads the careers page: from the links of the home page, then /careers, /jobs and /about/careers. robots.txt is obeyed. */
-export async function readCareers(input: { domain: string }, deps: { web: WebsiteReader }, into: CareersRead = { page: null, notes: [], sources: [] }): Promise<CareersRead> {
+/** Finds and reads the careers page: from the links of the home page, then /careers, /jobs and /about/careers. robots.txt is obeyed. A job board that it links to is read too. */
+export async function readCareers(input: { domain: string }, deps: { web: WebsiteReader; boards?: Pick<JobBoardClient, "read"> | null; now?: () => number }, into: CareersRead = { page: null, notes: [], sources: [] }): Promise<CareersRead> {
   const domain = normalizeDomain(input.domain);
   if (!domain) {
     into.notes.push("The careers page was not looked for: that is not a usable domain.");
@@ -37,7 +43,21 @@ export async function readCareers(input: { domain: string }, deps: { web: Websit
     return into;
   }
   const found = await deps.web.find("careers", home.page);
+  const readBoard = async (board: Board | null) => {
+    if (!board || !deps.boards) return;
+    const read = await deps.boards.read(board);
+    const provider = PROVIDER_NAMES[board.provider];
+    if (!read.ok) {
+      into.notes.push(BOARD_FAILED_NOTE(provider, read.reason));
+      return;
+    }
+    into.board = { found: board, roles: read.roles, readAt: new Date((deps.now ?? Date.now)()).toISOString() };
+    into.sources.push({ url: board.url, what: `${provider} job board` });
+  };
   if (!found.page) {
+    // A home page whose "Careers" link leads straight to a board that our reader may not open as a page.
+    await readBoard(boardOf(home.page.links.map((link) => link.url)));
+    if (into.board) return into;
     // A robots.txt that forbids the page is said so; a page that was only not there is "not found".
     const robots = found.tried.find((t) => t.reason === "robots");
     const turned = found.tried.find((t) => t.reason === "blocked");
@@ -48,7 +68,27 @@ export async function readCareers(input: { domain: string }, deps: { web: Websit
   into.page = { url: found.page.finalUrl, capturedAt: found.page.fetchedAt, text };
   into.sources.push({ url: found.page.finalUrl, what: "careers page" });
   if (cut) into.notes.push(CAREERS_CUT_NOTE);
+  await readBoard(boardOf([found.page.finalUrl, ...found.page.links.map((link) => link.url)]));
   return into;
+}
+
+/** The open roles of a public job board, taken as the board gives them: no AI. Each is quoted by its line in the saved list, and counted by code like any role. */
+export function boardOutcome(input: { competitor: string; domain: string; board: NonNullable<CareersRead["board"]>; notes: readonly string[] }): SellingOutcome {
+  const { found, roles, readAt } = input.board;
+  const provider = PROVIDER_NAMES[found.provider];
+  const listed = roles
+    .map((role) => {
+      const title = role.title.replace(/\s+/g, " ").trim();
+      const team = tidyTeam(role.team) || NO_TEAM;
+      return { title, team, quote: `${title} | ${team}` };
+    })
+    .filter((role) => role.title && isLongEnough(role.quote));
+  const kept = listed.slice(0, MAX_ROLES);
+  const page: CareersPage = { url: found.url, capturedAt: readAt, text: kept.map((role) => role.quote).join("\n") };
+  const outcome = emptySelling(input.competitor, input.domain, [...input.notes], page);
+  if (listed.length > MAX_ROLES) outcome.notes.push(MORE_BOARD_ROLES_NOTE(listed.length));
+  if (listed.length === 0) outcome.notes.push(EMPTY_BOARD_NOTE(provider));
+  return { ...outcome, roles: kept, board: provider, counts: { aiRoles: 0, refusedByCode: 0, kept: kept.length } };
 }
 
 /** The lines of the page the AI is shown: non-blank, cut at 160 characters, in order, up to the character budget. Each is `[n] text`, n counting every line of the saved text from 1. */

@@ -180,7 +180,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
         else out.setAside.push({ competitor: c.name, text: role.title, reason: "its line was not found again in the saved careers page" });
       }
       if (roles.length > 0) {
-        addCount(c.name, rolesCountText(c.name, { roles, page: careers }));
+        addCount(c.name, rolesCountText(c.name, { roles, page: careers, board: c.selling.board }));
         out.roles.push({ competitor: c.name, domain: c.domain, countId: pad(countNumber, "n"), roles, page: careers });
       }
     }

@@ -6,7 +6,6 @@ import { dateInWords } from "@/lib/facts/words";
 import { parseReportFile } from "@/lib/report/file";
 import type { Report } from "@/lib/report/types";
 import { sampleFile } from "@/lib/samples/list";
-import { COUNTRY_NAMES } from "@/lib/intake/types";
 import { button, link, quietButton } from "../../styles";
 import { SAMPLES_VIEW } from "../../wording";
 import { ReportView } from "../../run/[id]/ReportView";
@@ -46,7 +45,7 @@ export function SampleView({ id, title }: { id: string; title: string }) {
           {SAMPLES_VIEW.all}
         </Link>
       </p>
-      <h1 className="mt-3 text-3xl font-semibold">{title}</h1>
+      <h1 className="no-print mt-3 text-3xl font-semibold">{title}</h1>
       {view.kind === "loading" ? <p role="status" className="mt-4">{SAMPLES_VIEW.loading}</p> : null}
       {view.kind === "missing" ? (
         <>
@@ -65,9 +64,7 @@ export function SampleView({ id, title }: { id: string; title: string }) {
       ) : null}
       {view.kind === "ready" ? (
         <>
-          <p className="mt-3 text-lg">{view.report.idea}</p>
-          <p className="mt-2 text-sm text-muted">{view.report.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}</p>
-          <p role="status" className="mt-4 font-medium">
+          <p role="status" className="no-print mt-4 font-medium">
             {SAMPLES_VIEW.banner(dateInWords(view.report.createdAt))}
           </p>
           <ReportView report={view.report} />

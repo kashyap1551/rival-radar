@@ -1,4 +1,5 @@
 import { domainToUnicode } from "node:url";
+import { aiName, registeredLabel, shownNameOf } from "./siteName";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
 import { realClock, type Clock } from "../sources/http";
 import { FAILURE_REASON, NOT_A_USABLE_DOMAIN } from "../sources/reasons";
@@ -39,16 +40,17 @@ const whyNot = (result: PageResult) => (result.ok ? FAILURE_REASON.network : FAI
 
 const sameAddress = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
 
+/** A page of its own below the site's root: it has a path, is not the home page, and is not the site's "not found" page (RR-14b, part C). */
+const isProductPage = (page: Page, homeAddress: string) => new URL(page.finalUrl).pathname.replace(/\/+$/, "") !== "" && !sameAddress(page.finalUrl, homeAddress) && !looksMissing(page);
+
 /**
  * "Notewell – AI notes for sales" → "Notewell". Looks for the part of the title that holds a label of the domain (the registered name
  * first), and falls back to that label with a capital letter. A name in punycode is shown as people write it.
  */
 export function companyNameFrom(title: string, domain: string): string {
   const labels = domainToUnicode(domain).split(".");
-  // "co.uk" and its kind are one ending, not two.
-  const ending = labels.length > 2 && labels[labels.length - 2].length <= 3 && labels[labels.length - 1].length === 2 ? 2 : 1;
-  const own = labels.slice(0, labels.length - ending).filter((label) => label !== "www");
-  const registered = own[own.length - 1] ?? labels[0];
+  const registered = registeredLabel(domain);
+  const own = labels.slice(0, labels.lastIndexOf(registered) + 1).filter((label) => label !== "www");
   const squash = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const parts = title.split(/\s+[|\u2013\u2014\-:·•]\s+|\s*\|\s*/).map((part) => part.trim()).filter(Boolean);
   for (const label of [registered, ...own.slice(0, -1).reverse()]) {
@@ -132,7 +134,9 @@ export const HOME_RETRY_AFTER_MS = 5_000;
  */
 export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, clock: Pick<Clock, "sleep"> = realClock): Promise<{ proposal: Proposal; homeTitle: string }> {
   const domain = normalizeDomain(raw.domain);
-  const base = { company: raw.company.trim(), product: raw.product.trim() || raw.company.trim(), reason: raw.reason.trim(), origin: raw.origin, ticked: false };
+  // What is shown until the site has said its own name: the AI's, without a suffix of its own. A name the user typed stands.
+  const typed = raw.origin === "added" ? raw.product.trim() : "";
+  const base = { company: raw.company.trim(), product: typed || aiName(raw.company, raw.product), reason: raw.reason.trim(), origin: raw.origin, ticked: false };
   const failed = (domainText: string, productPage: string, check: PageCheck, homeTitle = ""): { proposal: Proposal; homeTitle: string } => ({
     proposal: { ...base, domain: domainText, productPage, check, ticked: false },
     homeTitle,
@@ -149,6 +153,9 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
     home = await web.readHomeAgain(domain);
   }
   const homeTitle = home.ok ? home.page.title : "";
+  const nameFrom = (productPage?: Page) => (typed ? null : shownNameOf({ product: productPage, home: home.ok ? home.page : undefined }, domain, raw));
+  const own = nameFrom();
+  if (own) base.product = own;
   if (!answered(home)) return failed(domain, productPage, { ok: false, reason: whyNot(home), where: "home page" }, homeTitle);
 
   const sources: SourceNote[] = home.ok ? [{ url: home.page.finalUrl, what: "home page" }] : [];
@@ -157,20 +164,25 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
   const homeAddress = home.ok ? home.page.finalUrl : `https://${domain}/`;
   let fallback: "link" | "home" | undefined;
   let chosenPage = productPage;
+  let read: Page | undefined; // the product page, when it was read
   if (!sameAddress(productPage, homeAddress) && !sameAddress(productPage, `https://${domain}/`)) {
     const product = await web.read(productPage);
     if (answered(product)) {
-      if (product.ok) sources.push({ url: product.page.finalUrl, what: "product page" });
-      else turnedAway = true;
+      if (product.ok) {
+        read = product.page;
+        sources.push({ url: product.page.finalUrl, what: "product page" });
+      } else turnedAway = true;
     } else if (!product.ok && product.reason === "not_found") {
       // The AI's address is not there (RR-02): a link of the home page whose text or address holds the product's name, else the home page.
       fallback = "home";
       chosenPage = `https://${domain}/`;
       if (home.ok) {
-        for (const address of linksForProduct(home.page, base.product, base.company).slice(0, LINKS_TRIED)) {
+        // The link is looked for under the AI's own product name, which is the one the site's link is likely to use ("Books").
+        for (const address of linksForProduct(home.page, raw.product.trim() || base.product, base.company).slice(0, LINKS_TRIED)) {
           const found = await web.read(address);
           if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page) && sameLanguage(home.page.lang, found.page.lang)) {
             fallback = "link";
+            read = found.page;
             chosenPage = found.page.finalUrl;
             sources.push({ url: found.page.finalUrl, what: "product page" });
             break;
@@ -179,6 +191,9 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
       }
     } else return failed(domain, productPage, { ok: false, reason: whyNot(product), where: "product page" }, homeTitle);
   }
+
+  const fromProductPage = read && isProductPage(read, homeAddress) ? nameFrom(read) : null;
+  if (fromProductPage) base.product = fromProductPage;
 
   const note = [turnedAway ? TURNED_AWAY_NOTE : "", fallback === "home" ? HOME_USED_NOTE : fallback === "link" ? FOUND_BY_LINK_NOTE : ""].filter(Boolean).join(" ");
   return { proposal: { ...base, domain, productPage: chosenPage, check: { ok: true, sources, ...(note ? { note } : {}), ...(fallback ? { fallback } : {}) } }, homeTitle };

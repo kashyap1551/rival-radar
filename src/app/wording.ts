@@ -40,7 +40,7 @@ export const PLANS = {
   intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",
   planned: "Planned",
   plans: [
-    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over two years", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
+    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over the last year", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
     { id: "full", name: "Full report", price: "$29 once", points: ["5 to 8 competitors", "Everything in the free brief", "App Store reviews and Hacker News comments, counted by code", "Their offer, how they sell and who they are hiring", "Lessons for you, each with the evidence it rests on"] },
     { id: "radar", name: "Radar", price: "$49 a month", points: ["Everything in the full report", "A weekly re-check of the same competitors", "What changed this week, with the words before and after"] },
   ],
@@ -107,6 +107,8 @@ export const RUN = {
     forNow
       ? `The step "${label}" stopped for now. Everything done so far is kept. Try again later: the button in the list below carries on from this step.`
       : `The step "${label}" failed. Everything done so far is kept. You can try it again from the list below.`,
+  // DRAFT (RR-14, part E7): the line above the steps when the report's own token limit stopped one. Nothing can be tried again.
+  stoppedAtLimit: (label: string) => `The step "${label}" stopped. Everything done so far is kept.`,
   retry: "Try again",
   retryLater: "Try again later",
   // DRAFT (RR-12, part C): the button of a step that the free allowance stopped, while the wait that the server named is not over. It is greyed and says when. Rounded up, so that it never says too soon.
@@ -211,6 +213,9 @@ export const VOICE_VIEW = {
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
   noTopics: "No text could be counted by topic.",
+  // RR-14, part E1. The first is the round file's sentence; the second is DRAFT.
+  tooFewTalk: "Too little talk on Hacker News to count.",
+  setAside: (count: number) => `Code set aside ${count} of those without asking the AI: ${count === 1 ? "it does" : "they do"} not name the product's web address, link to its site, or name the product beside a word for what it does.`,
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${source === "appstore" ? "reviews" : "comments"} were tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
@@ -249,6 +254,8 @@ export const REPORT_VIEW = {
   quoteAfter: "After:",
   readOn: (date: string) => `Read on ${date}.`,
   archiveCopy: "A copy from the web archive.",
+  // DRAFT (RR-14b, part E): the printed appendix shows 5 items of a longer list.
+  printMore: (n: number) => `and ${n} more in the report on screen`,
   counted: "Counted by code",
   // DRAFT (RR-07, part B2): a recent review or comment that code picked as an example of a counted topic; it is not a count.
   picked: "Picked by code",
@@ -278,7 +285,7 @@ export const REPORT_VIEW = {
   offerOnlyOne: (name: string) => `Only ${name}'s pages list it`,
   offerOnlyOneHelp: "Marked only when at least 2 competitors had features to compare. The same feature may be named differently on another site.",
   offerGridLabel: "Features that each competitor's pages list",
-  sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page. The roles are counted by code.",
+  sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page, or on the job board that page links to. The roles are counted by code.",
   sellingNone: "How they sell could not be read for any competitor.",
   motionTitle: "How customers buy",
   motion: { "self-serve": "Self-serve", "talk to sales": "Talk to sales", both: "Both self-serve and talk to sales", unknown: "Not found on the pages read." },
@@ -320,6 +327,88 @@ export const REPORT_VIEW = {
   print: "Print or save as PDF",
   exportHelp: "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF.",
   madeOn: (date: string) => `Report made on ${date}.`,
+} as const;
+
+// The brief and the battlecards (RR-14, parts B to D). Approved in the round file: the titles of the two pages and their blocks, the sentences of the four cards, the line of the
+// price ladder's gap, "Price on request", "Possible opening", the line under the market map, and the example second line. Every other sentence here is DRAFT.
+export const BRIEF_VIEW = {
+  brief: "The brief",
+  battlecards: "Battlecards",
+  evidence: "The evidence",
+  // The four cards
+  buyTitle: "How they buy",
+  buySentence: (n: number) => `${n === 1 ? "sells" : "sell"} through a sales call or a demo`,
+  buySource: "Counted from what their pages say:",
+  buyUnknown: (n: number, m: number) => `For ${n} of ${m}, the pages do not say how you buy.`,
+  priceTitle: "Price range",
+  priceCaption: "lowest and highest published entry price, a year",
+  priceOne: "the one published entry price, a year",
+  priceSource: (priced: number, m: number) => `${priced} of ${m} publish a price for a month or a year:`,
+  priceMixed: "Not compared",
+  priceMixedCaption: (currencies: string) => `published prices are in ${currencies}, and nothing is converted`,
+  freeTitle: "Free way in",
+  freeSentence: (trial: number, plan: number) => `${trial === 1 ? "offers" : "offer"} a free trial, ${plan} a free plan`,
+  freeSource: "Shown on the pages read:",
+  changeTitle: "What changed",
+  changeSource: (from: string, to: string) => `Seen on ${from}, then on ${to}:`,
+  theWords: "the words",
+  of: (n: number, m: number) => `${n} of ${m}`,
+  // The headline and the grey line under it
+  headlineSales: (n: number, m: number) => `${n} of ${m} competitors ${n === 1 ? "sells" : "sell"} through a sales call or a demo.`,
+  headlineTrial: (n: number, m: number) => `${n} of ${m} competitors ${n === 1 ? "offers" : "offer"} a free trial.`,
+  headlineFreePlan: (n: number, m: number) => `${n} of ${m} competitors ${n === 1 ? "offers" : "offer"} a free plan.`,
+  headlinePrices: (low: string, high: string) => `Published entry prices run from ${low} to ${high} a year.`,
+  headlineOnePrice: (name: string, price: string) => `${name} publishes an entry price of ${price} a year.`,
+  headlineChange: (name: string, what: string, from: string, to: string) => `${name} changed its ${what} between ${from} and ${to}.`,
+  changedWhat: { price: "price", plans: "plans", free_tier: "free plan", trial: "free trial", headline: "main promise", audience: "audience" },
+  headlineNone: "Too little was found to count a market fact.",
+  secondSelfServe: "A self-serve tool at a low price is open.",
+  secondNoPrice: "None of the pages read publishes a price, so a clear one would stand out.",
+  secondNoFreePlan: "None of the pages read shows a free plan, so one would stand out.",
+  secondGap: (low: string, high: string) => `No published entry price was found between ${low} and ${high} a year.`,
+  // The field at a glance
+  fieldTitle: "The field at a glance",
+  fieldNote: "A dash means not found on the pages read.",
+  columns: { competitor: "Competitor", audience: "Who it says it is for", entry: "Entry price", freePlan: "Free plan", freeTrial: "Free trial", buy: "How you buy" },
+  yes: "Yes",
+  notFound: "Not found on the pages read",
+  aYear: (price: string, perSeat: boolean) => `${price} a year${perSeat ? " per seat" : ""}`,
+  noPeriod: (price: string) => `${price}, period not stated`,
+  ways: { "self-serve": "Self-serve", both: "Both", sales: "Sales", demo: "Demo first" },
+  readingMark: "Reading",
+  readingNote: "Reading: the words only partly state it.",
+  // What to do with this
+  todoTitle: "What to do with this",
+  lessonLink: "See the lesson",
+  // The price ladder
+  ladderTitle: "The price ladder",
+  ladderNote: "Each published entry price for a year, on a log scale. A monthly price is multiplied by 12. Nothing is converted.",
+  ladderGap: (low: string, high: string) => `No published entry price between ${low} and ${high} a year`,
+  ladderOnRequest: "Price on request",
+  ladderNoPeriod: "Period not stated on the page",
+  ladderMixed: (currencies: string) => `Published prices are in ${currencies}, so they are not put on one scale.`,
+  ladderNone: "No price for a month or a year was found on the pages read.",
+  ladderLabel: "Published entry prices for a year",
+  // The market map
+  mapTitle: "The market map",
+  mapNote: "Placed from two facts the report found: who each says it is for, and how you buy. A reading, not a measurement.",
+  mapHollow: "A hollow dot: one of the two facts was not found, so it sits in the middle on that side.",
+  mapUnplaced: (names: string) => `Not placed, because neither fact was found: ${names}.`,
+  mapOpening: "Possible opening",
+  mapLarge: "For large organisations",
+  mapSmall: "For small ones",
+  mapSelfServe: "Self-serve",
+  mapBoth: "Both",
+  mapSales: "Sales or demo first",
+  mapEmpty: "Neither fact was found for any competitor, so there is no map.",
+  lessonsTitle: "Three lessons",
+  // Battlecards
+  card: { audience: "Who it is for", promise: "Its promise", entry: "Entry price", free: "Free way in", buy: "How you buy", change: "Newest change", features: "Features others do not list" },
+  freePlanWords: "Free plan",
+  freeTrialWords: "Free trial",
+  changeDates: (from: string, to: string) => `Seen on ${from}, then on ${to}.`,
+  nothingFound: "Nothing for this card was found on the pages read.",
+  pageFooter: (idea: string) => `Rival Radar · ${idea} · page`,
 } as const;
 
 export const OPEN_SAVED = {

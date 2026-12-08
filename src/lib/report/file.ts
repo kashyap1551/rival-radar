@@ -35,6 +35,7 @@ const voiceCounts = z.object({
   notAbout: count,
   untagged: count,
   notTagged: count.optional(),
+  byCode: count.optional(),
   sentiments: z.object(Object.fromEntries(SENTIMENTS.map((s) => [s, count])) as Record<(typeof SENTIMENTS)[number], typeof count>),
   topics: z.array(topicCount),
 });

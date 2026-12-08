@@ -35,6 +35,8 @@ const reviewsBody = z.object({
   company: z.string().trim().max(120).default(""),
   domain: z.string().max(300),
   countries: z.array(z.string()).min(1).max(3),
+  idea: z.string().max(2_000).default(""),
+  audience: z.string().max(2_000).default(""),
 });
 
 export async function handleReviews(request: Request, deps: ServeDeps): Promise<Response> {
@@ -55,7 +57,7 @@ export async function handleReviews(request: Request, deps: ServeDeps): Promise<
 
   const clock = deps.clock ?? realClock;
   const read = await readTexts(
-    { product: body.product, company: body.company || body.product, domain, countries, now: new Date(clock.now()) },
+    { product: body.product, company: body.company || body.product, domain, countries, now: new Date(clock.now()), idea: body.idea, audience: body.audience },
     { appStore: { findApp: deps.appStore.findApp, readReviews: deps.appStore.readReviews }, hn: deps.hn },
   );
 

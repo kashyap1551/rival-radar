@@ -13,7 +13,7 @@ export type Alternate = { hreflang: string; url: string };
  * `lang`: the language the page says it is in ("de"), or "" when it does not say. `locale`: the whole `lang` value in lower case
  * ("en-gb"), or "". `alternates`: the other versions of the page that it points at.
  */
-export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[]; lang: string; locale: string; alternates: Alternate[] };
+export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[]; lang: string; locale: string; alternates: Alternate[]; siteName?: string };
 
 type Node = { type: string; name?: string; data?: string; children?: Node[] };
 
@@ -65,6 +65,15 @@ export function htmlToText(fragment: string): string {
   return textOf($.root().contents().toArray() as unknown as Node[]);
 }
 
+/** The addresses a piece of HTML links to, as written. */
+export function htmlLinks(fragment: string): string[] {
+  const $ = load(fragment, null, false);
+  return $("a[href]")
+    .toArray()
+    .map((anchor) => $(anchor).attr("href")!.trim())
+    .filter((href) => /^https?:\/\//i.test(href));
+}
+
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export function readHtml(html: string, pageUrl: string): PageContent {
@@ -72,6 +81,7 @@ export function readHtml(html: string, pageUrl: string): PageContent {
   const title = oneLine($("title").first().text());
   const description = oneLine($('meta[name="description"]').attr("content") ?? $('meta[property="og:description"]').attr("content") ?? "");
   const headline = oneLine(textOf($("h1").first().toArray() as unknown as Node[]));
+  const siteName = oneLine($('meta[property="og:site_name"]').attr("content") ?? "");
 
   let base = pageUrl;
   const declared = $("base[href]").attr("href");
@@ -124,5 +134,5 @@ export function readHtml(html: string, pageUrl: string): PageContent {
   const body = textOf($("body").toArray() as unknown as Node[]);
   const text = [title, description === title ? "" : description, body].filter(Boolean).join("\n");
   const locale = ($("html").attr("lang") ?? "").trim().toLowerCase().replace(/_/g, "-");
-  return { title, description, headline, text, links, lang: languageOf($("html").attr("lang")), locale: /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(locale) ? locale : "", alternates };
+  return { title, ...(siteName ? { siteName } : {}), description, headline, text, links, lang: languageOf($("html").attr("lang")), locale: /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(locale) ? locale : "", alternates };
 }

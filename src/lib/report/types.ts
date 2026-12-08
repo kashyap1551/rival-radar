@@ -109,6 +109,9 @@ export type Selling = {
 
 export type VoiceSource = "appstore" | "hn";
 
+/** Fewer Hacker News comments about a product than this are too few to count by topic (RR-14, part E1). */
+export const HN_MIN_ABOUT = 5;
+
 export type TopicCount = {
   topic: Topic;
   count: number;
@@ -122,9 +125,9 @@ export type TopicCount = {
  * `read` texts were read; `tagged` of them are about the product and were tagged (the counts below are out of these); `notAbout` were tagged
  * as about something else; `untagged` got no tag at all (the AI left them out, or its answer could not be used). `notTagged`: texts read that were
  * never sent to the AI, because only the newest ones of a competitor are tagged (RR-05, answer 3); left out in a report made before that.
- * read = tagged + notAbout + untagged + notTagged.
+ * read = tagged + notAbout + untagged + notTagged. `byCode` (RR-14): those of `notAbout` that code set aside without asking the AI.
  */
-export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; notTagged?: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
+export type VoiceCounts = { source: VoiceSource; read: number; tagged: number; notAbout: number; untagged: number; notTagged?: number; byCode?: number; sentiments: Record<Sentiment, number>; topics: TopicCount[] };
 
 /** `apps` and `noApp`: which App Store app each country's reviews came from, or why none (RR-04). */
 export type CustomerVoice = { competitor: string; counts: VoiceCounts[]; whyPay: Claim[]; whyLeave: Claim[]; apps: AppUsed[]; noApp: NoApp[]; notes: string[] };

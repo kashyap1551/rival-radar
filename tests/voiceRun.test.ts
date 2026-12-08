@@ -94,8 +94,8 @@ describe("the step that reads reviews and comments", () => {
     const { runner, run } = setUp(api);
     const ended = await runner.advance({ ...run, countries: ["US", "IN"] });
     expect(seen).toEqual([
-      { reportId: "r", product: "Product 1", company: "Company 1", domain: "p1.example.com", countries: ["US", "IN"] },
-      { reportId: "r", product: "Product 2", company: "Company 2", domain: "p2.example.com", countries: ["US", "IN"] },
+      { reportId: "r", product: "Product 1", company: "Company 1", domain: "p1.example.com", countries: ["US", "IN"], idea: run.idea, audience: "" },
+      { reportId: "r", product: "Product 2", company: "Company 2", domain: "p2.example.com", countries: ["US", "IN"], idea: run.idea, audience: "" },
     ]);
     expect(ended.steps.reviews).toMatchObject({ status: "done", message: "Read 30 reviews and 4 comments for 2 competitors. 1 competitor with an app that is clearly theirs." });
     expect(ended.evidence?.reviews?.["p1.example.com"].texts).toHaveLength(34);

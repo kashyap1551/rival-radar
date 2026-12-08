@@ -1,5 +1,5 @@
 import { containsQuote, isLongEnough } from "../evidence/verify";
-import { SENTIMENTS, TOPICS, type Claim, type Sentiment, type TaggingAnswer, type VoiceCounts } from "../report/types";
+import { HN_MIN_ABOUT, SENTIMENTS, TOPICS, type Claim, type Sentiment, type TaggingAnswer, type VoiceCounts } from "../report/types";
 import { reviewsPageUrl, type Review } from "../sources/appstore";
 import type { HnItem } from "../sources/hn";
 import { redact } from "./redact";
@@ -57,20 +57,23 @@ function exampleQuote(text: SavedText, source: Source, competitor: string): stri
 
 /**
  * `notSent`: the ids of texts that were read but never sent to the AI because only the newest are tagged (RR-05, answer 3). They are not "untagged":
- * nothing went wrong with them.
+ * nothing went wrong with them. `offTopic` (RR-14): the ids of comments that code set aside as about something else; they count in `notAbout`.
+ * With fewer than 5 Hacker News comments about the product, no topic is counted.
  */
-export function countVoice(source: Source, competitor: string, read: readonly SavedText[], tags: readonly Tag[], capturedAt: string, notSent: ReadonlySet<string> = new Set()): VoiceCounts {
+export function countVoice(source: Source, competitor: string, read: readonly SavedText[], tags: readonly Tag[], capturedAt: string, notSent: ReadonlySet<string> = new Set(), offTopic: ReadonlySet<string> = new Set()): VoiceCounts {
   const tagOf = new Map(tags.map((tag) => [tag.textId, tag]));
   const notTagged = read.filter((text) => notSent.has(text.id)).length;
   const tagged = read.flatMap((text) => {
     const tag = tagOf.get(text.id);
     return tag?.about ? [{ text, tag }] : [];
   });
-  const untagged = read.filter((text) => !tagOf.has(text.id) && !notSent.has(text.id)).length;
+  const byCode = read.filter((text) => offTopic.has(text.id)).length;
+  const untagged = read.filter((text) => !tagOf.has(text.id) && !notSent.has(text.id) && !offTopic.has(text.id)).length;
   const sentiments = Object.fromEntries(SENTIMENTS.map((s) => [s, tagged.filter((t) => t.tag.sentiment === s).length])) as Record<Sentiment, number>;
 
+  const tooFew = source === "hn" && tagged.length < HN_MIN_ABOUT;
   const topics = TOPICS.flatMap((topic) => {
-    const matching = tagged.filter((t) => t.tag.topics.includes(topic));
+    const matching = tooFew ? [] : tagged.filter((t) => t.tag.topics.includes(topic));
     if (matching.length === 0) return [];
     const readable = (text: SavedText) => (text.body.length >= 30 && text.body.length <= 600 ? 0 : 1);
     const examples: Claim[] = [...matching]
@@ -91,7 +94,7 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
     return [{ topic, count: matching.length, lowStar, examples }];
   }).sort((a, b) => b.count - a.count);
 
-  return { source, read: read.length, tagged: tagged.length, notAbout: read.length - tagged.length - untagged - notTagged, untagged, ...(notTagged > 0 ? { notTagged } : {}), sentiments, topics };
+  return { source, read: read.length, tagged: tagged.length, notAbout: read.length - tagged.length - untagged - notTagged, untagged, ...(notTagged > 0 ? { notTagged } : {}), ...(byCode > 0 ? { byCode } : {}), sentiments, topics };
 }
 
 /** Counts put into words by code, so that a lesson can cite them. Each shows one of the texts it counts. */

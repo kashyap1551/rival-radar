@@ -2,6 +2,7 @@ import { createCodeLock } from "../access/lockout";
 import { optionalSetting } from "../config";
 import { createAppStoreClient } from "../sources/appstore";
 import { createHnClient } from "../sources/hn";
+import { createJobBoardClient } from "../sources/jobBoards";
 import { createWebsiteReader } from "../sources/website";
 import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
@@ -43,6 +44,8 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     appStore: createAppStoreClient(),
     // New for each request too: Hacker News is asked at most once a second.
     hn: createHnClient(),
+    // The three hiring services' public lists, asked at most once a second each.
+    jobBoards: createJobBoardClient(),
     checkLimiter,
     pagesLimiter,
     factsLimiter,

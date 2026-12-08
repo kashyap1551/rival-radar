@@ -662,6 +662,10 @@
   .sheet-body {
     gap: 3.5mm;
   }
+  /* A page with a verdict line gives it room by closing up: the words wrap differently from one computer to another, and the page keeps its room on all of them (RR-15c). */
+  .sheet-body:has(.b-verdict) {
+    gap: 2.5mm;
+  }
   .sheet-footer {
     position: absolute;
     right: 12mm;

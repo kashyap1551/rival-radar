@@ -28,7 +28,8 @@ export const HOME = {
 } as const;
 
 // The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu" are DRAFT, read out by a screen reader.
-// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, and the two sentences of the card beside a report are DRAFT.
+// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, is DRAFT. The two sentences of the card beside a report were approved by the owner,
+// 2026-12-08 (RR-18, approved in RR-19).
 export const FRAME = {
   newBrief: "New brief",
   samples: "Sample briefs",
@@ -351,8 +352,10 @@ export const REPORT_VIEW = {
   madeOn: (date: string) => `Report made on ${date}.`,
 } as const;
 
-// The top of a report on the screen (RR-16, part B.3; RR-18, part C). "Changes" and "Sources" are named in the round file; every other sentence here is DRAFT. The headline,
+// The top of a report on the screen (RR-16, part B.3; RR-18, part C). "Changes" and "Sources" are named in the round file. The headline,
 // "What changed", "Battlecards", "The brief", "Read on {date}." and "Print or save as PDF" are the report's own words.
+// Approved by the owner, 2026-12-08 (RR-18, approved in RR-19): the words of `unit`, `reviewsRead`, `notRead`, `summaryTitle`, `summaryNote`, `describes` and `lowStar`. Every other
+// sentence here is DRAFT.
 export const ANSWER_VIEW = {
   jump: "Parts of this report",
   changes: "Changes",

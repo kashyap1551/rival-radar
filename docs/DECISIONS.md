@@ -172,3 +172,10 @@ One dated line for each round.
 
 - 2026-12-08 (RR-18, record 1): the reviewer merged RR-17 and RR-17b. Answers to RR-17b's four points: (1) billing is read only near the price: accepted, as reading further risks taking another plan's note; (2) "Challenger" reads "Challenger, judged on {what}", like "Leader"; (3) the line above the players takes the owner's approved words (record 2); (4) the UK sentence that says more than its counts is a known limit, and the general fix (a reading checked against counts of the same tone) waits for a round that changes what the AI is asked, with a live check. The surer price fix (the history step records each price's period and billing as fields) waits for such a round too.
 - 2026-12-08 (RR-18, record 2, the owner's approval): all eight DRAFT words listed in RR-17b's report; "Challenger, judged on {what}"; and the line above the players: "A role is the AI's reading of the evidence. Where it rests on too little, the label says what it was judged on instead."
+
+## RR-19
+
+- 2026-12-08 (RR-19, record 1): the reviewer merged RR-18 (pull request #19). Answers to its four points: (1) RR-18 merges first, and the own look follows in RR-19; (2) the home page stays dark in both themes: accepted; (3) "Reviewers like" is replaced by the counted columns: accepted; (4) the phone menu, and the theme switch at the foot of the sidebar: accepted.
+- 2026-12-08 (RR-19, record 2, the owner's approval): RR-18's DRAFT words 2 to 13, word for word as listed in RR-18's report. Words 1, 14, 15 and 16 stay DRAFT ("Theme", the "{topics}: {n}" patterns, "Of {n} tagged review(s)" and "No App Store reviews were counted"). RR-16's other DRAFT words are still waiting.
+- 2026-12-08 (RR-19, record 3, the owner's choice): each product gets its own look. Rival Radar's is "Operator", as set out in `docs/design/own-look/DESIGN.md`.
+- 2026-12-08 (RR-19, record 4, the owner's choice): the owner keeps his full name in the mockups' footers. They are portfolio pieces.

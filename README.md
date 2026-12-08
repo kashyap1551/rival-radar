@@ -58,6 +58,7 @@ npm run dev          # the site, with the three samples
 npm run verify       # lint, types, unit tests, build
 npm run e2e:install  # once: the browser for the end-to-end tests
 npm run e2e
+npm run weekly       # reads the samples' competitors' real sites and rewrites public/samples/changes.json (a GitHub Action does it weekly)
 ```
 
 A full report needs keys and an access code in `.env.local` (names only in `.env.local.example`; never commit values). The documents to read first are [docs/PRFAQ.md](docs/PRFAQ.md) (what and why), [docs/PRD.md](docs/PRD.md) (the requirements and the plan), [docs/DECISIONS.md](docs/DECISIONS.md) (one dated line for each round) and [docs/HANDOFF.md](docs/HANDOFF.md) (the known limits).

@@ -1,0 +1,47 @@
+# The weekly check of the three sample reports' competitors (RR-21). It reads their pages again, compares them by code with the last run, and commits public/samples/changes.json
+# when it changed. It uses no AI, needs no key or password of its own, and commits no other file.
+name: weekly
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run weekly
+      - name: Only the one file may have changed
+        run: |
+          others=$(git status --porcelain --untracked-files=all | grep -v '^ M public/samples/changes\.json$' || true)
+          if [ -n "$others" ]; then
+            echo "The run changed something else than public/samples/changes.json:"
+            echo "$others"
+            exit 1
+          fi
+      - name: Commit the file when it changed
+        run: |
+          if [ -z "$(git status --porcelain public/samples/changes.json)" ]; then
+            echo "No change to commit."
+            exit 0
+          fi
+          git config user.name "Rival Radar weekly check"
+          git config user.email "257561071+kashyap1551@users.noreply.github.com"
+          git add public/samples/changes.json
+          git commit -m "RR-21: weekly check of the sample pages"
+          git push

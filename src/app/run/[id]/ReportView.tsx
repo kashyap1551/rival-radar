@@ -113,8 +113,8 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   );
 }
 
-/** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. */
-export function ReportView({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
+/** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. `underAnswer`: a part of the screen only, under the top. */
+export function ReportView({ report, startup, meta, underAnswer }: { report: Report; startup?: string; meta?: React.ReactNode; underAnswer?: React.ReactNode }) {
   const claims = useMemo(() => new Map(report.claims.map((c) => [c.id, c])), [report]);
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
@@ -172,6 +172,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
     <article aria-label="Report" className="mt-4 print:mt-0">
       <style>{printPageCss(report.idea)}</style>
       <Answer report={report} startup={startup} meta={meta} />
+      {underAnswer ? <div className="report-body no-print">{underAnswer}</div> : null}
 
       {/* A re-check (RR-20) stands under the top of the report on the screen. On paper it follows the battlecards, so that the print still starts with the brief. */}
       {report.recheck ? (

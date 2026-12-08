@@ -9,12 +9,13 @@ import { sampleFile } from "@/lib/samples/list";
 import { link, quietButton, title as heading } from "../../styles";
 import { SAMPLES_VIEW } from "../../wording";
 import { ReportView } from "../../run/[id]/ReportView";
+import { WeeklyChanges } from "./WeeklyChanges";
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "broken" } | { kind: "ready"; report: Report };
 
 /**
  * A sample report (RR-06, part D5): the saved file of public/samples is read and shown as the report page shows a report. It is read-only. Nothing is sent to a step route and no AI is
- * used: the page asks for one static file, which is checked like any saved report (src/lib/report/file.ts).
+ * used: the page asks for static files only: the report, checked like any saved report (src/lib/report/file.ts), and the weekly check of its competitors' pages (RR-21).
  */
 export function SampleView({ id, title }: { id: string; title: string }) {
   const [view, setView] = useState<View>({ kind: "loading" });
@@ -68,6 +69,7 @@ export function SampleView({ id, title }: { id: string; title: string }) {
           <ReportView
             report={view.report}
             startup={title}
+            underAnswer={<WeeklyChanges id={id} />}
             meta={
               <p role="status" className="status-line mt-2 text-sm font-medium">
                 {SAMPLES_VIEW.banner(dateInWords(view.report.createdAt))}

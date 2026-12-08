@@ -42,7 +42,7 @@ const voiceCounts = z.object({
 });
 const usage = z.object({ calls: count, promptTokens: count, completionTokens: count, guessed: count.optional() });
 
-const recheckPage = z.object({
+export const recheckPage = z.object({
   page: z.enum(PAGE_KINDS),
   url,
   savedUrl: url.nullable(),

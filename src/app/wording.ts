@@ -121,6 +121,17 @@ export const SAMPLES_VIEW = {
   start: "Start your own free brief",
 } as const;
 
+// What the sample pages say about the weekly check of their competitors' pages (RR-21). All DRAFT.
+export const WEEKLY_VIEW = {
+  title: "What changed this week",
+  intro: "Once a week their pages are read again and compared by code, without AI. Changed lines are shown as they are written. The report itself stays as it was made.",
+  loading: "Opening the last check",
+  unavailable: "The weekly check could not be opened. The report on this page is not affected.",
+  never: "No weekly check has run yet.",
+  last: (date: string) => `Last run on ${date}.`,
+  noChange: "No change this week",
+} as const;
+
 export const START = {
   title: "Start a report",
   intro: "Describe your idea and pick the countries you want to sell in. We propose competitors, and you confirm them before anything else is read.",

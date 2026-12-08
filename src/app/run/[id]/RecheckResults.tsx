@@ -8,7 +8,8 @@ import { ShortList } from "./PrintShort";
 // What a re-check found (RR-20, part B): for each page "No change since {date}", the changed lines as they are written, or why it was not compared. A changed line is marked with the
 // word "Changed" and an amber mark; the colour never says it alone. Nothing here says what a change means.
 
-function PageResult({ page }: { page: RecheckPage }) {
+/** One page of a re-check, or of the weekly check of a sample (RR-21). */
+export function PageResult({ page }: { page: RecheckPage }) {
   const status = statusOf(page);
   const archived = page.savedUrl?.includes("web.archive.org");
   return (

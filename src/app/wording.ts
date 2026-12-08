@@ -252,14 +252,14 @@ export const REPORT_VIEW = {
   notInBrief: "Reviews and comments are part of the full report only.",
   // 1. Market
   playersTitle: "The players",
-  // A role shown as its one word. A leader's is `leaderOn`, and a newcomer's is never shown (src/lib/report/players.ts).
-  roles: { challenger: "Challenger" },
   noRole: "Not enough evidence",
-  // DRAFT (RR-17, part D; RR-17b, part C): a role's label says what it rests on; one kind of thing alone is no role (src/lib/report/players.ts).
+  // Approved by the owner, 2026-12-08 (RR-17 and RR-17b, approved in RR-18): a role's label says what it rests on; one kind of thing alone is no role, and a newcomer's is never
+  // shown (src/lib/report/players.ts). "Challenger, judged on {what}" and the line above the players (`playersIntro`) were approved the same day.
   leaderOn: (what: string) => `Leader, judged on ${what}`,
+  challengerOn: (what: string) => `Challenger, judged on ${what}`,
   judgedOnly: (what: string) => `Judged on ${what} only`,
   signals: { appstore: "App Store reviews", hn: "Hacker News comments", roles: "open roles", prices: "published prices", features: "listed features" },
-  playersIntro: "A role is the AI's reading of the evidence. It is shown only when it cites a claim or a counted number.",
+  playersIntro: "A role is the AI's reading of the evidence. Where it rests on too little, the label says what it was judged on instead.",
   changingTitle: "What is changing",
   noChanging: "Nothing could be said about what is changing from the evidence read.",
   citesTitle: "It rests on",

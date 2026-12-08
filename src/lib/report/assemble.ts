@@ -69,11 +69,11 @@ function sourcesOf(run: RunRecord): Report["sources"]["used"] {
   return used;
 }
 
-/** DRAFT (RR-17, record 2): price changes that were left out because a quote shows a discount or an offer. */
+/** Approved by the owner, 2026-12-08 (RR-18, record 2; RR-17, record 2): price changes that were left out because a quote shows a discount or an offer. */
 export const leftOutAsDiscount = (n: number) =>
   `${n} ${n === 1 ? "was left out: its" : "were left out: their"} words show a discount or an offer, so it cannot be told whether the usual price changed.`;
 
-/** DRAFT (RR-17b, part B1): price changes that were left out because the two copies do not name the same billing. */
+/** Approved by the owner, 2026-12-08 (RR-18, record 2; RR-17b, part B1): price changes that were left out because the two copies do not name the same billing. */
 export const leftOutAsBilling = (n: number) =>
   `${n === 1 ? "1 was left out: its two copies" : `${n} were left out: the two copies of each`} do not name the same billing, so it cannot be told whether the price changed.`;
 

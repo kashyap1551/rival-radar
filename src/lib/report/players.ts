@@ -46,5 +46,5 @@ export function playerLabel(report: Evidence, player: Player): string {
   const words = list(signals.map((s) => REPORT_VIEW.signals[s]));
   // When a step reads a launch or founding date, "Newcomer" can be shown for a role that cites one.
   if (player.role === "newcomer" || new Set(signals.map((s) => KIND[s])).size < 2) return REPORT_VIEW.judgedOnly(words);
-  return player.role === "leader" ? REPORT_VIEW.leaderOn(words) : REPORT_VIEW.roles.challenger;
+  return player.role === "leader" ? REPORT_VIEW.leaderOn(words) : REPORT_VIEW.challengerOn(words);
 }

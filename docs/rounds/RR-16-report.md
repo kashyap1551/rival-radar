@@ -10,6 +10,7 @@
 - Cause: the rule that refuses a discounted price (`PROMOTION` in `src/lib/history/judge.ts`) ends with a word boundary. "Save £4" is caught; "Save £43.20" is not. I ran both.
 - The old page showed these too, further down. The new page opens the UK sample with a filled card, "4 price changes found", and four large price cards.
 - Not fixed here: the round allows no change to data or reading. A fix needs the rule changed and the four changes taken out of the published sample.
+- **Since fixed, in RR-16b** (at the end of this file).
 
 **2. No line chart was built.** A report's price change holds only a before and an after, and no plan name of its own, so there is no series to draw. The changes show as cards ("£1.60 → £16", the page and the date read), as part B.3 allows. A chart would need the report to keep more data.
 
@@ -126,3 +127,92 @@ Read only by a screen reader:
 - **Out of scope:** new features, data or reading; the thinking steps and their switch; a theme switch; the discount rule of item 1. The offer grid still scrolls sideways on a phone.
 - **A failure that would surprise a junior engineer:** my first "before" page counts were 25, 24 and 22, which would have met the limits with no work. The script had set the browser to screen styles before making the PDF, so it printed the screen. The true counts were 33, 32 and 29.
 - **Did we solve the right problem?** For the look and the page count, yes. But an answer-first page makes each claim louder, so a wrong one costs more than it did. Item 1 is that case.
+
+---
+
+# RR-16b: the end of a discount is not a price rise
+
+**Status: DONE.** The rule now catches both of the UK sample's clues, and the sample no longer shows the four false price rises. No true change in any sample is lost. Same branch, not merged. No AI call, 0 tokens, $0. No package installed.
+
+## Look at these before merging
+
+**1. More than the four cards left the UK sample, because more rested on them.**
+
+| What went | Why |
+|---|---|
+| 4 price changes and their claims (c033 to c036) | The rule refuses them |
+| 4 counted lines, "Xero Accounting moved a price: …" (n001 to n004) | Written by code from those changes |
+| 1 sentence under what is changing in the market: "Xero significantly increased its pricing across all four tiers in early 2025, …" | The AI wrote it from those changes. It was the same false claim, a fifth time |
+| "11 claims were set aside by the checks" now says 15 | The checks refuse 4 more |
+
+The other claims keep their ids. No lesson rested on any of these.
+
+**2. Xero is still called "leader".** The AI gave that role citing the four price changes and one count of App Store reviews. It now cites the count alone. The code's own rule allows a role with one thing cited, so I kept it, but that count is thin support for "leader".
+
+**3. The rule now refuses more than before, beyond decimals.** The old one caught an amount after "Save" only when it was one digit, so "Save $50" and "Save 20%" got through too. All are caught now. The cost: a real price change whose quote also says "save 20% with annual billing" is now dropped. It errs toward saying nothing. "Save 10 hours" is still not read as a discount.
+
+## What changed
+
+- **The rule** (`src/lib/history/judge.ts`, e5d9bec): after "Save", an amount of money of any size, with decimals and separators, or a percentage; and "was" or "usually", a price, then "now" and a price. Every case it caught before is still caught.
+- **Both copies (part B.3):** the code already checked both sides, the older quote and the newer. The fault was only in the pattern. It reads each side's quote, not the whole page copy, so a discount mentioned only outside the quoted words is not seen. I did not widen that: a discount banner anywhere on a page would then drop every price change on it.
+- **The samples** (da31c75): `src/lib/samples/discounts.ts` takes out what the rule refuses, and `npx tsx scripts/discounts.ts --write` applied it from the saved files alone. It stops if a lesson rests on a dropped change.
+
+## Before and after
+
+| Sample | Competitor | Change | Kind | After |
+|---|---|---|---|---|
+| US | Gong.io | Headline: "Revenue Intelligence Platform" to "Revenue AI Platform" | other | kept |
+| US | Avoma | Headline: "advanced functionalities" to "advanced value" | other | kept |
+| US | Avoma | Who uses it: "small and large organizations" reworded | other | kept |
+| US | Avoma | Free tier: viewers instead of listeners | other | kept |
+| US | Avoma | Free trial now named for the Organization plan | other | kept |
+| India | Busy GST | Audience: SMBs to MSMEs | other | kept |
+| India | myBillBook GST | Headline: "Best Billing & Invoicing Software" to "Best GST Billing Software" | other | kept |
+| India | TallyPrime | Free trial button text | other | kept |
+| India | Busy GST | Free tier description | other | kept |
+| India | myBillBook GST | Plan name: Basic to Essential | other | kept |
+| UK | QuickBooks Self-Employed | Main headline | other | kept |
+| UK | FreeAgent Accounting | Main headline | other | kept |
+| UK | Xero Accounting | Main headline | other | kept |
+| UK | Xero Accounting | Ignite, £1.60 to £16 | price | **dropped** |
+| UK | Xero Accounting | Grow, £3.30 to £33 | price | **dropped** |
+| UK | Xero Accounting | Comprehensive, £4.70 to £47 | price | **dropped** |
+| UK | Xero Accounting | Ultimate, £5.90 to £59 | price | **dropped** |
+
+The US and India files are untouched, so the home picture (made from the US sample) was not remade.
+
+## The UK report now
+
+- Number cards: **5 competitors compared** (filled), 66 sources read, 100 App Store reviews read, 21 things could not be read. "Prices that changed" is gone.
+- Under Xero's price changes it says "No change was found.", the sentence other competitors already get.
+- It prints in **21 pages** (was 22; limit 25). US 24 and India 23, as before.
+- `e2e/printed-words.json`: only the UK counts changed, lowered by 221 words (62 different ones), and none raised. I printed the old and new file side by side: those 221 are exactly the words that stopped printing. They are the four changes' sentences, their before and after quotes, dates and two archive addresses, and one "11". The new print adds "15" and "No change was found.".
+
+## Checks
+
+- `npm run verify`: exit 0, 74 files, **1,473 tests** (1,463 before), lint 0 warnings.
+- `npm run e2e`: exit 0, **206 passed**, 26 skipped. It ran before I added the last unit test; the app and the sample files did not change after it.
+- GitHub's checks: **green on da31c75** (verify, and the browser tests in about 16 minutes of the 25 allowed).
+- Break checks, each seen red and then restored:
+  1. The old "Save" pattern put back: 2 tests failed, on "Save £43.20 over 3 months".
+  2. The "was/usually … now" pattern removed: 2 tests failed, on "Usually £16 Now £1.60".
+
+## Live runs and screenshots
+
+No live run, 0 tokens. The browser tests rewrote the UK pictures in `screenshots/rr-16/after/` (git-ignored).
+
+## New wording (DRAFT)
+
+None.
+
+## The 4D lines
+
+- **Measured:** 4 changes dropped and 13 kept across the three samples; UK print 22 pages to 21; 1,473 tests.
+- **Cut and why:** reading the whole page copy for a discount (it would drop true changes); other discount wordings (outside this round).
+- **Left for Deploy:** the reviewer's merge, and the three points above.
+
+## Closing
+
+- **Out of scope:** a line chart, and any other change to reading or data. Reports a visitor already made keep what they showed; the fix applies to new ones.
+- **A failure that would surprise a junior engineer:** each of the four old quotes holds both clues, so with the "Save" fix undone, a test of the whole quote stayed green. The tests now check each clue on its own.
+- **Did we solve the right problem?** For these four, yes. The rule is still a list of wordings. "£1.60 for 3 months, then £16", "£1.60 a month for your first 3 months" and "Half price for 3 months" all still get through (I ran them).

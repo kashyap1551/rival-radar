@@ -167,3 +167,8 @@ One dated line for each round.
 - 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 2): the "Leader" rule as built is accepted. "Most App Store reviews" was rightly not written: the counts cannot show "most". "Leader" stays where what it cites is of two or more kinds.
 - 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 3): yes, the UK sample gets the line. A published sample follows RR-17's record 2 as new reports do, even if "21 things could not be read" becomes 22.
 - 2026-12-08 (RR-17b, record 2): RR-17's new words stay DRAFT until the owner approves them, with this round's.
+
+## RR-18
+
+- 2026-12-08 (RR-18, record 1): the reviewer merged RR-17 and RR-17b. Answers to RR-17b's four points: (1) billing is read only near the price: accepted, as reading further risks taking another plan's note; (2) "Challenger" reads "Challenger, judged on {what}", like "Leader"; (3) the line above the players takes the owner's approved words (record 2); (4) the UK sentence that says more than its counts is a known limit, and the general fix (a reading checked against counts of the same tone) waits for a round that changes what the AI is asked, with a live check. The surer price fix (the history step records each price's period and billing as fields) waits for such a round too.
+- 2026-12-08 (RR-18, record 2, the owner's approval): all eight DRAFT words listed in RR-17b's report; "Challenger, judged on {what}"; and the line above the players: "A role is the AI's reading of the evidence. Where it rests on too little, the label says what it was judged on instead."

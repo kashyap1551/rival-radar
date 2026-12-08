@@ -3,7 +3,7 @@
 ## Start here
 
 - Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-14 and RR-14b are merged (pull request #15). RR-15 (Sonnet 5.5 on OpenRouter for the thinking steps, behind a switch and a test; the brief's one-line verdict; one log line per AI call) is on the branch `rr-15-thinking`, not merged.
-- The next step is the reviewer's: read [docs/rounds/RR-15-report.md](rounds/RR-15-report.md), answer its question 1 before any live call, and open the pull request.
+- The next step is the reviewer's: read [docs/rounds/RR-15-report.md](rounds/RR-15-report.md), with its RR-15c section at the end; answer the question there before any live call, and open the pull request.
 - Then the owner's, one step at a time, as at the end of that report: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1`.
 - **The thinking steps stay on Groq until that test passes.** `THINKING_PROVIDER` is not set in Vercel before then.
 - Planned by the reviewer after this: RR-16 (the new look of the website). The round file is not written yet.

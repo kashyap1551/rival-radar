@@ -22,7 +22,7 @@ For F, the list is cut in `ReportView.tsx`, not in `src/lib/brief/print.ts` as t
 
 - `npm run verify`: exit 0. **1,303 tests** in 71 files (1,235 before the round), types, lint, build and bundle scan (171 files) OK.
 - `npm run e2e`: exit 0. **180 passed, 20 skipped** (160 passed, 20 skipped before the round).
-- **GitHub:** read after the push; the line is filled in by the next commit.
+- **GitHub** (filled in by RR-15c), commit 4128af9: `verify` passed and **`e2e` failed**. The cause and the fix are in the RR-15c section at the end.
 
 ### Break checks (each seen red, then restored)
 
@@ -154,3 +154,94 @@ The verdict's instruction to the model is also new; no user sees it (`src/lib/br
 4. In the project folder, run `RR_OPENROUTER_GO=yes npm run eval -- thinking1`. It stops before it could pass $1.00.
 5. Tell the reviewer it has run. The reviewer rates the lessons without knowing which model wrote which, and adds the result.
 6. Only if every bar passes: add `OPENROUTER_API_KEY` and `THINKING_PROVIDER` in Vercel as [docs/DEPLOY.md](../DEPLOY.md), section 2, says, and deploy again.
+
+## RR-15b
+
+Written in RR-15c from RR-15b's commits (8c1c806, 5953824): RR-15b ended without adding this section.
+
+- **What changed:** the reviewer's answers are in DECISIONS. Bar 1 in THINKING-1.md has the reviewer's added line on dropped lessons. The command prints and writes Sonnet's and the saved Qwen run's counts, with PASS or FAIL.
+- **Dry run:** its baseline is replaced by RR-15c's, so only that one is shown below.
+- **Checks:** `npm run verify` exit 0, 1,306 tests; `npm run e2e` exit 0, 180 passed (both from the commit message). A break check was seen red. No AI call.
+- **GitHub,** commit 5953824: `verify` passed and **`e2e` failed**.
+
+## RR-15c
+
+**Status: DONE.** Bar 1's baseline is now the saved Qwen lessons under today's code checks. **Question 1 below needs an answer before any live call.** No AI call, 0 tokens, $0. No test call has ever been made: there is no state file and no results file.
+
+### The recount
+
+| Market | As saved: shown, dropped | Today's code checks: shown, dropped | What dropped each one | Sonnet may drop at most |
+|---|---|---|---|---|
+| US (L1) | 9, 1 | **8, 2** | 1: the lesson check (AI, as saved). 1: the repeated-point check (code, today), lesson l3 | 3 |
+| India (L2) | 8, 2 | **8, 2** | 1: the number check (code, as saved: "250"). 1: the lesson check (AI, as saved) | 3 |
+| UK (L3) | 8, 2 | **8, 2** | 2: the lesson check (AI, as saved) | 3 |
+
+- The shown lessons went through `judgeLessons` and `dropRepeats`, the functions the lessons step uses. The script is the command's dry run, which sends nothing.
+- A lesson already dropped was saved with its words and reason only, with no kind and no cited ids, so it could not be checked again. It stays dropped. By their words these are price and pitch lessons, and no market shows a lesson of the same kind as one it dropped, so none of them could have made a shown lesson a repeat.
+
+### The dry run
+
+`npm run eval -- thinking1 --dry`, exit 0:
+
+```
+> rival-radar@0.1.0 eval
+> tsx --env-file-if-exists=.env.local scripts/eval.ts thinking1 --dry
+
+Thinking check 1, dry run: nothing is sent and no key is needed. The check is docs/evals/THINKING-1.md.
+Model: anthropic/claude-sonnet-5.5 on OpenRouter. The lesson check stays on Groq's free plan.
+Cases: 3 lessons, 4 proposals, 3 verdicts.
+Lesson inputs the same as the published samples: L1 yes (92 claims and counted numbers), L2 yes (96 claims and counted numbers), L3 yes (77 claims and counted numbers).
+Bar 1, dropped lessons: in each market the checks may drop at most 1 more than the saved Qwen lessons lose.
+Baseline: the saved Qwen lessons under today's code checks. No AI call; the lesson check's answers are the saved ones.
+  L1: as saved 9 shown, 1 dropped; today 8 shown, 2 dropped; Sonnet may drop at most 3.
+    dropped as saved: the entries it cites do not state it (the second check)
+    dropped today (l3): it makes the same point as another lesson: every entry it cites is also cited by another lesson of the same kind
+  L2: as saved 8 shown, 2 dropped; today 8 shown, 2 dropped; Sonnet may drop at most 3.
+    dropped as saved: the number 250 is not written in any entry it cites
+    dropped as saved: the entries it cites do not state it (the second check)
+  L3: as saved 8 shown, 2 dropped; today 8 shown, 2 dropped; Sonnet may drop at most 3.
+    dropped as saved: the entries it cites do not state it (the second check)
+    dropped as saved: the entries it cites do not state it (the second check)
+
+Case | tokens in (guess) | most tokens out for one ask | most asks
+L1 | 4368 | 5500 | 2
+L2 | 4370 | 5500 | 2
+L3 | 4198 | 5500 | 2
+P1 | 1176 | 4400 | 2
+P2 | 1172 | 4400 | 2
+P3 | 1178 | 4400 | 2
+P4 | 1172 | 4400 | 2
+V1 | 1014 | 2800 | 2
+V2 | 954 | 2800 | 2
+V3 | 1059 | 2800 | 2
+
+Token estimate, one ask for each case: about 20661 in and 17900 out (the answer sizes are guesses).
+Dollar estimate: about $0.22. If every answer used its whole limit: $0.47 for one ask each, $0.93 if every second ask were made too.
+The cap is $1.00 and holds whatever happens: a request that could pass it is not sent. Spent so far: $0.0000.
+Tokens used: 0
+```
+
+### GitHub's `e2e` was failing since RR-15
+
+- **Cause:** with the longest allowed verdict line, page 1 of the printed brief of the full fixture had 13 px of room on GitHub's computer, where the test needs 24 (29 px on the builder's computer). The page still fitted; the room to spare was too small.
+- **Fix:** on a page that holds a verdict line, and in print only, the gap between blocks is 2.5 mm instead of 3.5 mm (`src/app/globals.css`). That room is now 48 px on the builder's computer. The test's limit was not changed.
+- **To find it:** on GitHub, a failed browser test is now also written as a note on the run (`playwright.config.ts`), which can be read without signing in.
+- Neither change was asked for by the round file; both were needed for its check on GitHub.
+
+### Checks
+
+- `npm run verify`: exit 0, **1,309 tests** in 71 files, types, lint, build and bundle scan (171 files) OK.
+- `npm run e2e`: exit 0, **180 passed, 20 skipped**.
+- **Break check:** with the baseline set back to the saved counts, 2 tests turned red; restored.
+- **GitHub,** commit 9786861: `verify` passed, `e2e` passed (180 passed, 20 skipped).
+- The `e2e` job has taken about 13 minutes of its 15-minute limit.
+
+### Files
+
+`src/lib/eval/thinking.ts`, `src/lib/report/lessons.ts` (one function pulled out, so that the recount reads the evidence as the step does; no change in behaviour), `tests/evalThinking.test.ts`, `docs/evals/THINKING-1.md`, `docs/DECISIONS.md`, `src/app/globals.css`, `playwright.config.ts`.
+
+No new wording that a user will see.
+
+### Questions
+
+1. **The other half of bar 1 still counts l3.** "No more than 1 fewer specific lessons than the saved Qwen lessons" uses the blind rating, and the US sheet holds all 9 saved lessons, including l3, which today's checks drop. If l3 is rated specific, Sonnet is held to a count that includes a repeat. Suggestion: rate the sheet as it is, then leave l3 out of the saved count (the key names it). It has to be decided before any call.

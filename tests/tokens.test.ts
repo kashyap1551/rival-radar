@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 // can be read on its ground in light and in dark. Print uses the light values: the dark ones are for the screen only.
 // RR-18: one value differs from the design's file, the light control border, because a field or a switch may stand straight on the grey canvas. Light and dark follow the system,
 // or the visitor's own choice (src/app/theme.ts).
+// RR-19, "Operator": the family's values stay, and the values named --op-* are Rival Radar's own: the paper and cards of the app, and the black and amber of the home page and of a
+// report's first number card. Every pair of text and ground is held to 4.5 to 1, WCAG AA for text of any size: the large-text rule is not used.
 
 const design = readFileSync("docs/design/product-family-tokens.css", "utf8");
 const site = readFileSync("src/app/globals.css", "utf8");
@@ -73,7 +75,7 @@ const contrast = (a: string, b: string) => {
 /** A colour laid over another at a share of itself. */
 const over = (top: string, share: number, under: string) => `#${rgb(top).map((c, i) => Math.round(c * share + rgb(under)[i] * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 
-const GROUNDS = ["canvas", "surface", "surface-raised", "surface-sunken"];
+const GROUNDS = ["canvas", "surface", "surface-raised", "surface-sunken", "op-paper", "op-card"];
 /** Text and the grounds it stands on: 4.5 to 1. */
 const TEXT: [string, string[]][] = [
   ["ink", [...GROUNDS, "surface-hover", "accent-radar-soft"]],
@@ -102,10 +104,43 @@ describe.each([
   });
 });
 
-describe("contrast on the home page", () => {
-  // The warm near-black, and the same under the faint glow at the top, where the header stands.
-  const grounds = ["#0b0806", over("#fb923c", 0.12, "#0b0806")];
-  it.each(["ink", "ink-secondary", "accent-radar"])("--%s reads on the warm dark", (name) => {
-    for (const ground of grounds) expect(contrast(darkChosen[name], ground)).toBeGreaterThanOrEqual(4.5);
+// ── "Operator": black and amber (RR-19) ─────────────────────────────────────────────────────────────────────────────
+
+/** A see-through colour of the site, laid over a ground. */
+const lay = (rgba: string, under: string) => {
+  const [r, g, b, share] = rgba.match(/[\d.]+/g)!.map(Number);
+  return over(`#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`, share, under);
+};
+
+const GROUND = light["op-ground"];
+const HERO = light["op-hero"];
+/** What text stands on: the black, the black under the amber glow, the status bar, and the first number card without and with its glow. */
+const BLACK: Record<string, string> = {
+  "the black": GROUND,
+  "the black under a glow": lay(light["op-glow"], GROUND),
+  "the status bar": light["op-bar"],
+  "the number card": HERO,
+  "the number card under its glow": lay(light["op-hero-glow"], HERO),
+};
+const ON_BLACK: [string, string[]][] = [
+  // The light grey of the mono labels, the navigation, the status bar and the footer.
+  ["op-quiet", ["the black", "the black under a glow", "the status bar"]],
+  ["op-body", ["the black", "the black under a glow"]],
+  ["op-amber", Object.keys(BLACK)],
+  ["op-ink", Object.keys(BLACK)],
+  ["op-hero-label", ["the number card", "the number card under its glow"]],
+];
+
+describe("contrast, black and amber, the same in light and in dark", () => {
+  it.each(ON_BLACK.flatMap(([text, grounds]) => grounds.map((ground) => [text, ground])))("--%s reads on %s", (text, ground) => {
+    expect(contrast(light[text], BLACK[ground])).toBeGreaterThanOrEqual(4.5);
+  });
+  it("keeps one value of each in both themes: the dark blocks set only the app's paper, cards, rules and grid", () => {
+    for (const block of [darkScreen, darkChosen]) expect(Object.keys(block).filter((name) => name.startsWith("op-"))).toEqual(["op-paper", "op-card", "op-rule", "op-grid"]);
+  });
+  it("reads amber text on black and on paper: the accent of the dark on the black, the accent of the light on the paper and the cards", () => {
+    expect(contrast(darkChosen["accent-radar"], GROUND)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(light["op-amber"], GROUND)).toBeGreaterThanOrEqual(4.5);
+    for (const ground of [light["op-paper"], light["op-card"]]) expect(contrast(light["accent-radar"], ground)).toBeGreaterThanOrEqual(4.5);
   });
 });

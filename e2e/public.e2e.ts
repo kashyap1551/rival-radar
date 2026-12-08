@@ -41,7 +41,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(UI.title, { exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: HOME.headline })).toBeVisible();
       await expect(page.getByText(HOME.lead, { exact: true })).toBeVisible();
-      await expect(page.getByRole("link", { name: HOME.freeBrief })).toHaveAttribute("href", "/start");
+      // Under the headline, and again at the foot of the page.
+      for (const free of await page.getByRole("link", { name: HOME.freeBrief }).all()) await expect(free).toHaveAttribute("href", "/start");
+      await expect(page.getByRole("link", { name: HOME.freeBrief })).toHaveCount(2);
       await expect(page.getByRole("link", { name: HOME.sample })).toHaveAttribute("href", "/samples");
       await expect(page.getByRole("link", { name: HOME.plans })).toHaveAttribute("href", "/plans");
       await expect(page.getByLabel(HOME.codeLabel, { exact: true })).toHaveAttribute("type", "password");
@@ -65,7 +67,7 @@ for (const theme of ["light", "dark"] as const) {
       // Back on the home page, "Start a free brief" forgets the code.
       await page.goBack();
       await expect(page.getByRole("heading", { level: 1, name: HOME.headline })).toBeVisible();
-      await page.getByRole("link", { name: HOME.freeBrief }).click();
+      await page.getByRole("link", { name: HOME.freeBrief }).first().click();
       await expect(page).toHaveURL(/\/start$/);
       await expect(page.getByLabel(START.codeLabel)).toHaveValue("");
 

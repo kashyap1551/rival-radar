@@ -1,3 +1,5 @@
+import type { SourceKind } from "../lib/report/sourceKinds";
+
 // Every sentence a user sees on a page. A sentence is DRAFT until it is approved (listed in the round reports); the comment above a block says who approved it and when.
 // Plain English, sentence case, no emoji.
 
@@ -27,8 +29,48 @@ export const HOME = {
   pictureAlt: "A sample brief: its one-line answer, a row of numbers and a list of what changed.",
 } as const;
 
+// DRAFT (RR-19, part C): the words that the "Operator" look adds to the home page. The headline, the lead, the buttons and their help are the approved words above. Every name,
+// number and change beside these words comes from a saved sample (src/lib/home/facts.ts).
+export const HOME_LOOK = {
+  eyebrow: "Competitor intelligence",
+  radar: "Changes in the sample reports",
+  blip: {
+    price: (from: string, to: string) => `Price ${from} → ${to}`,
+    priceChanged: "Price changed",
+    offer: "Offer, left out",
+    headline: "Main promise changed",
+    audience: "Audience changed",
+  },
+  reads: "Reads",
+  readKinds: {
+    home: "Home pages",
+    product: "Product pages",
+    pricing: "Pricing pages",
+    earlier_copy: "Web archive copies",
+    careers: "Open roles",
+    appstore: "App Store reviews",
+    hn: "Hacker News comments",
+  } satisfies Record<SourceKind, string>,
+  briefStatus: "Sample brief",
+  pagesRead: (n: number) => `${n} ${n === 1 ? "page" : "pages"} read`,
+  catches: "What it catches",
+  priceLabel: "Price changes",
+  priceTitle: (name: string) => `${name} changed a price`,
+  before: "Before",
+  after: "After",
+  source: "Source",
+  offerLabel: "Offers left out",
+  offerNote: "Left out, and said so",
+  honestLabel: "Honest labels",
+  honestTitle: "Labels say what they rest on",
+  readyEyebrow: "Ready when you are",
+  readyTitle: "See who you are up against",
+  footer: "Rival Radar is a portfolio project by Chinmay Ramesh Kashyap",
+} as const;
+
 // The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu" are DRAFT, read out by a screen reader.
-// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, and the two sentences of the card beside a report are DRAFT.
+// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, is DRAFT. The two sentences of the card beside a report were approved by the owner,
+// 2026-12-08 (RR-18, approved in RR-19).
 export const FRAME = {
   newBrief: "New brief",
   samples: "Sample briefs",
@@ -351,8 +393,10 @@ export const REPORT_VIEW = {
   madeOn: (date: string) => `Report made on ${date}.`,
 } as const;
 
-// The top of a report on the screen (RR-16, part B.3; RR-18, part C). "Changes" and "Sources" are named in the round file; every other sentence here is DRAFT. The headline,
+// The top of a report on the screen (RR-16, part B.3; RR-18, part C). "Changes" and "Sources" are named in the round file. The headline,
 // "What changed", "Battlecards", "The brief", "Read on {date}." and "Print or save as PDF" are the report's own words.
+// Approved by the owner, 2026-12-08 (RR-18, approved in RR-19): the words of `unit`, `reviewsRead`, `notRead`, `summaryTitle`, `summaryNote`, `describes` and `lowStar`. Every other
+// sentence here is DRAFT.
 export const ANSWER_VIEW = {
   jump: "Parts of this report",
   changes: "Changes",

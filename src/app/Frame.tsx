@@ -96,7 +96,7 @@ export function Shell({ pathname, children }: { pathname: string; children: Reac
               {report ? (
                 <div className="side-note">
                   <p className="font-semibold">{FRAME.sourceTitle}</p>
-                  <p className="mt-1 text-faint">{FRAME.sourceNote}</p>
+                  <p className="side-note-text mt-1 text-faint">{FRAME.sourceNote}</p>
                 </div>
               ) : null}
               <ThemeSwitch />

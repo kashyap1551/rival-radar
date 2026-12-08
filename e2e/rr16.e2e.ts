@@ -124,7 +124,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(seen.problems.filter((p) => !p.includes("404"))).toEqual([]);
     });
 
-    test("the home page is warm dark, with a picture of a sample brief that the first screen cuts off", async ({ page, baseURL }) => {
+    test("the home page is black in both themes, with a picture of a sample brief that its frame cuts off", async ({ page, baseURL }) => {
       const seen = watch(page, baseURL!);
       await seen.start();
       await page.goto("/", { waitUntil: "networkidle" });
@@ -132,10 +132,9 @@ for (const theme of ["light", "dark"] as const) {
       const picture = page.getByRole("img", { name: HOME.pictureAlt });
       await expect(picture).toBeVisible();
       expect(await picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), "the picture is loaded").toBe(true);
-      const [hero, image] = await Promise.all([page.locator(".hero").boundingBox(), picture.boundingBox()]);
-      const screen = page.viewportSize()!.height;
-      expect(image!.y, "the picture begins on the first screen").toBeLessThan(screen);
-      expect(image!.y + image!.height, "and goes on past the hero, which cuts it off").toBeGreaterThan(hero!.y + hero!.height);
+      const [frame, image] = await Promise.all([page.locator(".op-shot").boundingBox(), picture.boundingBox()]);
+      expect(image!.height, "the picture goes on past its frame").toBeGreaterThan(frame!.height);
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(5, 4, 3)");
       await expect(page.getByRole("link", { name: HOME.fullTitle })).toHaveAttribute("href", "#full");
       await accessible(page);
       expect(seen.outside, "requests to other hosts").toEqual([]);
@@ -153,9 +152,9 @@ for (const theme of ["light", "dark"] as const) {
         const cards = page.getByRole("list", { name: ANSWER_VIEW.numbers }).getByRole("listitem");
         await expect(cards).toHaveCount(stats.length);
         for (const [i, stat] of stats.entries()) await expect(cards.nth(i)).toContainText(`${stat.figure.toLocaleString("en-US")} ${ANSWER_VIEW.unit[stat.id](stat.figure)}`);
-        // One card is filled with the accent, the first.
+        // One card is filled, the first: black, in light and in dark (RR-19).
         const filled = await cards.evaluateAll((all) => all.map((e) => getComputedStyle(e).backgroundColor));
-        expect(filled.filter((c) => c === (theme === "light" ? "rgb(194, 65, 12)" : "rgb(251, 146, 60)"))).toEqual([filled[0]]);
+        expect(filled.filter((c) => c === "rgb(13, 10, 8)")).toEqual([filled[0]]);
 
         await expect(page.locator("[data-move]")).toHaveCount(priceChangesOf(report).length);
         await expect(page.locator("#changes .change-row")).toHaveCount(changesOf(report).length);

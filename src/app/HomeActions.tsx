@@ -20,22 +20,29 @@ export const StartLink = () => (
 
 export function HeroActions() {
   return (
-    <div className="mx-auto mt-8 grid w-full max-w-2xl gap-4 px-4 text-center sm:grid-cols-2">
+    <div className="hero-actions op-in op-in-3">
       <div>
-        <Link href="/start" onClick={forget} className={`${button} home-big w-full sm:w-auto`}>
+        <Link href="/start" onClick={forget} className={`${button} home-big`}>
           {HOME.freeBrief}
         </Link>
-        <p className="mx-auto mt-2 max-w-xs text-sm text-muted">{HOME.freeBriefHelp}</p>
+        <p>{HOME.freeBriefHelp}</p>
       </div>
       <div>
-        <Link href="/samples" className={`${quietButton} home-big w-full sm:w-auto`}>
+        <Link href="/samples" className={`${quietButton} home-big`}>
           {HOME.sample}
         </Link>
-        <p className="mx-auto mt-2 max-w-xs text-sm text-muted">{HOME.sampleHelp}</p>
+        <p>{HOME.sampleHelp}</p>
       </div>
     </div>
   );
 }
+
+/** The last call, at the foot of the home page. */
+export const LastCall = () => (
+  <Link href="/start" onClick={forget} className={`${button} home-big`}>
+    {HOME.freeBrief}
+  </Link>
+);
 
 export function AccessCard() {
   const router = useRouter();

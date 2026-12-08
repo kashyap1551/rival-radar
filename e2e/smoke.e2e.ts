@@ -4,9 +4,9 @@ import { accessible, watch } from "./helpers";
 
 // Screenshots go to screenshots/rr-00/ (not kept in git).
 
-// The new look (RR-16): the home page is warm dark whatever the visitor's setting; every other page follows it, on the canvas of the design.
-const HOME_BACKGROUND = "rgb(11, 8, 6)";
-const CANVAS = { light: "rgb(243, 244, 246)", dark: "rgb(10, 11, 13)" } as const;
+// "Operator" (RR-19): the home page is black whatever the visitor's setting; every other page follows it, on warm paper in light and near black in dark.
+const HOME_BACKGROUND = "rgb(5, 4, 3)";
+const PAPER = { light: "rgb(247, 244, 238)", dark: "rgb(6, 5, 4)" } as const;
 
 for (const theme of ["light", "dark"] as const) {
   test(`${theme}: the home page shows the name and what the product does`, async ({ page, baseURL }, info) => {
@@ -24,7 +24,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.screenshot({ path: `screenshots/rr-00/home-${info.project.name}-${theme}.png`, fullPage: true });
 
     await page.goto("/start", { waitUntil: "networkidle" });
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(CANVAS[theme]);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(PAPER[theme]);
 
     expect(seen.outside, "requests to other hosts").toEqual([]);
     expect(seen.problems, "console errors and page errors").toEqual([]);

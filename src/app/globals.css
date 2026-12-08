@@ -6,6 +6,7 @@
  * Rival Radar's accent is the signal orange. Light and dark follow the system, or the visitor's own choice (data-theme on <html>, src/app/theme.ts). Dark is on the screen only,
  * so that print is always light. The home page is dark whatever the setting: it carries data-theme="dark".
  * An orange text or shape is never a warning by itself: a warning carries its triangle and its words.
+ * RR-19, "Operator" (docs/design/own-look/): the values named --op-* are Rival Radar's own and stand beside the family's. They are used on the screen only. tests/tokens.test.ts holds their contrast.
  */
 @theme inline {
   --font-sans: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -73,6 +74,24 @@
   --control-lg: 44px;
   --sidebar-width: 232px;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* "Operator": the paper and the cards of the app, with their rules and the 32 px grid. */
+  --op-paper: #f7f4ee;
+  --op-card: #fffdf9;
+  --op-rule: rgba(0,0,0,0.12);
+  --op-grid: rgba(0,0,0,0.035);
+  /* "Operator": black and amber, the same in light and in dark (the home page, and a report's first number card). */
+  --op-ground: #050403;
+  --op-bar: #0b0907;
+  --op-ink: #f3ede6;
+  --op-body: #aba6a1;
+  --op-quiet: #948f8a;
+  --op-amber: #fdba74;
+  --op-hair: rgba(255,255,255,0.08);
+  --op-glow: rgba(251,146,60,0.18);
+  --op-hero: #0d0a08;
+  --op-hero-label: #c8c1bb;
+  --op-hero-glow: rgba(251,146,60,0.35);
+  --font-op: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @media screen and (prefers-color-scheme: dark) {
@@ -105,6 +124,10 @@
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
     --shadow-md: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
     --shadow-lg: 0 24px 56px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    --op-paper: #060504;
+    --op-card: #0d0b09;
+    --op-rule: rgba(255,255,255,0.09);
+    --op-grid: rgba(255,255,255,0.035);
   }
 }
 
@@ -138,6 +161,10 @@
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
     --shadow-md: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
     --shadow-lg: 0 24px 56px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    --op-paper: #060504;
+    --op-card: #0d0b09;
+    --op-rule: rgba(255,255,255,0.09);
+    --op-grid: rgba(255,255,255,0.035);
   }
 }
 
@@ -153,6 +180,8 @@
   --line: var(--border-control);
   --edge: var(--border);
   --accent-ink: var(--on-accent-radar);
+  /* A card's small corner ticks (RR-19). */
+  --op-tick: linear-gradient(var(--accent), var(--accent));
 }
 
 @layer base {
@@ -476,10 +505,16 @@
   flex-direction: column;
 }
 .stat-hero {
-  border-color: transparent;
-  background: var(--accent);
-  box-shadow: var(--shadow-md);
-  color: var(--on-accent);
+  border-color: rgba(251, 146, 60, 0.5);
+  background-color: var(--op-hero);
+  background-image: radial-gradient(circle at 100% 100%, var(--op-hero-glow), transparent 60%);
+  background-size: auto;
+  box-shadow: 0 0 40px -12px rgba(251, 146, 60, 0.6);
+  color: var(--op-ink);
+  --focus-ring: var(--op-amber);
+}
+.stat-hero:hover {
+  box-shadow: 0 0 0 1px var(--op-amber), 0 0 40px -10px rgba(251, 146, 60, 0.7);
 }
 .stat-top {
   display: flex;
@@ -498,7 +533,8 @@
   color: var(--accent);
 }
 .stat-hero .tile {
-  background: var(--on-accent);
+  background: rgba(251, 146, 60, 0.18);
+  color: var(--op-amber);
 }
 .stat-pill {
   display: inline-block;
@@ -523,7 +559,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-md);
 }
 .stat-number a:focus-visible {
   outline: none;
@@ -537,8 +573,11 @@
   font-size: 0.8125rem;
   line-height: 1.125rem;
 }
+.stat-hero .stat-number {
+  color: var(--op-amber);
+}
 .stat-hero .stat-label {
-  color: var(--on-accent);
+  color: var(--op-hero-label);
 }
 .moves {
   display: grid;
@@ -663,123 +702,549 @@
 }
 
 /*
- * The home page (RR-16, part B.4): warm dark, an orange glow from below, three thin radar rings, and a picture of a sample brief that the bottom of the first screen cuts off.
+ * The home page, "Operator" (RR-19, part C2): black, a faint 40 px grid that fades out, a frame of thin lines, sections split by thin rules with + marks, and amber as the only light.
+ * Mono (--font-op) is for the headline, the labels, the navigation, the buttons and the status lines; body text stays Inter. No mono capital is smaller than 11 px.
  */
-body:has(.home) {
-  background: #0b0806;
+@media screen {
+  body:has(.home) {
+    background: var(--op-ground);
+  }
+  .home {
+    --ink: var(--op-ink);
+    --muted: var(--op-body);
+    --ink-secondary: var(--op-body);
+    position: relative;
+    min-height: 100dvh;
+    overflow: clip;
+    background: var(--op-ground);
+    color: var(--ink);
+  }
+  .home::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1100px;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 70% 60% at 60% 35%, #000, transparent 80%);
+    pointer-events: none;
+  }
+  .op-frame {
+    position: relative;
+    max-width: 1200px;
+    margin-inline: auto;
+    border-inline: 1px solid var(--op-hair);
+  }
+  .op-row {
+    position: relative;
+    border-bottom: 1px solid var(--op-hair);
+  }
+  .op-row::before,
+  .op-row::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -6px;
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(rgba(255, 200, 150, 0.55), rgba(255, 200, 150, 0.55)) 0 5px / 11px 1px no-repeat,
+      linear-gradient(rgba(255, 200, 150, 0.55), rgba(255, 200, 150, 0.55)) 5px 0 / 1px 11px no-repeat;
+    pointer-events: none;
+  }
+  .op-row::before {
+    left: -6px;
+  }
+  .op-row::after {
+    right: -6px;
+  }
+  .op-pad {
+    padding: 4rem 1.75rem;
+  }
+
+  .home-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 68px;
+    padding: var(--space-3) 1.75rem;
+  }
+  .home-header .brand {
+    padding: 0;
+  }
+  .home-links,
+  .home-access {
+    color: var(--op-quiet);
+    font-family: var(--font-op);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .home-links {
+    display: flex;
+    gap: 1.625rem;
+    margin-left: var(--space-5);
+  }
+  .home-access {
+    margin-left: auto;
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+  .home-links a:hover,
+  .home-access:hover {
+    color: var(--op-ink);
+  }
+  .home .ui-btn.bg-accent {
+    box-shadow: inset 0 0 0 1px var(--op-amber), 0 0 30px -6px rgba(251, 146, 60, 0.7);
+  }
+  .home .ui-btn.bg-accent:hover {
+    box-shadow: inset 0 0 0 1px var(--op-amber), 0 0 44px -4px rgba(251, 146, 60, 0.9);
+  }
+  .home .ui-btn.bg-raised {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .home-big {
+    min-height: 44px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 47%);
+    min-height: 640px;
+  }
+  .hero-text {
+    align-self: center;
+    min-width: 0;
+    padding: 3.75rem 1.75rem;
+  }
+  .op-eyebrow,
+  .op-label {
+    color: var(--op-amber);
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  /* The brackets are drawn, and not read out. */
+  .op-eyebrow::before {
+    content: "[ " / "";
+  }
+  .op-eyebrow::after {
+    content: " ]" / "";
+  }
+  .home-title,
+  .op-heading {
+    font-family: var(--font-op);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .home-title {
+    margin-top: 1.125rem;
+    font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+    line-height: 1.12;
+  }
+  .home-lead {
+    max-width: 32.5rem;
+    margin-top: 1.375rem;
+    color: var(--op-body);
+    line-height: 1.625rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1.875rem;
+  }
+  .hero-actions > div {
+    flex: 1 1 13rem;
+    max-width: 17rem;
+  }
+  .hero-actions p {
+    margin-top: 0.625rem;
+    color: var(--op-quiet);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+  .hero-radar {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 2.5rem 1.25rem;
+    border-left: 1px solid var(--op-hair);
+  }
+
+  .radar {
+    position: relative;
+    width: min(520px, 100%);
+    aspect-ratio: 1;
+  }
+  .radar::before {
+    content: "";
+    position: absolute;
+    inset: 7.7%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.22), transparent 65%);
+  }
+  .radar svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .radar li {
+    position: absolute;
+    max-width: 48%;
+  }
+  .radar li a {
+    display: block;
+    padding: 0.375rem 0.5625rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    background: var(--op-ground);
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .radar li a:hover {
+    border-color: var(--op-amber);
+  }
+  .radar li[data-kind="price"] a {
+    border-color: rgba(251, 146, 60, 0.4);
+  }
+  .radar-name,
+  .radar-says {
+    display: block;
+  }
+  .radar-name {
+    color: var(--op-amber);
+  }
+  .radar-says {
+    color: var(--op-ink);
+  }
+  /* The motion: the sweep, the blips and one load sequence. A visitor who asks for less gets none of it (the rule at the end of this file). */
+  .radar-sweep {
+    transform-origin: 260px 260px;
+    animation: radar-sweep 8s linear infinite;
+  }
+  .radar-blip {
+    animation: radar-blip 2.4s ease-in-out infinite;
+  }
+  .op-in {
+    animation: op-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .op-in-2 {
+    animation-delay: 0.12s;
+  }
+  .op-in-3 {
+    animation-delay: 0.24s;
+  }
+
+  .reads {
+    display: flex;
+    color: var(--op-quiet);
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .reads-title {
+    flex: 0 0 7.5rem;
+    align-self: center;
+    padding: 1.125rem 1.75rem;
+    color: var(--op-amber);
+  }
+  .reads ul {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .reads li {
+    display: grid;
+    place-items: center;
+    padding: 0.875rem 0.5rem;
+    border-left: 1px solid var(--op-hair);
+    text-align: center;
+  }
+
+  .op-window {
+    margin-top: 1.375rem;
+    overflow: hidden;
+    border: 1px solid rgba(251, 146, 60, 0.3);
+    border-radius: 10px;
+    box-shadow: 0 50px 100px -40px rgba(251, 146, 60, 0.35);
+  }
+  .op-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 1.125rem;
+    min-height: 34px;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid var(--op-hair);
+    background: var(--op-bar);
+    color: var(--op-quiet);
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .op-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fb923c;
+    box-shadow: 0 0 10px #fb923c;
+  }
+  .op-status-link {
+    margin-left: auto;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .op-shot {
+    max-height: 600px;
+    overflow: hidden;
+  }
+  .op-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .op-catches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+  }
+  .op-heading {
+    margin-top: 1rem;
+    font-size: 2.125rem;
+    line-height: 2.625rem;
+  }
+  .op-text {
+    max-width: 26.25rem;
+    color: var(--op-body);
+    line-height: 1.625rem;
+  }
+  .op-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+  }
+  .op-cell {
+    position: relative;
+    min-width: 0;
+    padding: 1.75rem;
+    overflow: hidden;
+    border-right: 1px solid var(--op-hair);
+    transition: background-color 0.3s ease;
+  }
+  .op-cell:last-child {
+    border-right: 0;
+  }
+  .op-cell:hover {
+    background-color: rgba(251, 146, 60, 0.04);
+  }
+  /* A glow in one corner of the first cell. It is under the words, and says nothing by itself. */
+  .op-cell:first-child::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    bottom: -80px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, var(--op-glow), transparent 65%);
+    pointer-events: none;
+  }
+  .op-cell > * {
+    position: relative;
+    z-index: 1;
+  }
+  .op-cell h3 {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  .op-ui {
+    margin-top: 1.125rem;
+    padding: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.025);
+    font-family: var(--font-op);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  dl.op-ui > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.4375rem 0;
+    border-bottom: 1px dashed var(--op-hair);
+  }
+  dl.op-ui > div:last-child {
+    border-bottom: 0;
+  }
+  .op-ui dt {
+    color: var(--op-quiet);
+    text-transform: uppercase;
+  }
+  .op-ui dd {
+    text-align: right;
+  }
+  .op-amber {
+    color: var(--op-amber);
+  }
+  .op-note,
+  .op-badge {
+    color: var(--op-amber);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+  }
+  .op-note {
+    margin-top: var(--space-2);
+  }
+  .op-badge {
+    display: inline-block;
+    margin-top: 0.625rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid rgba(251, 146, 60, 0.45);
+    border-radius: 4px;
+  }
+
+  .op-last {
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    padding: 6.875rem 1.75rem;
+    text-align: center;
+  }
+  .op-last > :not(.op-sphere) {
+    position: relative;
+  }
+  .op-last .op-heading {
+    margin-bottom: 1.75rem;
+    font-size: 2.75rem;
+    line-height: 3.25rem;
+  }
+  .op-sphere {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 600px;
+    height: 600px;
+    margin: -300px 0 0 -300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--op-glow), transparent 60%);
+    pointer-events: none;
+  }
+  .op-sphere::after {
+    content: "";
+    position: absolute;
+    inset: 90px;
+    border-radius: 50%;
+    background-image: radial-gradient(rgba(253, 186, 116, 0.35) 1px, transparent 1.6px);
+    background-size: 12px 12px;
+    mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  }
+  .op-access {
+    text-align: center;
+  }
+  .op-access > section {
+    max-width: 42rem;
+    margin-inline: auto;
+    text-align: left;
+  }
+  .op-access > p {
+    margin-top: var(--space-8);
+    font-size: 0.875rem;
+  }
+  .op-footer {
+    padding: 1.5rem 1.75rem 1.875rem;
+    color: var(--op-quiet);
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
 }
-.home {
-  min-height: 100dvh;
-  background: #0b0806;
-  color: var(--ink);
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
 }
-.hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  overflow: hidden;
-  background-image:
-    radial-gradient(ellipse 70% 55% at 50% 100%, rgba(251, 146, 60, 0.42), rgba(194, 65, 12, 0.18) 45%, rgba(11, 8, 6, 0) 75%),
-    radial-gradient(ellipse 50% 35% at 50% 0%, rgba(251, 146, 60, 0.12), rgba(11, 8, 6, 0) 70%);
+@keyframes radar-blip {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
 }
-.hero > * {
-  position: relative;
+@keyframes op-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.hero > .hero-rings {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.home-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-6);
-}
-.home-header .brand {
-  padding: 0;
-}
-.home-links {
-  display: flex;
-  gap: 1.75rem;
-  margin-left: var(--space-5);
-  color: var(--ink-secondary);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.home-links a:hover {
-  color: var(--ink);
-}
-.home-access {
-  margin-left: auto;
-  padding: 0.5rem var(--space-2);
-  border-radius: var(--radius-lg);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.home-title {
-  max-width: 60rem;
-  margin: 2.5rem auto 0;
-  padding: 0 var(--space-6);
-  font-size: 4rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 4.25rem;
-  text-align: center;
-  text-wrap: balance;
-}
-.home-lead {
-  max-width: 44rem;
-  margin: var(--space-4) auto 0;
-  padding: 0 var(--space-6);
-  color: var(--ink-secondary);
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-  text-align: center;
-  text-wrap: balance;
-}
-.home-big {
-  min-height: 48px;
-  padding-right: 1.375rem;
-  padding-left: 1.375rem;
-  font-size: 0.9375rem;
-}
-.hero-picture {
-  flex: 1 0 24rem;
-  width: 100%;
-  max-width: 1216px;
-  margin: var(--space-6) auto 0;
-}
-.hero-frame {
-  position: absolute;
-  top: 0;
-  right: var(--space-6);
-  left: var(--space-6);
-  padding: var(--space-2);
-  border: 1px solid rgba(251, 146, 60, 0.35);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 40px 120px -30px rgba(251, 146, 60, 0.5);
-}
-.hero-picture {
-  position: relative;
-}
-.hero-window {
-  overflow: hidden;
-  border-radius: 17px;
-}
-.hero-frame img {
-  display: block;
-  width: 100%;
-  height: auto;
+/* Where the radar has no room beside the words, it stands under them and takes the width there is. */
+@media screen and (max-width: 60rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .hero-text {
+    padding-block: 2.5rem;
+  }
+  .hero-radar {
+    padding: 1.5rem 0.75rem;
+    border-top: 1px solid var(--op-hair);
+    border-left: 0;
+  }
+  .reads {
+    flex-direction: column;
+  }
+  .reads-title {
+    flex: none;
+    align-self: stretch;
+    padding: 0.875rem 1rem;
+  }
+  .reads ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reads li {
+    border-top: 1px solid var(--op-hair);
+  }
+  .reads li:nth-child(odd) {
+    border-left: 0;
+  }
+  .reads li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 @media screen and (max-width: 48rem) {
+  .op-frame {
+    margin-inline: 0.5rem;
+  }
+  .op-pad {
+    padding: 2.5rem 1rem;
+  }
   .home-header {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -801,34 +1266,35 @@ body:has(.home) {
   .home-access {
     grid-area: access;
     padding: 0;
+    text-align: right;
   }
-  .home-title {
-    margin-top: var(--space-6);
-    padding: 0 var(--space-4);
-    font-size: 2.5rem;
-    line-height: 2.75rem;
+  .hero-text {
+    padding-inline: 1rem;
   }
-  .home-lead {
-    margin-top: var(--space-4);
-    padding: 0 var(--space-4);
-    font-size: 1rem;
-    line-height: 1.5rem;
+  .op-heading,
+  .op-last .op-heading {
+    font-size: 1.625rem;
+    line-height: 2.125rem;
   }
-  .hero-picture {
-    flex-basis: 16rem;
-    margin-top: var(--space-8);
+  .op-cell {
+    padding: 1.5rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--op-hair);
   }
-  .hero-frame {
-    right: var(--space-4);
-    left: var(--space-4);
-    padding: 5px;
-    border-radius: 16px;
+  .op-cell:last-child {
+    border-bottom: 0;
   }
-  .hero-window {
-    border-radius: 11px;
+  .op-last {
+    padding: 4.5rem 1rem;
   }
-  /* As the mockup does, a narrow screen shows a part of the window rather than the whole of it made small: past its sidebar, the headline and the first numbers can be read. */
-  .hero-frame img {
+  .op-status-link {
+    margin-left: 0;
+  }
+  /* As the mockup of RR-18 did, a narrow screen shows a part of the window rather than the whole of it made small. */
+  .op-shot {
+    max-height: 22rem;
+  }
+  .op-shot img {
     width: 220%;
     max-width: none;
     margin-left: -35%;
@@ -839,6 +1305,9 @@ body:has(.home) {
 @media print {
   .no-print {
     display: none !important;
+  }
+  .hero-radar {
+    display: none;
   }
   body,
   body:has(.home) {
@@ -1674,5 +2143,194 @@ body:has(.home) {
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+  }
+}
+
+/*
+ * "Operator" in the app (RR-19, part C3): paper with a 32 px grid (near black with the same grid in dark), a flat sidebar with an amber bar on the current place, cards with thin
+ * borders, small amber corner ticks and no soft shadow, and mono capitals for labels, meta lines, pills, section names and the page title. All of it is for the screen: print keeps
+ * the layout it had (RR-19, part C4).
+ */
+@layer components {
+  @media screen {
+    .ui-title {
+      font-family: var(--font-op);
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 2rem;
+      text-transform: uppercase;
+    }
+    .ui-card {
+      border-color: var(--op-rule);
+      border-radius: var(--radius-md);
+      background-color: var(--op-card);
+      background-image: var(--op-tick), var(--op-tick), var(--op-tick), var(--op-tick);
+      background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+      background-repeat: no-repeat;
+      background-size: 10px 1.5px, 1.5px 10px, 10px 1.5px, 1.5px 10px;
+      box-shadow: none;
+      transition: box-shadow 0.25s ease;
+    }
+    /* A glow on the card the pointer is over. It says nothing by itself: what a card is in is said in words. */
+    .ui-card:hover {
+      box-shadow: 0 0 0 1px var(--accent), 0 0 30px -10px var(--accent);
+    }
+    .ui-card .ui-card,
+    .ui-card .ui-card:hover {
+      border-color: var(--op-rule);
+      border-radius: var(--radius-md);
+      background: transparent;
+      box-shadow: none;
+    }
+    .ui-btn {
+      border-radius: var(--radius-sm);
+      box-shadow: none;
+      font-family: var(--font-op);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ui-btn.bg-accent:enabled,
+    a.ui-btn.bg-accent {
+      box-shadow: 0 0 24px -8px var(--accent);
+    }
+    .ui-input {
+      border-radius: var(--radius-sm);
+      box-shadow: none;
+    }
+    .ui-pill {
+      font-family: var(--font-op);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+  }
+}
+
+@media screen {
+  body {
+    background: var(--op-paper);
+  }
+  .shell {
+    background-color: var(--op-paper);
+    background-image:
+      linear-gradient(var(--op-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--op-grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .side {
+    border-right: 1px solid var(--op-rule);
+    background: var(--op-paper);
+  }
+  .logo {
+    border-radius: 7px;
+    box-shadow: none;
+  }
+  .navi {
+    border-radius: var(--radius-sm);
+    font-family: var(--font-op);
+    font-size: 0.8125rem;
+  }
+  .navi[aria-current] {
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--op-card);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .navi-count,
+  .theme-switch button {
+    font-family: var(--font-op);
+  }
+  .theme-switch,
+  .theme-switch button,
+  .menu-button {
+    border-radius: var(--radius-sm);
+  }
+  .side-note,
+  .sheet {
+    border-color: var(--op-rule);
+    border-radius: var(--radius-md);
+    background-color: var(--op-card);
+    background-image: var(--op-tick), var(--op-tick), var(--op-tick), var(--op-tick);
+    background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    background-size: 10px 1.5px, 1.5px 10px, 10px 1.5px, 1.5px 10px;
+    box-shadow: none;
+  }
+  .side-note-text {
+    font-family: var(--font-op);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+  .b-brief {
+    --b-paper: var(--op-card);
+    --b-sunken: var(--op-paper);
+    --b-line: var(--op-rule);
+  }
+  .b-card,
+  .b-panel,
+  .b-todo li {
+    border-color: var(--op-rule);
+    border-radius: var(--radius-md);
+  }
+
+  /* Mono capitals: labels, meta lines and section names. None is under 11 px. */
+  .stat-label,
+  .stat-pill,
+  .meta,
+  .summary thead th,
+  .b-eyebrow,
+  .b-label,
+  .b-kind {
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .meta {
+    line-height: 1.125rem;
+  }
+  /* An address is shown as it is written. */
+  .meta .as-written {
+    text-transform: none;
+  }
+  .stat-label {
+    margin-top: var(--space-1);
+  }
+  [id^="section-"] > h2,
+  .section-name {
+    font-family: var(--font-op);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  /* Sentences in mono: a status line, and the note over the summary. */
+  .status-line {
+    font-family: var(--font-op);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+}
+@media screen and (max-width: 48rem) {
+  .side {
+    padding-bottom: var(--space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--op-rule);
+  }
+  .stacks td::before {
+    font-family: var(--font-op);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+  }
+}
+
+/* A visitor who asks for less motion gets none: no sweep, no pulse, no load sequence and no fade (RR-19, part C5). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

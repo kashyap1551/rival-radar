@@ -33,7 +33,7 @@ function Row({ row, reviews }: { row: SummaryRow; reviews: boolean }) {
       <th scope="row" className="summary-name">
         <span className="block font-medium">{row.name}</span>
         {entry ? (
-          <span className="block text-sm text-faint">
+          <span className="meta block text-sm text-faint">
             <a href={`#${claimAnchor(entry.claimId)}`} className={claimLink}>
               {BRIEF_VIEW.columns.entry}: {entry.perYear === null ? BRIEF_VIEW.noPeriod(money(entry.currency, entry.value)) : BRIEF_VIEW.aYear(money(entry.currency, entry.perYear), entry.perSeat)}
             </a>
@@ -61,7 +61,7 @@ function Row({ row, reviews }: { row: SummaryRow; reviews: boolean }) {
                 <a href="#section-voice" className={claimLink}>
                   {VOICE_VIEW.toneLine(tone.positive, tone.mixed, tone.negative)}
                 </a>
-                <span className="block text-sm text-faint">{WORDS.tagged(tone.tagged)}</span>
+                <span className="meta block text-sm text-faint">{WORDS.tagged(tone.tagged)}</span>
               </>
             ) : (
               <Dash says={WORDS.noReviews} />
@@ -89,7 +89,7 @@ export function Summary({ report }: { report: Report }) {
       <h2 id="h-summary" className="font-semibold">
         {WORDS.summaryTitle}
       </h2>
-      <p className="mt-1 mb-3 text-sm text-faint">
+      <p className="status-line mt-1 mb-3 text-sm text-faint">
         {reviews ? `${WORDS.summaryNote} ` : ""}
         {BRIEF_VIEW.fieldNote}
       </p>

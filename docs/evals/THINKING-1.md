@@ -48,6 +48,7 @@ A case that is not run, for any reason, fails its bar.
 - "Every lesson" is every lesson the step shows. It has passed the code checks, and its lesson check was made and did not answer "no". A lesson the checks drop is not shown; how many were dropped is reported.
 - The 70% is of the lessons shown in that market. A market with none fails.
 - "Fewer specific lessons than the saved Qwen lessons" compares the two counts from the same blind rating below. The earlier ratings (US 7 of 9, India 7 of 8, UK 8 of 8) are for reference only.
+- Added by the reviewer on 2026-12-08, before any call: in each market, the lessons the checks drop may be at most one more than the saved Qwen run dropped for the same input.
 
 ## Blind rating
 

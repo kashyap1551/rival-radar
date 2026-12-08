@@ -38,6 +38,8 @@ export const THINKING_CHECK = {
   go: "RR_OPENROUTER_GO",
   /** At least this part of a market's lessons must be rated specific. */
   specificShare: 0.7,
+  /** In each market the checks may drop at most this many lessons more than they dropped in the saved Qwen run (bar 1, added in RR-15b). */
+  extraDrops: 1,
 } as const;
 
 /** Why a live run may not start, or null. The dry run needs none of this. */
@@ -49,7 +51,7 @@ export function liveRefusal(env: Record<string, string | undefined>): string | n
 
 // ── The cases ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type LessonsCase = { id: string; sample: SampleInfo; idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; saved: Lesson[]; published: Report };
+export type LessonsCase = { id: string; sample: SampleInfo; idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; saved: Lesson[]; savedDropped: number | null; published: Report };
 export type ProposalCase = { id: string; idea: Idea2 };
 export type VerdictCase = { id: string; sample: SampleInfo; lines: string[] };
 export type Cases = { lessons: LessonsCase[]; proposals: ProposalCase[]; verdicts: VerdictCase[]; problems: string[] };
@@ -62,6 +64,11 @@ export function sameEvidence(items: readonly EvidenceItem[], published: Report):
   const quotes = new Map(published.claims.map((c) => [c.id, c.quote]));
   return JSON.stringify(items.map(key).sort()) === JSON.stringify(wanted) && items.every((item) => item.support.includes(quotes.get(item.id) ?? ""));
 }
+
+/** How many lessons the checks dropped in the run the sample was made from. A sample with no lesson shown and none dropped records nothing, so it is not known. */
+export const savedDroppedOf = (published: Report): number | null => (published.lessons.length + published.sources.lessonsDropped.length > 0 ? published.sources.lessonsDropped.length : null);
+
+const savedCount = (n: number | null) => (n === null ? "not known" : String(n));
 
 /** `runOf`: the run saved when the sample was made, or null. `publishedOf`: the published sample. */
 export function buildCases(runOf: (id: string) => RunRecord | null, publishedOf: (id: string) => Report | null): Cases {
@@ -87,6 +94,7 @@ export function buildCases(runOf: (id: string) => RunRecord | null, publishedOf:
       names: (run.confirmed ?? []).map((c) => c.product),
       items,
       saved: published.lessons,
+      savedDropped: savedDroppedOf(published),
       published,
     });
   });
@@ -260,18 +268,30 @@ export type CodeBar = { id: string; pass: boolean; why: string };
 
 const notRun = (id: string, state: State): CodeBar => ({ id, pass: false, why: state.unusable[id] ? "the answer could not be used" : "not run" });
 
+/** Bar 1's added line: a model must not pass by writing many lessons and having the checks drop the weak ones. */
+function dropBar(id: string, c: LessonsCase | undefined, result: LessonsResult): CodeBar {
+  const savedDropped = c?.savedDropped ?? null;
+  const allowed = savedDropped === null ? null : savedDropped + THINKING_CHECK.extraDrops;
+  const dropped = result.rejected.length;
+  const counts = `Sonnet: ${result.lessons.length} shown, ${dropped} dropped; saved Qwen run: ${c ? c.saved.length : "not known"} shown, ${savedCount(savedDropped)} dropped`;
+  // Without the lesson check, more lessons could still be dropped.
+  const why = result.checkNote ? "the lesson check was not made, so the count is not final" : allowed === null ? "nothing to compare with" : `at most ${allowed} may be dropped`;
+  return { id: `${id} dropped`, pass: !result.checkNote && allowed !== null && dropped <= allowed, why: `${counts} (${why})` };
+}
+
 export function codeBars(cases: Cases, state: State): CodeBar[] {
   const bars: CodeBar[] = [];
   for (const [i] of SAMPLES.entries()) {
     const id = `L${i + 1}`;
     const result = state.lessons[id];
     if (!result) {
-      bars.push(notRun(id, state));
+      bars.push(notRun(id, state), notRun(`${id} dropped`, state));
       continue;
     }
     const unanswered = result.checked?.unanswered ?? 0;
     const pass = result.lessons.length > 0 && !result.checkNote && unanswered === 0;
     bars.push({ id, pass, why: result.checkNote ? "the lesson check was not made" : unanswered > 0 ? `the lesson check gave no answer for ${unanswered}` : result.lessons.length === 0 ? "no lesson is shown" : "every lesson shown passed the code checks and the lesson check" });
+    bars.push(dropBar(id, cases.lessons.find((c) => c.id === id), result));
   }
   for (const c of cases.proposals) {
     const saved = state.proposals[c.id];
@@ -315,12 +335,12 @@ export function renderResults(cases: Cases, state: State, info: { searched: bool
     "",
     "## Lessons",
     "",
-    "| Case | Written | Shown | Dropped by the checks | Check: yes, partly, no, unanswered | Saved Qwen lessons shown | Rated specific: Sonnet | Rated specific: saved |",
-    "|---|---|---|---|---|---|---|---|",
+    "| Case | Written | Shown | Dropped by the checks | Check: yes, partly, no, unanswered | Saved Qwen lessons shown | Saved Qwen lessons dropped | Rated specific: Sonnet | Rated specific: saved |",
+    "|---|---|---|---|---|---|---|---|---|",
     ...cases.lessons.map((c) => {
       const r = state.lessons[c.id];
       const k = r?.checked;
-      return `| ${c.id} (${c.sample.id}) | ${r?.written ?? "-"} | ${r?.lessons.length ?? "-"} | ${r?.rejected.length ?? "-"} | ${k ? `${k.yes}, ${k.partly}, ${k.no}, ${k.unanswered}` : "-"} | ${c.saved.length} | | |`;
+      return `| ${c.id} (${c.sample.id}) | ${r?.written ?? "-"} | ${r?.lessons.length ?? "-"} | ${r?.rejected.length ?? "-"} | ${k ? `${k.yes}, ${k.partly}, ${k.no}, ${k.unanswered}` : "-"} | ${c.saved.length} | ${savedCount(c.savedDropped)} | | |`;
     }),
     "",
     "## Proposals",
@@ -433,6 +453,8 @@ export function renderDryRun(cases: Cases, state: State, dry = true): string {
     `Cases: ${cases.lessons.length} lessons, ${cases.proposals.length} proposals, ${cases.verdicts.length} verdicts.`,
     `Lesson inputs the same as the published samples: ${cases.lessons.map((c) => `${c.id} yes (${c.items.length} claims and counted numbers)`).join(", ") || "none"}.`,
     ...cases.problems.map((problem) => `NOT READY: ${problem}`),
+    `Bar 1, dropped lessons: in each market the checks may drop at most ${THINKING_CHECK.extraDrops} more than in the saved Qwen run.`,
+    ...cases.lessons.map((c) => `  ${c.id}: saved Qwen run ${c.saved.length} shown, ${savedCount(c.savedDropped)} dropped; ${c.savedDropped === null ? "so this line FAILS" : `Sonnet may drop at most ${c.savedDropped + THINKING_CHECK.extraDrops}`}.`),
     "",
     "Case | tokens in (guess) | most tokens out for one ask | most asks",
     ...list.map((e) => `${e.id} | ${e.input} | ${e.outputMax} | ${e.asks}`),

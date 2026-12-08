@@ -50,6 +50,39 @@ describe("before a live run", () => {
     expect(text).toMatch(/Dollar estimate: about \$\d+\.\d\d\./);
     expect(text).toMatch(/Token estimate, one ask for each case: about \d+ in and \d+ out/);
     expect(text).toContain("The cap is $1.00");
+    expect(text).toContain("Bar 1, dropped lessons: in each market the checks may drop at most 1 more than in the saved Qwen run.");
+    expect(text).toContain(`L1: saved Qwen run ${published.lessons.length} shown, 1 dropped; Sonnet may drop at most 2.`);
+  });
+});
+
+// RR-15b: the line the reviewer added to bar 1 before any call.
+describe("bar 1, the dropped lessons", () => {
+  const shown = LESSONS.lessons;
+  const answered = (dropped: number, checkNote: string | null = null): State => ({
+    ...emptyState(),
+    lessons: { L1: { ...LESSONS, checkNote, rejected: Array.from({ length: dropped }, (_, i) => ({ text: `Dropped ${i}.`, reasons: ["it repeats another lesson"] })) } },
+  });
+  const bar = (state: State, from = cases()) => codeBars(from, state).find((b) => b.id === "L1 dropped")!;
+
+  it("allows one more dropped lesson than the saved run, and not two more", () => {
+    expect(published.sources.lessonsDropped).toHaveLength(1);
+    expect(bar(answered(2))).toEqual({ id: "L1 dropped", pass: true, why: `Sonnet: ${shown.length} shown, 2 dropped; saved Qwen run: ${published.lessons.length} shown, 1 dropped (at most 2 may be dropped)` });
+    expect(bar(answered(3)).pass).toBe(false);
+  });
+
+  it("fails when the saved sample records no count, when the lesson check was not made, and when the case was not run", () => {
+    const silent: Report = { ...published, lessons: [], sources: { ...published.sources, lessonsDropped: [] } };
+    const unknown = buildCases(() => run, () => silent);
+    expect(bar(answered(0), unknown)).toMatchObject({ pass: false, why: expect.stringContaining("not known dropped") });
+    expect(renderDryRun(unknown, emptyState())).toContain("L1: saved Qwen run 0 shown, not known dropped; so this line FAILS.");
+    expect(bar(answered(0, "not made")).pass).toBe(false);
+    expect(bar(emptyState())).toEqual({ id: "L1 dropped", pass: false, why: "not run" });
+  });
+
+  it("writes the counts and PASS or FAIL in the result", () => {
+    const results = renderResults(cases(), answered(3), { searched: false, stopped: null, at: "2026-12-08" });
+    expect(results).toContain(`| L1 dropped | FAIL | Sonnet: ${shown.length} shown, 3 dropped; saved Qwen run: ${published.lessons.length} shown, 1 dropped (at most 2 may be dropped) |`);
+    expect(results).toContain(`| ${published.lessons.length} | 1 | | |`);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { Country } from "../report/types";
+import { tellingWords } from "../text/words";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
 import type { AppInfo, AppStoreClient } from "../sources/appstore";
 import type { AppStoreNote, SourceNote } from "./types";
@@ -121,6 +122,20 @@ export const APP_STORE_LISTING = "App Store listing";
 
 export const appStoreSource = (note: AppStoreNote): SourceNote => ({ url: note.url, what: APP_STORE_LISTING });
 
+/**
+ * Words that many unrelated apps carry in their names, so that sharing one with the idea says nothing (RR-14, part E4): "tickets" is a concert app as much as a help desk. The
+ * small words and the words that fit any product are left out already (src/lib/text/words.ts: app, pro, free, mobile and the like).
+ */
+export const STORE_COMMON_WORDS: ReadonlySet<string> = new Set(
+  "ticket tickets event events card cards pay payment payments money shop shopping store market book books call calls chat mail note notes list lists time day daily home work office order orders manage manager management maker hub desk go live now plus lite premium inc ltd llc gmbh pvt limited technologies technology tech labs studio studios solutions group global".split(" "),
+);
+
+/** Whether an app's name or seller shares a telling word with the idea. */
+export function sharesAWord(candidate: Pick<AppCandidate, "name" | "seller">, idea: string): boolean {
+  const wanted = tellingWords(idea, STORE_COMMON_WORDS);
+  return [...tellingWords(`${candidate.name} ${candidate.seller}`, STORE_COMMON_WORDS)].some((word) => wanted.has(word));
+}
+
 export type Merged = {
   /** The AI's competitors, then the products only the App Store found, each as the code will check it. */
   raws: RawCompetitor[];
@@ -130,15 +145,16 @@ export type Merged = {
 
 /**
  * Merges the candidates with the AI's competitors by domain. A candidate the AI also named only adds its App Store note; one that only
- * the App Store found becomes a competitor of its own (origin "app_store"). At most `room` of those are added. Pure.
+ * the App Store found becomes a competitor of its own (origin "app_store"). At most `room` of those are added. When the idea is given, one that only the store found is added only
+ * when its name or seller shares a telling word with it (RR-14, part E4). Pure.
  */
-export function mergeCandidates(ai: readonly RawCompetitor[], candidates: readonly AppCandidate[], room: number): Merged {
+export function mergeCandidates(ai: readonly RawCompetitor[], candidates: readonly AppCandidate[], room: number, idea?: string): Merged {
   const have = new Set(ai.map((raw) => normalizeDomain(raw.domain) ?? raw.domain.trim().toLowerCase()));
   const notes = new Map<string, AppStoreNote>();
   const added: RawCompetitor[] = [];
   for (const candidate of candidates) {
     notes.set(candidate.domain, appStoreNote(candidate));
-    if (have.has(candidate.domain) || added.length >= room) continue;
+    if (have.has(candidate.domain) || added.length >= room || (idea !== undefined && !sharesAWord(candidate, idea))) continue;
     added.push({
       company: candidate.seller || candidate.name,
       product: candidate.name,

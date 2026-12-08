@@ -40,7 +40,7 @@ export const PLANS = {
   intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",
   planned: "Planned",
   plans: [
-    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over two years", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
+    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how their prices changed over the last year", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
     { id: "full", name: "Full report", price: "$29 once", points: ["5 to 8 competitors", "Everything in the free brief", "App Store reviews and Hacker News comments, counted by code", "Their offer, how they sell and who they are hiring", "Lessons for you, each with the evidence it rests on"] },
     { id: "radar", name: "Radar", price: "$49 a month", points: ["Everything in the full report", "A weekly re-check of the same competitors", "What changed this week, with the words before and after"] },
   ],
@@ -107,6 +107,8 @@ export const RUN = {
     forNow
       ? `The step "${label}" stopped for now. Everything done so far is kept. Try again later: the button in the list below carries on from this step.`
       : `The step "${label}" failed. Everything done so far is kept. You can try it again from the list below.`,
+  // DRAFT (RR-14, part E7): the line above the steps when the report's own token limit stopped one. Nothing can be tried again.
+  stoppedAtLimit: (label: string) => `The step "${label}" stopped. Everything done so far is kept.`,
   retry: "Try again",
   retryLater: "Try again later",
   // DRAFT (RR-12, part C): the button of a step that the free allowance stopped, while the wait that the server named is not over. It is greyed and says when. Rounded up, so that it never says too soon.
@@ -211,6 +213,9 @@ export const VOICE_VIEW = {
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
   noTopics: "No text could be counted by topic.",
+  // RR-14, part E1. The first is the round file's sentence; the second is DRAFT.
+  tooFewTalk: "Too little talk on Hacker News to count.",
+  setAside: (count: number) => `Code set aside ${count} of those without asking the AI: ${count === 1 ? "it does" : "they do"} not name the product's web address, link to its site, or name the product beside a word for what it does.`,
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${source === "appstore" ? "reviews" : "comments"} were tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
@@ -278,7 +283,7 @@ export const REPORT_VIEW = {
   offerOnlyOne: (name: string) => `Only ${name}'s pages list it`,
   offerOnlyOneHelp: "Marked only when at least 2 competitors had features to compare. The same feature may be named differently on another site.",
   offerGridLabel: "Features that each competitor's pages list",
-  sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page. The roles are counted by code.",
+  sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page, or on the job board that page links to. The roles are counted by code.",
   sellingNone: "How they sell could not be read for any competitor.",
   motionTitle: "How customers buy",
   motion: { "self-serve": "Self-serve", "talk to sales": "Talk to sales", both: "Both self-serve and talk to sales", unknown: "Not found on the pages read." },

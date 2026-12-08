@@ -4,6 +4,7 @@ import type { Country } from "../report/types";
 import { reviewsPageUrl, type AppStoreClient, type Review } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
 import { cutAtWord } from "../day0/text";
+import { categoryWords, isAboutProduct } from "./about";
 import { NO_APP_TEXT, type AppUsed, type NoApp, type VoiceRead, type VoiceText } from "./types";
 
 // Reading what customers say (RR-04, part D2 and D3): up to 100 App Store reviews for a competitor across the chosen countries, newest first,
@@ -18,14 +19,16 @@ export const COMMENT_YEARS = 2;
 
 export type VoiceTarget = { product: string; company: string; domain: string };
 
-export type VoiceReadInput = VoiceTarget & { countries: readonly Country[]; now: Date };
+/** `idea` and `audience` (the competitor's own audience fact) give the words for what the product does, which tell a comment about it from one that only uses its name. */
+export type VoiceReadInput = VoiceTarget & { countries: readonly Country[]; now: Date; idea?: string; audience?: string };
 export type VoiceReadDeps = { appStore: Pick<AppStoreClient, "findApp" | "readReviews">; hn: Pick<HnClient, "findMentions"> };
 
 export type TextsRead = {
   apps: AppUsed[];
   noApp: NoApp[];
   reviews: (SavedText & { country: Country })[];
-  comments: SavedText[];
+  /** `offTopic`: code found that the comment is not about the product (src/lib/voice/about.ts). It is counted as read and never sent to the AI. */
+  comments: (SavedText & { offTopic?: true })[];
   notes: string[];
 };
 
@@ -74,7 +77,14 @@ export async function readTexts(input: VoiceReadInput, deps: VoiceReadDeps): Pro
   from.setUTCFullYear(from.getUTCFullYear() - COMMENT_YEARS);
   const mentions = await deps.hn.findMentions({ name: input.product, domain: input.domain }, { from, to: input.now, max: MAX_COMMENTS, kind: "comment" });
   out.notes.push(...mentions.problems.map((reason) => `Hacker News: ${reason}.`));
-  out.comments = commentTexts(mentions.items).map(shorten).sort(newestFirst);
+  // Told from the words as they were written, before links and names are taken out of what is saved.
+  const product = { name: input.product, domain: input.domain };
+  const words = categoryWords(input.idea ?? "", input.audience ?? "", product);
+  // The route that reads for a report always gives the idea. The earlier checks of the voice step (src/lib/eval/voice.ts) give none, and read as they did.
+  const offTopic = new Set(input.idea === undefined ? [] : mentions.items.filter((item) => !isAboutProduct(item, product, words)).map((item) => `hn-${item.id}`));
+  out.comments = commentTexts(mentions.items)
+    .map((text) => ({ ...shorten(text), ...(offTopic.has(text.id) ? { offTopic: true as const } : {}) }))
+    .sort(newestFirst);
   return out;
 }
 

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
-import { FREE_CAPACITY_USED_UP, type Confirmed, type Proposal } from "../src/lib/intake/types";
+import { FREE_CAPACITY_USED_UP, TOKEN_LIMIT_REACHED, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
 import { accessible, watch } from "./helpers";
@@ -763,6 +763,24 @@ for (const theme of ["light", "dark"] as const) {
       expect(new Set(calls.factsBody.map((b) => b.competitor)).size).toBe(6);
       expect(calls.lessons).toBe(1);
       expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("a report that reaches its token limit says so, keeps what was done and offers no other try (RR-14, part E7)", async ({ page, baseURL }) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      const calls = newCalls();
+      await fakeSteps(page, calls, undefined, (n) => (n === 3 ? { status: 429, body: { ok: false, kind: "cap", message: TOKEN_LIMIT_REACHED, tokens: 0 } } : null));
+      await startReport(page);
+      await expect(page.getByRole("heading", { level: 2, name: CONFIRM.title })).toBeVisible();
+      await page.getByRole("button", { name: CONFIRM.submit }).click();
+
+      const row = stepRow(page, "Find the facts");
+      await expect(row.getByText(TOKEN_LIMIT_REACHED, { exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText(RUN.stoppedAtLimit("Find the facts"))).toBeVisible();
+      await expect(row.getByRole("button")).toHaveCount(0);
+      await expect(page.getByText(RUN.retryLater)).toHaveCount(0);
+      await accessible(page);
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
     });
 

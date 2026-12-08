@@ -5,7 +5,7 @@ import { GROQ_URL } from "@/lib/ai/groq";
 import { numberPages } from "@/lib/facts/lines";
 import { signPage, signingKey, PAGE_CHANGED } from "@/lib/facts/sign";
 import type { PageRecord } from "@/lib/facts/types";
-import { BRIEF_COPY_INTERVAL_MONTHS, COPY_INTERVAL_MONTHS, COPY_YEARS, copyIntervalMonths, NO_ARCHIVE_NOTE, NO_PAGE_NOTE, originalOf, ROBOTS_NOTE } from "@/lib/history/copies";
+import { COPY_INTERVAL_MONTHS, COPY_YEARS, NO_ARCHIVE_NOTE, NO_PAGE_NOTE, originalOf, ROBOTS_NOTE } from "@/lib/history/copies";
 import { finishHistory, PLAN_CHANGED, type HistoryPlan, type PairResult } from "@/lib/history/find";
 import { handleHistory, HISTORY_ROUTE_SECONDS, HISTORY_TOO_SLOW_NOTE } from "@/lib/history/serve";
 import type { ServeDeps } from "@/lib/intake/serve";
@@ -109,17 +109,29 @@ describe("the history route", () => {
     expect(result.outcome.notes).toContain("home page: the web archive has no copy of it in the last two years.");
   });
 
-  it("reads one archived copy for each half-year for a free brief, and one for each quarter for a full report (RR-07, part B4)", async () => {
-    expect([copyIntervalMonths("full"), copyIntervalMonths("brief")]).toEqual([3, 6]);
-    expect(BRIEF_COPY_INTERVAL_MONTHS).toBe(6);
-    const brief = world();
+  it("reads one page and two archived copies a year apart for a free brief, and one copy for each quarter for a full report (RR-14, part E6)", async () => {
+    const copies = [archived("2025-09-10", "Plans\nPro\n$10 per user per month"), archived("2026-09-10", "Plans\nPro\n$12 per user per month")];
+    const brief = world({ history: () => ({ ok: true, pages: copies, failed: [] }) });
     const first = await (await handleHistory(post(body(), null), brief.deps)).json();
     expect(first).toMatchObject({ ok: true, mode: "brief" });
-    expect(brief.asked.length).toBeGreaterThan(0);
-    for (const asked of brief.asked) expect(asked.options).toMatchObject({ intervalMonths: 6, years: COPY_YEARS });
+    // The pricing page only, and the two copies: today's page is not a third.
+    expect(brief.asked.map((a) => a.address)).toEqual([`https://${HOST}/pricing`]);
+    expect(brief.asked[0].options).toMatchObject({ yearPair: true, years: COPY_YEARS });
+    expect((first.plan as HistoryPlan).asks.map((a) => a.what)).toEqual(["the pricing page copies of 2025-09-10 and 2026-09-10"]);
     const full = world();
     await handleHistory(post(body()), full.deps);
-    for (const asked of full.asked) expect(asked.options).toMatchObject({ intervalMonths: 3, years: COPY_YEARS });
+    for (const asked of full.asked) {
+      expect(asked.options).toMatchObject({ intervalMonths: COPY_INTERVAL_MONTHS, years: COPY_YEARS });
+      expect(asked.options).not.toHaveProperty("yearPair");
+    }
+  });
+
+  it("reads the home page for a free brief only when the pricing page has no copy, and compares one copy with today's page", async () => {
+    const home = [archived("2026-03-10", "Plans\nPro\n$10 per user per month")];
+    const w = world({ history: (address) => ({ ok: true, pages: address.endsWith("/pricing") ? [] : home, failed: [] }) });
+    const result = await (await handleHistory(post(body(), null), w.deps)).json();
+    expect(w.asked.map((a) => a.address)).toEqual([`https://${HOST}/pricing`, `https://${HOST}/`]);
+    expect((result.plan as HistoryPlan).asks.map((a) => a.what)).toEqual(["the home page copies of 2026-03-10 and 2026-12-06"]);
   });
 
   it("answers the first request with a plan and uses no AI: which pairs of copies are worth asking about, and the day the copies were read", async () => {

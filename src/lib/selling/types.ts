@@ -15,6 +15,8 @@ export type SellingOutcome = {
   dropped: { title: string; reason: string }[];
   counts: { aiRoles: number; refusedByCode: number; kept: number };
   notes: string[];
+  /** The hiring service whose public job board the roles were read from (RR-14, part E2). Left out: from the careers page itself. */
+  board?: string;
 };
 
 export type TeamCount = { team: string; count: number };

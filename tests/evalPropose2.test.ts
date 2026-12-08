@@ -82,7 +82,7 @@ describe("propose check 2", () => {
 
   it("meets the bar when at least 5 pass and the well-known name is among them", async () => {
     // Idea 4 names no Vyapar: the invented App Store finds it, and it passes.
-    const { deps } = setUp({ appStore: { 4: [app(1, "Vyapar", 90_000)] } });
+    const { deps } = setUp({ appStore: { 4: [{ ...app(1, "Vyapar", 90_000), seller: "Vyapar Billing Labs" }] } });
     const run = await runProposeEval(deps, () => undefined, IDEAS_2);
     expect(run.stopped).toBeNull();
     const bars = run.results.map((r) => barsOf2(r, IDEAS_2.find((i) => i.n === r.n)!));
@@ -115,7 +115,7 @@ describe("propose check 2", () => {
   });
 
   it("writes a results file the owner can read: bars, tokens, where each came from, the top 5, the rest with reasons, and no key", async () => {
-    const { deps } = setUp({ broken: ["Leadfive", "Mtdsix"], appStore: { 4: [app(1, "Vyapar", 90_000), app(2, "Gstone", 500)] } });
+    const { deps } = setUp({ broken: ["Leadfive", "Mtdsix"], appStore: { 4: [{ ...app(1, "Vyapar", 90_000), seller: "Vyapar Billing Labs" }, app(2, "Gstone", 500)] } });
     const text = renderResults2(await runProposeEval(deps, () => undefined, IDEAS_2));
     expect(text).toContain("| Idea | Country | Proposals | Passed all checks | Bar: at least 5 pass | Name that had to be among them | Found |");
     expect(text).toContain("| 1 | US | 6 | 5 | PASS | Apollo or ZoomInfo | PASS |");

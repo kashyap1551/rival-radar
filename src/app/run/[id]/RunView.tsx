@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
-import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, type Proposal } from "@/lib/intake/types";
+import { CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, TOKEN_LIMIT_REACHED, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
@@ -200,7 +200,7 @@ export function RunView({ id }: { id: string }) {
         {!saved ? <p className="mt-3 text-sm font-medium">{RUN.noStorage}</p> : null}
 
         <p role="status" className="mt-6 font-medium">
-          {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused") : ""}
+          {askForCode ? RUN.codeNeeded : current ? RUN.current(current.label) : run.report ? RUN.ready : allSettled ? RUN.nothingMoreBuilt : needsAnswer ? RUN.needsYou : stoppedStep ? (run.steps[stoppedStep.id].message === TOKEN_LIMIT_REACHED ? RUN.stoppedAtLimit(stoppedStep.label) : RUN.stoppedAt(stoppedStep.label, run.steps[stoppedStep.id].status === "refused")) : ""}
         </p>
         {run.openedFromFile ? (
           <p className="mt-1 text-sm text-muted">{RUN.openedFromFile}</p>
@@ -255,7 +255,7 @@ export function RunView({ id }: { id: string }) {
                   </details>
                 ) : null}
                 {/* While the page asks for the code, the button under it carries on (and tries a stopped step again), so that nothing is sent without the code. */}
-                {stopped && !askForCode ? (
+                {stopped && !askForCode && state.message !== TOKEN_LIMIT_REACHED ? (
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                     {/* Greyed, and saying when, while the wait that the server named is not over (RR-12, part C). No wait named: it works at once, as before. */}
                     <button type="button" disabled={waitLeft > 0} onClick={() => void runner.current?.retry(run, def.id)} className={button}>

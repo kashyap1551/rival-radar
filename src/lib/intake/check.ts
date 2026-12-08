@@ -1,4 +1,5 @@
 import { domainToUnicode } from "node:url";
+import { aiName, registeredLabel, siteNameOf } from "./siteName";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
 import { realClock, type Clock } from "../sources/http";
 import { FAILURE_REASON, NOT_A_USABLE_DOMAIN } from "../sources/reasons";
@@ -45,10 +46,8 @@ const sameAddress = (a: string, b: string) => a.replace(/\/$/, "") === b.replace
  */
 export function companyNameFrom(title: string, domain: string): string {
   const labels = domainToUnicode(domain).split(".");
-  // "co.uk" and its kind are one ending, not two.
-  const ending = labels.length > 2 && labels[labels.length - 2].length <= 3 && labels[labels.length - 1].length === 2 ? 2 : 1;
-  const own = labels.slice(0, labels.length - ending).filter((label) => label !== "www");
-  const registered = own[own.length - 1] ?? labels[0];
+  const registered = registeredLabel(domain);
+  const own = labels.slice(0, labels.lastIndexOf(registered) + 1).filter((label) => label !== "www");
   const squash = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const parts = title.split(/\s+[|\u2013\u2014\-:·•]\s+|\s*\|\s*/).map((part) => part.trim()).filter(Boolean);
   for (const label of [registered, ...own.slice(0, -1).reverse()]) {
@@ -132,7 +131,9 @@ export const HOME_RETRY_AFTER_MS = 5_000;
  */
 export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, clock: Pick<Clock, "sleep"> = realClock): Promise<{ proposal: Proposal; homeTitle: string }> {
   const domain = normalizeDomain(raw.domain);
-  const base = { company: raw.company.trim(), product: raw.product.trim() || raw.company.trim(), reason: raw.reason.trim(), origin: raw.origin, ticked: false };
+  // What is shown until the site has said its own name: the AI's, without a suffix of its own. A name the user typed stands.
+  const typed = raw.origin === "added" ? raw.product.trim() : "";
+  const base = { company: raw.company.trim(), product: typed || aiName(raw.company, raw.product), reason: raw.reason.trim(), origin: raw.origin, ticked: false };
   const failed = (domainText: string, productPage: string, check: PageCheck, homeTitle = ""): { proposal: Proposal; homeTitle: string } => ({
     proposal: { ...base, domain: domainText, productPage, check, ticked: false },
     homeTitle,
@@ -149,6 +150,8 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
     home = await web.readHomeAgain(domain);
   }
   const homeTitle = home.ok ? home.page.title : "";
+  const own = home.ok && !typed ? siteNameOf(home.page, domain, raw) : null;
+  if (own) base.product = own;
   if (!answered(home)) return failed(domain, productPage, { ok: false, reason: whyNot(home), where: "home page" }, homeTitle);
 
   const sources: SourceNote[] = home.ok ? [{ url: home.page.finalUrl, what: "home page" }] : [];
@@ -167,7 +170,8 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
       fallback = "home";
       chosenPage = `https://${domain}/`;
       if (home.ok) {
-        for (const address of linksForProduct(home.page, base.product, base.company).slice(0, LINKS_TRIED)) {
+        // The link is looked for under the AI's own product name, which is the one the site's link is likely to use ("Books").
+        for (const address of linksForProduct(home.page, raw.product.trim() || base.product, base.company).slice(0, LINKS_TRIED)) {
           const found = await web.read(address);
           if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page) && sameLanguage(home.page.lang, found.page.lang)) {
             fallback = "link";

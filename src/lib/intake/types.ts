@@ -27,6 +27,8 @@ export const TOKEN_CAP: Record<Mode, number> = { full: 150_000, brief: 30_000 };
 
 /** What the free brief says when the day's allowance of its one model is used up (docs/PRD.md section 4). The page offers the sample reports beside it. */
 export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
+/** DRAFT (RR-14, part E7): the report's own cap. Asking again would meet the same cap, so no button offers it. */
+export const TOKEN_LIMIT_REACHED = "This report reached its token limit. What was done is kept below.";
 
 const length = (text: string) => [...text.trim()].length;
 

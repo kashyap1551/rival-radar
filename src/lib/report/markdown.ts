@@ -2,7 +2,7 @@ import { REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
 import { motionShown } from "../brief/profile";
 import { dateInWords } from "../facts/words";
 import { COUNTRY_NAMES } from "../intake/types";
-import type { Change, Claim, Report, VoiceCounts } from "./types";
+import { HN_MIN_ABOUT, type Change, type Claim, type Report, type VoiceCounts } from "./types";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
 // uses only headings, lists, links and quotes. Pure; the same words as the page (src/app/wording.ts, DRAFT).
@@ -34,10 +34,14 @@ function changeLines(change: Change, indent = ""): string[] {
 
 function voiceLines(counts: VoiceCounts): string[] {
   const out = [`- **${VOICE_VIEW.sourceTitle[counts.source]}.** ${VOICE_VIEW.readLine(counts.read, counts.tagged, counts.notAbout, counts.untagged)}`];
-  if (counts.notTagged) out.push(`  ${VOICE_VIEW.newestOnly(counts.read - counts.notTagged, counts.read, counts.source)}`);
-  if (counts.tagged > 0) out.push(`  ${VOICE_VIEW.toneLine(counts.sentiments.positive, counts.sentiments.mixed, counts.sentiments.negative)}`);
-  if (counts.topics.length === 0) out.push(`  ${VOICE_VIEW.noTopics}`);
-  for (const topic of counts.topics) {
+  const byCode = counts.byCode ?? 0;
+  const tooFew = counts.source === "hn" && counts.tagged < HN_MIN_ABOUT;
+  if (byCode > 0) out.push(`  ${VOICE_VIEW.setAside(byCode)}`);
+  if (counts.notTagged) out.push(`  ${VOICE_VIEW.newestOnly(counts.read - counts.notTagged - byCode, counts.read - byCode, counts.source)}`);
+  if (counts.tagged > 0 && !tooFew) out.push(`  ${VOICE_VIEW.toneLine(counts.sentiments.positive, counts.sentiments.mixed, counts.sentiments.negative)}`);
+  if (tooFew) out.push(`  ${VOICE_VIEW.tooFewTalk}`);
+  else if (counts.topics.length === 0) out.push(`  ${VOICE_VIEW.noTopics}`);
+  for (const topic of tooFew ? [] : counts.topics) {
     out.push(`  - ${VOICE_VIEW.topicLine(topic.topic, topic.count, counts.tagged)}${topic.lowStar !== null ? `, ${VOICE_VIEW.stars(topic.lowStar, topic.count)}` : ""}`);
     for (const example of topic.examples) out.push(`    - "${example.quote.replace(/\s+/g, " ").trim()}" (${link(example.sourceUrl, example.sourceUrl)})`);
   }

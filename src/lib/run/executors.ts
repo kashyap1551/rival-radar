@@ -192,7 +192,8 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       for (const [i, c] of confirmed.entries()) {
         if (tools.current().evidence?.reviews?.[c.domain]) continue;
         await tools.commit({ message: SUMMARY.reviewsWorking(c.product, i + 1, confirmed.length) });
-        const answer = await api.reviews({ reportId: run.id, product: c.product, company: c.company, domain: c.domain, countries: run.countries });
+        const audience = tools.current().evidence?.facts[c.domain]?.claims.find((claim) => claim.field === "audience")?.text ?? "";
+        const answer = await api.reviews({ reportId: run.id, product: c.product, company: c.company, domain: c.domain, countries: run.countries, idea: run.idea, audience });
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: 0 });
         await tools.commit({ evidence: { reviews: { [c.domain]: answer.voice } }, sources: answer.sources, tokens: answer.tokens });
       }
@@ -369,8 +370,10 @@ export function factsSummary(outcomes: readonly FactsOutcome[]): string {
 /** The counts of one competitor, made by code from the tags: one for each source that had texts. */
 export function countsOf(competitor: string, read: VoiceRead, voice: Pick<VoiceTagged, "tags">, capturedAt: string): VoiceTagged["counts"] {
   const saved = (source: "appstore" | "hn"): SavedText[] => read.texts.filter((text) => text.source === source);
-  const notSent = new Set(chooseToTag(read.texts).left.map((text) => text.id));
-  return (["appstore", "hn"] as const).flatMap((source) => (saved(source).length > 0 ? [countVoice(source, competitor, saved(source), voice.tags, capturedAt, notSent)] : []));
+  const { left, offTopic } = chooseToTag(read.texts);
+  const notSent = new Set(left.map((text) => text.id));
+  const setAside = new Set(offTopic.map((text) => text.id));
+  return (["appstore", "hn"] as const).flatMap((source) => (saved(source).length > 0 ? [countVoice(source, competitor, saved(source), voice.tags, capturedAt, notSent, setAside)] : []));
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

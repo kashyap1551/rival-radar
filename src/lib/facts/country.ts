@@ -62,6 +62,41 @@ export function countryAddresses(page: Pick<Page, "finalUrl" | "alternates">, co
   return found.slice(0, MAX_COUNTRY_TRIES);
 }
 
+// ── Whether the site has pages for countries at all (RR-14, part E5) ──────────────────────────────────────────────────
+
+/** Parts of an address that stand for a country and not only for a language ("/de/" and "/fr/" may be either, so they are not counted). */
+const COUNTRY_SEGMENTS = new Set(["us", "uk", "in", "au", "ca", "nz", "ie", "sg", "za", "ae"]);
+
+const regionOfSegment = (segment: string): string | null => {
+  const code = /^[a-z]{2}-([a-z]{2})$/.exec(segment)?.[1] ?? (COUNTRY_SEGMENTS.has(segment) ? segment : null);
+  return code === "uk" ? "gb" : code;
+};
+
+/**
+ * What a page says about the site's country pages: whether it points at one for another country, and whether it points at one for this country. It reads the page's `hreflang` entries, its
+ * own address and its links on the same domain. A site with no country pages at all has nothing that could have been missed.
+ */
+export function countryPagesOn(page: Pick<Page, "finalUrl" | "alternates" | "links">, country: Country): { other: boolean; own: boolean } {
+  const here = new URL(page.finalUrl).hostname;
+  const own = country.toLowerCase();
+  const regions = new Set<string>();
+  for (const alternate of page.alternates) {
+    const region = /^[a-z]{2,3}(?:-[a-z]{4})?-([a-z]{2})$/.exec(alternate.hreflang)?.[1];
+    if (region) regions.add(region);
+  }
+  for (const address of [page.finalUrl, ...page.links.map((link) => link.url)]) {
+    try {
+      const url = new URL(address);
+      if (!isOnDomain(url.hostname, here)) continue;
+      const region = regionOfSegment(firstSegment(url.toString()));
+      if (region) regions.add(region);
+    } catch {
+      // An address that cannot be read says nothing.
+    }
+  }
+  return { own: regions.has(own), other: [...regions].some((region) => region !== own) };
+}
+
 // ── Currency ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const WORDS: Record<Currency, string> = { USD: "dollars", GBP: "pounds", EUR: "euros", INR: "rupees" };

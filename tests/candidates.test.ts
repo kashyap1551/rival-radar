@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appName, candidatesFrom, findCandidates, interleave, KEEP_CANDIDATES, MAX_SEARCHES, mergeCandidates, searchPlan, tidyTerms, type Found } from "@/lib/intake/candidates";
+import { appName, candidatesFrom, findCandidates, interleave, KEEP_CANDIDATES, MAX_SEARCHES, mergeCandidates, searchPlan, sharesAWord, tidyTerms, type Found } from "@/lib/intake/candidates";
 import type { RawCompetitor } from "@/lib/intake/check";
 import type { AppInfo } from "@/lib/sources/appstore";
 
@@ -171,5 +171,29 @@ describe("merging with the AI's proposals", () => {
   it("adds no more than there is room for, the most rated first", () => {
     expect(mergeCandidates([raw("bravo.example.com")], candidatesFrom(found), 1).raws.map((r) => r.domain)).toEqual(["bravo.example.com", "alpha.example.com"]);
     expect(mergeCandidates([raw("bravo.example.com")], candidatesFrom(found), 0).raws.map((r) => r.domain)).toEqual(["bravo.example.com"]);
+  });
+});
+
+describe("an app that only the store found, and the idea (RR-14, part E4)", () => {
+  const idea = "A help desk where small shops answer support tickets.";
+
+  it("shares a word with the idea only when the word says what it is for", () => {
+    expect(sharesAWord({ name: "Concert Tickets Pro", seller: "Gig Mobile" }, idea)).toBe(false);
+    expect(sharesAWord({ name: "Free Support App", seller: "Zed" }, idea)).toBe(true);
+    expect(sharesAWord({ name: "Zed", seller: "Shop Helpers Ltd" }, idea)).toBe(false); // "shop" is in too many names
+    expect(sharesAWord({ name: "Zed", seller: "Answer Labs" }, idea)).toBe(true);
+  });
+
+  it("is left out of the merge, while an app the AI also named keeps its note", () => {
+    const candidates = candidatesFrom([
+      { country: "US", app: app(1, "Alpha", "https://alpha.example.com/", 900) },
+      { country: "US", app: app(2, "Concert Tickets", "https://delta.example.com/", 800) },
+      { country: "US", app: app(3, "Support Desk", "https://echo.example.com/", 50) },
+    ]);
+    const ai: RawCompetitor[] = [{ company: "Alpha Inc", product: "Alpha", domain: "alpha.example.com", productPage: "https://alpha.example.com/", reason: "It competes.", origin: "ai" }];
+    const merged = mergeCandidates(ai, candidates, 5, idea);
+    expect(merged.raws.map((r) => r.domain)).toEqual(["alpha.example.com", "echo.example.com"]);
+    // The note is kept for every app found, so that a product the AI names when it is asked again still shows its ratings.
+    expect(merged.notes.get("alpha.example.com")?.ratingCount).toBe(900);
   });
 });

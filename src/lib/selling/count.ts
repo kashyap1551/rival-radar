@@ -17,12 +17,13 @@ export function countByTeam(roles: readonly Pick<OpenRole, "team">[]): TeamCount
 }
 
 /** "Acme lists 12 open roles on its careers page (read on 6 December 2026): Engineering 7, Sales 3, Support 2." One counted number for a competitor. */
-export function rolesCountText(name: string, outcome: Pick<SellingOutcome, "roles" | "page">): string {
+export function rolesCountText(name: string, outcome: Pick<SellingOutcome, "roles" | "page" | "board">): string {
   const n = outcome.roles.length;
   const teams = countByTeam(outcome.roles)
     .map((t) => `${t.team} ${t.count}`)
     .join(", ");
   const at = outcome.page ? ` (read on ${dateInWords(outcome.page.capturedAt)})` : "";
-  const what = n >= MAX_ROLES ? `at least ${n} open roles on its careers page, of which the first ${MAX_ROLES} were counted` : `${n} open ${n === 1 ? "role" : "roles"} on its careers page`;
+  const where = outcome.board ? `its ${outcome.board} job board` : "its careers page";
+  const what = n >= MAX_ROLES ? `at least ${n} open roles on ${where}, of which the first ${MAX_ROLES} were counted` : `${n} open ${n === 1 ? "role" : "roles"} on ${where}`;
   return `${name} lists ${what}${at}: ${teams}.`;
 }

@@ -1,4 +1,4 @@
-import type { VoiceCounts } from "@/lib/report/types";
+import { HN_MIN_ABOUT, type VoiceCounts } from "@/lib/report/types";
 import type { AppUsed, NoApp, VoiceRead, VoiceTagged } from "@/lib/voice/types";
 import { card, link } from "../../styles";
 import { VOICE_VIEW } from "../../wording";
@@ -6,16 +6,19 @@ import { VOICE_VIEW } from "../../wording";
 export type VoiceItem = { competitor: string; domain: string; read: VoiceRead | undefined; voice: VoiceTagged | undefined };
 
 function Counts({ counts }: { counts: VoiceCounts }) {
-  const { source } = counts;
+  const { source, byCode = 0 } = counts;
+  // Fewer than 5 comments about the product are too few to count by tone or topic (RR-14, part E1).
+  const tooFew = source === "hn" && counts.tagged < HN_MIN_ABOUT;
   return (
     <div className="mt-4">
       <h4 className="text-sm font-semibold">{VOICE_VIEW.sourceTitle[source]}</h4>
       <p className="mt-1 text-sm text-muted">{VOICE_VIEW.readLine(counts.read, counts.tagged, counts.notAbout, counts.untagged)}</p>
-      {counts.notTagged ? <p className="text-sm text-muted">{VOICE_VIEW.newestOnly(counts.read - counts.notTagged, counts.read, source)}</p> : null}
-      {counts.tagged > 0 ? <p className="text-sm text-muted">{VOICE_VIEW.toneLine(counts.sentiments.positive, counts.sentiments.mixed, counts.sentiments.negative)}</p> : null}
-      {counts.topics.length === 0 ? <p className="mt-2 text-sm">{VOICE_VIEW.noTopics}</p> : null}
+      {byCode > 0 ? <p className="text-sm text-muted">{VOICE_VIEW.setAside(byCode)}</p> : null}
+      {counts.notTagged ? <p className="text-sm text-muted">{VOICE_VIEW.newestOnly(counts.read - counts.notTagged - byCode, counts.read - byCode, source)}</p> : null}
+      {counts.tagged > 0 && !tooFew ? <p className="text-sm text-muted">{VOICE_VIEW.toneLine(counts.sentiments.positive, counts.sentiments.mixed, counts.sentiments.negative)}</p> : null}
+      {tooFew ? <p className="mt-2 text-sm">{VOICE_VIEW.tooFewTalk}</p> : counts.topics.length === 0 ? <p className="mt-2 text-sm">{VOICE_VIEW.noTopics}</p> : null}
       <ul className="mt-2 space-y-4">
-        {counts.topics.map((topic) => (
+        {(tooFew ? [] : counts.topics).map((topic) => (
           <li key={topic.topic}>
             <p className="text-sm font-medium">
               {VOICE_VIEW.topicLine(topic.topic, topic.count, counts.tagged)}

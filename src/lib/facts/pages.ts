@@ -5,7 +5,7 @@ import { FAILURE_REASON } from "../sources/reasons";
 import type { ArchivedPage, WaybackClient } from "../sources/wayback";
 import { looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
 import type { SourceNote } from "../intake/types";
-import { countryAddresses, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
+import { countryAddresses, countryPagesOn, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
 import { MAX_PAGE_CHARS, PAGE_NAME, type PageKind, type PageRecord } from "./types";
 
 // Reading a competitor's pages (RR-02, part C1): the home page, the product page and the pricing page, with the Day 0 adapters.
@@ -52,9 +52,18 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
   const { web, wayback } = deps;
   const { country } = input;
 
+  // Whether the pages read point at pages for other countries, and for this one (RR-14, part E5).
+  const countryPages = { other: false, own: false };
+  function seeCountryPages(page: Page) {
+    const seen = countryPagesOn(page, country!);
+    countryPages.other ||= seen.other;
+    countryPages.own ||= seen.own;
+  }
+
   /** The page meant for the country, when the site has one (its hreflang entries, then the usual addresses on the same domain); else the page itself. */
   async function forCountry(page: Page): Promise<{ page: Page; found: boolean }> {
     if (!country) return { page, found: true };
+    seeCountryPages(page);
     if (isForCountry(page, country)) return { page, found: true };
     for (const address of countryAddresses(page, country)) {
       const result = await web.read(address);
@@ -147,7 +156,8 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
   // What the pages say about the country (RR-03, answer 3): no page meant for it, and prices in another currency.
   if (country) {
     const priced = countryFound.pricing !== undefined ? countryFound.pricing : countryFound.home;
-    if (priced === false) into.notes.push(NOT_FOUND_COUNTRY_NOTE(country));
+    // Only a site that has country pages, and none for this country, is said to be missing one.
+    if (priced === false && countryPages.other && !countryPages.own) into.notes.push(NOT_FOUND_COUNTRY_NOTE(country));
     for (const record of into.pages) {
       if (record.kind === "product") continue;
       const note = currencyNote(record.kind, record.text, country);

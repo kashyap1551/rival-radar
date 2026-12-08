@@ -6,17 +6,12 @@ import type { WaybackClient } from "../sources/wayback";
 import type { WebsiteReader } from "../sources/website";
 import { HISTORY_PAGES } from "./types";
 
-// Reading the archived copies of a competitor's home page and pricing page (RR-03, part D1): one copy for each quarter over the last two years (a free brief: one for each half-year, RR-07, part B4),
-// from the Wayback Machine only (the client keeps every answer in its cache and asks at most once a second). robots.txt rule (RR-01, answer 3):
+// Reading the archived copies of a competitor's home page and pricing page (RR-03, part D1): one copy for each quarter over the last two years (a free brief reads one page only, the pricing page
+// or else the home page, and two copies of it a year apart, RR-14, part E6), from the Wayback Machine only (the client keeps every answer in its cache and asks at most once a second). robots.txt rule (RR-01, answer 3):
 // a page that the site's robots.txt asks us not to read is not read from the archive either. No AI here.
 
 export const COPY_INTERVAL_MONTHS = 3;
-/** A free brief reads one copy for each half-year, so about half the archive requests, which are what take its time (RR-07, part B4). */
-export const BRIEF_COPY_INTERVAL_MONTHS = 6;
 export const COPY_YEARS = 2;
-
-/** How many months apart the archived copies are: a quarter for a full report, a half-year for a free brief. */
-export const copyIntervalMonths = (mode: Mode): number => (mode === "brief" ? BRIEF_COPY_INTERVAL_MONTHS : COPY_INTERVAL_MONTHS);
 
 export type CopiesInput = { domain: string; pages: readonly PageRecord[]; now: Date; /** Left out: a full report. */ mode?: Mode };
 export type CopiesDeps = { web: Pick<WebsiteReader, "allowed">; wayback: Pick<WaybackClient, "history"> | null };
@@ -42,26 +37,29 @@ export async function readCopies(input: CopiesInput, deps: CopiesDeps, into: Cop
     into.notes.push(NO_ARCHIVE_NOTE);
     return into;
   }
+  const brief = input.mode === "brief";
   // The pricing page first: it holds the prices, which matter most when time runs short.
-  for (const kind of [...HISTORY_PAGES].reverse()) {
+  const kinds = [...HISTORY_PAGES].reverse();
+  for (const [i, kind] of kinds.entries()) {
     const what = PAGE_NAME[kind];
+    // A free brief reads one page: the home page only when the pricing page gave no history.
+    const another = brief && i < kinds.length - 1;
     const record = input.pages.find((page) => page.kind === kind && page.text.trim());
-    if (!record) {
-      into.notes.push(NO_PAGE_NOTE(what));
-      continue;
-    }
-    const address = record.fromArchive ? originalOf(record.url) : record.url;
-    if (!address) {
-      into.notes.push(NO_PAGE_NOTE(what));
+    const address = record && (record.fromArchive ? originalOf(record.url) : record.url);
+    if (!record || !address) {
+      if (!another) into.notes.push(NO_PAGE_NOTE(what));
       continue;
     }
     if (!(await web.allowed(address))) {
       into.notes.push(ROBOTS_NOTE(what));
       continue;
     }
-    const got = await wayback.history(address, { now: input.now, intervalMonths: copyIntervalMonths(input.mode ?? "full"), years: COPY_YEARS });
+    const got = await wayback.history(address, { now: input.now, intervalMonths: COPY_INTERVAL_MONTHS, years: COPY_YEARS, ...(brief ? { yearPair: true } : {}) });
     if (!got.ok) {
-      into.notes.push(got.reason === "busy" || got.reason === "timeout" || got.reason === "network" ? ARCHIVE_DOWN_NOTE(what) : ARCHIVE_NO_LIST_NOTE(what));
+      const down = got.reason === "busy" || got.reason === "timeout" || got.reason === "network";
+      into.notes.push(down ? ARCHIVE_DOWN_NOTE(what) : ARCHIVE_NO_LIST_NOTE(what));
+      // An archive that does not answer is not asked again for another page.
+      if (brief && down) break;
       continue;
     }
     if (got.failed.length > 0) into.notes.push(COPIES_FAILED_NOTE(what, got.failed.length));
@@ -72,7 +70,9 @@ export async function readCopies(input: CopiesInput, deps: CopiesDeps, into: Cop
       into.sources.push({ url: page.snapshotUrl, what: `${what} (web archive copy)` });
     }
     // The page as it is today is the last copy. A page that was itself read from the archive is already one of the copies, or older than them.
-    if (!record.fromArchive) into.copies.push({ kind, url: record.url, capturedAt: record.capturedAt, text: record.text, fromArchive: false, lang: record.lang });
+    // A free brief compares two copies only, so today's page joins when the archive gave fewer than two.
+    if (!record.fromArchive && !(brief && archived.length >= 2)) into.copies.push({ kind, url: record.url, capturedAt: record.capturedAt, text: record.text, fromArchive: false, lang: record.lang });
+    if (brief && archived.length > 0) break;
   }
   into.copies.sort((a, b) => HISTORY_PAGES.indexOf(a.kind as (typeof HISTORY_PAGES)[number]) - HISTORY_PAGES.indexOf(b.kind as (typeof HISTORY_PAGES)[number]) || a.capturedAt.localeCompare(b.capturedAt));
   return into;

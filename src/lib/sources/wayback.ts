@@ -78,6 +78,20 @@ export function pickSnapshots(snapshots: Snapshot[], options: { now: Date; inter
   return [...picked.values()].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
 }
 
+/**
+ * Two copies only (RR-14, part E6): the newest one taken before today, and the one nearest to a year before it (at least six months and at most eighteen before). Oldest first.
+ */
+export function pickYearPair(snapshots: Snapshot[], now: Date): Snapshot[] {
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const before = snapshots.filter((s) => Date.parse(s.capturedAt) < today).sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  const newest = before.at(-1);
+  if (!newest) return [];
+  const wanted = monthsBefore(new Date(newest.capturedAt), 12).getTime();
+  const distance = (s: Snapshot) => Math.abs(Date.parse(s.capturedAt) - wanted);
+  const earlier = before.filter((s) => s !== newest && distance(s) <= 6 * 30.44 * DAY).sort((a, b) => distance(a) - distance(b))[0];
+  return earlier ? [earlier, newest] : [newest];
+}
+
 export const snapshotUrl = (timestamp: string, original: string) => `https://${HOST}/web/${timestamp}/${original}`;
 export const rawSnapshotUrl = (timestamp: string, original: string) => `https://${HOST}/web/${timestamp}id_/${original}`;
 
@@ -166,13 +180,13 @@ export function createWaybackClient(
   }
 
   /** The copies of a page spread over the last years: the ones to compare. */
-  async function history(pageUrl: string, choice: { now: Date; intervalMonths: number; years?: number }) {
+  async function history(pageUrl: string, choice: { now: Date; intervalMonths: number; years?: number; yearPair?: boolean }) {
     const years = choice.years ?? 2;
     const listed = await list(pageUrl, { from: monthsBefore(choice.now, years * 12 + Math.ceil(choice.intervalMonths / 2)), to: choice.now });
     if (!listed.ok) return { ok: false as const, reason: listed.reason };
     const pages: ArchivedPage[] = [];
     const failed: { timestamp: string; reason: WaybackFailure }[] = [];
-    for (const snapshot of pickSnapshots(listed.snapshots, choice)) {
+    for (const snapshot of choice.yearPair ? pickYearPair(listed.snapshots, choice.now) : pickSnapshots(listed.snapshots, choice)) {
       const result = await read(snapshot);
       if (!result.ok) failed.push({ timestamp: snapshot.timestamp, reason: result.reason });
       else if (!pages.some((page) => page.timestamp === result.page.timestamp)) pages.push(result.page);

@@ -193,14 +193,21 @@ describe("the page meant for the report's country (RR-03, answer 3)", () => {
     const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
     expect(out.pages[0].url).toBe(at("/"));
     expect(reads(calls).some((u) => u.includes("elsewhere"))).toBe(false);
-    expect(out.notes).toContain("page for United Kingdom not found; prices may be for another country.");
+    // The site says it has a page for the United Kingdom (on another domain, which is not read), so it is not said to be missing one.
+    expect(out.notes).not.toContain("page for United Kingdom not found; prices may be for another country.");
   });
 
-  it("keeps the default page and says so, and says when its prices are in another currency", async () => {
-    const { web, wayback } = setUp({ ...robots(), [at("/")]: () => htmlResponse(homeWith("")), [at("/pricing")]: () => htmlResponse(pricing), [at("/uk/")]: () => htmlResponse("gone", 404), [at("/en-gb/")]: () => htmlResponse("gone", 404), [at("/uk/pricing")]: () => htmlResponse("gone", 404), [at("/en-gb/pricing")]: () => htmlResponse("gone", 404) });
+  it("keeps the default page and says so when the site has pages for other countries and none for this one, and says when its prices are in another currency", async () => {
+    const { web, wayback } = setUp({ ...robots(), [at("/")]: () => htmlResponse(homeWith("", `<a href="/au/">Australia</a>`)), [at("/pricing")]: () => htmlResponse(pricing), [at("/uk/")]: () => htmlResponse("gone", 404), [at("/en-gb/")]: () => htmlResponse("gone", 404), [at("/uk/pricing")]: () => htmlResponse("gone", 404), [at("/en-gb/pricing")]: () => htmlResponse("gone", 404) });
     const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
     expect(out.pages.map((p) => p.url)).toEqual([at("/"), at("/pricing")]);
     expect(out.notes).toEqual(["page for United Kingdom not found; prices may be for another country.", "pricing page: its prices are in dollars, not pounds (the currency of United Kingdom)."]);
+  });
+
+  it("says nothing about a country page when the site has no pages for countries at all (RR-14)", async () => {
+    const { web, wayback } = setUp({ ...robots(), [at("/")]: () => htmlResponse(homeWith("", `<a href="/about-us">About us</a><a href="/de/">Deutsch</a>`)), [at("/pricing")]: () => htmlResponse(pricing), [at("/uk/")]: () => htmlResponse("gone", 404), [at("/en-gb/")]: () => htmlResponse("gone", 404), [at("/uk/pricing")]: () => htmlResponse("gone", 404), [at("/en-gb/pricing")]: () => htmlResponse("gone", 404) });
+    const out = await readCompetitorPages({ domain: HOST, productPage: at("/"), country: "GB" }, { web, wayback });
+    expect(out.notes).toEqual(["pricing page: its prices are in dollars, not pounds (the currency of United Kingdom)."]);
   });
 
   it("does not look again when the page already says it is for the country", async () => {

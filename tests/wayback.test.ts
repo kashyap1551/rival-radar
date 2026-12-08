@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createFileCache, createMemoryCache } from "@/lib/sources/cache";
-import { capturedAtOf, cdxQueryUrl, createWaybackClient, parseCdxRows, pickSnapshots, rawSnapshotUrl } from "@/lib/sources/wayback";
+import { capturedAtOf, cdxQueryUrl, createWaybackClient, parseCdxRows, pickSnapshots, pickYearPair, rawSnapshotUrl } from "@/lib/sources/wayback";
 import { fakeClock, fakeFetch, fixture, htmlResponse, jsonResponse, NOW, redirectTo, timeoutError } from "./helpers/fakeNet";
 
 const PAGE = "https://notewell.example.com/pricing";
@@ -56,6 +56,22 @@ describe("choosing copies", () => {
     const sparse = snapshots.filter((s) => s.timestamp.startsWith("202506"));
     expect(pickSnapshots(sparse, { now, intervalMonths: 6 })).toHaveLength(1);
     expect(pickSnapshots([], { now, intervalMonths: 6 })).toEqual([]);
+  });
+});
+
+describe("the two copies of a free brief (RR-14, part E6)", () => {
+  const months = (list: { timestamp: string }[]) => list.map((s) => s.timestamp.slice(0, 6));
+
+  it("takes the newest copy before today and the one about a year earlier", () => {
+    expect(months(pickYearPair(snapshots, now))).toEqual(["202512", "202611"]);
+  });
+
+  it("does not take a copy of today, nor one far from a year earlier", () => {
+    const at = (day: string) => ({ timestamp: `${day.replace(/-/g, "")}000000`, original: PAGE, capturedAt: `${day}T00:00:00Z` });
+    const today = now.toISOString().slice(0, 10);
+    expect(pickYearPair([at("2026-05-01"), at(today)], now).map((s) => s.capturedAt.slice(0, 10))).toEqual(["2026-05-01"]);
+    expect(months(pickYearPair([at("2024-01-01"), at("2026-05-01")], now))).toEqual(["202605"]);
+    expect(pickYearPair([], now)).toEqual([]);
   });
 });
 

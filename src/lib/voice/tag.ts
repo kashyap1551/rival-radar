@@ -22,19 +22,19 @@ const newest = (a: { date: string }, b: { date: string }) => {
 
 /**
  * Which of a competitor's texts are tagged: for each source the newest `TAG_AT_MOST`, by their dates. `chosen` keeps the order the texts were
- * given in; `left` holds the others, in that order too.
+ * given in; `left` holds the others, in that order too. `offTopic`: comments that code found are not about the product (RR-14): never tagged.
  */
-export function chooseToTag<T extends { id: string; date: string; source: VoiceSource }>(texts: readonly T[]): { chosen: T[]; left: T[] } {
+export function chooseToTag<T extends { id: string; date: string; source: VoiceSource; offTopic?: boolean }>(texts: readonly T[]): { chosen: T[]; left: T[]; offTopic: T[] } {
   const picked = new Set<string>();
   for (const source of ["appstore", "hn"] as const) {
     texts
       .map((text, index) => ({ text, index }))
-      .filter(({ text }) => text.source === source)
+      .filter(({ text }) => text.source === source && !text.offTopic)
       .sort((a, b) => newest(a.text, b.text) || a.index - b.index)
       .slice(0, TAG_AT_MOST[source])
       .forEach(({ text }) => picked.add(text.id));
   }
-  return { chosen: texts.filter((text) => picked.has(text.id)), left: texts.filter((text) => !picked.has(text.id)) };
+  return { chosen: texts.filter((text) => picked.has(text.id)), left: texts.filter((text) => !picked.has(text.id) && !text.offTopic), offTopic: texts.filter((text) => text.offTopic) };
 }
 
 /** The batches of a competitor's texts, in the order they are tagged: the reviews, then the comments. Each holds texts of one source. */

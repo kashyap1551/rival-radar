@@ -73,7 +73,8 @@ describe("the customer voice check", () => {
   it("passes the bars when 3 competitors have counts, every example is in its text and nothing is left untagged", async () => {
     const run = await runVoiceEval(world().deps, [MARKET]);
     const b = voiceBarsOf(run.markets[0]);
-    expect(b).toMatchObject({ appsUsed: 3, withCounts: 4, bar2: true, examplesNotFound: 0, bar3: true, read: 5, untagged: 0, untaggedRate: 0, bar4: true });
+    // Delta has one Hacker News comment: fewer than 5 are too few to count by topic (RR-14), so 3 of the 4 have counts.
+    expect(b).toMatchObject({ appsUsed: 3, withCounts: 3, bar2: true, examplesNotFound: 0, bar3: true, read: 5, untagged: 0, untaggedRate: 0, bar4: true });
     expect(b.examples).toBeGreaterThanOrEqual(4);
     const alpha = run.markets[0].runs[0];
     const example = alpha.counts[0].topics[0].examples[0];
@@ -111,7 +112,7 @@ describe("the customer voice check", () => {
   it("writes the bars, the apps used, what the search passed over, the counts and the calls, and no review or comment text", async () => {
     const run = await runVoiceEval(world().deps, [MARKET]);
     const text = renderVoiceResults(run);
-    expect(text).toContain("| US | judged below (3 apps used) | 4 of 4 | PASS |");
+    expect(text).toContain("| US | judged below (3 apps used) | 3 of 4 | PASS |");
     expect(text).toContain("| US | Alpha | US | Alpha | Alpha Inc. | its web address | 2 |");
     expect(text).toContain("- US, Delta, US: no app that is clearly theirs was found. The search found: Another Thing (Some Seller).");
     expect(text).toContain("- Alpha, App Store reviews: read 2, about the product 2, about something else 0, untagged 0.");

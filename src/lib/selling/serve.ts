@@ -7,10 +7,11 @@ import { TOKEN_CAP } from "../intake/types";
 import { within } from "../intake/within";
 import { normalizeDomain } from "../sources/address";
 import { realClock } from "../sources/http";
-import { emptySelling, findRoles, readCareers, type CareersRead } from "./find";
+import { boardOutcome, emptySelling, findRoles, readCareers, type CareersRead } from "./find";
 
 // The route of RR-06, part C2: read one competitor's careers page and group its open roles by team. One request, one competitor. It reads a website (the same robots.txt and address
-// rules as the pages route) and, when a careers page is found, makes one call to the AI. A route lives 120 seconds; `src/app/api/run/selling/route.ts` says the same number (a test checks).
+// rules as the pages route) and, when a careers page is found, makes one call to the AI. When the page links to a public job board (RR-14, part E2), the board's own list is read
+// instead, and no AI is used. A route lives 120 seconds; `src/app/api/run/selling/route.ts` says the same number (a test checks).
 
 export const SELLING_ROUTE_SECONDS = 120;
 /** Part of the full report only (docs/PRD.md section 4): a free brief reads the website and its history, and nothing else. */
@@ -45,11 +46,12 @@ export async function handleSelling(request: Request, deps: ServeDeps): Promise<
   const clock = deps.clock ?? realClock;
   const started = clock.now();
   const read: CareersRead = { page: null, notes: [], sources: [] };
-  const finished = await within(deps.sellingReadBudgetMs ?? SELLING_READ_BUDGET_MS, readCareers({ domain }, { web: deps.web }, read).then(() => true), false);
+  const finished = await within(deps.sellingReadBudgetMs ?? SELLING_READ_BUDGET_MS, readCareers({ domain }, { web: deps.web, boards: deps.jobBoards, now: () => clock.now() }, read).then(() => true), false);
   // Whatever the slow reading finds after this point is not part of the answer.
   const page = finished ? read.page : null;
   const notes = [...read.notes, ...(finished ? [] : [SELLING_TOO_SLOW_NOTE])];
   const sources = [...read.sources];
+  if (finished && read.board) return send(200, { ok: true, mode, outcome: boardOutcome({ competitor: body.competitor, domain, board: read.board, notes }), sources, tokens: 0, usage: {} });
   if (!page) return send(200, { ok: true, mode, outcome: emptySelling(body.competitor, domain, notes), sources: finished ? sources : [], tokens: 0, usage: {} });
 
   const ledger = new Ledger();

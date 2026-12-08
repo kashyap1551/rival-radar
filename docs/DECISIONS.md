@@ -143,3 +143,9 @@ One dated line for each round.
 ## RR-15c
 
 - 2026-12-08 (RR-15c, record 1, the reviewer's answer to RR-15b's question, before any call): the saved Qwen lessons of each market are put through today's **code** checks, with no AI call. Their saved lesson-check answers (the AI check on Groq) are kept as they are. The counts that come out are the baseline of bar 1's dropped-lessons line.
+
+## RR-16
+
+- 2026-12-08 (RR-16, record 1): the reviewer merged RR-15 (pull request #16) with the thinking switch off. Merging changed nothing on the live site.
+- 2026-12-08 (RR-16, record 2, the reviewer's answer to RR-15c's question, written in pull request #16 before any paid call): rate every lesson as planned; for the saved US set, leave the repeated lesson out of the saved "specific" count, so that both sides of bar 1 are counted under today's checks (8 saved lessons in each market).
+- 2026-12-08 (RR-16, record 3, the owner's choice): the owner approved the Product Family look. Rival Radar's accent is orange: `#c2410c` in light and `#fb923c` in dark, with `#ffffff` and `#1f0d02` on it. The home page is warm dark; the app pages follow the visitor's light or dark setting, as before. The reference files are in `docs/design/`.

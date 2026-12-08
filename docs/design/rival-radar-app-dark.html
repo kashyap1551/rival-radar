@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rival-radar-app-dark</title>
+<!-- Approved mockup, exported from the Product Family Mockups canvas. The words, names and numbers are made-up sample content. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* ===== Product Family tokens ===== */
+/* Product Family Design System — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #f3f4f6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f8f9fa;
+  --surface-hover: #f1f2f4;
+  --surface-selected: #eaecf0;
+  --border-subtle: #ebedf0;
+  --border: #dfe2e7;
+  --border-control: #8a919e;
+  --ink: #111318;
+  --ink-secondary: #4b5160;
+  --ink-tertiary: #646b78;
+  --ink-disabled: #a2a8b3;
+  --ink-inverse: #ffffff;
+  --accent-pipefinch: #2563eb;
+  --accent-pipefinch-soft: #eef3ff;
+  --on-accent-pipefinch: #ffffff;
+  --accent-career: #0f766e;
+  --accent-career-soft: #e5f4f1;
+  --on-accent-career: #ffffff;
+  --accent-radar: #c2410c;
+  --accent-radar-soft: #fff1e7;
+  --on-accent-radar: #ffffff;
+  --accent-pinquote: #6d28d9;
+  --accent-pinquote-soft: #f3eefe;
+  --on-accent-pinquote: #ffffff;
+  --accent: var(--accent-pipefinch);
+  --accent-soft: var(--accent-pipefinch-soft);
+  --on-accent: var(--on-accent-pipefinch);
+  --focus-ring: #2563eb;
+  --success: #13743a;
+  --success-soft: #e8f6ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e2;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --shadow-xs: 0 1px 2px rgba(16,24,40,0.05);
+  --shadow-sm: 0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.08);
+  --shadow-md: 0 4px 12px rgba(16,24,40,0.08), 0 2px 4px rgba(16,24,40,0.05);
+  --shadow-lg: 0 16px 40px rgba(16,24,40,0.14), 0 4px 10px rgba(16,24,40,0.06);
+}
+[data-theme="dark"] {
+  --canvas: #0a0b0d;
+  --surface: #111216;
+  --surface-raised: #17181d;
+  --surface-sunken: #0d0e11;
+  --surface-hover: #1d1f24;
+  --surface-selected: #25272e;
+  --border-subtle: #202228;
+  --border: #2b2e35;
+  --border-control: #6b7280;
+  --ink: #eceef2;
+  --ink-secondary: #adb2bf;
+  --ink-tertiary: #8d93a1;
+  --ink-disabled: #555b66;
+  --ink-inverse: #0b0c0e;
+  --accent-pipefinch: #7aa2ff;
+  --accent-pipefinch-soft: #172242;
+  --on-accent-pipefinch: #0a1430;
+  --accent-career: #5ccbbd;
+  --accent-career-soft: #0f2a26;
+  --on-accent-career: #04201c;
+  --accent-radar: #fb923c;
+  --accent-radar-soft: #2d1709;
+  --on-accent-radar: #1f0d02;
+  --accent-pinquote: #b49cfc;
+  --accent-pinquote-soft: #211838;
+  --on-accent-pinquote: #170b36;
+  --accent: var(--accent-pipefinch);
+  --accent-soft: var(--accent-pipefinch-soft);
+  --on-accent: var(--on-accent-pipefinch);
+  --focus-ring: #7aa2ff;
+  --success: #4ade80;
+  --success-soft: #0f2a19;
+  --warning: #fbbf24;
+  --warning-soft: #2b1f06;
+  --danger: #f87171;
+  --danger-soft: #2e1214;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.45);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+  --shadow-lg: 0 24px 56px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --sidebar-width: 232px;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.display { font-family: var(--font-sans); font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em; }
+.figure { font-family: var(--font-sans); font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+.title-lg { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.title { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; }
+.quote { font-family: var(--font-sans); font-size: 16px; line-height: 26px; font-weight: 400; }
+.small { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+/* ===== Product Family components (ds-) ===== */
+/* Product Family components: plain CSS on the tokens. Class prefix ds-. */
+500;600&display=swap");
+.ds-row { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; padding:var(--space-5); font-family:var(--font-sans); color:var(--ink); background:var(--surface); }
+.ds-col { display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-5); font-family:var(--font-sans); color:var(--ink); background:var(--surface); }
+.ds-btn { display:inline-flex; align-items:center; gap:var(--space-2); height:var(--control-md); padding:0 var(--space-4); border-radius:var(--radius-md); font:500 14px/20px var(--font-sans); border:1px solid transparent; cursor:pointer; transition:background-color 140ms ease-out, box-shadow 140ms ease-out; }
+.ds-btn:focus-visible, .ds-select:focus-visible, .ds-input:focus-visible, .ds-chip:focus-visible, .ds-chip__x:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.ds-btn--primary { background:var(--accent); color:var(--on-accent); box-shadow:var(--shadow-xs), inset 0 1px 0 rgba(255,255,255,0.14); }
+.ds-btn--primary:hover { filter:brightness(1.06); }
+.ds-btn--secondary { background:var(--surface-raised); color:var(--ink); border-color:var(--border-control); box-shadow:var(--shadow-xs); }
+.ds-btn--secondary:hover, .ds-btn--quiet:hover { background:var(--surface-hover); }
+.ds-btn--quiet { background:transparent; color:var(--ink-secondary); }
+.ds-btn--danger { background:var(--surface-raised); color:var(--danger); border-color:var(--border-control); }
+.ds-btn--sm { height:var(--control-sm); padding:0 var(--space-3); font-size:13px; border-radius:var(--radius-sm); }
+.ds-btn[disabled] { color:var(--ink-disabled); background:var(--surface-sunken); border-color:var(--border-subtle); box-shadow:none; cursor:not-allowed; filter:none; }
+.ds-field { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; }
+.ds-label { font:500 13px/18px var(--font-sans); color:var(--ink); }
+.ds-help { font:400 13px/18px var(--font-sans); color:var(--ink-secondary); }
+.ds-input, .ds-select { height:var(--control-md); width:100%; padding:0 var(--space-3); border:1px solid var(--border-control); border-radius:var(--radius-md); background:var(--surface-raised); color:var(--ink); font:400 14px/20px var(--font-sans); box-shadow:var(--shadow-xs); }
+.ds-input::placeholder { color:var(--ink-tertiary); }
+.ds-select { appearance:none; -webkit-appearance:none; padding-right:var(--space-8); cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23646b78' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-size:12px 12px; }
+[data-theme="dark"] .ds-select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238d93a1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E"); }
+.ds-chips { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+.ds-chip { display:inline-flex; align-items:center; gap:var(--space-1); height:var(--control-sm); padding:0 var(--space-3); border-radius:var(--radius-full); border:1px solid var(--border-control); background:var(--surface-raised); color:var(--ink); font:500 13px/18px var(--font-sans); cursor:pointer; }
+.ds-chip[aria-pressed="true"], .ds-chip--chosen { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.ds-chip__x { border:0; background:transparent; color:inherit; width:18px; height:18px; border-radius:var(--radius-full); cursor:pointer; font:500 14px/1 var(--font-sans); padding:0; }
+.ds-chip__x:hover { background:var(--surface-hover); }
+.ds-card { display:flex; flex-direction:column; background:var(--surface-raised); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); padding:var(--space-5); color:var(--ink); font-family:var(--font-sans); min-width:0; }
+.ds-card__rank { font:600 13px/18px var(--font-sans); color:var(--accent); }
+.ds-card__title { font:600 16px/24px var(--font-sans); margin:var(--space-2) 0 0; }
+.ds-card__figure { margin-top:var(--space-1); font:600 28px/32px var(--font-sans); letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+.ds-card__meta { font:400 13px/18px var(--font-sans); color:var(--ink-secondary); margin-top:var(--space-1); }
+.ds-card__meta:has(+ .ds-card__foot) { padding-bottom:var(--space-4); }
+.ds-card__foot { border-top:1px solid var(--border-subtle); margin-top:auto; padding-top:var(--space-3); font:600 14px/20px var(--font-sans); }
+.ds-table-wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); }
+.ds-table { width:100%; border-collapse:collapse; font:400 14px/20px var(--font-sans); color:var(--ink); }
+.ds-table th { text-align:left; font:500 12px/16px var(--font-sans); color:var(--ink-secondary); background:var(--surface-sunken); padding:var(--space-2) var(--space-4); border-bottom:1px solid var(--border); white-space:nowrap; }
+.ds-table td { padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--border-subtle); vertical-align:top; }
+.ds-table tr:last-child td { border-bottom:0; }
+.ds-table tbody tr:hover td { background:var(--surface-hover); }
+.ds-table .ds-num { text-align:right; font-variant-numeric:tabular-nums; }
+.ds-sub { display:block; font-size:13px; line-height:18px; color:var(--ink-tertiary); }
+.ds-badge { display:inline-flex; align-items:center; gap:var(--space-1); height:22px; padding:0 var(--space-2); border-radius:var(--radius-sm); font:500 12px/16px var(--font-sans); border:1px solid transparent; white-space:nowrap; }
+.ds-badge--success { background:var(--success-soft); color:var(--success); }
+.ds-badge--warning { background:var(--warning-soft); color:var(--warning); }
+.ds-badge--danger { background:var(--danger-soft); color:var(--danger); }
+.ds-badge--neutral { background:var(--surface-sunken); color:var(--ink-secondary); border-color:var(--border-subtle); }
+.ds-badge--accent { background:var(--accent-soft); color:var(--accent); }
+.ds-quote { position:relative; margin:0; padding-left:var(--space-6); font:400 16px/26px var(--font-sans); color:var(--ink); }
+.ds-quote::before { content:"\201C"; position:absolute; left:0; top:-6px; font:600 32px/1 var(--font-sans); color:var(--accent); }
+.ds-quote__by { margin-top:var(--space-2); font:400 13px/18px var(--font-sans); color:var(--ink-tertiary); }
+.ds-quote__by b { color:var(--ink); font-weight:500; }
+.ds-shell { display:grid; grid-template-columns:var(--sidebar-width) minmax(0,1fr); background:var(--canvas); font-family:var(--font-sans); color:var(--ink); padding:var(--space-2); gap:var(--space-2); }
+.ds-nav { display:flex; flex-direction:column; gap:2px; padding:var(--space-3) var(--space-2); }
+.ds-nav__brand { font:600 15px/20px var(--font-sans); padding:var(--space-2) var(--space-3) var(--space-4); }
+.ds-nav__item { display:flex; align-items:center; gap:var(--space-2); height:32px; padding:0 var(--space-3); border-radius:var(--radius-md); font:500 14px/20px var(--font-sans); color:var(--ink-secondary); text-decoration:none; }
+.ds-nav__item:hover { background:var(--surface-hover); color:var(--ink); }
+.ds-nav__item[aria-current="page"] { background:var(--surface-raised); color:var(--ink); box-shadow:var(--shadow-xs); border:1px solid var(--border-subtle); }
+.ds-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl); padding:var(--space-6); min-width:0; }
+.ds-panel__title { font:600 20px/28px var(--font-sans); letter-spacing:-0.01em; margin:0 0 var(--space-1); }
+.ds-dialog-scrim { position:relative; padding:var(--space-8); background:rgba(10,11,13,0.35); }
+.ds-dialog { max-width:440px; margin:0 auto; background:var(--surface-raised); border:1px solid var(--border-subtle); border-radius:var(--radius-xl); box-shadow:var(--shadow-lg); font-family:var(--font-sans); color:var(--ink); overflow:hidden; }
+.ds-dialog__head { display:flex; justify-content:space-between; align-items:center; padding:var(--space-4) var(--space-5); border-bottom:1px solid var(--border-subtle); font:600 16px/24px var(--font-sans); }
+.ds-dialog__body { padding:var(--space-4) var(--space-5); }
+.ds-line { padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); }
+.ds-line small { display:block; font:500 12px/16px var(--font-sans); color:var(--ink-tertiary); }
+.ds-line--marked { background:var(--accent-soft); }
+.ds-link { color:var(--accent); font-weight:500; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+.ds-grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4); }
+.ds-ground { background:var(--canvas); padding:var(--space-6); font-family:var(--font-sans); color:var(--ink); }
+.ds-icon { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.ds-badge .ds-icon { width:12px; height:12px; }
+.ds-swatch { border-radius:var(--radius-lg); padding:var(--space-4); min-height:96px; display:flex; flex-direction:column; justify-content:flex-end; font:600 14px/20px var(--font-sans); }
+@media (prefers-reduced-motion: reduce) { .ds-btn { transition:none; } }
+
+/* ===== Mockup kit (k-) ===== */
+/* Shared mockup kit on top of the Product Family tokens. Product classes set the accent trio. */
+.pf{--a:var(--accent-pipefinch);--as:var(--accent-pipefinch-soft);--oa:var(--on-accent-pipefinch)}
+.cc{--a:var(--accent-career);--as:var(--accent-career-soft);--oa:var(--on-accent-career)}
+.rr{--a:var(--accent-radar);--as:var(--accent-radar-soft);--oa:var(--on-accent-radar)}
+.pq{--a:var(--accent-pinquote);--as:var(--accent-pinquote-soft);--oa:var(--on-accent-pinquote)}
+.k-shell{display:flex;flex-wrap:wrap;min-height:1000px;background:var(--canvas);font-family:var(--font-sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.k-nav{flex:1 1 220px;max-width:248px;box-sizing:border-box;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.k-brand{display:flex;align-items:center;gap:10px;padding:0 10px 22px;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.k-logo{width:30px;height:30px;border-radius:9px;background:var(--a);color:var(--oa);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+.k-sect{padding:16px 12px 6px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-tertiary)}
+.k-navi{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:11px;font-size:14px;font-weight:500;color:var(--ink-secondary);text-decoration:none}
+.k-navi[aria-current="page"]{background:var(--surface-raised);color:var(--ink);box-shadow:var(--shadow-sm);border:1px solid var(--border-subtle)}
+.k-navi[aria-current="page"] .k-ico{color:var(--a)}
+.k-count{margin-left:auto;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:9999px;background:var(--as);color:var(--a);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.k-ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k-main{flex:999 1 620px;min-width:0;box-sizing:border-box;padding:18px 28px 32px 12px;display:flex;flex-direction:column;gap:22px}
+.k-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.k-search{flex:1 1 260px;max-width:440px;height:42px;box-sizing:border-box;border-radius:12px;background:var(--surface-raised);border:1px solid var(--border-subtle);box-shadow:var(--shadow-xs);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink-tertiary);font-size:14px}
+.k-iconbtn{width:42px;height:42px;border-radius:12px;background:var(--surface-raised);border:1px solid var(--border-subtle);box-shadow:var(--shadow-xs);color:var(--ink-secondary);display:flex;align-items:center;justify-content:center;padding:0}
+.k-me{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.k-h1{margin:0;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em}
+.k-sub{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--ink-secondary)}
+.k-h{margin:0;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em}
+.k-card{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:20px;box-shadow:var(--shadow-sm);padding:20px;min-width:0;box-sizing:border-box}
+.k-hero{background:var(--a);color:var(--oa);border-color:transparent;box-shadow:var(--shadow-md)}
+.k-tile{width:40px;height:40px;border-radius:12px;background:var(--as);color:var(--a);display:flex;align-items:center;justify-content:center;flex:none}
+.k-hero .k-tile{background:var(--oa);color:var(--a)}
+.k-num{font-size:30px;line-height:36px;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+.k-lbl{font-size:13px;line-height:18px;color:var(--ink-secondary)}
+.k-hero .k-lbl{color:var(--oa)}
+.k-pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.k-up{background:var(--success-soft);color:var(--success)}
+.k-down{background:var(--danger-soft);color:var(--danger)}
+.k-warn{background:var(--warning-soft);color:var(--warning)}
+.k-acc{background:var(--as);color:var(--a)}
+.k-neu{background:var(--surface-sunken);color:var(--ink-secondary);border:1px solid var(--border-subtle)}
+.k-av{width:38px;height:38px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none;background:var(--as);color:var(--a)}
+.k-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.k-name{font-size:14px;line-height:20px;font-weight:500}
+.k-meta{font-size:13px;line-height:18px;color:var(--ink-tertiary)}
+.k-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;font:600 14px/20px var(--font-sans);border:1px solid transparent;background:var(--a);color:var(--oa);box-shadow:var(--shadow-sm);text-decoration:none;white-space:nowrap}
+.k-btn2{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;font:500 14px/20px var(--font-sans);border:1px solid var(--border);background:var(--surface-raised);color:var(--ink);box-shadow:var(--shadow-xs);text-decoration:none;white-space:nowrap}
+.k-bar{height:8px;border-radius:9999px;background:var(--border-subtle);overflow:hidden}
+.k-bar>i{display:block;height:8px;border-radius:9999px;background:var(--a)}
+.k-tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.k-tbl th{text-align:left;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-tertiary);padding:0 12px 10px;white-space:nowrap}
+.k-tbl td{padding:12px;border-top:1px solid var(--border-subtle);vertical-align:middle}
+.k-axis{font:500 11px var(--font-sans);fill:var(--ink-tertiary)}
+.k-grid{stroke:var(--border-subtle);stroke-width:1}
+
+/* ===== Page ===== */
+body{margin:0}
+
+
+body{margin:0}
+
+</style>
+</head>
+<body>
+
+
+<div class="rr k-shell" data-theme="dark" style="min-height: 1040px">
+  <nav class="k-nav" aria-label="Main">
+    <div class="k-brand"><span class="k-logo"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 12 17.5 6.5"></path><circle cx="12" cy="12" r="1.2"></circle></svg></span>Rival Radar</div>
+    <a class="k-navi" href="#" aria-current="page"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h4"></path></svg>Brief</a>
+    <a class="k-navi" href="#"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"></rect><path d="M8 3h11a2 2 0 0 1 2 2v12"></path></svg>Battlecards<span class="k-count">3</span></a>
+    <a class="k-navi" href="#"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 6-6 4 4 6-6"></path><path d="M15 8h5v5"></path></svg>Changes</a>
+    <a class="k-navi" href="#"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Sources</a>
+    <div class="k-sect">Account</div>
+    <a class="k-navi" href="#"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New brief</a>
+    <a class="k-navi" href="#"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5 7.5-9.5V6z"></path></svg>Privacy</a>
+    <div class="k-card" style="margin-top: auto; padding: 16px; border-radius: 16px">
+      <div style="font-size: 14px; font-weight: 600">Every claim has a source</div>
+      <div class="k-meta" style="margin-top: 4px">Open any line to see the page it came from and when it was read.</div>
+    </div>
+  </nav>
+  <main class="k-main">
+    <div class="k-top">
+      <div class="k-search"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Search competitors, prices or reviews</div>
+      <div style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+        <button class="k-iconbtn" aria-label="Notifications"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg></button>
+        <span class="k-av" style="width: 42px; height: 42px">CK</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div>
+        <h1 class="k-h1">Two rivals raised their prices this month</h1>
+        <p class="k-sub">Brief for Tallyfox, expense tracking for small agencies. 3 competitors, read from 24 public pages.</p>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <a class="k-btn2" href="#">Open battlecards</a>
+        <a class="k-btn" href="#"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"></path></svg>Download the brief</a>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div class="k-card k-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="k-tile"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 6-6 4 4 6-6"></path><path d="M15 8h5v5"></path></svg></span><span style="font-size: 13px; font-weight: 500">Since October</span></div>
+        <div class="k-num" style="margin-top: 16px">2 price rises</div>
+        <div class="k-lbl">Brightledger and Tallo</div>
+      </div>
+      <div class="k-card">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="k-tile"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path></svg></span><span class="k-pill k-warn">3 not read</span></div>
+        <div class="k-num" style="margin-top: 16px">24 pages</div>
+        <div class="k-lbl">Pricing, home and review pages</div>
+      </div>
+      <div class="k-card">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="k-tile"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></span><span class="k-pill k-up">+12 new</span></div>
+        <div class="k-num" style="margin-top: 16px">41 reviews</div>
+        <div class="k-lbl">Grouped into likes and dislikes</div>
+      </div>
+      <div class="k-card">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="k-tile"><svg class="k-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 12 17.5 6.5"></path></svg></span><span class="k-pill k-acc">Open space</span></div>
+        <div class="k-num" style="margin-top: 16px">Fast setup</div>
+        <div class="k-lbl">No rival offers it under 20 people</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+      <section class="k-card" style="flex: 2 1 540px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap">
+          <div><h2 class="k-h">Price per user, per month</h2><div class="k-meta">Cheapest plan with exports, read from each pricing page</div></div>
+          <div style="display: flex; gap: 14px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); align-items: center">
+            <span style="display: flex; align-items: center; gap: 6px"><i style="width: 14px; height: 3px; border-radius: 2px; background: var(--a)"></i>Brightledger</span>
+            <span style="display: flex; align-items: center; gap: 6px"><i style="width: 14px; height: 3px; border-radius: 2px; background: var(--ink)"></i>Coinsy</span>
+            <span style="display: flex; align-items: center; gap: 6px"><i style="width: 14px; height: 0; border-top: 3px dashed var(--ink-tertiary)"></i>Tallo</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 600 220" style="width: 100%; height: auto; display: block; margin-top: 10px" role="img" aria-label="Line chart: Brightledger rose from 11 to 14 euros, Coinsy stayed at 19, Tallo rose from 7 to 9 euros, June to November">
+          <line class="k-grid" x1="44" x2="560" y1="30" y2="30"></line><line class="k-grid" x1="44" x2="560" y1="70" y2="70"></line><line class="k-grid" x1="44" x2="560" y1="110" y2="110"></line><line class="k-grid" x1="44" x2="560" y1="150" y2="150"></line><line x1="44" x2="560" y1="190" y2="190" style="stroke: var(--border)"></line>
+          <text class="k-axis" x="36" y="34" text-anchor="end">€20</text><text class="k-axis" x="36" y="74" text-anchor="end">€15</text><text class="k-axis" x="36" y="114" text-anchor="end">€10</text><text class="k-axis" x="36" y="154" text-anchor="end">€5</text><text class="k-axis" x="36" y="194" text-anchor="end">€0</text>
+          <polyline points="50,38 150,38 250,38 350,38 450,38 550,38" style="fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round"></polyline>
+          <polyline points="50,134 150,134 250,134 350,134 450,118 550,118" style="fill: none; stroke: var(--ink-tertiary); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round"></polyline>
+          <polyline points="50,102 150,102 250,102 350,94 450,78 550,78" style="fill: none; stroke: var(--a); stroke-width: 2.5; stroke-linejoin: round"></polyline>
+          <circle cx="550" cy="38" r="4.5" style="fill: var(--ink); stroke: var(--surface-raised); stroke-width: 2"></circle>
+          <circle cx="550" cy="118" r="4.5" style="fill: var(--ink-tertiary); stroke: var(--surface-raised); stroke-width: 2"></circle>
+          <circle cx="550" cy="78" r="5" style="fill: var(--a); stroke: var(--surface-raised); stroke-width: 2"></circle>
+          <text x="566" y="42" style="font: 600 12px var(--font-sans); fill: var(--ink)">€19</text><text x="566" y="82" style="font: 600 12px var(--font-sans); fill: var(--ink)">€14</text><text x="566" y="122" style="font: 600 12px var(--font-sans); fill: var(--ink)">€9</text>
+          <text class="k-axis" x="50" y="212" text-anchor="middle">Jun</text><text class="k-axis" x="150" y="212" text-anchor="middle">Jul</text><text class="k-axis" x="250" y="212" text-anchor="middle">Aug</text><text class="k-axis" x="350" y="212" text-anchor="middle">Sep</text><text class="k-axis" x="450" y="212" text-anchor="middle">Oct</text><text class="k-axis" x="550" y="212" text-anchor="middle">Nov</text>
+        </svg>
+      </section>
+      <section class="k-card" style="flex: 1 1 320px">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px"><h2 class="k-h">What changed</h2><a href="#" style="font-size: 13px; font-weight: 500; color: var(--a)">All changes</a></div>
+        <div class="k-row" style="align-items: flex-start"><span style="width: 10px; height: 10px; margin-top: 5px; border-radius: 9999px; background: var(--a); flex: none"></span><div style="flex: 1"><div class="k-name">Brightledger raised its Team plan to €14</div><div class="k-meta">Pricing page, read 3 Nov</div></div></div>
+        <div class="k-row" style="align-items: flex-start"><span style="width: 10px; height: 10px; margin-top: 5px; border-radius: 9999px; background: var(--ink-tertiary); flex: none"></span><div style="flex: 1"><div class="k-name">Tallo added exports to a new €9 plan</div><div class="k-meta">Pricing page, read 28 Oct</div></div></div>
+        <div class="k-row" style="align-items: flex-start"><span style="width: 10px; height: 10px; margin-top: 5px; border-radius: 9999px; background: var(--ink); flex: none"></span><div style="flex: 1"><div class="k-name">Coinsy now says it is for teams of 50 and up</div><div class="k-meta">Home page, read 12 Oct</div></div></div>
+        <div class="k-row" style="align-items: flex-start"><span style="width: 10px; height: 10px; margin-top: 5px; border-radius: 9999px; background: var(--a); flex: none"></span><div style="flex: 1"><div class="k-name">More Brightledger reviews mention slow setup</div><div class="k-meta">2 review sites, read 5 Oct</div></div></div>
+      </section>
+    </div>
+    <section class="k-card" style="padding: 20px 20px 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><h2 class="k-h">Battlecard summary</h2><span class="k-meta">Summaries written by AI, each line linked to its source</span></div>
+      <div style="overflow-x: auto">
+        <table class="k-tbl">
+          <thead><tr><th>Competitor</th><th>How they describe themselves</th><th>Reviewers like</th><th>Reviewers dislike</th><th>Sources</th></tr></thead>
+          <tbody>
+            <tr><td><div class="k-name">Brightledger</div><div class="k-meta">€14, up from €11</div></td><td>“Finance control for growing companies.”</td><td>Bank sync</td><td>A slow first week</td><td><a href="#" style="color: var(--a); font-weight: 500">4 pages</a></td></tr>
+            <tr><td><div class="k-name">Coinsy</div><div class="k-meta">€19, no change</div></td><td>“Spend management for teams of 50 and up.”</td><td>Company cards</td><td>Long contracts</td><td><a href="#" style="color: var(--a); font-weight: 500">3 pages</a></td></tr>
+            <tr><td><div class="k-name">Tallo</div><div class="k-meta">€9, up from €7</div></td><td>“Receipts in, reports out.”</td><td>The price</td><td>Missing exports until October</td><td><a href="#" style="color: var(--a); font-weight: 500">5 pages</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

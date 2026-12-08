@@ -3,6 +3,7 @@
 import Link from "next/link";
 import "./globals.css";
 import { ErrorPanel } from "./ErrorPanel";
+import { Shell } from "./Frame";
 import { button, quietButton } from "./styles";
 import { ERROR_PAGES, UI } from "./wording";
 
@@ -12,14 +13,16 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full">
         <title>{`${ERROR_PAGES.errorTitle} - ${UI.title}`}</title>
-        <ErrorPanel title={ERROR_PAGES.errorTitle} body={ERROR_PAGES.errorBody}>
-          <button type="button" className={button} onClick={() => retry()}>
-            {ERROR_PAGES.retry}
-          </button>
-          <Link href="/samples" className={quietButton}>
-            {ERROR_PAGES.samples}
-          </Link>
-        </ErrorPanel>
+        <Shell pathname="">
+          <ErrorPanel title={ERROR_PAGES.errorTitle} body={ERROR_PAGES.errorBody}>
+            <button type="button" className={button} onClick={() => retry()}>
+              {ERROR_PAGES.retry}
+            </button>
+            <Link href="/samples" className={quietButton}>
+              {ERROR_PAGES.samples}
+            </Link>
+          </ErrorPanel>
+        </Shell>
       </body>
     </html>
   );

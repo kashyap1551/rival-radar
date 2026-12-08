@@ -319,8 +319,17 @@ async function makeReport(page: Page, calls: Calls) {
 
 /** The text of every link that shows an address must be that address, so that a printed page can be followed. */
 async function linksShowTheirAddress(page: Page) {
-  const bad = await page.locator("article a[href^='http']").evaluateAll((links) => links.filter((a) => (a.textContent ?? "").trim() !== a.getAttribute("href")).map((a) => `${a.textContent} -> ${a.getAttribute("href")}`));
-  expect(bad, "links whose text is not their address").toEqual([]);
+  // Every link that goes on paper shows its address. The list of changes at the top (RR-16) is on the screen only and names the page instead; each address it links to is written out below.
+  const found = await page.locator("article a[href^='http']").evaluateAll((links) => {
+    const paper = links.filter((a) => !a.closest(".no-print"));
+    const written = new Set(paper.filter((a) => (a.textContent ?? "").trim() === a.getAttribute("href")).map((a) => a.getAttribute("href")));
+    return {
+      bad: paper.filter((a) => !written.has(a.getAttribute("href")) || (a.textContent ?? "").trim() !== a.getAttribute("href")).map((a) => `${a.textContent} -> ${a.getAttribute("href")}`),
+      unwritten: links.filter((a) => a.closest(".no-print") && !written.has(a.getAttribute("href"))).map((a) => a.getAttribute("href")),
+    };
+  });
+  expect(found.bad, "links whose text is not their address").toEqual([]);
+  expect(found.unwritten, "addresses that are linked but written out nowhere").toEqual([]);
 }
 
 const stepRow = (page: Page, label: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: new RegExp(label) }) });
@@ -1121,7 +1130,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.ready, { exact: true })).toBeVisible();
       await expect(page.getByText(RUN.openedFromFile)).toBeVisible();
       await expect(page.getByText(RUN.tokens(0, 150000))).toHaveCount(0);
-      await expect(page.getByText(IDEA, { exact: true })).toBeVisible();
+      await expect(page.locator("#brief").getByText(IDEA, { exact: true })).toBeVisible();
       await expect(page.locator("#section-lessons > ol > li")).toHaveCount(3);
       await expect(page.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 2, 3200 + 850, 800 + 50), { exact: true })).toBeVisible();
       await page.locator("#section-positioning").getByText(REPORT_VIEW.showQuote).first().click();

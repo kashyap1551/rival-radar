@@ -2,17 +2,17 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-14 and RR-14b are merged (pull request #15). RR-15 (Sonnet 5.5 on OpenRouter for the thinking steps, behind a switch and a test; the brief's one-line verdict; one log line per AI call) is on the branch `rr-15-thinking`, not merged.
-- The next step is the reviewer's: read [docs/rounds/RR-15-report.md](rounds/RR-15-report.md), with its RR-15c section at the end; answer the question there before any live call, and open the pull request.
-- Then the owner's, one step at a time, as at the end of that report: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1`.
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-15 is merged (pull request #16) with the thinking switch off. RR-16 (the new look of the website, and the tighter printed brief) and RR-16b (the end of a discount is no longer shown as a price rise) are on the branch `rr-16-new-look`, not merged.
+- The next step is the reviewer's: read [docs/rounds/RR-16-report.md](rounds/RR-16-report.md), including the RR-16b section at its end, **starting there with "Look at these before merging"** (what else left the UK sample, Xero still called "leader", and the wider discount rule), and open the pull request.
+- Then the owner's: approve the DRAFT words of that report, and after the merge look at the live site on a phone and a computer and read one printed sample through.
+- The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on this round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).
 - **The thinking steps stay on Groq until that test passes.** `THINKING_PROVIDER` is not set in Vercel before then.
-- Planned by the reviewer after this: RR-16 (the new look of the website). The round file is not written yet.
 - Waiting on the owner, and not blocking anything: read the case study draft in `private/` and approve it in chat.
 - Not built yet: the weekly re-check, "Re-check now" and "What changed this week".
 
 ## The open steps
 
-As of 2026-12-08, RR-00 to RR-14b are merged (pull requests #1 to #15). The merge commit of #15 is `4608b029a8173a0f98e51d58961476f57d4d4153`. The one round open on a branch is RR-15, `rr-15-thinking`.
+As of 2026-12-08, RR-00 to RR-15 are merged (pull requests #1 to #16). The merge commit of #16 is `1bce8b2`. Open on one branch, `rr-16-new-look`: RR-16 and RR-16b.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.
@@ -90,3 +90,5 @@ Accepted by the reviewer on 2026-12-06 (RR-02, part A). Each stays until a round
 - RR-09: a failed ask now keeps its raw answer, its finish reason and Groq's numbers in `.cache/samples/<id>.answers.jsonl` for the sample runs (git-ignored, never published). The page and the deployed routes keep nothing (no `onAnswer` is set there).
 - RR-12: bar 2 is reported as two numbers from now on (the reviewer's answer): the claims **refused by the plan rules** (the plan a claim names is not in its quote, or a plan claim names none) and **every other drop**; the bar is still the share of all of them, and has not changed. Counted by code (`planRefusedCount`, `src/lib/samples/stats.ts`); the results files show both beside the bar, and docs/evals/DROPS-1.md has the table for the six saved full reports. The count by code (10 of the 21 drops of the new UK and India reports) is larger than DROPS-1's reading of "a wrong plan's name" (7 of 21): the plan rules also refuse a billing period named as a plan (2) and a price change whose new price stands alone (1).
 - RR-12: the lessons of the new India and UK reports have two flags that are not failures: India's l8 repeats l1 (both rest on n013); the UK's l1 and l2 say what competitors lack from what their pages do not show, which is an inference from absence, not a fact.
+- RR-16: the discount rule in history (`PROMOTION`, `src/lib/history/judge.ts`) misses a saving of two or more digits ("Save £43.20"), so the published UK sample shows four price increases that are the end of a discount. Not fixed: it is the first question of docs/rounds/RR-16-report.md.
+- RR-16: on a phone the offer grid still scrolls sideways. `e2e/printed-words.json` holds every word each sample prints; when a sample is made again, record it again (`RECORD_PRINT=1 npx playwright test e2e/rr16.e2e.ts --project=desktop`). The home page's picture is made by `scripts/heroPicture.ts` from the US sample and is not remade by itself.

@@ -22,6 +22,18 @@ export const HOME = {
   fullSubmit: "Start a full report",
   codeMissing: "Enter your access code, or start a free brief.",
   plans: "See the plans",
+  // DRAFT (RR-16): the name of the header's links, read out by a screen reader, and what the picture of a sample brief shows.
+  nav: "Site",
+  pictureAlt: "A sample brief: its one-line answer, a row of numbers and a list of what changed.",
+} as const;
+
+// The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu" are DRAFT, read out by a screen reader.
+export const FRAME = {
+  newBrief: "New brief",
+  samples: "Sample briefs",
+  plans: "Plans",
+  nav: "Main",
+  menu: "Menu",
 } as const;
 
 // DRAFT (RR-11, part C5): the 404 page and the general error page. Plain words, no cause shown: a visitor never sees an error message or a stack trace.
@@ -327,6 +339,24 @@ export const REPORT_VIEW = {
   print: "Print or save as PDF",
   exportHelp: "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF.",
   madeOn: (date: string) => `Report made on ${date}.`,
+} as const;
+
+// The top of a report on the screen (RR-16, part B.3). "Changes" and "Sources" are named in the round file; every other sentence here is DRAFT. The headline, "What changed",
+// "Battlecards", "The brief", "Read on {date}." and "Print or save as PDF" are the report's own words.
+export const ANSWER_VIEW = {
+  jump: "Parts of this report",
+  changes: "Changes",
+  sources: "Sources",
+  numbers: "The report in numbers",
+  stat: {
+    price_changes: (n: number) => (n === 1 ? "price change found" : "price changes found"),
+    competitors: (n: number) => (n === 1 ? "competitor compared" : "competitors compared"),
+    sources: (n: number) => (n === 1 ? "source read" : "sources read"),
+    reviews: (n: number) => (n === 1 ? "App Store review read" : "App Store reviews read"),
+    not_read: (n: number) => (n === 1 ? "thing could not be read" : "things could not be read"),
+  },
+  pricesTitle: "Prices that changed",
+  to: "to",
 } as const;
 
 // The brief and the battlecards (RR-14, parts B to D). Approved in the round file: the titles of the two pages and their blocks, the sentences of the four cards, the line of the

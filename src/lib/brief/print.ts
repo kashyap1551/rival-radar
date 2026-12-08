@@ -63,7 +63,7 @@ export function printPageCss(idea: string): string {
     "@page { size: A4; margin: 0; }",
     "@page evidence { size: A4; margin: 14mm 12mm 16mm;",
     '  @top-center { content: ""; }',
-    `  @bottom-center { content: ${cssString(`${footerText(idea)} `)} counter(page); font: 8pt Inter, system-ui, sans-serif; color: #5f6673; }`,
+    `  @bottom-center { content: ${cssString(`${footerText(idea)} `)} counter(page); font: 8pt Inter, system-ui, sans-serif; color: #4b5160; }`,
     "}",
   ].join("\n");
 }

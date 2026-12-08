@@ -29,7 +29,7 @@ function Counts({ counts, short }: { counts: VoiceCounts; short: boolean }) {
               {topic.examples.map((example, i) => (
                 // On paper a topic has one quote: the first (RR-14b, part E).
                 <li key={example.id} className={short && i > 0 ? "print:hidden" : undefined}>
-                  <Quote text={example.quote} className="border-l-2 border-line pl-3 text-sm text-muted wrap-anywhere" />
+                  <Quote text={example.quote} className="border-l-2 border-edge pl-3 text-sm text-muted wrap-anywhere" />
                   <p className="mt-1 text-sm text-muted wrap-anywhere">
                     {example.text}{" "}
                     <a href={example.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>

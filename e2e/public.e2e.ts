@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME, PLANS, REPORT_VIEW, SAMPLES_VIEW, START, UI } from "../src/app/wording";
 import { SAMPLES } from "../src/lib/samples/list";
-import { accessible, watch } from "./helpers";
+import { accessible, headlineOf, watch } from "./helpers";
 import { parseReportFile } from "../src/lib/report/file";
 import { dateInWords } from "../src/lib/facts/words";
 import { sampleFile } from "../src/lib/samples/list";
@@ -38,8 +38,8 @@ for (const theme of ["light", "dark"] as const) {
 
       await page.goto("/", { waitUntil: "networkidle" });
       await expect(page).toHaveTitle(UI.title);
-      await expect(page.getByRole("heading", { level: 1, name: UI.title })).toBeVisible();
-      await expect(page.getByText(HOME.headline, { exact: true })).toBeVisible();
+      await expect(page.getByText(UI.title, { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: HOME.headline })).toBeVisible();
       await expect(page.getByText(HOME.lead, { exact: true })).toBeVisible();
       await expect(page.getByRole("link", { name: HOME.freeBrief })).toHaveAttribute("href", "/start");
       await expect(page.getByRole("link", { name: HOME.sample })).toHaveAttribute("href", "/samples");
@@ -64,7 +64,7 @@ for (const theme of ["light", "dark"] as const) {
 
       // Back on the home page, "Start a free brief" forgets the code.
       await page.goBack();
-      await expect(page.getByRole("heading", { level: 1, name: UI.title })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: HOME.headline })).toBeVisible();
       await page.getByRole("link", { name: HOME.freeBrief }).click();
       await expect(page).toHaveURL(/\/start$/);
       await expect(page.getByLabel(START.codeLabel)).toHaveValue("");
@@ -98,8 +98,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(PLANS.planned, { exact: true })).toHaveCount(3);
       await expect(page.getByText("$29 once", { exact: true })).toBeVisible();
       await expect(page.getByText("$49 a month", { exact: true })).toBeVisible();
-      // Nothing to buy: no form, no field, no button.
-      await expect(page.locator("form, input, button")).toHaveCount(0);
+      // Nothing to buy: no form, no field, and no button in the page (the frame has the phone's menu button, RR-16).
+      await expect(page.locator("form, input")).toHaveCount(0);
+      await expect(page.locator("main button")).toHaveCount(0);
       await expect(page.getByRole("link", { name: PLANS.start })).toHaveAttribute("href", "/start");
       await expect(page.getByRole("link", { name: PLANS.samples })).toHaveAttribute("href", "/samples");
       await accessible(page);
@@ -145,7 +146,10 @@ for (const theme of ["light", "dark"] as const) {
 
       await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
       await expect(page).toHaveTitle(new RegExp(sample.title.split(" (")[0]));
-      await expect(page.getByRole("heading", { level: 1, name: sample.title })).toBeVisible();
+      const fixture = parseReportFile(sampleFileText());
+      if (!fixture.ok) throw new Error(fixture.message);
+      await expect(page.getByRole("heading", { level: 1, name: headlineOf(fixture.report) })).toBeVisible();
+      await expect(page.getByText(sample.title, { exact: true })).toBeVisible();
       await expect(page.getByRole("link", { name: SAMPLES_VIEW.all })).toHaveAttribute("href", "/samples");
       await expect(page.getByRole("status").filter({ hasText: SAMPLES_VIEW.banner("6 December 2026") })).toBeVisible();
       await expect(page.getByText("An invoicing app for small shops that sell on credit.", { exact: true })).toBeVisible();
@@ -181,7 +185,8 @@ for (const theme of ["light", "dark"] as const) {
         const api = apiCalls(page);
 
         await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
-        await expect(page.getByRole("heading", { level: 1, name: sample.title })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: headlineOf(report) })).toBeVisible();
+        await expect(page.getByText(sample.title, { exact: true })).toBeVisible();
         await expect(page.getByRole("status").filter({ hasText: SAMPLES_VIEW.banner(dateInWords(report.createdAt)) })).toBeVisible();
         await expect(page.getByText(sample.idea, { exact: true })).toBeVisible();
         for (const [i, name] of Object.values(REPORT_VIEW.sections).entries()) await expect(page.getByRole("heading", { level: 2, name: `${i + 1}. ${name}` })).toBeVisible();

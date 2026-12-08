@@ -33,7 +33,8 @@ jobs:
   e2e:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A normal run is about 13 minutes; one run in RR-16 was cut off at the earlier limit of 15.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

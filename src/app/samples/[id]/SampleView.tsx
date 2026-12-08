@@ -6,7 +6,7 @@ import { dateInWords } from "@/lib/facts/words";
 import { parseReportFile } from "@/lib/report/file";
 import type { Report } from "@/lib/report/types";
 import { sampleFile } from "@/lib/samples/list";
-import { button, link, quietButton } from "../../styles";
+import { link, quietButton, title as heading } from "../../styles";
 import { SAMPLES_VIEW } from "../../wording";
 import { ReportView } from "../../run/[id]/ReportView";
 
@@ -39,13 +39,14 @@ export function SampleView({ id, title }: { id: string; title: string }) {
 
   const wide = view.kind === "ready";
   return (
-    <main className={`mx-auto px-4 py-10 sm:py-16 ${wide ? "max-w-3xl" : "max-w-2xl"}`}>
+    <main className={`mx-auto px-4 py-8 sm:px-6 sm:py-10 ${wide ? "max-w-4xl" : "max-w-2xl"}`}>
       <p className="no-print text-sm">
         <Link href="/samples" className={link}>
           {SAMPLES_VIEW.all}
         </Link>
       </p>
-      <h1 className="no-print mt-3 text-3xl font-semibold">{title}</h1>
+      {/* Once the report is here, its own answer is the headline and the title stands under it. */}
+      {wide ? null : <h1 className={`no-print mt-3 ${heading}`}>{title}</h1>}
       {view.kind === "loading" ? <p role="status" className="mt-4">{SAMPLES_VIEW.loading}</p> : null}
       {view.kind === "missing" ? (
         <>
@@ -64,12 +65,17 @@ export function SampleView({ id, title }: { id: string; title: string }) {
       ) : null}
       {view.kind === "ready" ? (
         <>
-          <p role="status" className="no-print mt-4 font-medium">
-            {SAMPLES_VIEW.banner(dateInWords(view.report.createdAt))}
-          </p>
-          <ReportView report={view.report} />
+          <ReportView
+            report={view.report}
+            startup={title}
+            meta={
+              <p role="status" className="mt-2 text-sm font-medium">
+                {SAMPLES_VIEW.banner(dateInWords(view.report.createdAt))}
+              </p>
+            }
+          />
           <p className="no-print mt-10">
-            <Link href="/start" className={button}>
+            <Link href="/start" className={quietButton}>
               {SAMPLES_VIEW.start}
             </Link>
           </p>

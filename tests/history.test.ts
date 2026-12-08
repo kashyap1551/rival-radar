@@ -579,3 +579,51 @@ describe("what counts as a discount (RR-04, part B2)", () => {
     for (const text of ["Pro costs $12 per user per month", "Billed annually, $120 a year", "GST 18% extra", "Up to 100 Paid Seats", "Business $30 /user/month"]) expect(speaksOfPromotion(text), text).toBe(false);
   });
 });
+
+// RR-16b: the UK sample showed the end of Xero's introductory discount as four price rises. The texts below are the quotes of that sample, as it was published.
+const UK_DISCOUNTS = [
+  { plan: "Ignite", now: "1.60", usual: "16", older: "Ignite Usually £16 Now £1.60 GBP per month Save £43.20 over 3 months", newer: "Ignite £16 GBP per month Accounting basics for businesses starting out. Learn more" },
+  { plan: "Grow", now: "3.30", usual: "33", older: "Grow Usually £33 Now £3.30 GBP per month Save £89.10 over 3 months Learn more", newer: "Grow £33 GBP per month Accounting tools for the self-employed and growing businesses. Learn more" },
+  { plan: "Comprehensive", now: "4.70", usual: "47", older: "Comprehensive Usually £47 Now £4.70 GBP per month Save £126.90 over 3 months Learn more", newer: "Comprehensive £47 GBP per month Streamlined accounting and payroll for businesses with employees. Learn more" },
+  { plan: "Ultimate", now: "5.90", usual: "59", older: "Ultimate Usually £59 Now £5.90 GBP per month Save £159.30 over 3 months", newer: "Ultimate £59 GBP per month" },
+];
+
+describe("a discount that ends is not a price rise (RR-16b)", () => {
+  it("reads each of the UK sample's older prices as a promotion, and the newer ones as plain prices", () => {
+    expect(speaksOfPromotion("Ignite Usually £16 Now £1.60 GBP per month Save £43.20 over 3 months")).toBe(true);
+    expect(speaksOfPromotion("Ignite £16 GBP per month")).toBe(false);
+    for (const { older, newer } of UK_DISCOUNTS) {
+      expect(speaksOfPromotion(older), older).toBe(true);
+      expect(speaksOfPromotion(newer), newer).toBe(false);
+    }
+  });
+
+  it("reads each of the UK sample's two clues on its own: the amount saved, and \"Usually … Now …\"", () => {
+    // Each older quote holds both, so a test of the whole quote would stay green with either one broken.
+    for (const text of ["Save £43.20 over 3 months", "Save £89.10 over 3 months", "Save £126.90 over 3 months", "Save £159.30 over 3 months"]) expect(speaksOfPromotion(text), text).toBe(true);
+    for (const text of ["Usually £16 Now £1.60", "Usually £33 Now £3.30", "Usually £47 Now £4.70", "Usually £59 Now £5.90"]) expect(speaksOfPromotion(text), text).toBe(true);
+  });
+
+  it("reads an amount after \"Save\" with decimals and thousands separators, in any of the currencies", () => {
+    const save = ["Save £43.20 over 3 months", "Save £43 over 3 months", "Save $50", "Save $1,200 a year", "Save $1,200.50", "Save US$120", "Save €89,10", "Save 1.234,50 €", "Save ₹500", "Save ₹ 1,00,000", "Save Rs. 2,400", "Save INR 999.00", "Save 120 USD", "save up to £159.30", "Save 20% with annual billing", "Save 12.5%"];
+    for (const text of save) expect(speaksOfPromotion(text), text).toBe(true);
+    // Time saved is not money saved.
+    for (const text of ["Save 10 hours a week", "Save 100+ hours of admin", "Save time on your tax return"]) expect(speaksOfPromotion(text), text).toBe(false);
+  });
+
+  it("reads \"was\" or \"usually\" and then \"now\", with a price on each side", () => {
+    const both = ["Usually £16 Now £1.60", "Was $20 now $12", "Was $20/month, now $12/month", "Was: $1,299.99 Now: $999", "Usually €33 per month, now only €3,30", "Was 33 € now 3,30 €", "Was ₹1,999 Now ₹999", "was Rs. 750, now Rs. 500", "USUALLY £47 GBP per month NOW £4.70"];
+    for (const text of both) expect(speaksOfPromotion(text), text).toBe(true);
+    const not = ["Usually $12 per user per month", "Pro is now $12", "Now £16 GBP per month", "Pro was rebuilt and now costs $12", "Usually ready in 5 minutes. Now $12", "$12 was the price of Pro"];
+    for (const text of not) expect(speaksOfPromotion(text), text).toBe(false);
+  });
+
+  it("refuses each of the UK sample's four changes: the older copy's quote speaks of a promotion", () => {
+    for (const { plan, now, usual, older, newer } of UK_DISCOUNTS) {
+      const copies = [copy("pricing", "2024-12-09", `Plans\n${older}`), copy("pricing", "2025-03-04", `Plans\n${newer}`), copy("pricing", "2025-06-12", `Plans\n${newer}`)];
+      const n = numberPages(copies);
+      const draft: DraftChange = { kind: "price", plan, text: `${plan} price increased from £${now} to £${usual}.`, before_text: `${plan} Now £${now}`, after_text: `${plan} £${usual}`, before_first: lineOf(n, 0, plan), after_first: lineOf(n, 1, plan) };
+      expect(judgeChange(draft, n), plan).toMatchObject({ kind: "refused", reason: "promotion" });
+    }
+  });
+});

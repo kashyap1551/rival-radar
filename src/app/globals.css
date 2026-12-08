@@ -1,78 +1,668 @@
 @import "tailwindcss";
 
-/* One set of tokens for colour. The colours are variables so that light and dark swap in one place. */
+/*
+ * The Product Family look (RR-16). The reference is docs/design/; the values below are those of docs/design/product-family-tokens.css, and tests/tokens.test.ts holds them to it.
+ * Rival Radar's accent is the signal orange. Dark is on the screen only, so that print is always light. The home page is dark whatever the visitor's setting: it carries data-theme="dark".
+ * An orange text or shape is never a warning by itself: a warning carries its triangle and its words.
+ */
 @theme inline {
+  --font-sans: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-faint: var(--ink-tertiary);
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
   --color-line: var(--line);
   --color-edge: var(--edge);
+  --color-subtle: var(--border-subtle);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
 }
 
 :root {
   color-scheme: light;
-  --paper: #f6f7f9;
-  --ink: #111827;
-  --muted: #4b5563;
+  --canvas: #f3f4f6;
   --surface: #ffffff;
-  --line: #6b7280;
-  --edge: #d1d5db;
-  --accent: #1d4ed8;
-  --accent-ink: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f8f9fa;
+  --surface-hover: #f1f2f4;
+  --surface-selected: #eaecf0;
+  --border-subtle: #ebedf0;
+  --border: #dfe2e7;
+  --border-control: #8a919e;
+  --ink: #111318;
+  --ink-secondary: #4b5160;
+  --ink-tertiary: #646b78;
+  --ink-disabled: #a2a8b3;
+  --ink-inverse: #ffffff;
+  --accent-radar: #c2410c;
+  --accent-radar-soft: #fff1e7;
+  --on-accent-radar: #ffffff;
+  --success: #13743a;
+  --success-soft: #e8f6ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e2;
   --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --shadow-xs: 0 1px 2px rgba(16,24,40,0.05);
+  --shadow-sm: 0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.08);
+  --shadow-md: 0 4px 12px rgba(16,24,40,0.08), 0 2px 4px rgba(16,24,40,0.05);
+  --shadow-lg: 0 16px 40px rgba(16,24,40,0.14), 0 4px 10px rgba(16,24,40,0.06);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --sidebar-width: 232px;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #0e1014;
-    --ink: #e8eaf0;
-    --muted: #a3abba;
-    --surface: #171a21;
-    --line: #6f7a8f;
-    --edge: #2b313c;
-    --accent: #8ab4ff;
-    --accent-ink: #0b1020;
-    --danger: #ff9b9b;
+    --canvas: #0a0b0d;
+    --surface: #111216;
+    --surface-raised: #17181d;
+    --surface-sunken: #0d0e11;
+    --surface-hover: #1d1f24;
+    --surface-selected: #25272e;
+    --border-subtle: #202228;
+    --border: #2b2e35;
+    --border-control: #6b7280;
+    --ink: #eceef2;
+    --ink-secondary: #adb2bf;
+    --ink-tertiary: #8d93a1;
+    --ink-disabled: #555b66;
+    --ink-inverse: #0b0c0e;
+    --accent-radar: #fb923c;
+    --accent-radar-soft: #2d1709;
+    --on-accent-radar: #1f0d02;
+    --success: #4ade80;
+    --success-soft: #0f2a19;
+    --warning: #fbbf24;
+    --warning-soft: #2b1f06;
+    --danger: #f87171;
+    --danger-soft: #2e1214;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.45);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+    --shadow-lg: 0 24px 56px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
   }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0a0b0d;
+  --surface: #111216;
+  --surface-raised: #17181d;
+  --surface-sunken: #0d0e11;
+  --surface-hover: #1d1f24;
+  --surface-selected: #25272e;
+  --border-subtle: #202228;
+  --border: #2b2e35;
+  --border-control: #6b7280;
+  --ink: #eceef2;
+  --ink-secondary: #adb2bf;
+  --ink-tertiary: #8d93a1;
+  --ink-disabled: #555b66;
+  --ink-inverse: #0b0c0e;
+  --accent-radar: #fb923c;
+  --accent-radar-soft: #2d1709;
+  --on-accent-radar: #1f0d02;
+  --success: #4ade80;
+  --success-soft: #0f2a19;
+  --warning: #fbbf24;
+  --warning-soft: #2b1f06;
+  --danger: #f87171;
+  --danger-soft: #2e1214;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.45);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+  --shadow-lg: 0 24px 56px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* Rival Radar's accent, and the names the pages used before the new look. Said again under data-theme, so that they follow the values there. */
+:root,
+[data-theme] {
+  --accent: var(--accent-radar);
+  --accent-soft: var(--accent-radar-soft);
+  --on-accent: var(--on-accent-radar);
+  --focus-ring: var(--accent-radar);
+  --paper: var(--canvas);
+  --muted: var(--ink-secondary);
+  --line: var(--border-control);
+  --edge: var(--border);
+  --accent-ink: var(--on-accent-radar);
 }
 
 @layer base {
   body {
     background: var(--paper);
     color: var(--ink);
+    font-family: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
     line-height: 1.5;
   }
   /* A visible ring for keyboard users, on every control. */
-  :where(a, button, input, textarea, summary):focus-visible {
-    outline: 3px solid var(--accent);
+  :where(a, button, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
 
-/* Print, or "Save as PDF" (RR-05, part E3): plain black on white, no controls, the report across the whole page. Every link already shows its address as its text. */
-@media print {
-  :root {
-    color-scheme: light;
-    --paper: #ffffff;
-    --ink: #000000;
-    --muted: #333333;
-    --surface: #ffffff;
-    --line: #555555;
-    --edge: #999999;
-    --accent: #000000;
-    --accent-ink: #ffffff;
+/* The shared pieces: headings, cards, buttons, fields, pills and tables. The classes are given out by src/app/styles.ts. */
+@layer components {
+  .ui-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 2.25rem;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
+  .ui-card {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-sm);
+  }
+  /* Layers, not boxes: a card inside a card is a sunken part of it. */
+  .ui-card .ui-card {
+    border-color: transparent;
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+    box-shadow: none;
+  }
+  .ui-btn {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+  .ui-input {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-xs);
+  }
+  .ui-pill {
+    display: inline-block;
+    padding: 0 0.5625rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    background: var(--surface-sunken);
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.375rem;
+  }
+  .ui-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+  }
+  .ui-table th,
+  .ui-table td {
+    padding: 0.75rem;
+    vertical-align: top;
+  }
+  .ui-table thead th {
+    color: var(--ink-tertiary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+  .ui-table tbody tr {
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* On a phone the "Only …" pill of the offer grid wraps under the feature's name, so that it does not push the competitors' columns off the screen. */
+@media screen and (max-width: 48rem) {
+  .offer-grid tbody th .ui-pill {
+    display: block;
+    width: max-content;
+    max-width: 9rem;
+    margin: var(--space-1) 0 0;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-md);
+    line-height: 1.3;
+  }
+}
+
+/* The frame (every page but the home page; src/app/Frame.tsx): the sidebar on the canvas, and the page in one panel. On a narrow screen the sidebar is a menu button. */
+.shell {
+  display: flex;
+  gap: var(--space-2);
+  min-height: 100dvh;
+  padding: var(--space-2);
+  background: var(--canvas);
+}
+.side {
+  position: sticky;
+  top: var(--space-2);
+  display: flex;
+  flex: 0 0 var(--sidebar-width);
+  flex-direction: column;
+  align-self: flex-start;
+  max-height: calc(100dvh - 2 * var(--space-2));
+  overflow-y: auto;
+  padding: 0.875rem 0.375rem;
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.375rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.navi {
+  display: flex;
+  align-items: center;
+  gap: 0.6875rem;
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.navi:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.navi[aria-current] {
+  border-color: var(--border-subtle);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+}
+.navi[aria-current] .ico {
+  color: var(--accent);
+}
+.ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.menu-button {
+  display: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--ink-tertiary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+}
+.panel {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+@media screen and (max-width: 48rem) {
+  .shell {
+    flex-direction: column;
+  }
+  .side {
+    position: static;
+    flex: none;
+    align-self: stretch;
+    max-height: none;
+    padding: 0;
+  }
+  .side-head {
+    padding-bottom: 0;
+  }
+  .menu-button {
+    display: grid;
+  }
+  .side-nav {
+    display: none;
+    padding-top: var(--space-2);
+  }
+  .side-nav[data-open] {
+    display: flex;
+  }
+}
+
+/* The answer at the top of a report (src/app/run/[id]/Answer.tsx): the numbers, the prices that moved and what changed. On the screen only: print has them in the brief and the evidence. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-4);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.stat-hero {
+  border-color: transparent;
+  background: var(--accent);
+  box-shadow: var(--shadow-md);
+  color: var(--on-accent);
+}
+.stat-hero a:focus-visible {
+  outline-color: var(--on-accent);
+}
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.stat-hero .tile {
+  background: var(--on-accent);
+}
+.tile-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.stat-number {
+  margin-top: var(--space-4);
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 2.25rem;
+}
+.stat-label {
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+.stat-hero .stat-label {
+  color: var(--on-accent);
+}
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+.move-figure {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 2rem;
+}
+.change-row {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.change-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+.change-dot-1 {
+  background: var(--ink);
+}
+.change-dot-2 {
+  background: var(--ink-tertiary);
+}
+
+/*
+ * The home page (RR-16, part B.4): warm dark, an orange glow from below, three thin radar rings, and a picture of a sample brief that the bottom of the first screen cuts off.
+ */
+body:has(.home) {
+  background: #0b0806;
+}
+.home {
+  min-height: 100dvh;
+  background: #0b0806;
+  color: var(--ink);
+}
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgba(251, 146, 60, 0.42), rgba(194, 65, 12, 0.18) 45%, rgba(11, 8, 6, 0) 75%),
+    radial-gradient(ellipse 50% 35% at 50% 0%, rgba(251, 146, 60, 0.12), rgba(11, 8, 6, 0) 70%);
+}
+.hero > * {
+  position: relative;
+}
+.hero > .hero-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.home-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6);
+}
+.home-header .brand {
+  padding: 0;
+}
+.home-links {
+  display: flex;
+  gap: 1.75rem;
+  margin-left: var(--space-5);
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.home-links a:hover {
+  color: var(--ink);
+}
+.home-access {
+  margin-left: auto;
+  padding: 0.5rem var(--space-2);
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.home-title {
+  max-width: 60rem;
+  margin: 2.5rem auto 0;
+  padding: 0 var(--space-6);
+  font-size: 4rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 4.25rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.home-lead {
+  max-width: 44rem;
+  margin: var(--space-4) auto 0;
+  padding: 0 var(--space-6);
+  color: var(--ink-secondary);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.home-big {
+  min-height: 48px;
+  padding-right: 1.375rem;
+  padding-left: 1.375rem;
+  font-size: 0.9375rem;
+}
+.hero-picture {
+  flex: 1 0 24rem;
+  width: 100%;
+  max-width: 1216px;
+  margin: var(--space-6) auto 0;
+}
+.hero-frame {
+  position: absolute;
+  top: 0;
+  right: var(--space-6);
+  left: var(--space-6);
+  padding: var(--space-2);
+  border: 1px solid rgba(251, 146, 60, 0.35);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 40px 120px -30px rgba(251, 146, 60, 0.5);
+}
+.hero-picture {
+  position: relative;
+}
+.hero-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 17px;
+}
+@media screen and (max-width: 48rem) {
+  .home-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand start" "links access";
+    row-gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  .home-header .brand {
+    grid-area: brand;
+  }
+  .home-start {
+    grid-area: start;
+  }
+  .home-links {
+    grid-area: links;
+    gap: var(--space-4);
+    margin-left: 0;
+  }
+  .home-access {
+    grid-area: access;
+    padding: 0;
+  }
+  .home-title {
+    margin-top: var(--space-6);
+    padding: 0 var(--space-4);
+    font-size: 2.5rem;
+    line-height: 2.75rem;
+  }
+  .home-lead {
+    margin-top: var(--space-4);
+    padding: 0 var(--space-4);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .hero-picture {
+    flex-basis: 16rem;
+    margin-top: var(--space-8);
+  }
+  .hero-frame {
+    right: var(--space-4);
+    left: var(--space-4);
+    padding: 5px;
+    border-radius: 16px;
+  }
+  .hero-frame img {
+    border-radius: 11px;
+  }
+}
+
+/* Print, or "Save as PDF" (RR-05, part E3; RR-16, part C): the light values of the new look on white paper, no controls, no frame, the report across the whole page. Every link already shows its address as its text. */
+@media print {
   .no-print {
     display: none !important;
   }
-  body {
-    background: #ffffff;
+  body,
+  body:has(.home) {
+    background: var(--surface);
     font-size: 11pt;
+  }
+  .shell,
+  .panel {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .side {
+    display: none;
   }
   main {
     max-width: none !important;
@@ -97,23 +687,53 @@
   .evidence {
     page: evidence;
     break-before: page;
+    /* Closer than the screen (RR-16, part C): every margin in the appendix is counted in `--spacing`, and the type is half a point smaller. */
+    --spacing: 0.17rem;
+    --text-sm: 0.84375rem;
+    font-size: 10.5pt;
+    line-height: 1.38;
+  }
+  .evidence .ui-card {
+    padding: 2.5mm 3.5mm;
+    border-color: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* A competitor's card may run on to the next page, and leaves no empty half page behind it; each claim and quote in it stays whole. */
+  .evidence li.ui-card {
+    break-inside: auto;
   }
   tr {
     break-inside: avoid;
   }
-  /* The whole grid on the width of the paper; the words of each cell are in the list under it. */
-  .offer-grid {
+  /* The whole grid on the width of the paper; the words of each cell are in the list under it. The feature's name has the widest column: it is what makes a row tall. */
+  .evidence .offer-grid {
     overflow: visible;
+    padding: 1.5mm !important;
   }
   .offer-grid table {
     min-width: 0;
     table-layout: fixed;
     font-size: 8.5pt;
+    line-height: 1.25;
+  }
+  .offer-grid thead th:first-child {
+    width: 36%;
   }
   .offer-grid th,
   .offer-grid td {
     padding: 1mm;
     overflow-wrap: anywhere;
+  }
+  .offer-grid .ui-pill {
+    margin: 0 1mm 0 0;
+    padding: 0 1.5mm;
+    border-radius: var(--radius-md);
+    font-size: 7.5pt;
+    font-weight: 500;
+    line-height: 1.3;
   }
   .offer-grid details > :not(summary) {
     display: none;
@@ -121,31 +741,18 @@
 }
 
 /*
- * The brief and the battlecards (RR-14, parts B and D): a white page, near-black text, one soft blue, Inter (loaded by src/app/layout.tsx). Their colours are their own variables, light and
- * dark on the screen and light in print. Each `.sheet` is a card on the screen and one A4 page in print (src/lib/brief/print.ts holds the page rules).
+ * The brief and the battlecards (RR-14, parts B and D; the new look, RR-16): a card for each page, sunken parts inside it, the orange accent, Inter (loaded by src/app/layout.tsx).
+ * Light and dark on the screen, light in print. Each `.sheet` is a card on the screen and one A4 page in print (src/lib/brief/print.ts holds the page rules).
  */
 .b-brief {
-  --b-paper: #ffffff;
-  --b-ink: #14161c;
-  --b-muted: #555d6c;
-  --b-line: #e4e7ee;
-  --b-accent: #2f5fd0;
-  --b-soft: #eef3fe;
-  --b-glow: rgba(150, 130, 250, 0.16);
-  --b-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 18px rgba(16, 24, 40, 0.05);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-@media screen and (prefers-color-scheme: dark) {
-  .b-brief {
-    --b-paper: #14171d;
-    --b-ink: #eceef4;
-    --b-muted: #a8b0c0;
-    --b-line: #2b313d;
-    --b-accent: #8ab4ff;
-    --b-soft: #1a2338;
-    --b-glow: rgba(150, 130, 250, 0.14);
-    --b-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
-  }
+  --b-paper: var(--surface-raised);
+  --b-ink: var(--ink);
+  --b-muted: var(--ink-secondary);
+  --b-line: var(--border-subtle);
+  --b-accent: var(--accent);
+  --b-soft: var(--accent-soft);
+  --b-sunken: var(--surface-sunken);
+  --b-rule: var(--border);
 }
 
 .sheet {
@@ -154,10 +761,10 @@
   margin-top: 1.5rem;
   padding: 2rem 1.75rem;
   border: 1px solid var(--b-line);
-  border-radius: 12px;
+  border-radius: 20px;
   background: var(--b-paper);
   color: var(--b-ink);
-  box-shadow: var(--b-shadow);
+  box-shadow: var(--shadow-sm);
 }
 .sheet-body {
   display: flex;
@@ -176,7 +783,7 @@
   align-self: flex-start;
   display: inline-block;
   padding: 0.125rem 0.625rem;
-  border: 1px solid var(--b-line);
+  border: 1px solid transparent;
   border-radius: 999px;
   background: var(--b-soft);
   color: var(--b-accent);
@@ -192,17 +799,6 @@
   position: relative;
   margin-top: -0.5rem;
 }
-/* A faint lavender glow behind the head of page 1. */
-.b-head::before {
-  content: "";
-  position: absolute;
-  inset: -5rem -2rem -1rem;
-  background: radial-gradient(ellipse 70% 80% at 30% 20%, var(--b-glow), transparent 70%);
-  pointer-events: none;
-}
-.b-head > * {
-  position: relative;
-}
 .b-product {
   font-size: 0.8125rem;
   font-weight: 700;
@@ -217,6 +813,7 @@
   padding: 0.0625rem 0.5rem;
   border: 1px solid var(--b-line);
   border-radius: 999px;
+  background: var(--b-sunken);
   color: var(--b-muted);
   font-size: 0.75rem;
 }
@@ -230,10 +827,10 @@
 .b-verdict {
   margin-top: 0.75rem;
   padding: 0.625rem 0.875rem;
-  border: 1px solid var(--b-line);
+  border: 1px solid transparent;
   border-left: 3px solid var(--b-accent);
   border-radius: 12px;
-  background: var(--b-paper);
+  background: var(--b-soft);
 }
 .b-verdict .b-label {
   padding: 0;
@@ -279,10 +876,9 @@
 .b-card {
   min-width: 0;
   padding: 0.75rem 0.875rem;
-  border: 1px solid var(--b-line);
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: var(--b-paper);
-  box-shadow: var(--b-shadow);
+  background: var(--b-sunken);
 }
 /* Three cards, or one: the last one takes the whole row. */
 .b-cards > :last-child:nth-child(odd) {
@@ -347,14 +943,14 @@
 }
 .b-table th,
 .b-table td {
-  padding: 0.3125rem 0.375rem;
+  padding: 0.5rem 0.375rem;
   border-bottom: 1px solid var(--b-line);
   vertical-align: middle;
 }
 .b-table thead th {
-  color: var(--b-muted);
+  color: var(--ink-tertiary);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .b-table tbody th {
   font-weight: 600;
@@ -396,8 +992,9 @@
 }
 .b-todo li {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--b-line);
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--b-sunken);
   font-size: 0.8125rem;
 }
 .b-kind {
@@ -422,9 +1019,9 @@
 
 .b-panel {
   padding: 0.875rem 1rem;
-  border: 1px solid var(--b-line);
+  border: 1px solid transparent;
   border-radius: 12px;
-  box-shadow: var(--b-shadow);
+  background: var(--b-sunken);
 }
 .b-ladder {
   position: relative;
@@ -437,7 +1034,7 @@
   right: 4%;
   left: 4%;
   height: 2px;
-  background: var(--b-line);
+  background: var(--b-rule);
 }
 .b-gap {
   position: absolute;
@@ -452,7 +1049,7 @@
   top: calc(50% + 1px);
   width: 11px;
   height: 11px;
-  border: 2px solid var(--b-paper);
+  border: 2px solid var(--b-sunken);
   border-radius: 999px;
   background: var(--b-accent);
   transform: translate(-50%, -50%);
@@ -500,7 +1097,7 @@
   margin-top: 0.5rem;
 }
 .b-axis {
-  color: var(--b-muted);
+  color: var(--ink-tertiary);
   font-size: 0.6875rem;
   font-weight: 600;
   text-align: center;
@@ -516,14 +1113,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(5.5rem, auto));
   margin: 0.25rem 0;
-  border: 1px solid var(--b-line);
-  border-radius: 10px;
+  border: 1px solid var(--b-rule);
+  border-radius: 12px;
 }
 .b-map::before,
 .b-map::after {
   content: "";
   position: absolute;
-  background: var(--b-line);
+  background: var(--b-rule);
 }
 .b-map::before {
   top: 0;
@@ -718,8 +1315,13 @@
     font-size: 18px;
   }
   .b-card,
-  .b-panel {
-    box-shadow: none;
+  .b-panel,
+  .b-todo li {
+    border-color: var(--b-rule);
+  }
+  .b-verdict {
+    border-color: var(--b-rule);
+    border-left-color: var(--b-accent);
   }
   .b-cards {
     gap: 2mm;

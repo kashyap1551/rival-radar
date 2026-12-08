@@ -1,6 +1,6 @@
 import { dateInWords } from "@/lib/facts/words";
 import { DROP_TEXT, PAGE_NAME, type FactsOutcome } from "@/lib/facts/types";
-import { card, link } from "../../styles";
+import { card, link, pill } from "../../styles";
 import { FACTS_VIEW } from "../../wording";
 
 /** What the facts step found, for each competitor: each fact with its quote, what was not found, and what was set aside. */
@@ -21,9 +21,9 @@ export function FactsList({ outcomes }: { outcomes: FactsOutcome[] }) {
                 <li key={i}>
                   <p>
                     {claim.text}
-                    {claim.kind === "reading" ? <span className="ml-2 rounded border border-line px-1.5 py-0.5 text-xs font-medium">{FACTS_VIEW.reading}</span> : null}
+                    {claim.kind === "reading" ? <span className={`ml-2 ${pill}`}>{FACTS_VIEW.reading}</span> : null}
                   </p>
-                  <blockquote className="mt-1 border-l-2 border-line pl-3 text-sm text-muted wrap-anywhere">{claim.quote}</blockquote>
+                  <blockquote className="mt-1 border-l-2 border-edge pl-3 text-sm text-muted wrap-anywhere">{claim.quote}</blockquote>
                   <p className="mt-1 text-sm text-muted wrap-anywhere">
                     {FACTS_VIEW.quoteFrom(PAGE_NAME[claim.page], dateInWords(claim.capturedAt))}{" "}
                     <a href={claim.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { button, input } from "../../styles";
+import { button, card, input } from "../../styles";
 import { RUN } from "../../wording";
 
 // A full report opened in a tab that does not have the access code asks for it (RR-02, answer 2). A code goes on as a full report; an
@@ -19,7 +19,7 @@ export function CodePrompt({ onCarryOn }: { onCarryOn: (code: string) => Promise
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8">
+    <form onSubmit={submit} noValidate className={`${card} mt-6`}>
       <label htmlFor="resume-code" className="block font-medium">
         {RUN.codeLabel}
       </label>

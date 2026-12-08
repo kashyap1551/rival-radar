@@ -1,14 +1,14 @@
 import { dateInWords } from "@/lib/facts/words";
 import { PAGE_NAME } from "@/lib/facts/types";
 import { DROP_TEXT, KIND_NAME, type HistoryChange, type HistoryOutcome } from "@/lib/history/types";
-import { card, link } from "../../styles";
+import { card, link, pill } from "../../styles";
 import { HISTORY_VIEW } from "../../wording";
 
 function Side({ label, side }: { label: string; side: HistoryChange["before"] }) {
   return (
     <div>
       <p className="text-sm font-medium">{label}</p>
-      <blockquote className="mt-1 border-l-2 border-line pl-3 text-sm text-muted wrap-anywhere">{side.quote}</blockquote>
+      <blockquote className="mt-1 border-l-2 border-edge pl-3 text-sm text-muted wrap-anywhere">{side.quote}</blockquote>
       <p className="mt-1 text-sm text-muted wrap-anywhere">
         <a href={side.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>
           {side.sourceUrl}
@@ -35,7 +35,7 @@ export function HistoryList({ outcomes }: { outcomes: HistoryOutcome[] }) {
           <li key={outcome.domain} className={card}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 className="font-medium">{outcome.competitor}</h3>
-              <span className="rounded border border-line px-1.5 py-0.5 text-xs font-medium">{HISTORY_VIEW.results[outcome.result]}</span>
+              <span className={pill}>{HISTORY_VIEW.results[outcome.result]}</span>
             </div>
             <p className="mt-2 text-sm">{outcome.summary}</p>
             {outcome.changes.length > 0 ? (
@@ -46,7 +46,7 @@ export function HistoryList({ outcomes }: { outcomes: HistoryOutcome[] }) {
                       {HISTORY_VIEW.between(dateInWords(change.before.capturedAt), dateOf(change.after))} · {PAGE_NAME[change.page]}
                     </p>
                     <p className="mt-1">
-                      <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-xs font-medium">{KIND_NAME[change.kind]}</span>
+                      <span className={`mr-2 ${pill}`}>{KIND_NAME[change.kind]}</span>
                       {change.text}
                     </p>
                     <div className="mt-2 space-y-3">

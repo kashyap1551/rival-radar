@@ -132,6 +132,7 @@ Accounts, payments, email alerts, team sharing, reports in languages other than 
 | 12 | RR-12 | A publishing and guards round (docs/rounds/RR-12.md): the reviewer's ratings of the new India and UK lessons (7 of 8 and 8 of 8 specific) and the decision to publish both reports with bar 2's FAIL recorded, bar 2 reported as two numbers from now on (the plan rules' refusals and every other drop), a daily cap for free briefs (`BRIEFS_DAILY_CAP`, default 10, so that free briefs cannot use up the allowance that full reports need), a "Try again later" button that waits when Groq's wait is known, and the lines a refused claim cited kept on its record. The planned work is not built yet |
 | | RR-13 to RR-19 | Fixes, the thinking steps' switch, the brief and the looks: see each round's file and report in docs/rounds/ |
 | | RR-20 | "Re-check now", without AI (docs/rounds/RR-20.md). The weekly scheduled re-check and "What changed this week" are not built in it |
+| | RR-21 | The weekly check of the samples' pages without AI, by a GitHub Action, and "What changed this week" on the sample pages (docs/rounds/RR-21.md). Not yet run on a real website |
 
 ## 13. Cut order (first to cut at the top)
 1. The weekly scheduled re-check (keep "Re-check now")

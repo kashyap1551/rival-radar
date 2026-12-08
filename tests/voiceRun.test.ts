@@ -56,6 +56,7 @@ function apiWith(over: Partial<Api> = {}, log: { reviews: number; tags: string[]
     history: unused,
     historyPair: unused,
     confirm: unused,
+    verdict: unused,
     lessons: unused,
     offer: unused,
     selling: unused,

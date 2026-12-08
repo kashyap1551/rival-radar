@@ -13,7 +13,8 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   forbidOnly: Boolean(process.env.CI),
-  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
+  // On GitHub a failed test is also written as a note on the run, which can be read without signing in; the full log cannot.
+  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }], ...(process.env.CI ? [["github"] as const] : [])],
   outputDir: "test-results",
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
   projects: [
@@ -26,6 +27,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 300_000,
     // Set to empty so that a local settings file cannot hand a real key to the test server.
-    env: { GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: E2E_ACCESS_CODE, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: E2E_ACCESS_CODE, OPENROUTER_API_KEY: "", THINKING_PROVIDER: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });

@@ -4,6 +4,7 @@ import { ACCESS_HEADER } from "@/lib/access/header";
 import { createCodeLock, LOCK_MS, TOO_MANY_WRONG_CODES, WRONG_CODES_BEFORE_LOCK } from "@/lib/access/lockout";
 import { handlePages, handleFacts } from "@/lib/facts/serve";
 import { handleHistory } from "@/lib/history/serve";
+import { handleVerdict } from "@/lib/brief/serve";
 import { guard, handleCheck, handleConfirm, handlePropose, TOO_MANY_CHECKS, WRONG_CODE, type ServeDeps } from "@/lib/intake/serve";
 import { handleOffer } from "@/lib/offer/serve";
 import { handleLessons } from "@/lib/report/serve";
@@ -31,6 +32,7 @@ const ROUTES: { route: string; file: string; handle: Handler; limiter: keyof Ser
   { route: "offer", file: "offer/serve.ts", handle: handleOffer, limiter: "offerLimiter" },
   { route: "selling", file: "selling/serve.ts", handle: handleSelling, limiter: "sellingLimiter" },
   { route: "lessons", file: "report/serve.ts", handle: handleLessons, limiter: "lessonsLimiter" },
+  { route: "verdict", file: "brief/serve.ts", handle: handleVerdict, limiter: "verdictLimiter" },
 ];
 
 const touched: string[] = [];

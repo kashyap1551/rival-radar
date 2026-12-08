@@ -3,6 +3,9 @@ import type { FactsOutcome } from "../facts/types";
 import { finishHistory, PLAN_CHANGED, unreadable } from "../history/find";
 import type { HistoryOutcome } from "../history/types";
 import { waitInWords } from "../ai/groq";
+import { mergeUsage } from "../ai/ledger";
+import { buildBrief } from "../brief/brief";
+import { briefLines } from "../brief/verdict";
 import { assembleReport, evidenceOf } from "../report/assemble";
 import { evidenceItems } from "../report/evidence";
 import { LESSONS_STEP, type LessonsResult } from "../report/lessons";
@@ -14,7 +17,7 @@ import { COUNTRY_NAMES, type Confirmed } from "../intake/types";
 import { emptyOffer } from "../offer/find";
 import type { OfferOutcome } from "../offer/types";
 import type { SellingOutcome } from "../selling/types";
-import type { Api } from "./api";
+import type { Api, VerdictAnswer } from "./api";
 import { StepError, type Executors, type StepTools } from "./runner";
 import { tokensOf, type RunRecord } from "./types";
 
@@ -54,6 +57,10 @@ export const SUMMARY = {
   lessonsDoing: "Writing the lessons",
   noEvidence: "There is not enough evidence to write lessons: fewer than 2 claims or counted numbers were found.",
   assembled: "The report is put together.",
+  // The brief's one-line verdict (RR-15, part C). DRAFT.
+  verdictDoing: "Writing the one-line verdict",
+  verdictRefused: "No one-line verdict passed the check, so the brief has none.",
+  noVerdict: (why: string) => `No one-line verdict: ${why}`,
   setAside: (refused: number, dropped: number, notFound: number) => `Set aside: ${refused} refused by the checks, ${dropped} dropped after the support check. Not found on the pages: ${notFound}.`,
 } as const;
 
@@ -312,9 +319,28 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       return { patch: { evidence: { lessons: answer.result } }, tokens: answer.tokens, usage: answer.usage, message: lessonsSummary(answer.result) };
     },
 
-    // The report is put together from what the steps kept, by code alone.
-    async assemble(run) {
-      return { patch: { report: assembleReport(run) }, message: SUMMARY.assembled };
+    // The report is put together from what the steps kept, by code alone. Then one request asks for the brief's one-line verdict (RR-15, part C), which the server checks against the brief's own
+    // lines. The report never waits on it: whatever goes wrong, the report is saved without the line and the step says why.
+    async assemble(run, tools) {
+      const report = assembleReport(run);
+      const brief = buildBrief(report);
+      // Nothing was counted and there are no lessons: there is nothing for a sentence to be about.
+      if (brief.headlineRule === "none" && report.lessons.length === 0) return { patch: { report }, message: SUMMARY.assembled };
+      let answer: VerdictAnswer;
+      try {
+        answer = await withWaits(() => api.verdict({ lines: briefLines(report, brief), usedTokens: tokensOf(tools.current()) }), tools, "your report", SUMMARY.verdictDoing);
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        return { patch: { report }, tokens: error instanceof StepError ? error.options.tokens : 0, message: `${SUMMARY.assembled} ${SUMMARY.noVerdict(why)}` };
+      }
+      if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
+      const { verdict } = answer.result;
+      return {
+        patch: { report: { ...report, verdict, sources: { ...report.sources, tokens: mergeUsage(report.sources.tokens, answer.usage) } } },
+        tokens: answer.tokens,
+        usage: answer.usage,
+        message: verdict ? SUMMARY.assembled : `${SUMMARY.assembled} ${SUMMARY.verdictRefused}`,
+      };
     },
   };
 }

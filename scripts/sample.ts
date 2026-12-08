@@ -17,6 +17,7 @@ import { createWaybackClient } from "../src/lib/sources/wayback";
 import { exportReportJson } from "../src/lib/report/file";
 import { writeLessons } from "../src/lib/report/lessons";
 import { handleLessons, LESSONS_AI_LIMITS } from "../src/lib/report/serve";
+import { handleVerdict } from "../src/lib/brief/serve";
 import { createApi } from "../src/lib/run/api";
 import { createExecutors } from "../src/lib/run/executors";
 import { MAX_WAIT_MS } from "../src/lib/run/executors";
@@ -120,6 +121,7 @@ const HANDLERS: Record<string, (request: Request, deps: ServeDeps) => Promise<Re
   "/api/run/offer": handleOffer,
   "/api/run/selling": handleSelling,
   "/api/run/lessons": handleLessons,
+  "/api/run/verdict": handleVerdict,
 };
 
 function titleOf(key: string): string {
@@ -153,6 +155,7 @@ async function make(key: string, again: boolean, publish: boolean): Promise<numb
     lessonsLimiter: undefined,
     offerLimiter: undefined,
     sellingLimiter: undefined,
+    verdictLimiter: undefined,
     onAnswer: (answer) => keepAnswer(answersOf(key), askEntry(answer, new Date())),
   });
   const fetcher: typeof fetch = async (input, init) => {

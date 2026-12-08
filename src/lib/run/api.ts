@@ -7,6 +7,7 @@ import type { Country } from "../report/types";
 import type { LedgerData } from "../ai/ledger";
 import type { EvidenceItem } from "../report/evidence";
 import type { LessonsResult } from "../report/lessons";
+import type { VerdictResult } from "../brief/verdict";
 import type { VoiceRead, VoiceText } from "../voice/types";
 import type { OfferOutcome } from "../offer/types";
 import type { SellingOutcome } from "../selling/types";
@@ -17,7 +18,7 @@ import { StepError } from "./runner";
 
 export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
 /** The answers of the server that mean "not now": the step is shown as stopped for now, with the server's sentence. */
-const STOPS_FOR_NOW = new Set(["cap", "capacity", "too_many", "locked", "daily_cap"]);
+const STOPS_FOR_NOW = new Set(["cap", "capacity", "credits", "too_many", "locked", "daily_cap"]);
 export const ACCESS_HELP = "Enter it again above, or leave it empty to continue as a free brief.";
 
 export type PagesAnswer = { mode: Mode; domain: string; pages: PageRecord[]; notes: string[]; sources: SourceNote[] };
@@ -31,6 +32,8 @@ export type TagsAnswer = { mode: Mode; tags: Tag[]; failed: string | null; token
 export type OfferAnswer = { mode: Mode; outcome: OfferOutcome; tokens: number; usage?: LedgerData };
 export type SellingAnswer = { mode: Mode; outcome: SellingOutcome; sources: SourceNote[]; tokens: number; usage?: LedgerData };
 export type LessonsAnswer = { mode: Mode; result: LessonsResult; tokens: number; usage?: LedgerData };
+
+export type VerdictAnswer = { mode: Mode; result: VerdictResult; tokens: number; usage?: LedgerData };
 
 export type ProposeAnswer = { mode: Mode; proposals: Proposal[]; sources: SourceNote[]; notes: string[]; tokens: number; usage?: LedgerData };
 
@@ -69,6 +72,7 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     offer: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<OfferAnswer & { ok: true }>("/api/run/offer", body),
     selling: (body: { competitor: string; domain: string; usedTokens: number }) => call<SellingAnswer & { ok: true }>("/api/run/selling", body),
     lessons: (body: { idea: string; countryNames: string; names: string[]; items: EvidenceItem[]; usedTokens: number }) => call<LessonsAnswer & { ok: true }>("/api/run/lessons", body),
+    verdict: (body: { lines: string[]; usedTokens: number }) => call<VerdictAnswer & { ok: true }>("/api/run/verdict", body),
     confirm: (body: { confirmed: Confirmed[] }) => call<{ ok: true; mode: Mode; confirmed: Confirmed[] }>("/api/run/confirm", body),
   };
 }

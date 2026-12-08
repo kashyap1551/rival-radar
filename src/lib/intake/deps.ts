@@ -1,4 +1,5 @@
 import { createCodeLock } from "../access/lockout";
+import { thinkingProvider } from "../ai/setting";
 import { optionalSetting } from "../config";
 import { createAppStoreClient } from "../sources/appstore";
 import { createHnClient } from "../sources/hn";
@@ -8,7 +9,7 @@ import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
 import { HISTORY_ARCHIVE } from "../history/serve";
 import { briefsDailyCap, createDailyCap, reportsDailyCap } from "./dailyCap";
-import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT } from "./rateLimit";
+import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT, VERDICT_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
 
 /**
@@ -27,6 +28,7 @@ const tagsLimiter = createRateLimiter(TAGS_LIMIT);
 const lessonsLimiter = createRateLimiter(LESSONS_LIMIT);
 const offerLimiter = createRateLimiter(OFFER_LIMIT);
 const sellingLimiter = createRateLimiter(SELLING_LIMIT);
+const verdictLimiter = createRateLimiter(VERDICT_LIMIT);
 // Wrong access codes, the day's full reports and the day's free briefs, counted in this server's memory (RR-11, parts C1 and C4; RR-12, part B): each server counts for itself, so on Vercel none is exact.
 const codeLock = createCodeLock();
 const dailyCap = createDailyCap();
@@ -38,6 +40,8 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     accessCode: optionalSetting("ACCESS_CODE", env),
     groqKey: optionalSetting("GROQ_API_KEY", env),
     tavilyKey: optionalSetting("TAVILY_API_KEY", env),
+    openrouterKey: optionalSetting("OPENROUTER_API_KEY", env),
+    thinking: thinkingProvider(env),
     // New for each request: robots.txt rules are read afresh. The reader connects only to public addresses (src/lib/sources/safeFetch.ts).
     web: createWebsiteReader(),
     // New for each request, like the reader: Apple's limit is about 20 searches a minute, and the client spaces its own.
@@ -55,6 +59,7 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     lessonsLimiter,
     offerLimiter,
     sellingLimiter,
+    verdictLimiter,
     codeLock,
     dailyCap,
     reportsDailyCap: reportsDailyCap(env),

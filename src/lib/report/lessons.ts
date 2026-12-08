@@ -294,12 +294,18 @@ export const CHECK_TOO_LATE = "The check that the cited entries state each lesso
 export const CHECK_CAP = "The check that the cited entries state each lesson was not made: the token cap of this report would have been passed, so every lesson is shown as a reading.";
 export const CHECK_BUSY = "The check that the cited entries state each lesson was not made: the free AI allowance was used up for the moment, so every lesson is shown as a reading.";
 
+/** The evidence lines the AI is shown, and what each shown id says, which is what the code's checks read. */
+export function shownEvidence(items: readonly EvidenceItem[]): { lines: string[]; known: Map<string, string> } {
+  const { lines, shown } = evidenceLines(items, LESSONS_STEP.evidenceChars);
+  // A competitor's name is part of what a claim says ("Tally.ERP 9" holds a 9), so a lesson that names it may write its number.
+  const known = new Map(items.filter((i) => shown.has(i.id)).map((i) => [i.id, `${i.competitor ?? ""} ${i.text} ${i.support}`]));
+  return { lines, known };
+}
+
 export async function writeLessons(input: LessonsInput): Promise<LessonsResult> {
   if (input.items.length < 2) throw new AiError("invalid_answer", NOT_ENOUGH_EVIDENCE);
-  const { lines, shown } = evidenceLines(input.items, LESSONS_STEP.evidenceChars);
+  const { lines, known } = shownEvidence(input.items);
   const evidence = lines.join("\n");
-  // A competitor's name is part of what a claim says ("Tally.ERP 9" holds a 9), so a lesson that names it may write its number.
-  const known = new Map(input.items.filter((i) => shown.has(i.id)).map((i) => [i.id, `${i.competitor ?? ""} ${i.text} ${i.support}`]));
   const job = lessonsJob(input.mode);
   const limits = input.limits ?? {};
 

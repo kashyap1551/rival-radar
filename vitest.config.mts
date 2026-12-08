@@ -12,5 +12,7 @@ export default defineConfig({
     setupFiles: ["./tests/setup/cleanEnv.ts", "./tests/setup/networkGuard.ts"],
     unstubGlobals: true,
     unstubEnvs: true,
+    // The line each AI request logs (src/lib/ai/log.ts) is tested in tests/aiLog.test.ts and left out of every other test's output.
+    onConsoleLog: (log) => !log.startsWith('{"event":"ai-call"'),
   },
 });

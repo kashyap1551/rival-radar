@@ -5,6 +5,7 @@ import { ACCESS_HEADER } from "../access/header";
 import { TOO_MANY_WRONG_CODES, type CodeLock } from "../access/lockout";
 import { AiError, createGroqClient, type AnswerRecord } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
+import type { Provider } from "../ai/models";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
@@ -37,6 +38,10 @@ export type ServeDeps = {
   accessCode: string | undefined;
   groqKey: string | undefined;
   tavilyKey: string | undefined;
+  /** OpenRouter's key, for the thinking steps of a full report (RR-15). */
+  openrouterKey?: string;
+  /** Where the thinking steps of a full report run (THINKING_PROVIDER). Left out: Groq. */
+  thinking?: Provider;
   web: WebsiteReader;
   /** The App Store, searched for candidates (`discover`) and, in the reviews step, for a competitor's app (`findApp`, `readReviews`). Left out: it is not searched. */
   appStore?: (Pick<AppStoreClient, "discover"> & Partial<Pick<AppStoreClient, "findApp" | "readReviews">>) | null;
@@ -69,6 +74,7 @@ export type ServeDeps = {
   offerLimiter?: RateLimiter;
   /** The same for the route that reads one competitor's careers page, which reads a website and uses the free AI allowance (RR-06). */
   sellingLimiter?: RateLimiter;
+  verdictLimiter?: RateLimiter;
   /** Called with the raw answer of every request that Groq answers, usable or not, so that a script can keep what a failed ask said (RR-09, part B1). Left out: nothing is kept. */
   onAnswer?: (answer: AnswerRecord) => void;
   /** Counts the wrong access codes of each visitor and locks an address that sends ten (RR-11, part C1). Left out: no lock (tests). */
@@ -95,6 +101,17 @@ export type ServeDeps = {
 
 /** What a 60-second route allows the AI: no long waits. The propose check (src/lib/eval/propose.ts) runs under the same limits. */
 export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const;
+/**
+ * The propose route lives 120 seconds (src/app/api/run/propose/route.ts says the same number; a test checks). On Groq the step keeps its 55 seconds. The paid model may think before it
+ * answers, and a request that runs out of time is billed all the same, so it is given longer (RR-15).
+ */
+export const PROPOSE_ROUTE_SECONDS = 120;
+export const PROPOSE_PAID_LIMITS = { timeoutMs: 60_000, totalBudgetMs: 105_000 } as const;
+
+/** What a client needs for the thinking steps. A free brief never gets the paid model or its key: anyone can start one, so it must cost nothing (RR-15, part A5). */
+export function thinkingFor(mode: Mode, deps: Pick<ServeDeps, "thinking" | "openrouterKey">): { thinking: Provider; openrouterKey?: string } {
+  return mode === "full" && deps.thinking === "openrouter" ? { thinking: "openrouter", openrouterKey: deps.openrouterKey } : { thinking: "groq" };
+}
 export const CHECK_BUDGET_MS = 40_000;
 
 export { FREE_CAPACITY_USED_UP };
@@ -103,13 +120,13 @@ export const NOT_SET_UP = "This site is not set up to write reports yet.";
 export const TOO_MANY_CHECKS = "Too many checks in a short time. Wait a few minutes and try again.";
 export { BRIEFS_USED_UP, REPORTS_USED_UP, TOO_MANY_WRONG_CODES };
 
-/** "locked": ten wrong codes from this address (RR-11, part C1). "daily_cap": the day's number of full reports (RR-11, part C4) or of free briefs (RR-12, part B) is started. */
-type Kind = "access" | "invalid" | "cap" | "capacity" | "too_many" | "locked" | "daily_cap" | "not_set_up" | "model_gone" | "failed";
+/** "credits": the paid model's credit is used up (RR-15). "locked": ten wrong codes from this address (RR-11, part C1). "daily_cap": the day's number of full reports (RR-11, part C4) or of free briefs (RR-12, part B) is started. */
+type Kind = "access" | "invalid" | "cap" | "capacity" | "credits" | "too_many" | "locked" | "daily_cap" | "not_set_up" | "model_gone" | "failed";
 
 /** `tokens`: what the request had used when it failed, so that the report's total stays right. `retryAfterMs`: for "capacity", how long Groq asks to wait. */
 export type Failure = { ok: false; kind: Kind; message: string; tokens: number; retryAfterMs?: number };
 
-const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, too_many: 429, locked: 429, daily_cap: 429, not_set_up: 503, model_gone: 502, failed: 502 };
+const STATUS: Record<Kind, number> = { access: 401, invalid: 400, cap: 429, capacity: 429, credits: 503, too_many: 429, locked: 429, daily_cap: 429, not_set_up: 503, model_gone: 502, failed: 502 };
 
 export const send = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export const fail = (kind: Kind, message: string, tokens = 0, retryAfterMs?: number) =>
@@ -194,20 +211,24 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   if (briefing && deps.briefsCap && deps.briefsDailyCap !== undefined && deps.briefsCap.isFull(deps.briefsDailyCap)) return fail("daily_cap", BRIEFS_USED_UP);
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
-  // A route lives 60 seconds: no waiting for long, and the report's own cap counts what earlier steps used.
+  // A route lives a limited time: no waiting for long, and the report's own cap counts what earlier steps used.
+  const thinking = thinkingFor(mode, deps);
+  const paid = thinking.thinking === "openrouter";
   const ai = createGroqClient({
     apiKey: deps.groqKey,
+    ...thinking,
     fetcher: deps.fetcher,
     clock: deps.clock ?? realClock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]),
     onAnswer: deps.onAnswer,
     ...ROUTE_AI_LIMITS,
+    ...(paid ? { timeoutMs: PROPOSE_PAID_LIMITS.timeoutMs } : {}),
   });
   const tavily = deps.tavilyKey ? createTavilyClient({ apiKey: deps.tavilyKey, fetcher: deps.fetcher }) : null;
 
   try {
-    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, appStore: deps.appStore, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS, totalBudgetMs: deps.totalBudgetMs, clock: deps.clock });
+    const result = await proposeCompetitors({ idea: body.idea, countries, mode }, { ai, web: deps.web, tavily, appStore: deps.appStore, checkBudgetMs: deps.checkBudgetMs ?? CHECK_BUDGET_MS, totalBudgetMs: deps.totalBudgetMs ?? (paid ? PROPOSE_PAID_LIMITS.totalBudgetMs : undefined), clock: deps.clock });
     // The report counts once its first step has worked.
     if (starting) deps.dailyCap?.count();
     if (briefing) deps.briefsCap?.count();
@@ -217,12 +238,14 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   }
 }
 
-/** What a request that stopped answers: a cap, a used-up allowance, a retired model, or a plain failure. */
+/** What a request that stopped answers: a cap, a used-up allowance or credit, a retired model, no key, or a plain failure. */
 export function stopped(error: unknown, mode: Mode, tokens: number): Response {
   if (error instanceof TokenCapError) return fail("cap", TOKEN_LIMIT_REACHED, tokens);
   if (error instanceof AiError) {
     if (error.kind === "capacity") return fail("capacity", mode === "brief" ? FREE_CAPACITY_USED_UP : error.message, tokens, error.retryAfterMs);
     if (error.kind === "model_gone") return fail("model_gone", error.message, tokens);
+    if (error.kind === "no_credit") return fail("credits", error.message, tokens);
+    if (error.kind === "not_set_up") return fail("not_set_up", error.message, tokens);
     return fail("failed", error.message, tokens);
   }
   return fail("failed", "The step failed. Try again.", tokens);

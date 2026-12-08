@@ -107,6 +107,16 @@ async function misfits(page: Page) {
   );
 }
 
+// The one-line verdict (RR-15, part C) takes room on the first page, so every case is measured with the longest one the check lets through: 30 words, most of them long.
+const LINE =
+  "Most competitors keep their prices behind a conversation, so a founder who publishes one straightforward introductory price with unlimited participants could attract independent businesses comparing alternatives before committing anything whatsoever.";
+
+function withLine(found: Case, line: string): Case {
+  const file = JSON.parse(found.body) as { report: { verdict?: string } };
+  file.report.verdict = line;
+  return { ...found, body: JSON.stringify(file) };
+}
+
 for (const theme of ["light", "dark"] as const) {
   test.describe(theme, () => {
     test.beforeEach(async ({ page }) => {
@@ -185,6 +195,10 @@ for (const theme of ["light", "dark"] as const) {
           expect(list.printed + list.left, "what is printed and what is counted are the whole list").toBe(list.all);
         }
         expect(cut.missing, "claims that the brief or a card links to and the paper leaves out").toEqual([]);
+        // "What could not be read" is printed whole (RR-15, part F).
+        const opened = parseReportFile(found.body);
+        if (!opened.ok) throw new Error(opened.message);
+        await expect(page.locator('[data-list="could-not-read"] > li').filter({ visible: true })).toHaveCount(opened.report.sources.couldNotRead.length);
         const rules = await page.locator("article > style").textContent();
         expect(rules).toContain("@page evidence");
         expect(rules).toContain("counter(page)");
@@ -197,6 +211,35 @@ for (const theme of ["light", "dark"] as const) {
         console.log(`printed pages, ${found.name}: ${pagesOf(whole)}`);
       });
     }
+
+    for (const found of CASES.map((c) => withLine(c, LINE))) {
+      test(`the one-line verdict of ${found.name} stands above the headline, and every page keeps its room in print`, async ({ page }, info) => {
+        await open(page, found);
+        const block = page.locator('[data-sheet="brief-1"] [data-verdict]');
+        await expect(block.getByRole("heading", { level: 3, name: BRIEF_VIEW.verdictTitle })).toBeVisible();
+        await expect(block.getByText(LINE)).toBeVisible();
+        await expect(block.getByText(BRIEF_VIEW.verdictNote)).toBeVisible();
+        const [line, headline] = await Promise.all([block.boundingBox(), page.locator(".b-headline").boundingBox()]);
+        expect(line!.y + line!.height, "the line is above the brief's first line").toBeLessThanOrEqual(headline!.y);
+        await accessible(page);
+        await page.locator('[data-sheet="brief-1"]').screenshot({ path: `screenshots/rr-15/${found.name}-brief-1-${info.project.name}-${theme}.png` });
+        if (info.project.name !== "desktop") return;
+        await page.setViewportSize(A4);
+        await page.emulateMedia({ media: "print", colorScheme: theme });
+        await interLoaded(page);
+        await expect(block).toBeVisible();
+        const all = await rooms(page);
+        console.log(`room with a verdict, ${found.name}, ${theme}: ${all.map((s) => `${s.name} ${s.room}`).slice(0, 2).join(", ")}`);
+        expect(await misfits(page)).toEqual([]);
+        await page.locator('[data-sheet="brief-1"]').screenshot({ path: `screenshots/rr-15/${found.name}-brief-1-print-${theme}.png` });
+      });
+    }
+
+    test("a saved line that does not pass the check is not shown", async ({ page }) => {
+      await open(page, withLine(CASES[CASES.length - 1], "Zephyr sells this for $3 a year."));
+      await expect(page.locator("[data-verdict]")).toHaveCount(0);
+      await expect(page.getByText("Zephyr")).toHaveCount(0);
+    });
 
     test("a link of the brief opens the words it rests on", async ({ page }) => {
       await open(page, CASES[CASES.length - 1]);

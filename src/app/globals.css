@@ -226,6 +226,27 @@
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
+/* The one-line verdict (RR-15): above the headline, with what it is written beside it. */
+.b-verdict {
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--b-line);
+  border-left: 3px solid var(--b-accent);
+  border-radius: 12px;
+  background: var(--b-paper);
+}
+.b-verdict .b-label {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.b-verdict-line {
+  margin-top: 0.125rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
 .b-headline {
   margin-top: 0.75rem;
   font-size: 2.25rem;
@@ -641,6 +662,10 @@
   .sheet-body {
     gap: 3.5mm;
   }
+  /* A page with a verdict line gives it room by closing up: the words wrap differently from one computer to another, and the page keeps its room on all of them (RR-15c). */
+  .sheet-body:has(.b-verdict) {
+    gap: 2.5mm;
+  }
   .sheet-footer {
     position: absolute;
     right: 12mm;
@@ -658,6 +683,31 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* On paper the heading and the note share one row, so that the line costs the first page as little room as it can. */
+  .b-verdict {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "head note" "line line";
+    column-gap: 3mm;
+    align-items: baseline;
+    margin-top: 1mm;
+    padding: 0.5mm 3mm;
+  }
+  .b-verdict .b-label {
+    grid-area: head;
+    font-size: 10px;
+  }
+  .b-verdict-line {
+    grid-area: line;
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .b-verdict .b-note {
+    grid-area: note;
+    margin-top: 0;
+    text-align: right;
   }
   .b-headline {
     margin-top: 2mm;

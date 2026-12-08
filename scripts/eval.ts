@@ -28,6 +28,10 @@ import { ROUTE_AI_LIMITS } from "../src/lib/intake/serve";
 import { createAppStoreClient } from "../src/lib/sources/appstore";
 import { createTavilyClient } from "../src/lib/sources/tavily";
 import { createWebsiteReader } from "../src/lib/sources/website";
+import { buildCases, codeBars, emptyState, liveRefusal, ratingSheet, renderDryRun, renderResults as renderThinkingResults, runThinkingEval, THINKING_CHECK, tokenLines } from "../src/lib/eval/thinking";
+import { parseReportFile } from "../src/lib/report/file";
+import { sampleFile } from "../src/lib/samples/list";
+import type { RunRecord } from "../src/lib/run/types";
 
 // npm run eval -- propose    (docs/evals/PROPOSE-1.md: 3 ideas, cap 20,000 tokens)
 // npm run eval -- propose2   (docs/evals/PROPOSE-2.md: 4 ideas, cap 15,000 tokens)
@@ -40,10 +44,11 @@ import { createWebsiteReader } from "../src/lib/sources/website";
 // npm run eval -- voice1    (docs/evals/VOICE-1.md: US, India and UK, cap 50,000 tokens, all on gpt-oss-20b)
 // npm run eval -- voice2    (docs/evals/VOICE-2.md: the UK, the newest texts only, cap 22,000 tokens, all on gpt-oss-20b; lists 30 tagged texts for the reviewer)
 // npm run eval -- lessons1 [us|in]  (docs/evals/LESSONS-1.md: US and India, the saved claims, changes and counts of FACTS-2, HISTORY-2 and VOICE-1, cap 40,000 tokens, all on qwen/qwen3.8-27b)
+// npm run eval -- thinking1 [--dry]  (docs/evals/THINKING-1.md: lessons, proposals and verdicts on Sonnet 5.5 through OpenRouter. PAID, at most $1.00, and only with RR_OPENROUTER_GO=yes; --dry sends nothing)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry]";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -389,10 +394,71 @@ async function runLessons(apiKey: string, only: readonly string[]): Promise<numb
   return run.stopped ? 2 : 0;
 }
 
+/** Thinking check 1 (RR-15, part D). The run's state, the rating sheet and its key stay in .cache/thinking, which git ignores. */
+async function runThinking(dry: boolean): Promise<number> {
+  const stateFile = `${THINKING_CHECK.dir}/state.json`;
+  const state = existsSync(stateFile) ? { ...emptyState(), ...(JSON.parse(readFileSync(stateFile, "utf8")) as object) } : emptyState();
+  const cases = buildCases(
+    (id) => (existsSync(`.cache/samples/${id}.json`) ? (JSON.parse(readFileSync(`.cache/samples/${id}.json`, "utf8")) as { run: RunRecord }).run : null),
+    (id) => {
+      const read = parseReportFile(readFileSync(`public${sampleFile(id)}`, "utf8"));
+      return read.ok ? read.report : null;
+    },
+  );
+  const refused = dry ? null : liveRefusal(process.env);
+  if (refused) {
+    console.log(refused);
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  console.log(renderDryRun(cases, state, dry));
+  if (dry) {
+    console.log("Tokens used: 0");
+    return 0;
+  }
+
+  mkdirSync(THINKING_CHECK.dir, { recursive: true });
+  const searchKey = optionalSetting("TAVILY_API_KEY");
+  const { stopped } = await runThinkingEval({
+    cases,
+    deps: {
+      groqKey: requireSetting("GROQ_API_KEY"),
+      openrouterKey: requireSetting("OPENROUTER_API_KEY"),
+      web: createWebsiteReader(),
+      appStore: createAppStoreClient(),
+      tavily: searchKey ? createTavilyClient({ apiKey: searchKey }) : null,
+    },
+    state,
+    save: (now) => writeFileSync(stateFile, `${JSON.stringify(now)}\n`, "utf8"),
+    log: (line) => console.log(line),
+  });
+  const { sheet, key } = ratingSheet(cases, state);
+  writeFileSync(`${THINKING_CHECK.dir}/rating-sheet.md`, sheet, "utf8");
+  writeFileSync(`${THINKING_CHECK.dir}/rating-key.json`, `${JSON.stringify(key, null, 2)}\n`, "utf8");
+  const out = freeName(THINKING_CHECK.results, (n) => THINKING_CHECK.results.replace(".md", `-${n}.md`));
+  writeFileSync(out, renderThinkingResults(cases, state, { searched: Boolean(searchKey), stopped, at: new Date().toISOString().slice(0, 10) }), "utf8");
+
+  console.log("Tokens used:");
+  for (const line of tokenLines(state)) console.log(`  ${line}`);
+  console.log(`Spent: $${state.spentDollars.toFixed(4)} of $${THINKING_CHECK.capDollars.toFixed(2)}`);
+  for (const bar of codeBars(cases, state)) console.log(`  ${bar.id}: ${bar.pass ? "PASS" : "FAIL"} (${bar.why})`);
+  console.log(`Results: ${out}`);
+  console.log(`For the reviewer: ${THINKING_CHECK.dir}/rating-sheet.md (the key, to open after rating: ${THINKING_CHECK.dir}/rating-key.json)`);
+  if (stopped) console.log(`STOPPED: ${stopped}`);
+  return stopped ? 2 : 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
-  if ((args.length !== 1 && !(which === "lessons1" && args.length === 2)) || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2" && which !== "support1" && which !== "support2" && which !== "voice1" && which !== "voice2" && which !== "lessons1")) {
+  if (which === "thinking1") {
+    if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
+      console.log(USAGE);
+      return 1;
+    }
+    return runThinking(args[1] === "--dry");
+  }
+  if ((args.length !== 1&& !(which === "lessons1" && args.length === 2)) || (which !== "propose" && which !== "propose2" && which !== "facts" && which !== "facts2" && which !== "history1" && which !== "history2" && which !== "support1" && which !== "support2" && which !== "voice1" && which !== "voice2" && which !== "lessons1")) {
     console.log(USAGE);
     return 1;
   }

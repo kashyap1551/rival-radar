@@ -102,6 +102,8 @@ So 20 was not reached for all three without dropping a fact, and the work stoppe
 
 ## 4D
 
+**Corrected by RR-15 (2026-12-08):** the reading below was wrong. 4D is the 4D AI PRD of the owner's capstone study (Discover, Design, Develop, Deploy), and the report's "4D lines" are three: Measured, Cut and why, Left for Deploy.
+
 - **Delegation:** all of it was done by the builder; no subagent and no AI call by the product. Merging stays with the reviewer.
 - **Description:** the round file was enough for A to D. For E it did not say which lists count; the reading is above.
 - **Discernment:** loading the font alone was not enough under the stricter rule (UK page 2), and a plain cut of lists to 5 would have left links in the PDF with no target.

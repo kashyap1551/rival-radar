@@ -63,3 +63,5 @@ export const LESSONS_LIMIT = { limit: 20, windowMs: 10 * 60_000 } as const;
 export const OFFER_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 /** Reading the careers page of one competitor reads a website and may use the free AI allowance: up to 8 a report. Not set by the reviewer; see the RR-06 report. */
 export const SELLING_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
+/** Writing the brief's one-line verdict: one request a report, and a few more for a tried-again step, like the lessons. Not set by the reviewer; see the RR-15 report. */
+export const VERDICT_LIMIT = { limit: 20, windowMs: 10 * 60_000 } as const;

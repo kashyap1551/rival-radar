@@ -34,6 +34,8 @@ describe("the models", () => {
       offer_features: "qwen/qwen3.8-27b",
       market_summary: "qwen/qwen3.8-27b",
       competitor_proposals: "openai/gpt-oss-120b",
+      // RR-15, part C: the brief's one-line verdict.
+      brief_verdict: "qwen/qwen3.8-27b",
       history_changes: "openai/gpt-oss-120b",
       open_roles: "openai/gpt-oss-120b",
       free_brief: "openai/gpt-oss-120b",
@@ -41,7 +43,7 @@ describe("the models", () => {
       tagging: "openai/gpt-oss-120b",
       fact_support: "openai/gpt-oss-20b",
     });
-    for (const model of Object.values(MODELS)) {
+    for (const model of Object.values(MODEL_FOR_JOB)) {
       expect(MODEL_LIMITS[model]).toEqual({ requestsPerMinute: 30, tokensPerMinute: 8000, requestsPerDay: 1000, tokensPerDay: 200000 });
     }
   });
@@ -440,7 +442,7 @@ describe("the ledger", () => {
     // The support check is the job that the small model keeps (the tags moved to the larger one in RR-08).
     await client.chat({ ...ask, job: "fact_support" });
     expect(ledger.total()).toEqual({ calls: 3, promptTokens: 300, completionTokens: 60 });
-    expect(Object.keys(ledger.toJSON()).sort()).toEqual(Object.values(MODELS).sort());
+    expect(Object.keys(ledger.toJSON()).sort()).toEqual([MODELS.gptOss120b, MODELS.gptOss20b, MODELS.qwen].sort());
   });
 });
 

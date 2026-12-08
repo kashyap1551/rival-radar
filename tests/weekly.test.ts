@@ -100,6 +100,15 @@ describe("a weekly run (part B1)", () => {
     expect(JSON.stringify(pagesOf(gone))).not.toContain("~");
   });
 
+  it("does not call a line new because last week it was past the most lines kept as written", async () => {
+    const long = Array.from({ length: MAX_WATCHED_LINES + 5 }, (_, i) => `Plan ${i + 1} costs $${i + 100} per month`);
+    const week1 = (await week({ pricing: long }, null, NOW)).changes;
+    // The first ten go, so the five that had only a fingerprint are now among the first sixty.
+    const week2 = (await week({ pricing: long.slice(10) }, week1, NOW + WEEK)).changes;
+    expect(pricingOf(week2).lines).toEqual(long.slice(0, 10).map((before) => ({ before, after: null })));
+    expect(pricingOf(week2).otherLines).toBe(0);
+  });
+
   it("goes on when a page cannot be read, says why, and compares it with the last reading that worked", async () => {
     const week1 = await first();
     const week2 = (await week({ pricing: 500 }, week1, NOW + WEEK)).changes;

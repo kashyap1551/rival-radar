@@ -172,7 +172,7 @@ for (const theme of ["light", "dark"] as const) {
         await first.click();
         await expect(page.locator(`${target} blockquote`).first()).toBeVisible();
         await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
-        await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.changeTitle })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.changeTitle, exact: true })).toBeVisible();
         await page.screenshot({ path: `screenshots/rr-16/after/top-${sample.id}-${info.project.name}-${theme}.png`, fullPage: false });
       });
     }

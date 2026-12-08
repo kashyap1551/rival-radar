@@ -249,6 +249,19 @@
   }
 }
 
+/* On a phone the "Only …" pill of the offer grid wraps under the feature's name, so that it does not push the competitors' columns off the screen. */
+@media screen and (max-width: 48rem) {
+  .offer-grid tbody th .ui-pill {
+    display: block;
+    width: max-content;
+    max-width: 9rem;
+    margin: var(--space-1) 0 0;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-md);
+    line-height: 1.3;
+  }
+}
+
 /* The frame (every page but the home page; src/app/Frame.tsx): the sidebar on the canvas, and the page in one panel. On a narrow screen the sidebar is a menu button. */
 .shell {
   display: flex;
@@ -527,7 +540,7 @@ body:has(.home) {
 }
 .home-title {
   max-width: 60rem;
-  margin: 3.75rem auto 0;
+  margin: 2.5rem auto 0;
   padding: 0 var(--space-6);
   font-size: 4rem;
   font-weight: 600;
@@ -538,7 +551,7 @@ body:has(.home) {
 }
 .home-lead {
   max-width: 44rem;
-  margin: var(--space-5) auto 0;
+  margin: var(--space-4) auto 0;
   padding: 0 var(--space-6);
   color: var(--ink-secondary);
   font-size: 1.125rem;
@@ -553,10 +566,10 @@ body:has(.home) {
   font-size: 0.9375rem;
 }
 .hero-picture {
-  flex: 1 0 16rem;
+  flex: 1 0 24rem;
   width: 100%;
   max-width: 1216px;
-  margin: 3.5rem auto 0;
+  margin: var(--space-6) auto 0;
 }
 .hero-frame {
   position: absolute;
@@ -614,6 +627,7 @@ body:has(.home) {
     line-height: 1.5rem;
   }
   .hero-picture {
+    flex-basis: 16rem;
     margin-top: var(--space-8);
   }
   .hero-frame {
@@ -673,23 +687,53 @@ body:has(.home) {
   .evidence {
     page: evidence;
     break-before: page;
+    /* Closer than the screen (RR-16, part C): every margin in the appendix is counted in `--spacing`, and the type is half a point smaller. */
+    --spacing: 0.17rem;
+    --text-sm: 0.84375rem;
+    font-size: 10.5pt;
+    line-height: 1.38;
+  }
+  .evidence .ui-card {
+    padding: 2.5mm 3.5mm;
+    border-color: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* A competitor's card may run on to the next page, and leaves no empty half page behind it; each claim and quote in it stays whole. */
+  .evidence li.ui-card {
+    break-inside: auto;
   }
   tr {
     break-inside: avoid;
   }
-  /* The whole grid on the width of the paper; the words of each cell are in the list under it. */
-  .offer-grid {
+  /* The whole grid on the width of the paper; the words of each cell are in the list under it. The feature's name has the widest column: it is what makes a row tall. */
+  .evidence .offer-grid {
     overflow: visible;
+    padding: 1.5mm !important;
   }
   .offer-grid table {
     min-width: 0;
     table-layout: fixed;
     font-size: 8.5pt;
+    line-height: 1.25;
+  }
+  .offer-grid thead th:first-child {
+    width: 36%;
   }
   .offer-grid th,
   .offer-grid td {
     padding: 1mm;
     overflow-wrap: anywhere;
+  }
+  .offer-grid .ui-pill {
+    margin: 0 1mm 0 0;
+    padding: 0 1.5mm;
+    border-radius: var(--radius-md);
+    font-size: 7.5pt;
+    font-weight: 500;
+    line-height: 1.3;
   }
   .offer-grid details > :not(summary) {
     display: none;

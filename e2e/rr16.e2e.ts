@@ -1,0 +1,178 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { ANSWER_VIEW, BRIEF_VIEW, FRAME, HOME, REPORT_VIEW } from "../src/app/wording";
+import { changesOf, priceChangesOf, statsOf } from "../src/lib/brief/screen";
+import { parseReportFile } from "../src/lib/report/file";
+import { SAMPLES, sampleFile } from "../src/lib/samples/list";
+import { accessible, watch } from "./helpers";
+
+// RR-16, part C: the printed brief is tighter and drops nothing. `printed-words.json` holds every word that each published sample put on paper before the new look, with how often.
+// A later print may add words; it may not lose one. When a sample is made again, record its words again: RECORD_PRINT=1 npx playwright test e2e/rr16.e2e.ts --project=desktop
+
+// The rest of this file is the new look on the screen (parts B and D).
+
+/** The most pages each sample may print in (RR-16, part C2); it was 33, 32 and 29 before. */
+const MOST_PAGES: Record<string, number> = { "us-meeting-notes": 28, "in-gst-billing": 25, "uk-mtd-bookkeeping": 25 };
+
+const RECORD = process.env.RECORD_PRINT === "1";
+const FILE = "e2e/printed-words.json";
+
+type Printed = Record<string, { madeAt: string; words: Record<string, number> }>;
+
+/** Every word on paper: the text of the report that takes room in print, with every quote open. What only a screen reader hears is not on paper. */
+const wordsOnPaper = (page: Page) =>
+  page.locator("article").evaluate((article) => {
+    const words: Record<string, number> = {};
+    const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (parent.closest(".sr-only, style, script")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if (range.getClientRects().length === 0 || getComputedStyle(parent).visibility !== "visible") continue;
+      for (const word of (node.textContent ?? "").split(/\s+/)) if (word) words[word] = (words[word] ?? 0) + 1;
+    }
+    return words;
+  });
+
+async function openForPrint(page: Page, id: string) {
+  await page.goto(`/samples/${id}`, { waitUntil: "networkidle" });
+  await expect(page.locator(".evidence")).toBeAttached();
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+}
+
+for (const sample of SAMPLES) {
+  test(`the printed ${sample.id} keeps every word it printed before the new look`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "print has one size, whatever the screen is");
+    const opened = parseReportFile(readFileSync(`public${sampleFile(sample.id)}`, "utf8"));
+    if (!opened.ok) throw new Error(opened.message);
+    await openForPrint(page, sample.id);
+    const words = await wordsOnPaper(page);
+
+    const kept: Printed = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
+    if (RECORD) {
+      kept[sample.id] = { madeAt: opened.report.createdAt, words: Object.fromEntries(Object.entries(words).sort(([a], [b]) => (a < b ? -1 : 1))) };
+      writeFileSync(FILE, `${JSON.stringify(kept)}\n`);
+      return;
+    }
+    const before = kept[sample.id];
+    expect(before?.madeAt, "the sample was made again: record its printed words again (see the top of this file)").toBe(opened.report.createdAt);
+    const lost = Object.entries(before.words).flatMap(([word, times]) => ((words[word] ?? 0) < times ? [`${word} (${words[word] ?? 0} of ${times})`] : []));
+    expect(lost, "words that are no longer printed").toEqual([]);
+  });
+
+  test(`the printed ${sample.id} takes at most ${MOST_PAGES[sample.id]} pages`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "print has one size, whatever the screen is");
+    await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
+    await expect(page.locator(".evidence")).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    const pages = pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+    console.log(`pages, ${sample.id}: ${pages}`);
+    expect(pages).toBeLessThanOrEqual(MOST_PAGES[sample.id]);
+  });
+}
+
+/** The primary buttons a visitor sees: one to a view (part B.3). */
+const primaries = (page: Page) => page.locator(".ui-btn.bg-accent").filter({ visible: true });
+
+for (const theme of ["light", "dark"] as const) {
+  test.describe(`the new look, ${theme}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+    });
+
+    test("every page but the home page has the frame, with the current place marked; on a phone it opens from a menu button", async ({ page, baseURL }, info) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      await page.goto("/plans", { waitUntil: "networkidle" });
+      const nav = page.getByRole("navigation", { name: FRAME.nav });
+      const menu = page.getByRole("button", { name: FRAME.menu });
+
+      if (info.project.name === "phone") {
+        await expect(nav).toBeHidden();
+        await expect(menu).toHaveAttribute("aria-expanded", "false");
+        await menu.click();
+        await expect(menu).toHaveAttribute("aria-expanded", "true");
+        await accessible(page);
+        await page.screenshot({ path: `screenshots/rr-16/after/menu-${info.project.name}-${theme}.png` });
+        await page.keyboard.press("Escape");
+        await expect(nav).toBeHidden();
+        await menu.click();
+      } else {
+        await expect(menu).toBeHidden();
+      }
+      await expect(nav.getByRole("link")).toHaveText([FRAME.newBrief, FRAME.samples, FRAME.plans]);
+      await expect(nav.getByRole("link", { name: FRAME.plans })).toHaveAttribute("aria-current", "page");
+      await expect(nav.locator("[aria-current]")).toHaveCount(1);
+
+      await nav.getByRole("link", { name: FRAME.samples }).click();
+      await expect(page).toHaveURL(/\/samples$/);
+      // Going to another page closes the phone's menu.
+      if (info.project.name === "phone") await expect(nav).toBeHidden();
+
+      for (const path of ["/start", "/samples", "/samples/us-meeting-notes", "/plans", "/nothing-here"]) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        await expect(page.locator(".shell .panel main"), path).toBeVisible();
+        expect(await primaries(page).count(), `primary buttons on ${path}`).toBeLessThanOrEqual(1);
+        await accessible(page);
+      }
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !p.includes("404"))).toEqual([]);
+    });
+
+    test("the home page is warm dark, with a picture of a sample brief that the first screen cuts off", async ({ page, baseURL }) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      await page.goto("/", { waitUntil: "networkidle" });
+      await expect(page.locator(".shell")).toHaveCount(0);
+      const picture = page.getByRole("img", { name: HOME.pictureAlt });
+      await expect(picture).toBeVisible();
+      expect(await picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), "the picture is loaded").toBe(true);
+      const [hero, image] = await Promise.all([page.locator(".hero").boundingBox(), picture.boundingBox()]);
+      const screen = page.viewportSize()!.height;
+      expect(image!.y, "the picture begins on the first screen").toBeLessThan(screen);
+      expect(image!.y + image!.height, "and goes on past the hero, which cuts it off").toBeGreaterThan(hero!.y + hero!.height);
+      await expect(page.getByRole("link", { name: HOME.fullTitle })).toHaveAttribute("href", "#full");
+      await accessible(page);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems, "console errors and page errors").toEqual([]);
+    });
+
+    for (const sample of SAMPLES) {
+      test(`the top of ${sample.id} gives the answer, then numbers, prices and changes that the saved file holds`, async ({ page }, info) => {
+        const opened = parseReportFile(readFileSync(`public${sampleFile(sample.id)}`, "utf8"));
+        if (!opened.ok) throw new Error(opened.message);
+        const report = opened.report;
+        await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
+
+        const stats = statsOf(report);
+        const cards = page.getByRole("list", { name: ANSWER_VIEW.numbers }).getByRole("listitem");
+        await expect(cards).toHaveCount(stats.length);
+        for (const [i, stat] of stats.entries()) await expect(cards.nth(i)).toContainText(`${stat.figure.toLocaleString("en-US")}${ANSWER_VIEW.stat[stat.id](stat.figure)}`);
+        // One card is filled with the accent, the first.
+        const filled = await cards.evaluateAll((all) => all.map((e) => getComputedStyle(e).backgroundColor));
+        expect(filled.filter((c) => c === (theme === "light" ? "rgb(194, 65, 12)" : "rgb(251, 146, 60)"))).toEqual([filled[0]]);
+
+        await expect(page.locator("[data-move]")).toHaveCount(priceChangesOf(report).length);
+        await expect(page.locator("#changes .change-row")).toHaveCount(changesOf(report).length);
+        // The parts named at the top are on the page.
+        const parts = page.getByRole("navigation", { name: ANSWER_VIEW.jump });
+        for (const link of await parts.getByRole("link").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+        await expect(primaries(page)).toHaveText(REPORT_VIEW.print);
+        await accessible(page);
+        // A change opens the words it rests on.
+        const first = page.locator("#changes .change-row a[href^='#claim-']").first();
+        const target = (await first.getAttribute("href"))!;
+        await first.click();
+        await expect(page.locator(`${target} blockquote`).first()).toBeVisible();
+        await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
+        await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.changeTitle })).toBeVisible();
+        await page.screenshot({ path: `screenshots/rr-16/after/top-${sample.id}-${info.project.name}-${theme}.png`, fullPage: false });
+      });
+    }
+  });
+}

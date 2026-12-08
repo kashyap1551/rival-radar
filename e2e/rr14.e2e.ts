@@ -195,6 +195,10 @@ for (const theme of ["light", "dark"] as const) {
           expect(list.printed + list.left, "what is printed and what is counted are the whole list").toBe(list.all);
         }
         expect(cut.missing, "claims that the brief or a card links to and the paper leaves out").toEqual([]);
+        // "What could not be read" is printed whole (RR-15, part F).
+        const opened = parseReportFile(found.body);
+        if (!opened.ok) throw new Error(opened.message);
+        await expect(page.locator('[data-list="could-not-read"] > li').filter({ visible: true })).toHaveCount(opened.report.sources.couldNotRead.length);
         const rules = await page.locator("article > style").textContent();
         expect(rules).toContain("@page evidence");
         expect(rules).toContain("counter(page)");

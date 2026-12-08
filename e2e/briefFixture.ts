@@ -70,7 +70,7 @@ export function fullReport(): Report {
     selling: rows.map((r) => ({ competitor: r.name, motion: r.motion, motionClaimId: r.motionClaim?.id ?? null, freeTrial: r.trial ? "yes" : "unknown", trialClaimId: r.trial?.id ?? null, demoCall: r.demo ? "yes" : "unknown", demoClaimId: r.demo?.id ?? null, openRoles: [] })),
     voice: rows.map((r) => ({ competitor: r.name, counts: [], whyPay: [], whyLeave: [], apps: [], noApp: [], notes: ["Too little talk was found to count."] })),
     lessons: (["gap", "copy", "avoid", "pitch", "price", "gap"] as const).map((kind, i) => ({ id: `L${i + 1}`, kind, text: LONG, claimIds: [claims[i].id, claims[i + 1].id], reading: i === 0 })),
-    sources: { used: rows.map((r) => ({ url: r.promise.sourceUrl, what: `${r.name}: pricing page`, capturedAt: AT, readFromArchive: false })), couldNotRead: [], claimsDropped: 3, lessonsDropped: [], tokens: {} },
+    sources: { used: rows.map((r) => ({ url: r.promise.sourceUrl, what: `${r.name}: pricing page`, capturedAt: AT, readFromArchive: false })), couldNotRead: rows.map((r) => ({ what: r.name, reason: "no careers page was found among the links of the home page" })), claimsDropped: 3, lessonsDropped: [], tokens: {} },
   };
 }
 

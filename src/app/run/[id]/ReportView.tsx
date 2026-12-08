@@ -569,13 +569,14 @@ export function ReportView({ report }: { report: Report }) {
           {report.sources.couldNotRead.length === 0 ? (
             <p className="mt-2 text-sm">{REPORT_VIEW.nothingMissed}</p>
           ) : (
-            <ShortList items={report.sources.couldNotRead} keyOf={(_, i) => i} className="mt-2 space-y-1 text-sm">
-              {(miss) => (
-                <>
+            // Printed whole, unlike the other long lists of the appendix: what is missing from a report is not to be counted away (RR-15, part F).
+            <ul className="mt-2 space-y-1 text-sm" data-list="could-not-read">
+              {report.sources.couldNotRead.map((miss, i) => (
+                <li key={i} className="wrap-anywhere">
                   {miss.what}: {miss.reason}
-                </>
-              )}
-            </ShortList>
+                </li>
+              ))}
+            </ul>
           )}
           <h3 className="mt-6 font-medium">{REPORT_VIEW.droppedTitle}</h3>
           <p className="mt-2 text-sm">{REPORT_VIEW.claimsDropped(report.sources.claimsDropped)}</p>

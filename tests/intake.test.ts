@@ -457,6 +457,18 @@ describe("the checks of one proposal", () => {
     expect(result.proposals![0].reason).toBe("Alpha Lead Engine ranks leads.");
   });
 
+  it("names a competitor by its product page's title, and by the site's name when its address is the home page (RR-14b, part C)", async () => {
+    const home = () => htmlResponse('<html><head><meta property="og:site_name" content="Alpha"><title>Alpha</title></head><body><h1>Alpha</h1></body></html>');
+    const productPage = () => htmlResponse(page("Alpha Appointments | Booking software"));
+    const ai = { company: "Alpha", product: "Alpha Appointments" };
+    expect(await checked(competitor("Alpha", ai), { "https://alpha.example.com/": home, "https://alpha.example.com/product": productPage })).toMatchObject({ product: "Alpha Appointments" });
+    expect(await checked(competitor("Alpha", { ...ai, productPage: "https://alpha.example.com/" }), { "https://alpha.example.com/": home })).toMatchObject({ product: "Alpha" });
+    // A product page that was not found and is replaced by a link of the home page names the competitor too.
+    const links = () => htmlResponse('<html><head><meta property="og:site_name" content="Alpha"><title>Alpha</title></head><body><a href="/appointments">Alpha Appointments</a></body></html>');
+    const moved = await checked(competitor("Alpha", ai), { "https://alpha.example.com/": links, "https://alpha.example.com/product": () => htmlResponse("gone", 404), "https://alpha.example.com/appointments": productPage });
+    expect(moved).toMatchObject({ product: "Alpha Appointments", productPage: "https://alpha.example.com/appointments" });
+  });
+
   it("tells two confirmed sites with the same name apart by their addresses, since the report tells competitors apart by name", async () => {
     const { deps } = setUp();
     const confirm = (domain: string, product = "Acme") => ({ company: "Acme", product, domain, productPage: `https://${domain}/`, reason: "It competes." });

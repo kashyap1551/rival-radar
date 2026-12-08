@@ -2,7 +2,8 @@ import { domainToUnicode } from "node:url";
 import { wordsOf } from "../text/words";
 
 // A competitor's shown name is its site's own name (RR-14, part E3): the `og:site_name` of its home page, else the title before its first separator, else the AI's. The product name
-// the AI writes is never shown when it only adds words of its own to the company's name ("Acme Product Insights" for acme.com). Pure.
+// the AI writes is never shown when it only adds words of its own to the company's name ("Acme Product Insights" for acme.com). A competitor whose address is a product page takes
+// the name from that page's title first (RR-14b, part C): a company with several products calls its site by the company's name. Pure.
 
 /** The most characters of a name taken from a page: longer is a sentence about the product. */
 export const NAME_MAX = 40;
@@ -28,16 +29,28 @@ export function aiName(company: string, product: string): string {
   return words.length > 0 && wordsOf(p).slice(0, words.length).join(" ") === words.join(" ") ? c : p;
 }
 
+type Said = { company: string; product: string };
+
 /**
- * The name the site gives itself, or null. A title that begins with a slogan is not a name: the part before the first separator is taken only when it holds the domain's name or is
- * what the AI calls the company or the product.
+ * The name a page's title begins with, or null. A title that begins with a slogan is not a name: the part before the first separator is taken only when it holds the domain's name
+ * or is what the AI calls the company or the product.
  */
-export function siteNameOf(page: { siteName?: string; title: string }, domain: string, ai: { company: string; product: string }): string | null {
-  const declared = firstPart(page.siteName ?? "");
-  if (declared && declared.length <= NAME_MAX) return declared;
-  const title = firstPart(page.title);
+export function titleNameOf(pageTitle: string, domain: string, ai: Said): string | null {
+  const title = firstPart(pageTitle);
   if (!title || title.length > NAME_MAX) return null;
   const own = squash(registeredLabel(domain));
   const said = [ai.company, ai.product].map(squash).filter(Boolean);
   return (own && squash(title).includes(own)) || said.includes(squash(title)) ? title : null;
+}
+
+/** The name the site gives itself on its home page, or null. */
+export function siteNameOf(page: { siteName?: string; title: string }, domain: string, ai: Said): string | null {
+  const declared = firstPart(page.siteName ?? "");
+  if (declared && declared.length <= NAME_MAX) return declared;
+  return titleNameOf(page.title, domain, ai);
+}
+
+/** The name a competitor is shown under, or null: the product page's title first, when the competitor has a product page, else the home page's own name. */
+export function shownNameOf(pages: { product?: { title: string }; home?: { siteName?: string; title: string } }, domain: string, ai: Said): string | null {
+  return (pages.product ? titleNameOf(pages.product.title, domain, ai) : null) ?? (pages.home ? siteNameOf(pages.home, domain, ai) : null);
 }

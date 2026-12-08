@@ -1,5 +1,5 @@
 import { domainToUnicode } from "node:url";
-import { aiName, registeredLabel, siteNameOf } from "./siteName";
+import { aiName, registeredLabel, shownNameOf } from "./siteName";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
 import { realClock, type Clock } from "../sources/http";
 import { FAILURE_REASON, NOT_A_USABLE_DOMAIN } from "../sources/reasons";
@@ -39,6 +39,9 @@ const answered = (result: PageResult) => result.ok || result.reason === "blocked
 const whyNot = (result: PageResult) => (result.ok ? FAILURE_REASON.network : FAILURE_REASON[result.reason]);
 
 const sameAddress = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
+
+/** A page of its own below the site's root: it has a path, is not the home page, and is not the site's "not found" page (RR-14b, part C). */
+const isProductPage = (page: Page, homeAddress: string) => new URL(page.finalUrl).pathname.replace(/\/+$/, "") !== "" && !sameAddress(page.finalUrl, homeAddress) && !looksMissing(page);
 
 /**
  * "Notewell – AI notes for sales" → "Notewell". Looks for the part of the title that holds a label of the domain (the registered name
@@ -150,7 +153,8 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
     home = await web.readHomeAgain(domain);
   }
   const homeTitle = home.ok ? home.page.title : "";
-  const own = home.ok && !typed ? siteNameOf(home.page, domain, raw) : null;
+  const nameFrom = (productPage?: Page) => (typed ? null : shownNameOf({ product: productPage, home: home.ok ? home.page : undefined }, domain, raw));
+  const own = nameFrom();
   if (own) base.product = own;
   if (!answered(home)) return failed(domain, productPage, { ok: false, reason: whyNot(home), where: "home page" }, homeTitle);
 
@@ -160,11 +164,14 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
   const homeAddress = home.ok ? home.page.finalUrl : `https://${domain}/`;
   let fallback: "link" | "home" | undefined;
   let chosenPage = productPage;
+  let read: Page | undefined; // the product page, when it was read
   if (!sameAddress(productPage, homeAddress) && !sameAddress(productPage, `https://${domain}/`)) {
     const product = await web.read(productPage);
     if (answered(product)) {
-      if (product.ok) sources.push({ url: product.page.finalUrl, what: "product page" });
-      else turnedAway = true;
+      if (product.ok) {
+        read = product.page;
+        sources.push({ url: product.page.finalUrl, what: "product page" });
+      } else turnedAway = true;
     } else if (!product.ok && product.reason === "not_found") {
       // The AI's address is not there (RR-02): a link of the home page whose text or address holds the product's name, else the home page.
       fallback = "home";
@@ -175,6 +182,7 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
           const found = await web.read(address);
           if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page) && sameLanguage(home.page.lang, found.page.lang)) {
             fallback = "link";
+            read = found.page;
             chosenPage = found.page.finalUrl;
             sources.push({ url: found.page.finalUrl, what: "product page" });
             break;
@@ -183,6 +191,9 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
       }
     } else return failed(domain, productPage, { ok: false, reason: whyNot(product), where: "product page" }, homeTitle);
   }
+
+  const fromProductPage = read && isProductPage(read, homeAddress) ? nameFrom(read) : null;
+  if (fromProductPage) base.product = fromProductPage;
 
   const note = [turnedAway ? TURNED_AWAY_NOTE : "", fallback === "home" ? HOME_USED_NOTE : fallback === "link" ? FOUND_BY_LINK_NOTE : ""].filter(Boolean).join(" ");
   return { proposal: { ...base, domain, productPage: chosenPage, check: { ok: true, sources, ...(note ? { note } : {}), ...(fallback ? { fallback } : {}) } }, homeTitle };

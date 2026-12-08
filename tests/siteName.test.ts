@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiName, registeredLabel, siteNameOf } from "@/lib/intake/siteName";
+import { aiName, registeredLabel, shownNameOf, siteNameOf } from "@/lib/intake/siteName";
 import { readHtml } from "@/lib/sources/html";
 
 // RR-14, part E3: a competitor is shown under its site's own name. Invented pages only.
@@ -25,6 +25,25 @@ describe("the name a site gives itself", () => {
     expect(siteNameOf({ title: "Home" }, "acme.com", ai)).toBeNull();
     expect(siteNameOf({ title: "" }, "acme.com", ai)).toBeNull();
     expect(siteNameOf({ siteName: "The one place for everything your customers have ever told you about it", title: "" }, "acme.com", ai)).toBeNull();
+  });
+});
+
+describe("a competitor whose address is a product page (RR-14b, part C)", () => {
+  const square = { company: "Square", product: "Square Appointments" };
+  const home = { siteName: "Square", title: "Square | Payments for small businesses" };
+
+  it("takes the name from that page's title, before the site's og:site_name", () => {
+    const product = { title: "Square Appointments | Booking software" };
+    expect(shownNameOf({ product, home }, "squareup.com", square)).toBe("Square Appointments");
+  });
+
+  it("takes the site's name when the competitor is its home page", () => {
+    expect(shownNameOf({ home }, "squareup.com", square)).toBe("Square");
+  });
+
+  it("takes the site's name when the product page's title begins with something else than a name", () => {
+    for (const title of ["Pricing | Square", "Take bookings around the clock", ""]) expect(shownNameOf({ product: { title }, home }, "squareup.com", square), title).toBe("Square");
+    expect(shownNameOf({ product: { title: "Home" } }, "squareup.com", square)).toBeNull();
   });
 });
 

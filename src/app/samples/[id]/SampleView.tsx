@@ -39,7 +39,7 @@ export function SampleView({ id, title }: { id: string; title: string }) {
 
   const wide = view.kind === "ready";
   return (
-    <main className={`mx-auto px-4 py-8 sm:px-6 sm:py-10 ${wide ? "max-w-4xl" : "max-w-2xl"}`}>
+    <main className={wide ? "report-page" : "mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10"}>
       <p className="no-print text-sm">
         <Link href="/samples" className={link}>
           {SAMPLES_VIEW.all}
@@ -74,7 +74,7 @@ export function SampleView({ id, title }: { id: string; title: string }) {
               </p>
             }
           />
-          <p className="no-print mt-10">
+          <p className="no-print report-body mt-10">
             <Link href="/start" className={quietButton}>
               {SAMPLES_VIEW.start}
             </Link>

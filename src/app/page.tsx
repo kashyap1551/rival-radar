@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import homeBrief from "../../public/home-brief.png";
 import { AccessCard, HeroActions, StartLink } from "./HomeActions";
 import { Mark } from "./icons";
 import { link } from "./styles";
@@ -7,7 +8,7 @@ import { FRAME, HOME, UI } from "./wording";
 
 // The home page (RR-06, part D3; the new look, RR-16, part B.4): what the product does in two sentences, a free brief, the sample reports, a picture of a sample brief, and a place for
 // the access code of a full report. The words are approved by the reviewer (2026-12-07, RR-06 approved in RR-07). The page is dark whatever the visitor's setting.
-// The picture is made from the saved samples by scripts/heroPicture.ts.
+// The picture is made from the saved samples by scripts/heroPicture.ts. It is imported, so that its address changes when it is made again and no cache can serve the one before it.
 export default function Home() {
   return (
     <div className="home" data-theme="dark">
@@ -39,7 +40,9 @@ export default function Home() {
           <HeroActions />
           <div className="hero-picture">
             <div className="hero-frame">
-              <Image src="/home-brief.png" alt={HOME.pictureAlt} width={1280} height={960} sizes="(max-width: 1216px) 100vw, 1152px" priority />
+              <div className="hero-window">
+                <Image src={homeBrief} alt={HOME.pictureAlt} sizes="(max-width: 48rem) 220vw, (max-width: 1216px) 100vw, 1152px" priority />
+              </div>
             </div>
           </div>
         </main>

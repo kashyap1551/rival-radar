@@ -110,7 +110,7 @@ function Field({ rows }: { rows: Profile[] }) {
       </h3>
       <p className="b-note">{WORDS.fieldNote}</p>
       <div role="region" aria-label={WORDS.fieldTitle} tabIndex={0} className="b-scroll">
-        <table className="b-table">
+        <table className="b-table stacks">
           <caption className="sr-only">{WORDS.fieldTitle}</caption>
           <thead>
             <tr>
@@ -126,7 +126,7 @@ function Field({ rows }: { rows: Profile[] }) {
             {rows.map((row) => (
               <tr key={row.domain}>
                 <th scope="row">{row.name}</th>
-                <td className="b-audience">
+                <td className="b-audience" data-label={WORDS.columns.audience}>
                   {row.audience ? (
                     <span className="b-one">
                       <span className="b-clip">
@@ -138,10 +138,10 @@ function Field({ rows }: { rows: Profile[] }) {
                     <Dash />
                   )}
                 </td>
-                <td>{entryCell(row)}</td>
-                <td>{row.freePlan ? <Source id={row.freePlan}>{WORDS.yes}</Source> : <Dash />}</td>
-                <td>{row.freeTrial ? <Source id={row.freeTrial}>{WORDS.yes}</Source> : <Dash />}</td>
-                <td>
+                <td data-label={WORDS.columns.entry}>{entryCell(row)}</td>
+                <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan}>{WORDS.yes}</Source> : <Dash />}</td>
+                <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial}>{WORDS.yes}</Source> : <Dash />}</td>
+                <td data-label={WORDS.columns.buy}>
                   {row.buy ? (
                     <>
                       <span className={`b-way b-way-${row.buy.way}`}>

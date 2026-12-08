@@ -5,7 +5,7 @@ const off = "disabled:cursor-not-allowed disabled:border-subtle disabled:bg-sunk
 
 export const button = `ui-btn bg-accent text-accent-ink hover:brightness-105 ${off} disabled:hover:brightness-100`;
 
-export const quietButton = `ui-btn border-line bg-raised font-medium text-ink hover:bg-sunken ${off}`;
+export const quietButton = `ui-btn border-edge bg-raised font-medium text-ink hover:bg-sunken ${off}`;
 
 export const input = "ui-input text-ink placeholder:text-muted";
 

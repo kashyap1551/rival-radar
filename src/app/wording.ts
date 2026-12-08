@@ -28,12 +28,17 @@ export const HOME = {
 } as const;
 
 // The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu" are DRAFT, read out by a screen reader.
+// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, and the two sentences of the card beside a report are DRAFT.
 export const FRAME = {
   newBrief: "New brief",
   samples: "Sample briefs",
   plans: "Plans",
   nav: "Main",
   menu: "Menu",
+  theme: "Theme",
+  themes: { light: "Light", dark: "Dark", system: "System" },
+  sourceTitle: "Every claim has a source",
+  sourceNote: "Open a claim to see the words it rests on, the page and the day it was read.",
 } as const;
 
 // DRAFT (RR-11, part C5): the 404 page and the general error page. Plain words, no cause shown: a visitor never sees an error message or a stack trace.
@@ -346,20 +351,30 @@ export const REPORT_VIEW = {
   madeOn: (date: string) => `Report made on ${date}.`,
 } as const;
 
-// The top of a report on the screen (RR-16, part B.3). "Changes" and "Sources" are named in the round file; every other sentence here is DRAFT. The headline, "What changed",
-// "Battlecards", "The brief", "Read on {date}." and "Print or save as PDF" are the report's own words.
+// The top of a report on the screen (RR-16, part B.3; RR-18, part C). "Changes" and "Sources" are named in the round file; every other sentence here is DRAFT. The headline,
+// "What changed", "Battlecards", "The brief", "Read on {date}." and "Print or save as PDF" are the report's own words.
 export const ANSWER_VIEW = {
   jump: "Parts of this report",
   changes: "Changes",
   sources: "Sources",
   numbers: "The report in numbers",
-  stat: {
-    price_changes: (n: number) => (n === 1 ? "price change found" : "price changes found"),
-    competitors: (n: number) => (n === 1 ? "competitor compared" : "competitors compared"),
-    sources: (n: number) => (n === 1 ? "source read" : "sources read"),
-    reviews: (n: number) => (n === 1 ? "App Store review read" : "App Store reviews read"),
-    not_read: (n: number) => (n === 1 ? "thing could not be read" : "things could not be read"),
+  // A card's figure is the count and this word. Under it: whose prices or which competitors (their names), "Pages, copies and reviews read" (the report's own words), or `reviewsRead`.
+  unit: {
+    price_changes: (n: number) => (n === 1 ? "price change" : "price changes"),
+    competitors: (n: number) => (n === 1 ? "competitor" : "competitors"),
+    sources: (n: number) => (n === 1 ? "source" : "sources"),
+    reviews: (n: number) => (n === 1 ? "review" : "reviews"),
   },
+  reviewsRead: "App Store reviews read",
+  notRead: (n: string) => `${n} could not be read`,
+  // The battlecard summary. Its other column titles are the report's own words ("Competitor", "App Store reviews", "Sources"), as are "Entry price", the tone line and the note on a dash.
+  summaryTitle: "Battlecard summary",
+  summaryNote: "Their words are quoted from their pages. Reviews are tagged by AI and counted by code.",
+  describes: "How they describe themselves",
+  lowStar: "Most named in 1 and 2 star reviews",
+  lowStarCell: (topics: string, count: number, each: boolean) => `${topics}: ${count}${each ? " each" : ""}`,
+  tagged: (n: number) => `Of ${n} tagged ${n === 1 ? "review" : "reviews"}`,
+  noReviews: "No App Store reviews were counted",
   pricesTitle: "Prices that changed",
   to: "to",
 } as const;

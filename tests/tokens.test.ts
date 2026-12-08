@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 // RR-16: the colours and sizes of the site are those of the Product Family design (docs/design/product-family-tokens.css), with Rival Radar's orange as the accent, and every text
 // can be read on its ground in light and in dark. Print uses the light values: the dark ones are for the screen only.
+// RR-18: one value differs from the design's file, the light control border, because a field or a switch may stand straight on the grey canvas. Light and dark follow the system,
+// or the visitor's own choice (src/app/theme.ts).
 
 const design = readFileSync("docs/design/product-family-tokens.css", "utf8");
 const site = readFileSync("src/app/globals.css", "utf8");
@@ -19,8 +21,9 @@ const designLight = block(design, ':root, [data-theme="light"] {');
 const designDark = block(design, '[data-theme="dark"] {');
 const designSizes = block(design, ":root {\n  --space-1");
 const light = block(site, ":root {\n  color-scheme: light;");
-const darkScreen = block(site, "@media screen and (prefers-color-scheme: dark) {\n  :root {");
-const darkHome = block(site, '[data-theme="dark"] {\n  color-scheme: dark;');
+const darkScreen = block(site, '@media screen and (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {');
+/** Dark where it is asked for: the home page, and a visitor's own choice. */
+const darkChosen = block(site, '@media screen {\n  [data-theme="dark"] {');
 const shared = block(site, ":root,\n[data-theme] {");
 
 /** The other three products' accents, the family's default accent (Pipefinch's) and its focus ring: Rival Radar takes its own. */
@@ -28,10 +31,16 @@ const theirs = (name: string) => /pipefinch|career|pinquote/.test(name) || ["acc
 const family = (tokens: Record<string, string>) => Object.entries(tokens).filter(([name]) => !theirs(name));
 
 describe("the tokens are the design's", () => {
-  it.each(family(designLight))("light --%s", (name, value) => expect(light[name]).toBe(value));
-  it.each(family(designDark))("dark --%s, on a dark screen and on the home page", (name, value) => {
+  it.each(family(designLight).filter(([name]) => name !== "border-control"))("light --%s", (name, value) => expect(light[name]).toBe(value));
+  it("takes Pipefinch's darker control border in light, in place of the file's (3.11 to 1 on the canvas; the file's reaches 2.88)", () => {
+    expect(designLight["border-control"]).toBe("#8a919e");
+    expect(light["border-control"]).toBe("#848b98");
+    expect(contrast(light["border-control"], light.canvas)).toBeCloseTo(3.11, 2);
+    expect(contrast(designLight["border-control"], light.canvas)).toBeCloseTo(2.88, 2);
+  });
+  it.each(family(designDark))("dark --%s, on a dark screen and where dark is chosen", (name, value) => {
     expect(darkScreen[name]).toBe(value);
-    expect(darkHome[name]).toBe(value);
+    expect(darkChosen[name]).toBe(value);
   });
   it.each(Object.entries(designSizes).filter(([name]) => name !== "font-sans"))("--%s", (name, value) => expect(light[name]).toBe(value));
 
@@ -42,9 +51,11 @@ describe("the tokens are the design's", () => {
     expect(readFileSync("src/app/icon.svg", "utf8")).toContain('fill="#c2410c"');
   });
 
-  it("keeps the dark values off paper", () => {
+  it("keeps the dark values off paper, whether the system or the visitor asks for dark", () => {
     expect(site.match(/prefers-color-scheme: dark/g)).toHaveLength(1);
     expect(site).toContain("@media screen and (prefers-color-scheme: dark)");
+    // The two blocks above are the only ones that set a dark value, and both are for a screen.
+    expect(site.match(/--canvas: #0a0b0d/g)).toHaveLength(2);
   });
 });
 
@@ -71,13 +82,12 @@ const TEXT: [string, string[]][] = [
   ["accent-radar", [...GROUNDS, "accent-radar-soft"]],
   ["danger", GROUNDS],
   ["on-accent-radar", ["accent-radar"]],
-];
-/** Control borders, focus rings and icons: 3 to 1. The border of a control stands on the panel and on cards; on the canvas the menu button takes ink-tertiary. */
-const SHAPES: [string, string[]][] = [
-  ["border-control", ["surface", "surface-raised"]],
-  ["ink-tertiary", ["canvas"]],
-  ["accent-radar", GROUNDS],
   ["warning", ["warning-soft"]],
+];
+/** Control borders, focus rings and icons: 3 to 1. A control may stand on the canvas or on a card. */
+const SHAPES: [string, string[]][] = [
+  ["border-control", GROUNDS],
+  ["accent-radar", GROUNDS],
 ];
 
 describe.each([
@@ -96,6 +106,6 @@ describe("contrast on the home page", () => {
   // The warm near-black, and the same under the faint glow at the top, where the header stands.
   const grounds = ["#0b0806", over("#fb923c", 0.12, "#0b0806")];
   it.each(["ink", "ink-secondary", "accent-radar"])("--%s reads on the warm dark", (name) => {
-    for (const ground of grounds) expect(contrast(darkHome[name], ground)).toBeGreaterThanOrEqual(4.5);
+    for (const ground of grounds) expect(contrast(darkChosen[name], ground)).toBeGreaterThanOrEqual(4.5);
   });
 });

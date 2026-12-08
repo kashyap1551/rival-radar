@@ -120,3 +120,10 @@ One dated line for each round.
 - 2026-12-08 (RR-14b, the reviewer's answer to question 3 of RR-14's report, the ladder's sentence): yes, it becomes "No published entry price between {a} and {b} a year" (part D of RR-14b).
 - 2026-12-08 (RR-14b, the reviewer's answer to question 4 of RR-14's report, the printed file's length): the printed appendix is shortened (part E of RR-14b).
 - 2026-12-08 (RR-14b, the reviewer's answer to question 5 of RR-14's report, today's page as a third copy in the free brief): no. Other steps read today's page already, and the free brief's cap matters.
+- 2026-12-08 (RR-15, record 1): Pull request #15 (RR-14 and RR-14b) is merged by the reviewer; its merge commit is 4608b029a8173a0f98e51d58961476f57d4d4153. The live site serves its own Inter and asks no other host for anything (the reviewer's check, 2026-12-08; the builder did not open the site).
+- 2026-12-08 (RR-15, record 2, the reviewer's answer to question 1 of RR-14b's report, the 20 pages): accepted at 28 to 33. Tighter spacing waits for RR-16, which redoes the print styles with the new look.
+- 2026-12-08 (RR-15, record 2, the reviewer's answer to question 2 of RR-14b's report, "What could not be read" cut to 5 on paper): print it whole (RR-15, part F).
+- 2026-12-08 (RR-15, record 2, the reviewer's answer to question 3 of RR-14b's report, "4D lines"): the builder's reading was wrong. 4D is the 4D AI PRD of the owner's capstone study: Discover, Design, Develop, Deploy. A report's "4D lines" are three: Measured, Cut and why, Left for Deploy. RR-14b's report is corrected by one line under its 4D heading.
+- 2026-12-08 (RR-15, record 3, the owner's choice): the thinking jobs move to `anthropic/claude-sonnet-5.5` on OpenRouter, paid from prepaid credits on a key made only for Rival Radar.
+- 2026-12-08 (RR-15, record 4, prices, from the round file; https://openrouter.ai/anthropic/claude-sonnet-5.5): $2 per million input tokens, $10 per million output tokens.
+- 2026-12-08 (RR-15, record 5): **the free brief stays wholly on Groq.** Anyone can start one without the access code, so it must cost nothing. Only full reports, which need the code, use the paid model.

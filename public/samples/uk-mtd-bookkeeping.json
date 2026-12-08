@@ -2194,6 +2194,10 @@
           "reason": "The careers page was read, and the AI found no open role on it."
         },
         {
+          "what": "Price changes of Xero Accounting",
+          "reason": "4 were left out: their words show a discount or an offer, so it cannot be told whether the usual price changed."
+        },
+        {
           "what": "Careers page of Xero Accounting",
           "reason": "The careers page was not read: the site turned our reader away."
         },

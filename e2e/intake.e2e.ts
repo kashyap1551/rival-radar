@@ -943,7 +943,9 @@ for (const theme of ["light", "dark"] as const) {
       const splitlyPlayer = card("market", "Splitly").or(section("market").getByRole("listitem").filter({ hasText: "Splitly" }).first());
       // The AI called Splitly the leader on an audience line and one plan price: one kind of thing, so the label says what it rests on (RR-17, part D).
       await expect(splitlyPlayer.getByText(REPORT_VIEW.judgedOnly(REPORT_VIEW.signals.prices), { exact: true })).toBeVisible();
-      await expect(splitlyPlayer.getByText(REPORT_VIEW.roles.leader, { exact: true })).toHaveCount(0);
+      await expect(splitlyPlayer.getByText("Leader", { exact: true })).toHaveCount(0);
+      // The AI called one a newcomer: nothing read says how old a product is, so the word is not shown (RR-17b, part C).
+      await expect(section("market").getByText("Newcomer", { exact: true })).toHaveCount(0);
       await splitlyPlayer.getByText(REPORT_VIEW.citesTitle, { exact: true }).click();
       await expect(splitlyPlayer.getByText("It is for flatmates.")).toBeVisible();
       await expect(section("market").getByText("Prices are moving and customers talk about price.")).toBeVisible();

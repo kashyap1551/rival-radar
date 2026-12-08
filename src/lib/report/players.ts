@@ -1,9 +1,10 @@
 import { REPORT_VIEW } from "../../app/wording";
 import type { Player, Report } from "./types";
 
-// What a player's label says (RR-17, part D). The AI names a role and the code's only demand of it is one cited entry (`judgePlayers`), so "Leader" could rest on one
-// count. The word is shown only when what the role cites about that competitor is of two or more different kinds; otherwise the label says what it rests on.
-// Worked out when the report is shown, so that a saved report is read the same way. Pure.
+// What a player's label says (RR-17, part D; RR-17b, part C). The AI names a role and the code's only demand of it is one cited entry (`judgePlayers`), so a role
+// could rest on one count. "Leader" and "Challenger" are shown only when what the role cites about that competitor is of two or more different kinds; otherwise
+// the label says what it rests on. "Newcomer" claims an age and no step reads one, so it is never shown. Worked out when the report is shown, so that a saved
+// report is read the same way. Pure.
 
 export const SIGNALS = ["appstore", "hn", "roles", "prices", "features"] as const;
 export type Signal = (typeof SIGNALS)[number];
@@ -40,9 +41,10 @@ const list = (words: readonly string[]) => (words.length < 2 ? words.join("") : 
 
 export function playerLabel(report: Evidence, player: Player): string {
   if (!player.role) return REPORT_VIEW.noRole;
-  if (player.role !== "leader") return REPORT_VIEW.roles[player.role];
   const signals = signalsOf(report, player);
   if (signals.length === 0) return REPORT_VIEW.noRole;
   const words = list(signals.map((s) => REPORT_VIEW.signals[s]));
-  return new Set(signals.map((s) => KIND[s])).size >= 2 ? REPORT_VIEW.leaderOn(words) : REPORT_VIEW.judgedOnly(words);
+  // When a step reads a launch or founding date, "Newcomer" can be shown for a role that cites one.
+  if (player.role === "newcomer" || new Set(signals.map((s) => KIND[s])).size < 2) return REPORT_VIEW.judgedOnly(words);
+  return player.role === "leader" ? REPORT_VIEW.leaderOn(words) : REPORT_VIEW.roles.challenger;
 }

@@ -184,3 +184,8 @@ One dated line for each round.
 
 - 2026-12-08 (RR-20, record 1): the reviewer answers RR-19's report in the next round.
 - 2026-12-08 (RR-20, record 2, the reviewer): "Re-check now" is built without AI. It reads the same pages again and compares lines by code; it shows the changed lines themselves and does not say what they mean; it costs no AI allowance. The weekly scheduled re-check and "What changed this week" stay unbuilt in this round; the weekly re-check is first in the cut order.
+
+## RR-21
+
+- 2026-12-08 (RR-21, record 1): the reviewer answers RR-19's and RR-20's reports in the next round.
+- 2026-12-08 (RR-21, record 2, the reviewer): the weekly re-check is built, as the PRD describes. It uses website reads only: no AI and no secret. It is first in the cut order: if GitHub's scheduled runs prove unreliable, it is the first thing turned off.

@@ -33,7 +33,7 @@ jobs:
   e2e:
     needs: verify
     runs-on: ubuntu-latest
-    # 12.5 minutes in RR-15; RR-16 added browser tests and the 15 minutes before were not enough.
+    # A normal run is about 13 minutes; one run in RR-16 was cut off at the earlier limit of 15.
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7

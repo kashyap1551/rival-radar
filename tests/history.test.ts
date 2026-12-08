@@ -598,6 +598,12 @@ describe("a discount that ends is not a price rise (RR-16b)", () => {
     }
   });
 
+  it("reads each of the UK sample's two clues on its own: the amount saved, and \"Usually … Now …\"", () => {
+    // Each older quote holds both, so a test of the whole quote would stay green with either one broken.
+    for (const text of ["Save £43.20 over 3 months", "Save £89.10 over 3 months", "Save £126.90 over 3 months", "Save £159.30 over 3 months"]) expect(speaksOfPromotion(text), text).toBe(true);
+    for (const text of ["Usually £16 Now £1.60", "Usually £33 Now £3.30", "Usually £47 Now £4.70", "Usually £59 Now £5.90"]) expect(speaksOfPromotion(text), text).toBe(true);
+  });
+
   it("reads an amount after \"Save\" with decimals and thousands separators, in any of the currencies", () => {
     const save = ["Save £43.20 over 3 months", "Save £43 over 3 months", "Save $50", "Save $1,200 a year", "Save $1,200.50", "Save US$120", "Save €89,10", "Save 1.234,50 €", "Save ₹500", "Save ₹ 1,00,000", "Save Rs. 2,400", "Save INR 999.00", "Save 120 USD", "save up to £159.30", "Save 20% with annual billing", "Save 12.5%"];
     for (const text of save) expect(speaksOfPromotion(text), text).toBe(true);

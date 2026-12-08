@@ -326,42 +326,6 @@
         "kind": "fact"
       },
       {
-        "id": "c033",
-        "text": "Ignite price increased from £1.60 to £16. Seen on 9 December 2024, then on 4 March 2025.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-        "quote": "Ignite £16 GBP per month Accounting basics for businesses starting out. Learn more",
-        "capturedAt": "2025-03-04T00:26:23Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c034",
-        "text": "Grow price increased from £3.30 to £33. Seen on 9 December 2024, then on 4 March 2025.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-        "quote": "Grow £33 GBP per month Accounting tools for the self-employed and growing businesses. Learn more",
-        "capturedAt": "2025-03-04T00:26:23Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c035",
-        "text": "Comprehensive price increased from £4.70 to £47. Seen on 9 December 2024, then on 4 March 2025.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-        "quote": "Comprehensive £47 GBP per month Streamlined accounting and payroll for businesses with employees. Learn more",
-        "capturedAt": "2025-03-04T00:26:23Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c036",
-        "text": "Ultimate price increased from £5.90 to £59. Seen on 9 December 2024, then on 4 March 2025.",
-        "competitor": "Xero Accounting",
-        "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-        "quote": "Ultimate £59 GBP per month",
-        "capturedAt": "2025-03-04T00:26:23Z",
-        "kind": "fact"
-      },
-      {
         "id": "c037",
         "text": "The main headline changed from \"Xero's new plans give you all the tools you need to control your business finances like a pro.\" to \"Plans to suit your business\". Seen on 4 March 2025, then on 12 June 2025.",
         "competitor": "Xero Accounting",
@@ -571,26 +535,6 @@
     ],
     "counted": [
       {
-        "id": "n001",
-        "competitor": "Xero Accounting",
-        "text": "Xero Accounting moved a price: Ignite price increased from £1.60 to £16. It was seen on 9 December 2024 and again on 4 March 2025."
-      },
-      {
-        "id": "n002",
-        "competitor": "Xero Accounting",
-        "text": "Xero Accounting moved a price: Grow price increased from £3.30 to £33. It was seen on 9 December 2024 and again on 4 March 2025."
-      },
-      {
-        "id": "n003",
-        "competitor": "Xero Accounting",
-        "text": "Xero Accounting moved a price: Comprehensive price increased from £4.70 to £47. It was seen on 9 December 2024 and again on 4 March 2025."
-      },
-      {
-        "id": "n004",
-        "competitor": "Xero Accounting",
-        "text": "Xero Accounting moved a price: Ultimate price increased from £5.90 to £59. It was seen on 9 December 2024 and again on 4 March 2025."
-      },
-      {
         "id": "n005",
         "competitor": "Xero Accounting",
         "text": "Xero Accounting: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 21 about ease of use, 15 about bugs, 10 about missing features. By tone: 29 negative, 6 mixed and 15 positive."
@@ -693,10 +637,6 @@
           "competitor": "Xero Accounting",
           "role": "leader",
           "claimIds": [
-            "c033",
-            "c034",
-            "c035",
-            "c036",
             "n005"
           ]
         },
@@ -716,15 +656,6 @@
         }
       ],
       "summary": [
-        {
-          "text": "Xero significantly increased its pricing across all four tiers in early 2025, raising the entry-level Ignite plan from £1.60 to £16 and the top-tier Ultimate plan from £5.90 to £59.",
-          "claimIds": [
-            "c033",
-            "c036",
-            "n001",
-            "n004"
-          ]
-        },
         {
           "text": "User sentiment for Xero is mixed, with 29 of the 50 recent App Store reviews tagged as negative, primarily citing bugs and ease-of-use issues.",
           "claimIds": [
@@ -933,68 +864,7 @@
         "freeTierClaimId": null,
         "trial": "yes",
         "trialClaimId": "c032",
-        "priceMoves": [
-          {
-            "id": "c033",
-            "text": "Ignite price increased from £1.60 to £16. Seen on 9 December 2024, then on 4 March 2025.",
-            "competitor": "Xero Accounting",
-            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-            "quote": "Ignite £16 GBP per month Accounting basics for businesses starting out. Learn more",
-            "capturedAt": "2025-03-04T00:26:23Z",
-            "kind": "fact",
-            "field": "price",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
-              "quote": "Ignite Usually £16 Now £1.60 GBP per month Save £43.20 over 3 months",
-              "capturedAt": "2024-12-09T17:22:10Z"
-            }
-          },
-          {
-            "id": "c034",
-            "text": "Grow price increased from £3.30 to £33. Seen on 9 December 2024, then on 4 March 2025.",
-            "competitor": "Xero Accounting",
-            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-            "quote": "Grow £33 GBP per month Accounting tools for the self-employed and growing businesses. Learn more",
-            "capturedAt": "2025-03-04T00:26:23Z",
-            "kind": "fact",
-            "field": "price",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
-              "quote": "Grow Usually £33 Now £3.30 GBP per month Save £89.10 over 3 months Learn more",
-              "capturedAt": "2024-12-09T17:22:10Z"
-            }
-          },
-          {
-            "id": "c035",
-            "text": "Comprehensive price increased from £4.70 to £47. Seen on 9 December 2024, then on 4 March 2025.",
-            "competitor": "Xero Accounting",
-            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-            "quote": "Comprehensive £47 GBP per month Streamlined accounting and payroll for businesses with employees. Learn more",
-            "capturedAt": "2025-03-04T00:26:23Z",
-            "kind": "fact",
-            "field": "price",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
-              "quote": "Comprehensive Usually £47 Now £4.70 GBP per month Save £126.90 over 3 months Learn more",
-              "capturedAt": "2024-12-09T17:22:10Z"
-            }
-          },
-          {
-            "id": "c036",
-            "text": "Ultimate price increased from £5.90 to £59. Seen on 9 December 2024, then on 4 March 2025.",
-            "competitor": "Xero Accounting",
-            "sourceUrl": "https://web.archive.org/web/20250304002623/https://www.xero.com/uk/",
-            "quote": "Ultimate £59 GBP per month",
-            "capturedAt": "2025-03-04T00:26:23Z",
-            "kind": "fact",
-            "field": "price",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20241209172210/https://www.xero.com/uk/",
-              "quote": "Ultimate Usually £59 Now £5.90 GBP per month Save £159.30 over 3 months",
-              "capturedAt": "2024-12-09T17:22:10Z"
-            }
-          }
-        ],
+        "priceMoves": [],
         "notFound": [
           "Not found on the pages read: a free plan (home page and pricing page, read on 7 December 2026)."
         ],
@@ -2372,7 +2242,7 @@
           "reason": "The careers page was read, and the AI found no open role on it."
         }
       ],
-      "claimsDropped": 11,
+      "claimsDropped": 15,
       "lessonsDropped": [
         {
           "text": "Suggested pitch: 'The only bookkeeping tool that automatically handles your quarterly HMRC MTD updates so you can focus on your property, not your paperwork.'",

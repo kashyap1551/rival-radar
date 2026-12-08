@@ -149,3 +149,9 @@ One dated line for each round.
 - 2026-12-08 (RR-16, record 1): the reviewer merged RR-15 (pull request #16) with the thinking switch off. Merging changed nothing on the live site.
 - 2026-12-08 (RR-16, record 2, the reviewer's answer to RR-15c's question, written in pull request #16 before any paid call): rate every lesson as planned; for the saved US set, leave the repeated lesson out of the saved "specific" count, so that both sides of bar 1 are counted under today's checks (8 saved lessons in each market).
 - 2026-12-08 (RR-16, record 3, the owner's choice): the owner approved the Product Family look. Rival Radar's accent is orange: `#c2410c` in light and `#fb923c` in dark, with `#ffffff` and `#1f0d02` on it. The home page is warm dark; the app pages follow the visitor's light or dark setting, as before. The reference files are in `docs/design/`.
+
+## RR-16b
+
+- 2026-12-08 (RR-16b, record 1): the reviewer accepts RR-16 with the choices in point 3 of its report: "Print or save as PDF" is the one filled button; the focus ring is Rival Radar's orange; a report's headline is the answer; the home page keeps its approved words, without the mockup's pill sentence and floating card; the printed appendix is at 10.5 pt and 10.1 pt; the browser job's limit is 25 minutes (the real cause of the cancelled run is not known, as the report says).
+- 2026-12-08 (RR-16b, record 2): no line chart (point 2 of RR-16's report): accepted. A chart would need the report to keep a dated series of prices.
+- 2026-12-08 (RR-16b, record 3): point 1 of RR-16's report (the UK sample shows the end of a discount as four price rises) is fixed in this round, before the merge.

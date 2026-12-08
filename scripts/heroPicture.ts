@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { chromium } from "@playwright/test";
 import { sampleById } from "../src/lib/samples/list";
 
-// The picture of a sample brief on the home page (RR-16, part B.4): the page of a saved sample as the site shows it, light, at twice the size for sharp screens. Nothing is read
+// The picture of a sample brief on the home page (RR-16, part B.4; RR-18): the page of a saved sample as the site shows it, light, the size of the mockup's window, at twice the size for sharp screens. Nothing is read
 // from outside and no AI is used: the page asks for its saved file only. Make it again after the look or the sample changes:
 //
 //   npm run build && npx tsx scripts/heroPicture.ts
@@ -18,7 +18,7 @@ async function main() {
   const server = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { env, stdio: "ignore" });
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 2, colorScheme: "light" });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1040 }, deviceScaleFactor: 2, colorScheme: "light" });
     await page.route("**/*", (route) => (route.request().url().startsWith(BASE) ? route.continue() : route.abort()));
     // The server takes a moment to start.
     for (let tries = 0; ; tries++) {

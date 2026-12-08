@@ -1,58 +1,73 @@
 import { buildBrief } from "@/lib/brief/brief";
 import { changeSentence } from "@/lib/brief/profile";
-import { beforeAfter, changesOf, priceChangesOf, statsOf, type Shown, type StatId } from "@/lib/brief/screen";
+import { beforeAfter, changesOf, priceChangesOf, statsOf, type Shown, type Stat, type StatId } from "@/lib/brief/screen";
 import { shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
-import { FileIcon, MovedIcon, PrintIcon, RadarIcon, SpeechIcon, WarningIcon } from "../../icons";
-import { button, card, link, quietButton, title } from "../../styles";
+import { FileIcon, MovedIcon, PrintIcon, RadarIcon, SpeechIcon } from "../../icons";
+import { button, card, link, title } from "../../styles";
 import { ANSWER_VIEW as WORDS, BRIEF_VIEW, REPORT_VIEW, RUN } from "../../wording";
 import { claimAnchor } from "./Brief";
+import { Summary } from "./Summary";
 
-// The top of a report on the screen (RR-16, part B.3): the answer first, as the page's headline, then the numbers, the prices that moved and what changed. None of it is printed:
-// the brief and the evidence below say all of it on paper.
+// The top of a report on the screen (RR-16, part B.3; RR-18, part C): the answer first, as the page's headline, then the numbers, the prices that moved, what changed and the battlecards
+// in one table. None of it is printed: the brief and the evidence below say all of it on paper. The mockup's price line is not drawn: no report holds a price at three dates.
 
-/** The headline: the one-line verdict when the report has one that passes its check, else the brief's own first line, which code wrote. */
-function Head({ report, startup, children }: { report: Report; startup?: string; children?: React.ReactNode }) {
+/** The headline: the one-line verdict when the report has one that passes its check, else the brief's own first line, which code wrote. Beside it, the one thing to do with it. */
+function Head({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
   const brief = buildBrief(report);
   const verdict = shownVerdict(report, brief);
   return (
-    <header>
-      <h1 className={title}>{verdict ?? brief.headline}</h1>
-      {verdict ? <p className="mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote}</p> : null}
-      <p className="mt-2 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>
-      {startup ? null : (
-        <p className="text-sm text-muted">
-          {report.mode === "brief" ? RUN.brief : RUN.full} · {report.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
-        </p>
-      )}
-      {children}
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0 flex-1 basis-96">
+        <h1 className={title}>{verdict ?? brief.headline}</h1>
+        {verdict ? <p className="mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote}</p> : null}
+        <p className="mt-1 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>
+        {startup ? null : (
+          <p className="text-sm text-muted">
+            {report.mode === "brief" ? RUN.brief : RUN.full} · {report.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
+          </p>
+        )}
+        {meta}
+      </div>
+      <button type="button" className={button} onClick={() => window.print()}>
+        <PrintIcon />
+        {REPORT_VIEW.print}
+      </button>
     </header>
   );
 }
 
-const ICONS: Record<StatId, () => React.ReactNode> = { price_changes: MovedIcon, competitors: RadarIcon, sources: FileIcon, reviews: SpeechIcon, not_read: WarningIcon };
-const TARGETS: Record<StatId, string> = { price_changes: "#prices", competitors: "#battlecards", sources: "#section-sources", reviews: "#section-voice", not_read: "#section-sources" };
+const ICONS: Record<StatId, () => React.ReactNode> = { price_changes: MovedIcon, competitors: RadarIcon, sources: FileIcon, reviews: SpeechIcon };
+const TARGETS: Record<StatId, string> = { price_changes: "#prices", competitors: "#battlecards", sources: "#section-sources", reviews: "#section-voice" };
 
 function Numbers({ report }: { report: Report }) {
-  const stats = statsOf(report);
+  /** The line under a figure: what it counts. */
+  const under: Record<StatId, (stat: Stat) => string> = {
+    price_changes: (stat) => (stat.names ?? []).join(", "),
+    competitors: () => report.competitors.map((c) => c.name).join(", "),
+    sources: () => REPORT_VIEW.usedTitle,
+    reviews: () => WORDS.reviewsRead,
+  };
   return (
     <ul className="stats" aria-label={WORDS.numbers}>
-      {stats.map((stat, i) => {
+      {statsOf(report).map((stat, i) => {
         const Icon = ICONS[stat.id];
         return (
           <li key={stat.id} className={`${card} stat${i === 0 ? " stat-hero" : ""}`} data-stat={stat.id}>
-            <span className={stat.id === "not_read" ? "tile tile-warning" : "tile"}>
-              <Icon />
-            </span>
-            <p>
-              <span className="stat-number block">{stat.figure.toLocaleString("en-US")}</span>
-              <a href={TARGETS[stat.id]} className="stat-label underline underline-offset-2">
-                {WORDS.stat[stat.id](stat.figure)}
+            <div className="stat-top">
+              <span className="tile">
+                <Icon />
+              </span>
+              {stat.notRead ? <span className="stat-pill">{WORDS.notRead(stat.notRead.toLocaleString("en-US"))}</span> : null}
+            </div>
+            <p className="stat-number">
+              <a href={TARGETS[stat.id]}>
+                {stat.figure.toLocaleString("en-US")} {WORDS.unit[stat.id](stat.figure)}
               </a>
             </p>
-            {stat.names ? <p className="stat-label">{stat.names.join(", ")}</p> : null}
+            <p className="stat-label">{under[stat.id](stat)}</p>
           </li>
         );
       })}
@@ -77,7 +92,7 @@ function Prices({ report }: { report: Report }) {
   const moves = priceChangesOf(report);
   if (moves.length === 0) return null;
   return (
-    <section id="prices" aria-labelledby="h-prices" className="mt-8">
+    <section id="prices" aria-labelledby="h-prices" className="mt-6">
       <h2 id="h-prices" className="font-semibold">
         {WORDS.pricesTitle}
       </h2>
@@ -113,7 +128,7 @@ function Changes({ report }: { report: Report }) {
   if (changes.length === 0) return null;
   return (
     <section id="changes" aria-labelledby="h-changes" className={`${card} mt-4`}>
-      <h2 id="h-changes" className="mb-2 font-semibold">
+      <h2 id="h-changes" className="mb-1.5 font-semibold">
         {BRIEF_VIEW.changeTitle}
       </h2>
       <ul>
@@ -138,36 +153,13 @@ function Changes({ report }: { report: Report }) {
 export function Answer({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
   return (
     <div className="no-print">
-      <Head report={report} startup={startup}>
-        {meta}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <button type="button" className={button} onClick={() => window.print()}>
-            <PrintIcon />
-            {REPORT_VIEW.print}
-          </button>
-          <a href="#battlecards" className={quietButton}>
-            {BRIEF_VIEW.battlecards}
-          </a>
-          <nav aria-label={WORDS.jump} className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
-            <a href="#brief" className={link}>
-              {BRIEF_VIEW.brief}
-            </a>
-            {changesOf(report).length > 0 ? (
-              <a href="#changes" className={link}>
-                {WORDS.changes}
-              </a>
-            ) : null}
-            <a href="#section-sources" className={link}>
-              {WORDS.sources}
-            </a>
-          </nav>
-        </div>
-      </Head>
-      <div className="mt-6">
+      <Head report={report} startup={startup} meta={meta} />
+      <div className="mt-5">
         <Numbers report={report} />
       </div>
       <Prices report={report} />
       <Changes report={report} />
+      <Summary report={report} />
     </div>
   );
 }

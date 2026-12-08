@@ -152,16 +152,19 @@ for (const theme of ["light", "dark"] as const) {
         const stats = statsOf(report);
         const cards = page.getByRole("list", { name: ANSWER_VIEW.numbers }).getByRole("listitem");
         await expect(cards).toHaveCount(stats.length);
-        for (const [i, stat] of stats.entries()) await expect(cards.nth(i)).toContainText(`${stat.figure.toLocaleString("en-US")}${ANSWER_VIEW.stat[stat.id](stat.figure)}`);
+        for (const [i, stat] of stats.entries()) await expect(cards.nth(i)).toContainText(`${stat.figure.toLocaleString("en-US")} ${ANSWER_VIEW.unit[stat.id](stat.figure)}`);
         // One card is filled with the accent, the first.
         const filled = await cards.evaluateAll((all) => all.map((e) => getComputedStyle(e).backgroundColor));
         expect(filled.filter((c) => c === (theme === "light" ? "rgb(194, 65, 12)" : "rgb(251, 146, 60)"))).toEqual([filled[0]]);
 
         await expect(page.locator("[data-move]")).toHaveCount(priceChangesOf(report).length);
         await expect(page.locator("#changes .change-row")).toHaveCount(changesOf(report).length);
-        // The parts named at the top are on the page.
+        // The parts the sidebar names are on the page (RR-18); on a phone the sidebar is folded.
+        if (info.project.name === "phone") await page.getByRole("button", { name: FRAME.menu }).click();
         const parts = page.getByRole("navigation", { name: ANSWER_VIEW.jump });
+        await expect(parts.getByRole("link")).toHaveCount(4);
         for (const link of await parts.getByRole("link").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+        if (info.project.name === "phone") await page.keyboard.press("Escape");
         await expect(primaries(page)).toHaveText(REPORT_VIEW.print);
         await accessible(page);
         // A change opens the words it rests on.

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { REPORT_VIEW } from "@/app/wording";
 import { parseReportFile } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import { playerLabel } from "@/lib/report/players";
@@ -8,6 +9,7 @@ import { sampleFile } from "@/lib/samples/list";
 
 // RR-17, part D: "Leader" is shown only when what the AI cited is of two or more different kinds; otherwise the label says what it rests on.
 // RR-17b, part C: "Challenger" follows the same rule. "Newcomer" claims an age that no step reads, so it is never shown.
+// RR-18, part B: a challenger says what it was judged on, as a leader does; and the line above the players is the owner's, word for word.
 
 const sample = (id: string): Report => {
   const opened = parseReportFile(readFileSync(`public${sampleFile(id)}`, "utf8"));
@@ -71,9 +73,9 @@ describe("the label of a leader", () => {
 describe("the label of a challenger (RR-17b, part C)", () => {
   const challenger = (...claimIds: string[]) => label({ competitor: "Acme", role: "challenger", claimIds });
 
-  it("says challenger when two or more different kinds are cited", () => {
-    expect(challenger("n001", "n004")).toBe("Challenger");
-    expect(challenger("c001", "c003")).toBe("Challenger");
+  it("says challenger, and what it is judged on, when two or more different kinds are cited", () => {
+    expect(challenger("n001", "n004")).toBe("Challenger, judged on App Store reviews and open roles");
+    expect(challenger("c001", "c003")).toBe("Challenger, judged on published prices and listed features");
   });
 
   it("says what it rests on when that is one kind of thing, and not enough evidence when it is nothing", () => {
@@ -105,20 +107,20 @@ describe("the labels of the three samples", () => {
     expect(labels("us-meeting-notes")).toEqual([
       "Gong.io: Leader, judged on App Store reviews and listed features",
       "Chorus: Judged on App Store reviews only",
-      "Fireflies AI: Challenger",
+      "Fireflies AI: Challenger, judged on App Store reviews and published prices",
       "Otter Business: Judged on open roles and listed features only",
       "Avoma: Judged on published prices only",
     ]);
     expect(labels("in-gst-billing")).toEqual([
-      "ClearTax GST: Challenger",
+      "ClearTax GST: Challenger, judged on open roles and published prices",
       "Zoho Books: Judged on App Store reviews only",
       "TallyPrime: Judged on published prices only",
       "Busy GST: Judged on App Store reviews only",
       "myBillBook GST: Judged on published prices only",
     ]);
     expect(labels("uk-mtd-bookkeeping")).toEqual([
-      "QuickBooks Self-Employed: Challenger",
-      "FreeAgent Accounting: Challenger",
+      "QuickBooks Self-Employed: Challenger, judged on published prices and listed features",
+      "FreeAgent Accounting: Challenger, judged on published prices and listed features",
       "Xero Accounting: Judged on App Store reviews only",
       "Sage Business Cloud Accounting: Not enough evidence",
       "KashFlow Accounting: Judged on published prices only",
@@ -130,5 +132,11 @@ describe("the labels of the three samples", () => {
     expect(markdown).toContain("- **Xero Accounting:** Judged on App Store reviews only. It rests on:");
     expect(markdown).toContain("- **KashFlow Accounting:** Judged on published prices only. It rests on:");
     expect(markdown).not.toContain("Newcomer");
+  });
+});
+
+describe("the line above the players (RR-18, part B)", () => {
+  it("is the owner's approved words, word for word", () => {
+    expect(REPORT_VIEW.playersIntro).toBe("A role is the AI's reading of the evidence. Where it rests on too little, the label says what it was judged on instead.");
   });
 });

@@ -184,7 +184,7 @@ export function RunView({ id }: { id: string }) {
   }
 
   return (
-    <main className={`mx-auto px-4 py-8 sm:px-6 sm:py-10 ${run.report ? "max-w-4xl" : "max-w-2xl"}`}>
+    <main className={run.report ? "report-page" : "mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10"}>
       {/* Once the report is made, its first page says the idea, the kind and the countries, and none of this is printed: the print starts with that page. */}
       {/* Once the report is made, its answer is the page's headline, and these lines stand quietly above it. */}
       <div className={run.report ? "no-print mb-3 text-sm text-muted" : undefined}>
@@ -218,86 +218,89 @@ export function RunView({ id }: { id: string }) {
 
       {run.report ? <ReportView report={run.report} /> : null}
 
-      {/* While the report is made the steps are shown; once it is done they fold away, and a reader can still open them. */}
-      <Fold folded={Boolean(run.report)} id="progress" title={run.report ? RUN.progressNote : RUN.progress}>
-        <ol className="mt-4 space-y-3">
-          {STEPS.map((def, i) => {
-            const state = run.steps[def.id];
-            const stopped = state.status === "failed" || state.status === "refused";
-            const waitLeft = waitLeftMs(state, now);
-            const quiet = state.status === "not_built" || state.status === "skipped";
-            return (
-              <li key={def.id} className={card}>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="font-medium">
-                    {i + 1}. {def.label}
-                  </h3>
-                  <span className={`text-sm font-medium ${stopped ? "text-danger" : "text-muted"}`}>{RUN.status[state.status]}</span>
-                </div>
-                {state.message && !quiet ? <p className={`mt-2 text-sm ${stopped ? "font-medium text-danger" : ""}`}>{state.message}</p> : null}
-                {!quiet && state.status !== "waiting" ? (
-                  <p className="mt-2 text-sm text-muted">
-                    {RUN.sources(state.sources.length)} · {RUN.stepTokens(state.tokens)}
-                  </p>
-                ) : null}
-                {state.sources.length > 0 ? (
-                  <details className="mt-2 text-sm">
-                    <summary className="min-h-6 cursor-pointer">{RUN.showSources}</summary>
-                    <ul className="mt-2 space-y-1">
-                      {state.sources.map((source) => (
-                        <li key={source.url} className="wrap-anywhere">
-                          {source.what}:{" "}
-                          <a href={source.url} target="_blank" rel="noopener noreferrer" className={link}>
-                            {source.url}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : null}
-                {/* While the page asks for the code, the button under it carries on (and tries a stopped step again), so that nothing is sent without the code. */}
-                {stopped && !askForCode && state.message !== TOKEN_LIMIT_REACHED ? (
-                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    {/* Greyed, and saying when, while the wait that the server named is not over (RR-12, part C). No wait named: it works at once, as before. */}
-                    <button type="button" disabled={waitLeft > 0} onClick={() => void runner.current?.retry(run, def.id)} className={button}>
-                      {state.status === "refused" ? (waitLeft > 0 ? RUN.retryIn(waitLeft) : RUN.retryLater) : RUN.retry}
-                    </button>
-                    {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP || state.message === BRIEFS_USED_UP ? (
-                      <Link href="/samples" className={link}>
-                        {RUN.readSample}
-                      </Link>
-                    ) : null}
+      {/* Under a finished report these keep the width of its evidence. */}
+      <div className={run.report ? "report-body" : undefined}>
+        {/* While the report is made the steps are shown; once it is done they fold away, and a reader can still open them. */}
+        <Fold folded={Boolean(run.report)} id="progress" title={run.report ? RUN.progressNote : RUN.progress}>
+          <ol className="mt-4 space-y-3">
+            {STEPS.map((def, i) => {
+              const state = run.steps[def.id];
+              const stopped = state.status === "failed" || state.status === "refused";
+              const waitLeft = waitLeftMs(state, now);
+              const quiet = state.status === "not_built" || state.status === "skipped";
+              return (
+                <li key={def.id} className={card}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="font-medium">
+                      {i + 1}. {def.label}
+                    </h3>
+                    <span className={`text-sm font-medium ${stopped ? "text-danger" : "text-muted"}`}>{RUN.status[state.status]}</span>
                   </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </Fold>
+                  {state.message && !quiet ? <p className={`mt-2 text-sm ${stopped ? "font-medium text-danger" : ""}`}>{state.message}</p> : null}
+                  {!quiet && state.status !== "waiting" ? (
+                    <p className="mt-2 text-sm text-muted">
+                      {RUN.sources(state.sources.length)} · {RUN.stepTokens(state.tokens)}
+                    </p>
+                  ) : null}
+                  {state.sources.length > 0 ? (
+                    <details className="mt-2 text-sm">
+                      <summary className="min-h-6 cursor-pointer">{RUN.showSources}</summary>
+                      <ul className="mt-2 space-y-1">
+                        {state.sources.map((source) => (
+                          <li key={source.url} className="wrap-anywhere">
+                            {source.what}:{" "}
+                            <a href={source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                              {source.url}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : null}
+                  {/* While the page asks for the code, the button under it carries on (and tries a stopped step again), so that nothing is sent without the code. */}
+                  {stopped && !askForCode && state.message !== TOKEN_LIMIT_REACHED ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {/* Greyed, and saying when, while the wait that the server named is not over (RR-12, part C). No wait named: it works at once, as before. */}
+                      <button type="button" disabled={waitLeft > 0} onClick={() => void runner.current?.retry(run, def.id)} className={button}>
+                        {state.status === "refused" ? (waitLeft > 0 ? RUN.retryIn(waitLeft) : RUN.retryLater) : RUN.retry}
+                      </button>
+                      {state.message === FREE_CAPACITY_USED_UP || state.message === REPORTS_USED_UP || state.message === BRIEFS_USED_UP ? (
+                        <Link href="/samples" className={link}>
+                          {RUN.readSample}
+                        </Link>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </Fold>
 
-      {/* What each step found, in detail. Folded away once the report is made, which shows the same things by competitor. */}
-      <Fold folded={Boolean(run.report)} id="evidence" title={run.report ? RUN.evidenceNote : null}>
-        {history.length > 0 ? <HistoryList outcomes={history} /> : null}
+        {/* What each step found, in detail. Folded away once the report is made, which shows the same things by competitor. */}
+        <Fold folded={Boolean(run.report)} id="evidence" title={run.report ? RUN.evidenceNote : null}>
+          {history.length > 0 ? <HistoryList outcomes={history} /> : null}
 
-        {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
+          {facts.length > 0 ? <FactsList outcomes={facts} /> : null}
 
-        {voice.length > 0 ? <VoiceList items={voice} /> : null}
-      </Fold>
+          {voice.length > 0 ? <VoiceList items={voice} /> : null}
+        </Fold>
 
-      {run.confirmed ? (
-        <section aria-labelledby="chosen" className={run.report ? "no-print mt-10" : "mt-10"}>
-          <h2 id="chosen" className="text-xl font-semibold">
-            {CONFIRM.confirmedTitle}
-          </h2>
-          <ul className="mt-4 space-y-2">
-            {run.confirmed.map((c) => (
-              <li key={c.domain} className="wrap-anywhere">
-                <span className="font-medium">{c.product}</span> <span className="text-muted">{c.domain}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {run.confirmed ? (
+          <section aria-labelledby="chosen" className={run.report ? "no-print mt-10" : "mt-10"}>
+            <h2 id="chosen" className="text-xl font-semibold">
+              {CONFIRM.confirmedTitle}
+            </h2>
+            <ul className="mt-4 space-y-2">
+              {run.confirmed.map((c) => (
+                <li key={c.domain} className="wrap-anywhere">
+                  <span className="font-medium">{c.product}</span> <span className="text-muted">{c.domain}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </main>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Frame } from "./Frame";
+import { THEME_SCRIPT } from "./theme";
 import { UI } from "./wording";
 
 // Inter is downloaded when the site is built and served by the site itself: a visitor's browser asks no other host for it. Every page is set in it (RR-16), and the printed pages need it (RR-14b):
@@ -15,7 +16,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`h-full antialiased ${inter.variable}`}>
+    // data-theme is set before React starts, by the script in <head> (RR-18): the server cannot know the visitor's choice.
+    <html lang="en" className={`h-full antialiased ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <Frame>{children}</Frame>
       </body>

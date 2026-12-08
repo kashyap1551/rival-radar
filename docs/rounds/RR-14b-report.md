@@ -85,7 +85,7 @@ So 20 was not reached for all three without dropping a fact, and the work stoppe
 ## Questions
 
 1. **The 20 pages.** Keep 28 to 33, or allow one of the steps above? Suggestion: take tighter spacing, which drops nothing, and give up the goal of 20.
-2. **"What could not be read" is now cut to 5 on paper.** It is the report saying where it falls short, and it is short even when whole. Suggestion: print it whole.
+2. **"What could not be read" is now cut to 5 on paper.** It is the report saying where it falls short, and whole it is only 9 to 21 short lines in the samples. Suggestion: print it whole.
 3. **"4D lines"** are not defined in this repository. They are read here as Delegation, Description, Discernment and Diligence. Is that what you meant?
 
 ## Choices made where the round file left room
@@ -110,6 +110,6 @@ So 20 was not reached for all three without dropping a fact, and the work stoppe
 ## Closing
 
 - **Out of scope, left alone:** setting the appendix in Inter, a new print layout for the appendix, and the next planned rounds.
-- **One failure that would surprise a junior engineer:** a layout test passed for weeks on one computer and failed on another with no code change, because a font was named and never loaded. The one on the computer was not even the same as the one now served: with the served Inter, a page that had passed ran 5 px over.
+- **One failure that would surprise a junior engineer:** a layout test passed on one computer and failed on another with the same code, because a font was named and never loaded. The one on the computer was not even the same as the one now served: with the served Inter, a page that had passed ran 5 px over.
 - **Predicted against actual:** the fault was expected on page 1. With Inter loaded, page 1 has 98 px of room or more; the tight page is page 2. The appendix was hoped to fit 20 pages; it fits 28 to 33.
-- **Did we solve the right problem?** For the failed check, yes: the same font is now used everywhere, with room to spare. For the long file, only partly: it is about a quarter shorter, and still mostly appendix.
+- **Did we solve the right problem?** For the failed check, yes: the same font is now used everywhere, with room to spare. For the long file, only partly: it is about a fifth shorter, and still mostly appendix.

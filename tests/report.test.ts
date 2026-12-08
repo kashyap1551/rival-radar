@@ -76,6 +76,32 @@ describe("the report as it is put together", () => {
     });
   });
 
+  it("says under what could not be read how many price changes were left out as a discount (RR-17, record 2)", () => {
+    const run = finished();
+    const [domain, history] = Object.entries(run.evidence.history!)[0];
+    const refused = (reason: "promotion" | "old_price_still_shown" | "no_change_shown") => ({ text: "Pro went from $9 to $12.", reason });
+    const notes = (...dropped: ReturnType<typeof refused>[]) =>
+      assembleReport({ ...run, evidence: { ...run.evidence, history: { ...run.evidence.history, [domain]: { ...history, dropped } } } }).sources.couldNotRead.filter((c) => c.what.startsWith("Price changes"));
+    expect(notes(refused("no_change_shown"))).toEqual([]);
+    expect(notes(refused("promotion"))).toEqual([{ what: "Price changes of Acme", reason: "1 was left out: its words show a discount or an offer, so it cannot be told whether the usual price changed." }]);
+    expect(notes(refused("promotion"), refused("old_price_still_shown"), refused("no_change_shown"))).toEqual([
+      { what: "Price changes of Acme", reason: "2 were left out: their words show a discount or an offer, so it cannot be told whether the usual price changed." },
+    ]);
+  });
+
+  it("says under what could not be read how many price changes were left out because the billing differs (RR-17b, part B1)", () => {
+    const run = finished();
+    const [domain, history] = Object.entries(run.evidence.history!)[0];
+    const refused = (reason: "promotion" | "billing_differs") => ({ text: "Pro went from $9 to $12.", reason });
+    const notes = (...dropped: ReturnType<typeof refused>[]) =>
+      assembleReport({ ...run, evidence: { ...run.evidence, history: { ...run.evidence.history, [domain]: { ...history, dropped } } } }).sources.couldNotRead.filter((c) => c.what.startsWith("Price changes")).map((c) => c.reason);
+    expect(notes(refused("billing_differs"))).toEqual(["1 was left out: its two copies do not name the same billing, so it cannot be told whether the price changed."]);
+    expect(notes(refused("promotion"), refused("billing_differs"), refused("billing_differs"))).toEqual([
+      "1 was left out: its words show a discount or an offer, so it cannot be told whether the usual price changed.",
+      "2 were left out: the two copies of each do not name the same billing, so it cannot be told whether the price changed.",
+    ]);
+  });
+
   it("leaves the offer and how they sell for the parts that are not built, and has no lessons when none were written", () => {
     expect(report.offer).toEqual([]);
     expect(report.selling).toEqual([]);

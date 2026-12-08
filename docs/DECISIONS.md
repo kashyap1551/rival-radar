@@ -155,3 +155,15 @@ One dated line for each round.
 - 2026-12-08 (RR-16b, record 1): the reviewer accepts RR-16 with the choices in point 3 of its report: "Print or save as PDF" is the one filled button; the focus ring is Rival Radar's orange; a report's headline is the answer; the home page keeps its approved words, without the mockup's pill sentence and floating card; the printed appendix is at 10.5 pt and 10.1 pt; the browser job's limit is 25 minutes (the real cause of the cancelled run is not known, as the report says).
 - 2026-12-08 (RR-16b, record 2): no line chart (point 2 of RR-16's report): accepted. A chart would need the report to keep a dated series of prices.
 - 2026-12-08 (RR-16b, record 3): point 1 of RR-16's report (the UK sample shows the end of a discount as four price rises) is fixed in this round, before the merge.
+
+## RR-17
+
+- 2026-12-08 (RR-17, record 1): the reviewer merged RR-16 and RR-16b. Answers to RR-16b's points: (1) the four counted lines and the AI's sentence about Xero went with the four false changes, rightly, as they rested on them; (2) to (4) are this round's work.
+- 2026-12-08 (RR-17, record 2, the order of harm for this round's choices): a false claim shown as an answer costs more than a true change left out. When a rule must choose, it leaves the change out and says so under "What could not be read".
+
+## RR-17b
+
+- 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 1 of RR-17's report): yes, a price change is left out when the two copies bill differently (the builder's suggestion, widened in part B of RR-17b).
+- 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 2): the "Leader" rule as built is accepted. "Most App Store reviews" was rightly not written: the counts cannot show "most". "Leader" stays where what it cites is of two or more kinds.
+- 2026-12-08 (RR-17b, record 1, the reviewer's answer to point 3): yes, the UK sample gets the line. A published sample follows RR-17's record 2 as new reports do, even if "21 things could not be read" becomes 22.
+- 2026-12-08 (RR-17b, record 2): RR-17's new words stay DRAFT until the owner approves them, with this round's.

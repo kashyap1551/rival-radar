@@ -39,6 +39,7 @@ function made(change: Change): Report {
     },
     pricing: [{ competitor: "Acme", plans: [], freeTier: "unknown", freeTierClaimId: null, trial: "unknown", trialClaimId: null, priceMoves: [change], notFound: [] }],
     lessons: [],
+    sources: { ...base.sources, couldNotRead: [{ what: "Pages of Acme", reason: "A note." }, { what: "Careers page of Acme", reason: "A note." }, { what: "Pages of Bolt", reason: "A note." }] },
   };
 }
 
@@ -56,6 +57,15 @@ describe("a saved report put through today's discount rule", () => {
     expect(result.report.market.players).toEqual([{ competitor: "Acme", role: null, claimIds: [] }]);
     expect(result.report.pricing[0].priceMoves).toEqual([]);
     expect(result.report.sources.claimsDropped).toBe(report.sources.claimsDropped + 1);
+    // It is said under what could not be read, where a new report would say it (RR-17b, part D).
+    expect(result.report.sources.couldNotRead.map((n) => n.what)).toEqual(["Pages of Acme", "Price changes of Acme", "Careers page of Acme", "Pages of Bolt"]);
+    expect(result.report.sources.couldNotRead[1].reason).toBe("1 was left out: its words show a discount or an offer, so it cannot be told whether the usual price changed.");
+  });
+
+  it("takes out a price change between two ways of billing, and says so (RR-17b, part B)", () => {
+    const result = withoutDiscountPrices(made(move("c001", "Pro $10 per month", "Pro $5 per month billed annually")));
+    expect(result.changes.map((c) => c.id)).toEqual(["c001"]);
+    expect(result.report.sources.couldNotRead[1]).toEqual({ what: "Price changes of Acme", reason: "1 was left out: its two copies do not name the same billing, so it cannot be told whether the price changed." });
   });
 
   it("leaves a plain price change as it is", () => {
@@ -82,5 +92,13 @@ describe("a saved report put through today's discount rule", () => {
     expect(report.pricing.flatMap((p) => p.priceMoves.filter((c) => c.field === "price"))).toEqual([]);
     expect(statsOf(report)[0]).toEqual({ id: "competitors", figure: 5 });
     expect(JSON.stringify(report)).not.toMatch(/price increased|moved a price|significantly increased its pricing/);
+  });
+
+  it("says in the UK sample that four price changes of Xero were left out (RR-17b, part D)", () => {
+    const { couldNotRead } = sample("uk-mtd-bookkeeping").sources;
+    expect(couldNotRead).toHaveLength(22);
+    expect(couldNotRead.filter((n) => n.what.startsWith("Price changes"))).toEqual([
+      { what: "Price changes of Xero Accounting", reason: "4 were left out: their words show a discount or an offer, so it cannot be told whether the usual price changed." },
+    ]);
   });
 });

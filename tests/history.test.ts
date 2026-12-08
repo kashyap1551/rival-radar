@@ -135,8 +135,8 @@ describe("Rule 5 for a price change (PRD section 9, rule 5)", () => {
       after_first: lineOf(numbered, 2, "TallyPrime Silver"),
       after_last: lineOf(numbered, 2, "₹ 750"),
     });
-    // Into ₹285: the next copy no longer shows it. Out of ₹285: it stood in one copy only. Neither is counted.
-    expect(judgeChange(into285, numbered)).toMatchObject({ kind: "held", change: { why: NEW_PRICE_ONCE } });
+    // Into ₹285: a yearly licence then a month's price, which is another way to pay (RR-17b; it was held back before). Out of ₹285: it stood in one copy only. Neither is counted.
+    expect(judgeChange(into285, numbered)).toMatchObject({ kind: "refused", reason: "billing_differs" });
     expect(judgeChange(outOf285, numbered)).toMatchObject({ kind: "held", change: { why: OLD_PRICE_ONCE } });
   });
 });
@@ -605,7 +605,7 @@ describe("a discount that ends is not a price rise (RR-16b)", () => {
   });
 
   it("reads an amount after \"Save\" with decimals and thousands separators, in any of the currencies", () => {
-    const save = ["Save £43.20 over 3 months", "Save £43 over 3 months", "Save $50", "Save $1,200 a year", "Save $1,200.50", "Save US$120", "Save €89,10", "Save 1.234,50 €", "Save ₹500", "Save ₹ 1,00,000", "Save Rs. 2,400", "Save INR 999.00", "Save 120 USD", "save up to £159.30", "Save 20% with annual billing", "Save 12.5%"];
+    const save = ["Save £43.20 over 3 months", "Save £43 over 3 months", "Save $50", "Save $1,200 a year", "Save $1,200.50", "Save US$120", "Save €89,10", "Save 1.234,50 €", "Save ₹500", "Save ₹ 1,00,000", "Save Rs. 2,400", "Save INR 999.00", "Save 120 USD", "save up to £159.30", "Save 20%", "Save 12.5%"];
     for (const text of save) expect(speaksOfPromotion(text), text).toBe(true);
     // Time saved is not money saved.
     for (const text of ["Save 10 hours a week", "Save 100+ hours of admin", "Save time on your tax return"]) expect(speaksOfPromotion(text), text).toBe(false);
@@ -625,5 +625,203 @@ describe("a discount that ends is not a price rise (RR-16b)", () => {
       const draft: DraftChange = { kind: "price", plan, text: `${plan} price increased from £${now} to £${usual}.`, before_text: `${plan} Now £${now}`, after_text: `${plan} £${usual}`, before_first: lineOf(n, 0, plan), after_first: lineOf(n, 1, plan) };
       expect(judgeChange(draft, n), plan).toMatchObject({ kind: "refused", reason: "promotion" });
     }
+  });
+});
+
+// RR-17, part B: an introductory offer, in the wordings of the round file, with each currency, decimals and thousands separators.
+const MONEY = [
+  { now: "£1.60", usual: "£16" },
+  { now: "£1,299.50", usual: "£2,499.00" },
+  { now: "$1.60", usual: "$16" },
+  { now: "US$1,299.50", usual: "US$2,499.00" },
+  { now: "€1,60", usual: "€16" },
+  { now: "1.299,50 €", usual: "2.499 €" },
+  { now: "₹1.60", usual: "₹16" },
+  { now: "₹1,299.50", usual: "₹1,00,000" },
+  { now: "Rs. 99", usual: "Rs. 999" },
+];
+
+describe("introductory offers (RR-17, part B)", () => {
+  const caught = (texts: readonly string[]) => expect(texts.filter((text) => !speaksOfPromotion(text))).toEqual([]);
+
+  it("reads a price for some months, then another price", () => {
+    caught(MONEY.flatMap(({ now, usual }) => [`${now} for 3 months, then ${usual}`, `${now}/mo for 3 months then ${usual}/mo`, `${now} GBP per month for three months, then just ${usual}`, `${now} for 1 year, then renews at ${usual}`]));
+  });
+
+  it("reads a price for the first months", () => {
+    caught(MONEY.flatMap(({ now }) => [`${now} a month for your first 3 months`, `${now} per user per month for the first three months`, `${now} for your first month`, `${now} for first 2 months`, `For your first year: ${now}`]));
+  });
+
+  it("reads half price, a first month free, a percentage off, an introductory price, and was … now", () => {
+    caught(["Half price for 3 months", "Half-price for your first year", "First month free", "Your first 3 months are free", "First two months free", "50% off for the first 6 months", "Introductory price"]);
+    caught(MONEY.flatMap(({ now, usual }) => [`Half price: ${now} for 3 months`, `${usual} a month, first month free`, `50% off for the first 6 months, then ${usual}`, `Introductory price ${now}`, `Was ${usual}, now ${now}`]));
+  });
+
+  it("leaves a plain price, a price for a fixed term, and a free trial before the usual price", () => {
+    const plain = MONEY.flatMap(({ now, usual }) => [
+      // TallyPrime sells one month at this price: it is the price, not an offer.
+      `The Silver single-user plan costs ${now} for one month.`,
+      `${usual} for 12 months`,
+      `${usual} per month. Free for 14 days, then ${usual}`,
+      `Free for 30 days, then ${usual} a month`,
+    ]);
+    const words = ["Try free for the first 14 days", "Get started for your first project", "Free for your first 5 users", "Your first month starts today", "Half the work, for 3 months of the year"];
+    expect([...plain, ...words].filter((text) => speaksOfPromotion(text))).toEqual([]);
+  });
+});
+
+// RR-17, part C: a saving for paying by the year is not an offer on the monthly price.
+describe("a saving for annual billing (RR-17, part C)", () => {
+  it("is not a promotion of the price beside it, when the saving names annual or yearly billing", () => {
+    const texts = [
+      "$12 per month, save 20% with annual billing",
+      "Pro $12. Save 2 months with annual billing",
+      ...MONEY.flatMap(({ now, usual }) => [`${now} per month. Save ${usual} with yearly billing`, `${now} a month, save up to ${usual} a year on annual plans`]),
+      "$12/mo. Save 20% when billed annually",
+      "$12/mo. Save 20% when you pay yearly",
+      "$12/mo (save 20% by paying annually)",
+      "$12/mo. Save 20% if you choose an annual plan",
+      "$12/mo. Save 20% (billed annually)",
+      "$12/mo. Save 2 months free with a yearly subscription",
+      "Annual billing: save 20%. Pro $12",
+      "Pay annually and save 20%. Pro $12",
+      "Billed yearly (save £43.20). Pro £16",
+    ];
+    expect(texts.filter((text) => speaksOfPromotion(text))).toEqual([]);
+  });
+
+  it("is still a promotion for any other saving, and for an offer that stands beside an annual saving", () => {
+    const texts = [
+      "£1.60 now, usually £16 (save 90%)",
+      "Save £43.20 over 3 months",
+      "Billed annually. Save £43.20",
+      "Billed annually, save £43.20 over 3 months",
+      "Billed annually, save 50% on your first year",
+      "Save £43.20 over 3 months with annual billing",
+      "Save 50% on your first year with annual billing",
+      "Save 50% on annual plans for your first year",
+      "Save 50% on annual plans, limited time",
+      "Save 20% with annual billing. Save $5 today",
+      "Half price with annual billing",
+      "20% off annual plans",
+      // Not clearly the billing, so the change is left out (the order of harm).
+      "Save 20% annually",
+      "Save $1,200 a year",
+      "Save 20%. Annual billing also available",
+    ];
+    expect(texts.filter((text) => !speaksOfPromotion(text))).toEqual([]);
+  });
+
+  it("keeps a real change of the monthly price quoted beside an annual saving", () => {
+    const side = (price: string) => `Pro\n$${price} per month, save 20% with annual billing`;
+    const copies = [copy("pricing", "2025-01-10", `Plans\n${side("10")}`), copy("pricing", "2025-04-10", `Plans\n${side("12")}`), copy("pricing", "2025-07-10", `Plans\n${side("12")}`)];
+    const n = numberPages(copies);
+    const draft: DraftChange = { kind: "price", plan: "Pro", text: "Pro went from $10 to $12 per month.", before_text: "Pro $10 per month", after_text: "Pro $12 per month", before_first: lineOf(n, 0, "Pro"), before_last: lineOf(n, 0, "$10"), after_first: lineOf(n, 1, "Pro"), after_last: lineOf(n, 1, "$12") };
+    expect(judgeChange(draft, n)).toMatchObject({ kind: "kept" });
+  });
+});
+
+// RR-17b, part B2: the wordings that RR-17's report found getting through.
+describe("offers that got through (RR-17b, part B2)", () => {
+  const caught = (texts: readonly string[]) => expect(texts.filter((text) => !speaksOfPromotion(text))).toEqual([]);
+  const plain = (texts: readonly string[]) => expect(texts.filter((text) => speaksOfPromotion(text))).toEqual([]);
+
+  it("reads a price for the first days", () => {
+    caught(["$1 for your first 30 days", ...MONEY.flatMap(({ now }) => [`${now} for your first 30 days`, `${now} per user for the first 14 days`, `Your first 30 days for ${now}`])]);
+  });
+
+  it("reads some months free, unless the words beside them name annual billing", () => {
+    caught(["3 months free", "Three months free", "Get 2 months free", "£16 a month. 3 months free"]);
+    plain(["2 months free with annual billing", "Annual billing: 2 months free", "$120 a year (billed annually, 2 months free)", "3 months free trial", "1 month free-trial"]);
+  });
+
+  it("reads a price for some months followed by the price after, and the usual price followed by the first months'", () => {
+    caught(["£1.60 for 3 months, £16 after", "£16, first 3 months £1.60"]);
+    caught(MONEY.flatMap(({ now, usual }) => [`${now} for 3 months, ${usual} after`, `${now} for 6 months, ${usual} a month thereafter`, `${usual}, first 3 months ${now}`, `${usual} a month. First 3 months for just ${now}`, `First month: ${now}`]));
+  });
+
+  it("reads an annual saving that is for today only as an offer", () => {
+    caught(["Billed annually, save 50% today only", "Save 20% with annual billing, this week only", "Today only: £10 a month"]);
+  });
+
+  it("still leaves a free trial and a plain price", () => {
+    plain(["Free for your first 30 days", "Free for the first 14 days, $12 per month after that", "Try it free for the first 14 days", "$12 per month. Free for your first 30 days", "₹750 for one month", "$12 for 3 months of support, billed once"]);
+  });
+
+  it("still refuses what RR-17 refused though it may be a plain price (RR-17, record 2)", () => {
+    caught(["Save 20% annually", "Save 20% yearly", "Annual plans save 20%", "Monthly Annually Save 20%", "20% off annual plans"]);
+  });
+});
+
+// RR-17b, part B1: a price change is kept only when both copies name the same billing.
+describe("a change in how a plan bills is not a price change (RR-17b, part B1)", () => {
+  /** An older copy and two newer ones (Rule 5 asks for two), each with one plan. */
+  const judge = (older: string, newer: string) => {
+    const copies = [copy("pricing", "2025-01-10", `Plans\nPro\n${older}`), copy("pricing", "2025-04-10", `Plans\nPro\n${newer}`), copy("pricing", "2025-07-10", `Plans\nPro\n${newer}`)];
+    const n = numberPages(copies);
+    const price = (text: string) => amountsIn(text)[0];
+    const first = (text: string) => text.split("\n")[0];
+    const asked = draft({ plan: "Pro", text: `Pro went from ${price(older)} to ${price(newer)}.`, before_text: `Pro ${price(older)}`, after_text: `Pro ${price(newer)}`, before_first: lineOf(n, 0, "Pro"), before_last: lineOf(n, 0, first(older)), after_first: lineOf(n, 1, "Pro"), after_last: lineOf(n, 1, first(newer)) });
+    const judged = judgeChange(asked, n);
+    return judged.kind === "refused" ? judged.reason : judged.kind;
+  };
+  const CURRENCIES = ["£", "$", "€", "₹"];
+  /** Each pair, in each currency, in both directions. */
+  const each = (pairs: readonly (readonly [string, string])[]) =>
+    CURRENCIES.flatMap((c) => pairs.flatMap(([a, b]) => [[a, b], [b, a]].map(([older, newer]) => [older.replaceAll("¤", c), newer.replaceAll("¤", c)] as const)));
+  const verdicts = (pairs: readonly (readonly [string, string])[]) => each(pairs).map(([older, newer]) => `${older} → ${newer}: ${judge(older, newer)}`);
+  const all = (pairs: readonly (readonly [string, string])[], verdict: string) => each(pairs).map(([older, newer]) => `${older} → ${newer}: ${verdict}`);
+
+  it("leaves out a change between two ways of billing", () => {
+    const pairs = [
+      ["¤12 per month", "¤10 per month billed annually"],
+      ["¤12/mo", "¤10/mo, billed yearly"],
+      ["¤12 per user per month", "¤10 per user per month with annual billing"],
+      ["¤12 per month", "¤10 per month (billed annually, save 20%)"],
+      ["¤12 per month", "¤120 per year"],
+      ["¤12 billed monthly", "¤10 billed annually"],
+      ["¤12pm", "¤10pm, billed annually"],
+      ["¤12/mo", "¤10/mo (annual)"],
+      ["¤12/m", "¤10/m, billed every 12 months"],
+      ["¤12 per month", "¤10 per month on an annual basis"],
+      ["¤12 per month", "¤10 per month, 12-month commitment"],
+      ["¤12 per month", "¤10 per month, billed ¤120 annually"],
+      // One copy says and the other does not.
+      ["¤12 per month", "¤10"],
+      ["¤120 per year", "¤100"],
+      // The same billing, but one price is a month's share of the year and the other the year's.
+      ["¤12 per month billed annually", "¤120 per year"],
+      // A copy that names both cannot say which one its price is.
+      ["¤12 per month or ¤120 per year", "¤10 per month or ¤120 per year"],
+      // A year's contract paid by the month names both, so it is left out though the two copies may be alike (RR-17, record 2).
+      ["¤12 billed monthly, 12-month contract", "¤10 billed monthly, 12-month contract"],
+      // The note about the billing stands on the line below the cited price.
+      ["¤12 per month", "¤10 per month\nbilled annually"],
+    ] as const;
+    expect(verdicts(pairs)).toEqual(all(pairs, "billing_differs"));
+  });
+
+  it("keeps a change when both copies name the same billing, or neither says", () => {
+    const pairs = [
+      ["¤12 per month billed annually", "¤10 per month billed annually"],
+      ["¤12 per month", "¤10 per month"],
+      ["¤120 per year", "¤100 per year"],
+      ["¤12/mo", "¤10 per month"],
+      ["¤12 billed monthly", "¤10 a month"],
+      ["¤120 billed annually", "¤100 per year"],
+      ["¤12/user/mo, billed yearly", "¤10 per user per month\nbilled annually"],
+      ["¤12", "¤10"],
+      // An invitation to pay by the year does not say how this price is billed.
+      ["¤12 per month", "¤10 per month, save 20% with annual billing"],
+      ["¤12 per month. Pay annually and save 20%", "¤10 per month"],
+      ["¤12 per month, billed ¤144 annually", "¤10 per month, billed ¤120 annually"],
+      // What the plan includes each month or year is not its billing.
+      ["¤12 per month Includes your annual accounts", "¤10 per month Includes your annual accounts"],
+      ["¤12 per month Yearly tax return included", "¤10 per month Yearly tax return included"],
+      ["¤12 Send monthly invoices", "¤10"],
+      ["¤12 Send 20 invoices per month", "¤10 Send unlimited invoices"],
+      ["¤12 Includes your annual accounts", "¤10 Includes your annual accounts"],
+    ] as const;
+    expect(verdicts(pairs)).toEqual(all(pairs, "kept"));
   });
 });

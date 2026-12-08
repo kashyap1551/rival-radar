@@ -30,7 +30,7 @@ export type HistoryChange = {
 /** A price change that Rule 5 does not count yet, with the reason in words. */
 export type HeldChange = HistoryChange & { why: string };
 
-export const DROP_REASONS = ["lines_not_found", "not_consecutive", "quote_too_short", "no_amount", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "no_change_shown", "currency_differs", "old_price_still_shown", "promotion", "quote_not_found"] as const;
+export const DROP_REASONS = ["lines_not_found", "not_consecutive", "quote_too_short", "no_amount", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "no_change_shown", "currency_differs", "old_price_still_shown", "promotion", "billing_differs", "quote_not_found"] as const;
 export type HistoryDropReason = (typeof DROP_REASONS)[number];
 
 /** DRAFT: why a change was set aside, in words for the list of what was set aside. */
@@ -46,6 +46,7 @@ export const DROP_TEXT: Record<HistoryDropReason, string> = {
   currency_differs: "the two copies show different currencies, which is more likely the visitor's country than a change",
   old_price_still_shown: "the old price is still shown next to the new one, which is a discount and not a change of price",
   promotion: "the quote speaks of a discount, a coupon or an offer, which is not a change of price",
+  billing_differs: "the two copies do not name the same billing, so it cannot be told whether the price changed",
   quote_not_found: "a quote was not found in its saved copy",
 };
 

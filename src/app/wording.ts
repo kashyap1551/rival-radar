@@ -252,8 +252,13 @@ export const REPORT_VIEW = {
   notInBrief: "Reviews and comments are part of the full report only.",
   // 1. Market
   playersTitle: "The players",
-  roles: { leader: "Leader", challenger: "Challenger", newcomer: "Newcomer" },
+  // A role shown as its one word. A leader's is `leaderOn`, and a newcomer's is never shown (src/lib/report/players.ts).
+  roles: { challenger: "Challenger" },
   noRole: "Not enough evidence",
+  // DRAFT (RR-17, part D; RR-17b, part C): a role's label says what it rests on; one kind of thing alone is no role (src/lib/report/players.ts).
+  leaderOn: (what: string) => `Leader, judged on ${what}`,
+  judgedOnly: (what: string) => `Judged on ${what} only`,
+  signals: { appstore: "App Store reviews", hn: "Hacker News comments", roles: "open roles", prices: "published prices", features: "listed features" },
   playersIntro: "A role is the AI's reading of the evidence. It is shown only when it cites a claim or a counted number.",
   changingTitle: "What is changing",
   noChanging: "Nothing could be said about what is changing from the evidence read.",

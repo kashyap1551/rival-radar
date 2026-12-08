@@ -69,6 +69,14 @@ function sourcesOf(run: RunRecord): Report["sources"]["used"] {
   return used;
 }
 
+/** DRAFT (RR-17, record 2): price changes that were left out because a quote shows a discount or an offer. */
+export const leftOutAsDiscount = (n: number) =>
+  `${n} ${n === 1 ? "was left out: its" : "were left out: their"} words show a discount or an offer, so it cannot be told whether the usual price changed.`;
+
+/** DRAFT (RR-17b, part B1): price changes that were left out because the two copies do not name the same billing. */
+export const leftOutAsBilling = (n: number) =>
+  `${n === 1 ? "1 was left out: its two copies" : `${n} were left out: the two copies of each`} do not name the same billing, so it cannot be told whether the price changed.`;
+
 function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Report["sources"]["couldNotRead"] {
   const out: Report["sources"]["couldNotRead"] = [];
   for (const c of run.confirmed ?? []) {
@@ -77,6 +85,10 @@ function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Repor
     else for (const note of pages?.notes ?? []) out.push({ what: `Pages of ${c.product}`, reason: note });
     const history: HistoryOutcome | undefined = run.evidence?.history?.[c.domain];
     if (history?.result === "unreadable") out.push({ what: `History of ${c.product}`, reason: history.notes.join(" ") || history.summary });
+    const discounts = history?.dropped.filter((d) => d.reason === "promotion" || d.reason === "old_price_still_shown").length ?? 0;
+    if (discounts > 0) out.push({ what: `Price changes of ${c.product}`, reason: leftOutAsDiscount(discounts) });
+    const billed = history?.dropped.filter((d) => d.reason === "billing_differs").length ?? 0;
+    if (billed > 0) out.push({ what: `Price changes of ${c.product}`, reason: leftOutAsBilling(billed) });
     const read = run.evidence?.reviews?.[c.domain];
     for (const none of read?.noApp ?? []) out.push({ what: `${c.product}: App Store reviews in ${none.country}`, reason: none.reason });
     for (const note of read?.notes ?? []) out.push({ what: `Reviews and comments of ${c.product}`, reason: note });

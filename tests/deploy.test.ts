@@ -40,6 +40,15 @@ describe("docs/DEPLOY.md", () => {
     expect(doc).not.toMatch(/gsk_[A-Za-z0-9]{10,}/);
   });
 
+  it("names the paid AI's two settings, says when to switch, and holds no value of the key (RR-15)", () => {
+    expect(doc).toContain("| `OPENROUTER_API_KEY` |");
+    expect(doc).toContain("| `THINKING_PROVIDER` |");
+    expect(doc).toContain("**Set it to `openrouter` only after the test of [docs/evals/THINKING-1.md](evals/THINKING-1.md) has passed**");
+    expect(doc).toContain("**with a credit limit**");
+    expect(doc).not.toMatch(/OPENROUTER_API_KEY\s*=\s*\S/);
+    expect(doc).not.toMatch(/sk-or-[A-Za-z0-9_-]{10,}/);
+  });
+
   it("gives the owner's part as steps to do one at a time, each with what to tell the reviewer, and no value of a setting (RR-10)", () => {
     const part = doc.slice(doc.indexOf("## Your steps, one at a time"), doc.indexOf("## 0. Before you start"));
     expect(part.length).toBeGreaterThan(500);

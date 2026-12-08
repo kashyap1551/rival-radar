@@ -2,15 +2,17 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-14 (the brief, the designed PDF and the fixes from the first live runs) is on the branch `rr-14-brief`, not merged.
-- The next step is the reviewer's: read [docs/rounds/RR-14-report.md](rounds/RR-14-report.md), open the pull request and, after the merge, check the live site (the brief, the print, one free brief, and that the build log shows Node 24).
-- Planned by the reviewer after this: RR-15 (OpenRouter for the thinking steps) and RR-16 (the new look of the website). The round files are not written yet.
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-14 and RR-14b are merged (pull request #15). RR-15 (Sonnet 5.5 on OpenRouter for the thinking steps, behind a switch and a test; the brief's one-line verdict; one log line per AI call) is on the branch `rr-15-thinking`, not merged.
+- The next step is the reviewer's: read [docs/rounds/RR-15-report.md](rounds/RR-15-report.md), answer its question 1 before any live call, and open the pull request.
+- Then the owner's, one step at a time, as at the end of that report: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1`.
+- **The thinking steps stay on Groq until that test passes.** `THINKING_PROVIDER` is not set in Vercel before then.
+- Planned by the reviewer after this: RR-16 (the new look of the website). The round file is not written yet.
 - Waiting on the owner, and not blocking anything: read the case study draft in `private/` and approve it in chat.
 - Not built yet: the weekly re-check, "Re-check now" and "What changed this week".
 
 ## The open steps
 
-As of 2026-12-08, RR-00 to RR-13 are merged (pull requests #1 to #14). The merge commit of #14 is `e0ca88f3fc973275d91b21f1bd5cd66ec0e91b91`. The one round open on a branch is RR-14, `rr-14-brief`.
+As of 2026-12-08, RR-00 to RR-14b are merged (pull requests #1 to #15). The merge commit of #15 is `4608b029a8173a0f98e51d58961476f57d4d4153`. The one round open on a branch is RR-15, `rr-15-thinking`.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.

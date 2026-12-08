@@ -40,7 +40,7 @@ export const PLANS = {
   intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",
   planned: "Planned",
   plans: [
-    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how their prices changed over the last year", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
+    { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over the last year", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
     { id: "full", name: "Full report", price: "$29 once", points: ["5 to 8 competitors", "Everything in the free brief", "App Store reviews and Hacker News comments, counted by code", "Their offer, how they sell and who they are hiring", "Lessons for you, each with the evidence it rests on"] },
     { id: "radar", name: "Radar", price: "$49 a month", points: ["Everything in the full report", "A weekly re-check of the same competitors", "What changed this week, with the words before and after"] },
   ],

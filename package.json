@@ -14,6 +14,7 @@
     "verify": "tsx scripts/verify.ts",
     "day0": "tsx --env-file-if-exists=.env.local scripts/day0.ts",
     "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
+    "approve-sheet": "tsx scripts/approveSheet.ts",
     "sample": "tsx --env-file-if-exists=.env.local scripts/sample.ts",
     "smoke:live": "tsx scripts/smokeLive.ts",
     "live:check": "tsx scripts/liveCheck.ts",

@@ -17,7 +17,7 @@ export function pagesInWords(pages: readonly FactPage[]): string {
   return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** The line shown for something looked for and not found. DRAFT wording (RR-02 report). */
+/** The line shown for something looked for and not found. Approved by the owner, 2026-12-09 (RR-23). */
 export function notFoundText(what: string, pages: readonly FactPage[]): string {
   const latest = pages.map((p) => p.capturedAt).sort().at(-1) ?? "";
   return `Not found on the pages read: ${what} (${pagesInWords(pages)}, read on ${dateInWords(latest)}).`;

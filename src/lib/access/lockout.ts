@@ -3,7 +3,7 @@
 // and where several servers run at once (Vercel) each counts for itself, so the lock is not exact. The code is long (at least 24 characters, src/lib/access/codeRule.ts), so the lock is a
 // second guard and not the protection. No imports: nothing here can reach a key.
 
-/** DRAFT (RR-11, part C1): what a locked address is told. */
+/** Approved by the owner, 2026-12-09 (RR-11, part C1, approved in RR-23): what a locked address is told. */
 export const TOO_MANY_WRONG_CODES = "Too many wrong codes. Try again in 15 minutes.";
 
 export const WRONG_CODES_BEFORE_LOCK = 10;

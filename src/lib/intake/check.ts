@@ -11,7 +11,7 @@ import type { PageCheck, Proposal, SourceNote } from "./types";
 
 export const NO_PRODUCT_PAGE = "no product page on its own domain";
 export const TURNED_AWAY_NOTE = "The site turned our reader away. We will try its archived copy.";
-/** The AI's product page was not found, so the home page stands in for it (RR-02, part B3). DRAFT wording. */
+/** The AI's product page was not found, so the home page stands in for it (RR-02, part B3). Approved by the owner, 2026-12-09 (RR-23). */
 export const HOME_USED_NOTE = "Product page not found; the home page is used.";
 export const FOUND_BY_LINK_NOTE = "The product page was found from a link on the home page.";
 

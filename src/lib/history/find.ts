@@ -28,9 +28,9 @@ export type HistoryInput = { competitor: string; domain: string; mode: Mode; cop
 export type HistoryLimits = { timeoutMs?: number; deadlineAt?: number };
 
 const MORE_THAN_MAX = (given: number) => `The AI gave ${given} changes; the first ${MAX_CHANGES} were checked.`;
-/** DRAFT (RR-04): pairs that have a changed line worth asking about, beyond the most that are asked. */
+/** Approved by the owner, 2026-12-09 (RR-04, approved in RR-23): pairs that have a changed line worth asking about, beyond the most that are asked. */
 const NOT_ASKED = (n: number) => `${n} more ${n === 1 ? "pair" : "pairs"} of copies with changes worth asking about ${n === 1 ? "was" : "were"} not asked about.`;
-/** DRAFT (RR-04): the AI's answer for one pair could not be used, or it ran out of time. */
+/** Approved by the owner, 2026-12-09 (RR-04, approved in RR-23): the AI's answer for one pair could not be used, or it ran out of time. */
 const PAIR_UNUSABLE = (what: string) => `The AI's answer about ${what} could not be used.`;
 const PAIR_TOO_SLOW = (what: string) => `The AI ran out of time at ${what}.`;
 const PAIRS_AFTER_NOT_ASKED = "The pairs after it were not asked about.";
@@ -311,7 +311,7 @@ export function finishHistory(plan: HistoryPlan, results: readonly PairResult[])
     outcome.summary = `Found ${plural(kept.length, "change", "changes")} between ${plan.between}.${heldText}`;
   } else if (asked.length === 0) {
     outcome.result = "unchanged";
-    // DRAFT (RR-04, answer 4): it says what was looked at, not that the pages are the same.
+    // Approved by the owner, 2026-12-09 (RR-04, answer 4, approved in RR-23): it says what was looked at, not that the pages are the same.
     outcome.summary = `No change was found in the lines we compared (${plural(counts.pairs, "pair", "pairs")} of copies, ${plan.range}).`;
   } else {
     outcome.result = "unconfirmed";

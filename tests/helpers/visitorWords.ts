@@ -4,7 +4,7 @@ import ts from "typescript";
 
 // Every piece of text in the code that a visitor could read (RR-22, part B), for tests/wordsToApprove.test.ts. It reads the source files that the site's pages and routes import, and takes:
 // every string with a letter from the files that hold nothing but wording; the text and the spoken labels of the pages; elsewhere, every string of two words or more, and every string under a
-// comment that says DRAFT. A value written into a template is shown as {}.
+// comment that says DRAFT or who approved it. A value written into a template is shown as {}.
 
 /** Files that hold wording only: one word counts. */
 const WORDING_FILES = ["src/app/wording.ts", "src/lib/recheck/words.ts"];
@@ -53,7 +53,7 @@ function stringsOf(file: string): VisitorString[] {
   const source = parse(file);
   const all = WORDING_FILES.includes(file);
   const found = new Set<string>();
-  const marked = (node: ts.Node) => (ts.getLeadingCommentRanges(source.text, node.getFullStart()) ?? []).some((c) => source.text.slice(c.pos, c.end).includes("DRAFT"));
+  const marked = (node: ts.Node) => (ts.getLeadingCommentRanges(source.text, node.getFullStart()) ?? []).some((c) => /DRAFT|Approved by/.test(source.text.slice(c.pos, c.end)));
 
   const visit = (node: ts.Node, draft: boolean) => {
     // Not text on a page: imports, types, class names and the "use client" line.

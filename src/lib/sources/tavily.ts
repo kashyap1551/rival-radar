@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { logFault } from "../ai/log";
 import type { Fetcher } from "./http";
 
 // Tavily search (https://docs.tavily.com/documentation/api-reference/endpoint/search): optional, only to find extra competitor
@@ -30,7 +31,11 @@ export function createTavilyClient(options: { apiKey: string; fetcher?: Fetcher;
     } catch {
       return { ok: false, reason: "The search service could not be reached." };
     }
-    if (response.status === 401 || response.status === 403) return { ok: false, reason: "The search service refused the key (check TAVILY_API_KEY)." };
+    if (response.status === 401 || response.status === 403) {
+      // Which setting to look at is for whoever runs the site, not for the note on the page (RR-23).
+      logFault("search_key_refused", { status: response.status });
+      return { ok: false, reason: "The search service refused the key." };
+    }
     if (response.status === 429 || response.status === 432 || response.status === 433) return { ok: false, reason: "The search service's monthly allowance is used up." };
     if (!response.ok) return { ok: false, reason: `The search service answered ${response.status}.` };
     const body = (await response.json().catch(() => null)) as unknown;

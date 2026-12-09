@@ -32,6 +32,23 @@ export function logAiCall(fields: Record<string, unknown>): void {
   console.log(aiCallLine(fields));
 }
 
+// What whoever runs the site has to do about a fault that a visitor is told nothing about (RR-23). Fixed sentences, so that no word of a request or of an answer can reach a log.
+const FAULTS = {
+  model_gone: "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.",
+  key_refused: "Groq refused the key. Check GROQ_API_KEY.",
+  search_key_refused: "The search service refused the key. Check TAVILY_API_KEY.",
+} as const;
+
+export type Fault = keyof typeof FAULTS;
+
+export function faultLine(fault: Fault, about: { model?: unknown; status?: unknown } = {}): string {
+  return JSON.stringify({ event: "fault", fault, model: ALLOWED.model(about.model) ? about.model : null, status: ALLOWED.status(about.status) ? about.status : null, todo: FAULTS[fault] });
+}
+
+export function logFault(fault: Fault, about?: { model?: unknown; status?: unknown }): void {
+  console.error(faultLine(fault, about));
+}
+
 /**
  * Without waiting, so that logging changes nothing about when a request goes out. Node's crypto is asked for when it is needed and is not imported, because the browser's code reaches this file
  * too (through the client's other exports); only the server sends requests.

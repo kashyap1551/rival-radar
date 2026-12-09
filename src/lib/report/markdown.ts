@@ -7,7 +7,7 @@ import { playerLabel } from "./players";
 import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type VoiceCounts } from "./types";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
-// uses only headings, lists, links and quotes. Pure; the same words as the page (src/app/wording.ts, DRAFT).
+// uses only headings, lists, links and quotes. Pure; the same words as the page (src/app/wording.ts).
 
 const escape = (text: string) => text.replace(/([\\`*_[\]<>#|])/g, "\\$1").replace(/\s+/g, " ").trim();
 const address = (url: string) => url.replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/\s/g, "%20");

@@ -1,4 +1,4 @@
-// The sentences of "Re-check now" (RR-20) that the code writes: the ones saved with a report, and the server's refusal. All DRAFT. The page's own words are in src/app/wording.ts. No imports.
+// The sentences of "Re-check now" (RR-20) that the code writes: the ones saved with a report, and the server's refusal. All approved by the owner, 2026-12-09 (RR-23). The page's own words are in src/app/wording.ts. No imports.
 
 export const RECHECK_NEEDS_CODE = "Checking a full report again needs the access code.";
 

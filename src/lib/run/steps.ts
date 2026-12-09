@@ -1,7 +1,7 @@
 import type { Mode } from "../intake/types";
 import { STEP_IDS, type RunRecord, type StepId, type StepState } from "./types";
 
-// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-05 every step is real. Wording is DRAFT (RR-01 report).
+// The steps of a report: what each is called, whether it is built yet, and about how long it takes. In RR-05 every step is real. The wording was approved by the owner, 2026-12-09 (RR-23).
 
 export type StepDef = {
   id: StepId;

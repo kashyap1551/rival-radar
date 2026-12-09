@@ -48,7 +48,7 @@ export const batchKey = (batch: readonly { id: string }[]): string => batch[0].i
 export type TaggedBatch = { tags: Tag[]; /** Why some of the batch's texts got no usable tag, or null. Those texts then stay untagged. */ failed: string | null };
 
 export const TAGGING_FAILED = "The AI's answer for a group of texts could not be used, so those texts were left untagged.";
-/** DRAFT (RR-05, answer 7): the AI answered, but left some texts of a group out, also when asked again for those. */
+/** Approved by the owner, 2026-12-09 (RR-05, answer 7, approved in RR-23): the AI answered, but left some texts of a group out, also when asked again for those. */
 export const TAGGING_SHORT = "The AI left some texts of a group out of its answer, also when asked again, so those texts were left untagged.";
 
 /**

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { holds, plain, siteFiles, visitorStrings } from "./helpers/visitorWords";
+import { holds, siteFiles, visitorStrings } from "./helpers/visitorWords";
 
 // RR-22, part B: docs/WORDS-TO-APPROVE.md lists every DRAFT sentence on the site. tests/fixtures/words-in-code.json says, for every piece of text in the code that a visitor could read, which row
 // of that document it is, or that it is approved, or why no visitor reads it. A new or changed sentence has no entry there, so this fails until the sentence is listed.
 //
-// A new DRAFT sentence: add a row to the document, and the code's string with the row's number to the record. Approved by the owner: take the row out, and write "approved" for its strings.
+// A new DRAFT sentence: add a row to the document, with the next number never used, and the code's string with that number to the record. Approved by the owner: take the row out, and write
+// "approved" for its strings. Rows 1 to 282 were approved on 2026-12-09 (RR-23).
 
 type Row = { words: string; where: string; round: string };
 
@@ -44,19 +45,17 @@ describe("docs/WORDS-TO-APPROVE.md", () => {
     expect([...rows.keys()].filter((no) => !used.has(no))).toEqual([]);
   });
 
-  it("says for each row where it shows and which round added it, and numbers the rows in order", () => {
-    expect([...rows.keys()]).toEqual([...rows.keys()].map((_, i) => i + 1));
+  it("says for each row where it shows and which round added it, and never uses a number twice", () => {
+    const numbers = [...rows.keys()];
+    expect(numbers).toEqual([...numbers].sort((x, y) => x - y));
+    // Rows 1 to 282 were approved and taken out: a new row takes a later number, so that an approval by number keeps its meaning.
+    expect(numbers.filter((no) => no <= 282)).toEqual([]);
     for (const [no, row] of rows) {
       expect(row.words, `row ${no}`).not.toBe("");
       expect(row.where, `row ${no}`).not.toBe("");
       expect(row.round, `row ${no}`).toMatch(/^RR-\d\d[a-z]?$/);
       expect(row.words, `row ${no}`).not.toMatch(/\p{Extended_Pictographic}/u);
     }
-  });
-
-  it("has the words the round names: RR-16's leftovers, RR-18's words 1 and 14 to 16, RR-19's and RR-20's", () => {
-    const listed = (words: string, round: string) => [...rows.values()].some((row) => row.round === round && plain(row.words).includes(plain(words)));
-    for (const [words, round] of [["Prices that changed", "RR-16"], ["Menu", "RR-16"], ["Theme", "RR-18"], ["{topics}: {n} each", "RR-18"], ["Of {n} tagged reviews", "RR-18"], ["No App Store reviews were counted", "RR-18"], ["Competitor intelligence", "RR-19"], ["See who you are up against", "RR-19"], ["Re-check now", "RR-20"], ["Today's re-checks are used up.", "RR-20"]]) expect(listed(words, round), words).toBe(true);
   });
 
   it("reads the files it should: the pages and what they import, and not the scripts' own", () => {

@@ -1,8 +1,9 @@
 import type { z } from "zod";
+import { AI_SERVICE_UNAVAILABLE } from "../intake/types";
 import { realClock, USER_AGENT, type Clock, type Fetcher } from "../sources/http";
 import { TokenCapError, type Budget } from "./budget";
 import { Ledger } from "./ledger";
-import { logAiCall, promptHash } from "./log";
+import { logAiCall, logFault, promptHash } from "./log";
 import { modelFor, PROVIDER_OF_MODEL, type GroqModelId, type Job, type ModelId, type Provider, type ReasoningEffort } from "./models";
 import { createPacer, type Pacer } from "./pacer";
 import { dollarsOf, GROQ_URL, outputLimit, PROVIDER_NAME, PROVIDER_URL, requestBody, type Message } from "./providers";
@@ -16,9 +17,9 @@ export { GROQ_URL };
 
 export type AiErrorKind = "invalid_answer" | "capacity" | "refused" | "unavailable" | "model_gone" | "no_credit" | "not_set_up";
 
-/** DRAFT (RR-15, part B2): a thinking step is set to OpenRouter and there is no key for it, or the key is not accepted. Nothing falls back to Groq. */
+/** Approved by the owner, 2026-12-09 (RR-15, part B2, approved in RR-23): a thinking step is set to OpenRouter and there is no key for it, or the key is not accepted. Nothing falls back to Groq. */
 export const AI_NOT_SET_UP = "The AI for this step is not set up.";
-/** DRAFT (RR-15, part B6): OpenRouter answered 402 or 403. */
+/** Approved by the owner, 2026-12-09 (RR-15, part B6, approved in RR-23): OpenRouter answered 402 or 403. */
 export const CREDITS_USED_UP = "The AI credits for this site are used up for now. Try again later.";
 
 export class AiError extends Error {
@@ -126,7 +127,7 @@ export function estimateTokens(text: string): number {
   return Math.ceil((text.length - other) / 3.5 + other / 1.5) + 20;
 }
 
-/** A wait said in words: under 90 seconds as seconds, under 90 minutes as minutes, longer as hours (RR-02, answer 5). DRAFT wording. */
+/** A wait said in words: under 90 seconds as seconds, under 90 minutes as minutes, longer as hours (RR-02, answer 5). Approved by the owner, 2026-12-09 (RR-23). */
 export function waitInWords(ms: number): string {
   const seconds = Math.max(1, Math.ceil(ms / 1000));
   if (seconds < 90) return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
@@ -436,11 +437,13 @@ export function createGroqClient(options: {
         problem = "the answer was not valid JSON";
       } else if (provider === "Groq" && isModelGone(status, body)) {
         // Never a quiet switch to another model: the owner decides (docs/DECISIONS.md, RR-01 question 5).
-        throw new AiError("model_gone", `The model ${model} is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.`);
+        logFault("model_gone", { model, status });
+        throw new AiError("model_gone", AI_SERVICE_UNAVAILABLE);
       } else if (provider !== "Groq" && status === 401) {
         throw new AiError("not_set_up", AI_NOT_SET_UP);
       } else if (status === 401 || status === 403) {
-        throw new AiError("refused", `Groq refused the key (status ${status}). Check GROQ_API_KEY.`);
+        logFault("key_refused", { model, status });
+        throw new AiError("refused", AI_SERVICE_UNAVAILABLE);
       } else {
         throw new AiError("refused", `The AI step "${request.label}" failed: ${provider} answered ${status}. ${why(body)}`.trim());
       }

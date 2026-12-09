@@ -1,7 +1,7 @@
 import { COUNTRIES, type Country } from "../report/types";
 
 // What a user gives (the idea and the countries), what is proposed (competitors), what is confirmed, and the limits for each.
-// No server-only imports: the start page and the confirm page use this in the browser too. Wording here is DRAFT (RR-01 report).
+// No server-only imports: the start page and the confirm page use this in the browser too. The wording here was approved by the owner, 2026-12-09 (RR-23).
 
 export type Mode = "full" | "brief";
 
@@ -27,7 +27,9 @@ export const TOKEN_CAP: Record<Mode, number> = { full: 150_000, brief: 30_000 };
 
 /** What the free brief says when the day's allowance of its one model is used up (docs/PRD.md section 4). The page offers the sample reports beside it. */
 export const FREE_CAPACITY_USED_UP = "Today's free capacity is used up. Read a sample report, or come back tomorrow.";
-/** DRAFT (RR-14, part E7): the report's own cap. Asking again would meet the same cap, so no button offers it. */
+/** Approved by the owner, 2026-12-09 (RR-23): the AI service refused us or no longer has the model. What has to be done about it is for whoever runs the site, so it goes to the server's log and never to the page (src/lib/ai/log.ts). */
+export const AI_SERVICE_UNAVAILABLE = "The AI service is not available right now. Try again later, or open a sample report.";
+/** Approved by the owner, 2026-12-09 (RR-14, part E7, approved in RR-23): the report's own cap. Asking again would meet the same cap, so no button offers it. */
 export const TOKEN_LIMIT_REACHED = "This report reached its token limit. What was done is kept below.";
 
 const length = (text: string) => [...text.trim()].length;

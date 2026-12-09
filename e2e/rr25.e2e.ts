@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { VIEWS } from "../src/lib/report/views";
 import { SAMPLES } from "../src/lib/samples/list";
-import { HOME, SAMPLES_VIEW } from "../src/app/wording";
+import { HOME, SAMPLES_VIEW, START } from "../src/app/wording";
 
 // RR-25, part C: the dead-click sweep. It opens each page a visitor can reach, finds every visible, enabled control, and clicks each one from a fresh page. A click passes if the
 // visitor can see that something happened: the address changed, a dialog or side panel opened, the focus moved to a new heading or region, or the text inside the viewport changed (a
@@ -235,4 +235,25 @@ test("time to first value: the clicks and seconds from the home page to a report
   const seconds = (Date.now() - started) / 1000;
   console.log(`time to first value, ${info.project.name}: 2 clicks, ${seconds.toFixed(1)} s (home page to a sample report's headline and numbers, built locally)`);
   expect(seconds, "seconds from the click on the home page").toBeLessThan(10);
+});
+
+// RR-25, part D (CLICK-PATH-1 and SILENT-2): a browser that refuses to keep the new report must not leave the button on "Starting" with nothing happening.
+test("the start page says so when the report cannot be saved, and the button is pressable again", async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBObjectStore.prototype.put = function () {
+      throw new DOMException("The disk is full.", "QuotaExceededError");
+    };
+  });
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/")) sent.push(request.url());
+  });
+  await page.goto("/start", { waitUntil: "networkidle" });
+  await page.getByLabel(START.ideaLabel).fill("A UPI app for flatmates to split rent, bills and groceries.");
+  await page.getByLabel("India").check();
+  await page.getByRole("button", { name: START.submit }).click();
+  await expect(page.getByRole("alert").filter({ hasText: START.saveFailed })).toBeVisible();
+  await expect(page.getByRole("button", { name: START.submit })).toBeEnabled();
+  expect(new URL(page.url()).pathname).toBe("/start");
+  expect(sent, "nothing is sent to a step when nothing was saved").toEqual([]);
 });

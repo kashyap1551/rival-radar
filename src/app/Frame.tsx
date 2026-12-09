@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { placeOf, viewHref, type View } from "@/lib/report/views";
+import { goToView, useAddress } from "./address";
 import { CardsIcon, FileIcon, LinkIcon, Mark, MenuIcon, MovedIcon, PlusIcon, TagIcon } from "./icons";
 import { ReportPartsContext, type ReportParts } from "./reportNav";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -26,25 +28,25 @@ function current(pathname: string, place: (typeof PLACES)[number]): "page" | "tr
   return within(pathname, place.href) || (place.also && within(pathname, place.also)) ? "true" : undefined;
 }
 
-const onHashChange = (listener: () => void) => {
-  window.addEventListener("hashchange", listener);
-  return () => window.removeEventListener("hashchange", listener);
-};
-
-/** The parts of the report on the page, each a link to its place in it. The one that was gone to is marked; at first, the brief. */
+/** The parts of the report on the page, each a view of it (RR-24). The one that is shown is marked; a section other than the sources is marked in the report's own list. */
 function Parts({ parts, onGo }: { parts: ReportParts; onGo: () => void }) {
-  const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => "");
-  const links = [
-    { href: "#brief", label: BRIEF_VIEW.brief, Icon: FileIcon, count: null },
-    { href: "#battlecards", label: BRIEF_VIEW.battlecards, Icon: CardsIcon, count: parts.battlecards },
-    ...(parts.changes ? [{ href: "#changes", label: ANSWER_VIEW.changes, Icon: MovedIcon, count: null }] : []),
-    { href: "#section-sources", label: ANSWER_VIEW.sources, Icon: LinkIcon, count: null },
+  const { view } = placeOf(useAddress(), parts.changes);
+  const links: { to: View; label: string; Icon: () => React.ReactNode; count: number | null }[] = [
+    { to: "brief", label: BRIEF_VIEW.brief, Icon: FileIcon, count: null },
+    { to: "battlecards", label: BRIEF_VIEW.battlecards, Icon: CardsIcon, count: parts.battlecards },
+    ...(parts.changes ? [{ to: "changes" as const, label: ANSWER_VIEW.changes, Icon: MovedIcon, count: null }] : []),
+    { to: "sources", label: ANSWER_VIEW.sources, Icon: LinkIcon, count: null },
   ];
-  const at = links.some((l) => l.href === hash) ? hash : "#brief";
+  const go = (event: React.MouseEvent, to: View) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onGo();
+    goToView(to);
+  };
   return (
     <nav aria-label={ANSWER_VIEW.jump} className="side-nav">
       {links.map((part) => (
-        <a key={part.href} href={part.href} className="navi" aria-current={part.href === at ? "location" : undefined} onClick={onGo}>
+        <a key={part.to} href={viewHref(part.to)} className="navi" aria-current={part.to === view ? "location" : undefined} onClick={(event) => go(event, part.to)}>
           <part.Icon />
           {part.label}
           {part.count ? <span className="navi-count">{part.count}</span> : null}
@@ -60,11 +62,6 @@ export function Shell({ pathname, children }: { pathname: string; children: Reac
   const [report, setReport] = useState<ReportParts | null>(null);
   const open = openedOn === pathname;
   const close = () => setOpenedOn(null);
-
-  // A report is read from a file or from this browser after the page is shown, so an address that names a part of it is gone to once the part is there.
-  useEffect(() => {
-    if (report && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-  }, [report]);
 
   return (
     <ReportPartsContext.Provider value={setReport}>

@@ -73,7 +73,7 @@ test("the sidebar of a report goes to its parts and marks the one gone to; it sa
   await expect(page.getByRole("navigation", { name: FRAME.nav }).locator("[aria-current]")).toHaveCount(0);
   await expect(page.getByText(FRAME.sourceTitle)).toBeVisible();
   await parts.getByRole("link", { name: ANSWER_VIEW.sources }).click();
-  await expect(page).toHaveURL(/#section-sources$/);
+  await expect(page).toHaveURL(/\?view=sources$/);
   await expect(page.locator("#section-sources")).toBeInViewport();
   await openMenu(page);
   await expect(parts.locator("[aria-current]")).toHaveText(ANSWER_VIEW.sources);

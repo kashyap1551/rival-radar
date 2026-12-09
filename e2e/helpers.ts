@@ -41,3 +41,14 @@ export async function accessible(page: Page) {
   expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
+
+/** A section of a report, from the report's own contents list (RR-24: one view is shown at a time). */
+export const showSection = (page: Page, view: string) => page.locator(`[data-report] .view-tabs a[href="?view=${view}"]`).click();
+
+/** The proof that opens beside a claim (RR-24). */
+export const proof = (page: Page) => page.getByRole("dialog");
+
+export async function closeProof(page: Page) {
+  await page.keyboard.press("Escape");
+  await expect(proof(page)).toHaveCount(0);
+}

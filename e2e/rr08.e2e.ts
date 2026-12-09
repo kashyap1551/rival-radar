@@ -4,7 +4,7 @@ import { REPORT_VIEW } from "../src/app/wording";
 import { parseReportFile } from "../src/lib/report/file";
 import { dropRepeats } from "../src/lib/report/lessons";
 import { sampleFile, SAMPLES } from "../src/lib/samples/list";
-import { accessible, headlineOf, watch } from "./helpers";
+import { accessible, headlineOf, showSection, watch } from "./helpers";
 
 // RR-08: the India and UK samples are served as published, read-only. Their runs of docs/evals/SAMPLES-3.md did not finish (RR-08 report), so the files are still those of RR-06; the test is ready for the files that a finished run writes. A sample made after one lesson for each complaint was built (part B3) holds no lesson
 // whose cited ids are all cited by another lesson of the same kind. Nothing here reaches a step route, another host or an AI. Screenshots go to screenshots/rr-08/ (not kept in git).
@@ -36,8 +36,9 @@ for (const id of ["in-gst-billing", "uk-mtd-bookkeeping"]) {
         await page.goto(`/samples/${id}`, { waitUntil: "networkidle" });
         await expect(page.getByRole("heading", { level: 1, name: headlineOf(opened.report) })).toBeVisible();
         await expect(page.getByText(sample.title, { exact: true })).toBeVisible();
+        await showSection(page, "lessons");
         await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
-        await expect(page.getByText(REPORT_VIEW.counted, { exact: true }).first()).toBeVisible();
+        await expect(page.getByText(REPORT_VIEW.counted, { exact: true }).filter({ visible: true }).first()).toBeVisible();
         await accessible(page);
         await page.screenshot({ path: `screenshots/rr-08/sample-${id}-${info.project.name}-${theme}.png`, fullPage: true });
         expect(seen.outside, "requests to other hosts").toEqual([]);

@@ -36,13 +36,14 @@ describe("the home page's facts", () => {
     expect(savedSamples()).toEqual(saved);
   });
 
-  it("gives a sample its newest price change, else an offer it left out, else a change in how a competitor describes itself, else no blip", () => {
+  it("gives a sample its newest price change, else a change in how a competitor describes itself, else no blip, so that every blip has a claim to open (RR-24)", () => {
     const report = bare();
     expect(blipOf({ id: "x", report })).toBeNull();
     report.positioning = [{ competitor: "Zephyr", audience: null, promise: null, changes: [promise], notFound: [] }];
     expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "headline", claimId: "c002" });
     report.sources.couldNotRead = [discount];
-    expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "offer" });
+    // An offer that was left out is no claim, so it is no blip.
+    expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "headline", claimId: "c002" });
     report.pricing = [row([price])];
     expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "price", claimId: "c001", prices: { from: "$11", to: "$14" } });
   });

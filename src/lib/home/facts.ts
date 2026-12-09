@@ -27,18 +27,12 @@ export function offersLeftOut(report: Report): OfferLeftOut[] {
 /** How a competitor describes itself: its main promise and who it says it is for. */
 const describes = (report: Report) => changesOf(report).filter((s) => s.change.field === "headline" || s.change.field === "audience");
 
-export type Blip = { sample: string; competitor: string } & (
-  | { kind: "price"; claimId: string; prices: { from: string; to: string } | null }
-  | { kind: "offer" }
-  | { kind: "headline" | "audience"; claimId: string }
-);
+export type Blip = { sample: string; competitor: string; claimId: string } & ({ kind: "price"; prices: { from: string; to: string } | null } | { kind: "headline" | "audience" });
 
-/** At most one blip a sample: its newest price change, else an offer it left out, else its newest change in how a competitor describes itself. A sample with none of these has no blip. */
+/** At most one blip a sample, and each names a claim whose proof it opens (RR-24, part E): its newest price change, else its newest change in how a competitor describes itself. A sample with neither has no blip. */
 export function blipOf({ id, report }: Saved): Blip | null {
   const price = priceChangesOf(report)[0]?.change;
   if (price) return { sample: id, competitor: price.competitor, kind: "price", claimId: price.id, prices: beforeAfter(price) };
-  const offer = offersLeftOut(report)[0];
-  if (offer) return { sample: id, competitor: offer.competitor, kind: "offer" };
   const change = describes(report)[0]?.change;
   return change ? { sample: id, competitor: change.competitor, kind: change.field as "headline" | "audience", claimId: change.id } : null;
 }

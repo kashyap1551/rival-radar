@@ -2,9 +2,9 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-20 are merged (pull requests #1 to #21). Not merged: RR-22 (records, the list of words and its test, `rr-22-finish`) and RR-23 (the owner's word approvals, `rr-23-approved`), which is built on RR-22.
-- The next step is the reviewer's: read [docs/rounds/RR-23-report.md](rounds/RR-23-report.md), **starting with "Decide before merging"**, and [docs/rounds/RR-22-report.md](rounds/RR-22-report.md); then merge RR-22, then RR-23. RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
-- Then the owner's: approve or change the one sentence left in [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md) (the other 282 were approved on 2026-12-09), and look at the live site on a phone and a computer, in light and dark.
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-20 are merged (pull requests #1 to #21). Not merged: RR-22 (records, the list of words and its test, `rr-22-finish`), RR-23 (the owner's word approvals, `rr-23-approved`), which is built on RR-22, and RR-24 (the report's views and the proof beside a claim, `rr-24-views`), which is built on RR-23.
+- The next step is the reviewer's: read [docs/rounds/RR-24-report.md](rounds/RR-24-report.md), [docs/rounds/RR-23-report.md](rounds/RR-23-report.md) and [docs/rounds/RR-22-report.md](rounds/RR-22-report.md), each **starting with "Decide before merging"**; then merge RR-22, RR-23 and RR-24 in that order. RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
+- Then the owner's: approve or change the seven sentences left in [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md) (rows 1 to 282 were approved on 2026-12-09), and look at the live site on a phone and a computer, in light and dark.
 - The owner's: read the case study draft, `private/CASE-STUDY-DRAFT.md` (on this computer only), and approve it in chat. The older draft, `private/case-study.md`, is left beside it.
 - The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on any round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).
 - **The thinking steps stay on Groq until that test passes.** `THINKING_PROVIDER` is not set in Vercel before then.
@@ -12,7 +12,7 @@
 
 ## The open steps
 
-As of 2026-12-09, RR-00 to RR-20 are merged (pull requests #1 to #21). The merge commit of #21 is `089375d`. Open: RR-22 on `rr-22-finish`, and RR-23 on `rr-23-approved`, which holds RR-22's commits too.
+As of 2026-12-09, RR-00 to RR-20 are merged (pull requests #1 to #21). The merge commit of #21 is `089375d`. Open: RR-22 on `rr-22-finish`, RR-23 on `rr-23-approved` and RR-24 on `rr-24-views`, each holding the commits of the one before.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.
@@ -98,3 +98,4 @@ Accepted by the reviewer on 2026-12-06 (RR-02, part A). Each stays until a round
 - RR-20: "Re-check now" works on a report made in this browser, not on one opened from a file or on a sample. It compares lines, so a redesigned page shows many changes, and text inside images or drawn by scripts is not seen. `RECHECKS_DAILY_CAP` and the code guard the button, not the pages route. No real website has been re-checked yet.
 - RR-22: [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md) is kept true by `tests/wordsToApprove.test.ts` and its record, `tests/fixtures/words-in-code.json`. A new or changed sentence fails the check until it has a row, or the record says it is approved or never read by a visitor. The test cannot tell whether a sentence marked approved really was: that is the round's word. A single word in a code file outside the wording files is seen only under a comment that says DRAFT.
 - RR-23: a visitor sees no setting name or file name; the detail of a refused key or a retired model is in the server's log, on a line with `"event":"fault"`. An AI step that fails for another reason can still show the provider's own error text.
+- RR-24: a report shows one view at a time (`?view=pricing`), and a click on a claim opens its proof in a panel beside it (`#claim-{id}`). The print still holds everything; `e2e/rr24.e2e.ts` opens every claim of the three samples on a computer and a phone. The opening view is still about 5 screens on a computer and 9 on a phone, because the brief's two pages stand in it. A page of the old one-page form (`#section-…`) still opens its view. The browser job's time limit is 40 minutes.

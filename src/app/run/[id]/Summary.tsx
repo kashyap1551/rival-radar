@@ -85,7 +85,7 @@ export function Summary({ report }: { report: Report }) {
   // A free brief reads no reviews: it has no columns for them.
   const reviews = rows.some((row) => row.tone);
   return (
-    <section id="summary" aria-labelledby="h-summary" className={`${card} mt-4`}>
+    <section id="summary" aria-labelledby="h-summary" data-claim-list className={`${card} mt-4`}>
       <h2 id="h-summary" className="font-semibold">
         {WORDS.summaryTitle}
       </h2>

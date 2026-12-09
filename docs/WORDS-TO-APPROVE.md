@@ -11,3 +11,14 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 | No. | Words | Where it shows | Added |
 |---|---|---|---|
 | 283 | The search service refused the key. | Confirm your competitors, a note under the list. It is row 181's sentence without "(check TAVILY_API_KEY)", which went to the server's log | RR-23 |
+
+## A report's views and the proof beside a claim
+
+| No. | Words | Where it shows | Added |
+|---|---|---|---|
+| 284 | Close | The button at the top of the evidence panel, on a computer | RR-24 |
+| 285 | Back to the report | The same button on a screen under 1024 px wide | RR-24 |
+| 286 | Open the source | The button under each quote in the evidence panel | RR-24 |
+| 287 | Up and Down move to the previous or next claim. | The foot of the evidence panel, on a computer | RR-24 |
+| 288 | Previous / Previous: {section name} | The button in the evidence panel, and the one under a section of a report | RR-24 |
+| 289 | Next / Next: {section name} | The button in the evidence panel, and the one under a section of a report | RR-24 |

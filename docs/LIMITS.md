@@ -1,0 +1,13 @@
+# The honest limits
+
+Moved out of the README in RR-27. The README keeps three of these in short form; the rest are here, with nothing removed.
+
+- **Tags are 22 of 30 right** on the rated test texts (the bar was 24). The counts are exact; the tagging behind them is not perfect. No more tag rounds are planned.
+- **Some price pages cannot be read right.** A page that puts a plan's name far from its price (Busy's does) leaves those prices out, on purpose: a looser rule brought back prices shown on the wrong plan.
+- **Dropped claims are a little above the 10% bar** in the sample reports measured after the fixes.
+- **About 4 full reports and 10 free briefs a day on the free plan.** That is the free AI allowance, not the cost of a report, and the site says so when the day's number is reached.
+- **A report says "not found on the pages read", never "has no".** A page cannot prove that something is missing.
+- **It sees public pages only.** No traffic, ad spend or revenue, and no Reddit, G2, Capterra, Trustpilot or Google Play.
+- **The live host has not been timed.** The seconds above were measured on a local build, on one computer.
+
+The limits that a builder finds while working are kept in [HANDOFF.md](HANDOFF.md) under "Known limits", with the round that found each one.

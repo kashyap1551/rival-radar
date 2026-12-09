@@ -211,3 +211,4 @@ One dated line for each round.
 ## RR-26
 
 - 2026-12-09 (RR-26, the README): the README is the first page a visitor to the repository reads, and a hiring manager may read nothing else. It said the site was not deployed and gave test counts from three rounds ago. It now opens with the live site, the demo that needs no code, a picture taken from the local build with invented data, and the time to first value, and every number carries its date. The case study draft in `private/` has today's changes of mind and the measured numbers, and stays in `private/` until the owner approves it.
+- 2026-12-09 (RR-27, the README, on the owner's request: "proper, updated, not too in-depth, done by a human, not automated"): the README is 45 lines in a fixed order, with the long sections moved to `docs/HOW-IT-WORKS.md`, `docs/QUALITY.md` and `docs/LIMITS.md`. The case study is not linked until it is public.

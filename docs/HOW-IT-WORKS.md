@@ -1,0 +1,37 @@
+# How Rival Radar works
+
+Moved out of the README in RR-27, with its words unchanged except where a number or a date was brought up to date.
+
+## The sample reports
+
+Three full reports are saved in [public/samples/](../public/samples/) as JSON, and the site shows them read-only, with no sign-up and no AI call:
+
+| Sample | Idea |
+|---|---|
+| `us-meeting-notes` | Meeting notes and CRM updates for small sales teams in the United States |
+| `in-gst-billing` | GST billing and invoicing for small shops in India |
+| `uk-mtd-bookkeeping` | Bookkeeping for Making Tax Digital for Income Tax in the United Kingdom |
+
+To open them: `npm install`, `npm run dev`, then open `http://localhost:3000/samples`. A report shows one view at a time (the brief, the battlecards, what changed, the market, positioning, pricing, the offer, how they sell, customer voice, lessons for you, and the sources). A click on a claim opens its quote, its page address and the date it was read beside the report, and the print holds everything. A report can be copied as Markdown, printed, or downloaded as JSON. A report you made can be checked again against the competitors' pages with "Re-check now", which reads them again and compares lines by code, with no AI.
+
+![The same proof on a phone, in light](pictures/report-proof-phone-light.jpg)
+![The opening view of a report on a phone, in dark](pictures/report-brief-phone-dark.jpg)
+![The same pricing view in dark, on a computer](pictures/report-proof-computer-dark.jpg)
+
+A sample is a reading of public pages on one day, and it says so. The US sample was made on 6 December 2026, after the fixes of the round RR-07; the India and UK samples were made again on 7 December 2026, after the fixes of RR-07 to RR-10, and replaced the first ones. Each run is recorded in [the results files](evals/), with its misses next to its passes. The finished report says how many claims the checks set aside and does not show them.
+
+## How a report is made
+
+A full report needs the owner's access code and covers 5 to 8 competitors. Without a code you get a free brief on 3 competitors, which reads fewer pages.
+
+1. **Propose.** An AI model proposes competitors for the idea; code adds apps from an App Store search and checks that each address is a public website that answers and allows reading. You tick the right ones.
+2. **Read.** Code reads each competitor's pages (robots.txt obeyed, one request a second) and old copies of its pricing and home pages from the web archive.
+3. **Find facts and changes.** An AI model answers with a sentence and the line numbers it rests on. Code copies the quote from those lines, refuses the claim if a number or a plan's name is not in the quote, and a second, smaller model asks whether the quote states the claim.
+4. **Count the customers.** An AI model only tags each review or comment with a topic and a tone. Code counts.
+5. **Check the evidence.** Every quote is looked for once more in the saved page, and each claim gets an id.
+6. **Write the lessons.** Five to ten lessons for your idea, each citing at least two ids. Code refuses a lesson that cites an id it was not shown, writes a number that none of its cited entries writes, is generic with no competitor and no number, or repeats another lesson.
+7. **Assemble** the report, with every source, every limit and the claims that were dropped.
+
+## The stack
+
+Next.js (App Router), React and TypeScript, Tailwind CSS, Zod for every schema. Groq's free API runs three models (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b` and `openai/gpt-oss-20b`), each with its own job, paced by Groq's rate-limit headers. Cheerio reads pages. Vitest for unit tests, Playwright and axe for browser and accessibility tests, GitHub Actions for the checks, and Vercel's Hobby plan as the host. Reports are saved in the browser (IndexedDB) and exported as files; there is no database and no login in version 1.

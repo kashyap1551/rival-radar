@@ -3,9 +3,10 @@ import Link from "next/link";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import { SAMPLES } from "@/lib/samples/list";
 import { card, quietButton, title } from "../styles";
+import { share } from "../share";
 import { SAMPLES_VIEW, UI } from "../wording";
 
-export const metadata: Metadata = { title: `${SAMPLES_VIEW.title} - ${UI.title}` };
+export const metadata: Metadata = share(`${SAMPLES_VIEW.title} - ${UI.title}`, "/samples", SAMPLES_VIEW.intro);
 
 // The list of sample reports (RR-06, part D5). Static: nothing here calls a step route.
 export default function Samples() {

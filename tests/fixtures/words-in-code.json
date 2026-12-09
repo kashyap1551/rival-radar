@@ -2,6 +2,10 @@
  "src/app/Radar.tsx": {
   "{}px {}px": "not shown: code"
  },
+ "src/app/opengraph-image.tsx": {
+  "64px 72px": "not shown: code",
+  "2px solid #3b2a1c": "not shown: code"
+ },
  "src/app/page.tsx": {
   "(max-width: 48rem) 220vw, (max-width: 1200px) 100vw, 1144px": "not shown: code"
  },

@@ -3,9 +3,10 @@ import { ContinueList } from "./ContinueList";
 import { OpenSaved } from "./OpenSaved";
 import { StartForm } from "./StartForm";
 import { card, title } from "../styles";
+import { share } from "../share";
 import { START, UI } from "../wording";
 
-export const metadata: Metadata = { title: `${START.title} - ${UI.title}` };
+export const metadata: Metadata = share(`${START.title} - ${UI.title}`, "/start", START.intro);
 
 export default function StartPage() {
   return (

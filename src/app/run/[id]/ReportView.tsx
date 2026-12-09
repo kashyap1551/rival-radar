@@ -516,8 +516,9 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                             return (
                               <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs" data-label={c.name}>
                                 {claim ? (
-                                  <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}: ${c.name}, ${feature.name}`}>
+                                  <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` ${REPORT_VIEW.reading}` : ""}: ${c.name}, ${feature.name}`}>
                                     <span className="underline decoration-accent underline-offset-2">{REPORT_VIEW.offerListed}</span>
+                                    {claim.kind === "reading" ? " " : null}
                                     {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
                                   </a>
                                 ) : (

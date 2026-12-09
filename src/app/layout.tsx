@@ -11,9 +11,18 @@ const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter",
 // The mono of the "Operator" look (RR-19, part C1), loaded the same way: headlines, labels, navigation, buttons, status lines and a report's page title, on the screen only.
 const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-jetbrains", display: "swap" });
 
+// RR-29: what a chat or a social site shows when an address of the site is pasted. The picture is src/app/opengraph-image.tsx. Every page keeps its own title (set in its own file); the rest comes from here.
+// metadataBase makes the picture's and the page's address whole. On Vercel it is the project's production address (Vercel sets the variable). If a build has no such variable it is still the live address, never "localhost", so a
+// page shared from the site cannot point at a computer that is not the visitor's; only `npm run dev` uses this computer's.
+const LIVE = "https://rival-radar-olive.vercel.app";
+const BASE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : process.env.NODE_ENV === "production" ? LIVE : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(BASE),
   title: UI.title,
   description: UI.subheading,
+  openGraph: { type: "website", siteName: UI.title, title: UI.title, description: UI.subheading },
+  twitter: { card: "summary_large_image", title: UI.title, description: UI.subheading },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

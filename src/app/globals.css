@@ -1,4 +1,9 @@
 @import "tailwindcss";
+/* RR-29: Tailwind reads every file of the project for class names. The tests and the documents name the class that moves every property at once, in order to ban it, and that put the class into the built stylesheet. These folders hold no page. */
+@source not "../../tests";
+@source not "../../docs";
+@source not "../../e2e";
+@source not "../../scripts";
 
 /*
  * The Product Family look (RR-16, RR-18). The reference is docs/design/; the values below are those of docs/design/product-family-tokens.css, and tests/tokens.test.ts holds them to it.

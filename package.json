@@ -15,6 +15,8 @@
     "day0": "tsx --env-file-if-exists=.env.local scripts/day0.ts",
     "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
     "sample": "tsx --env-file-if-exists=.env.local scripts/sample.ts",
+    "smoke:live": "tsx scripts/smokeLive.ts",
+    "live:check": "tsx scripts/liveCheck.ts",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium"
   },

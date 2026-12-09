@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { button, card, pill, quietButton, title } from "../styles";
+import { share } from "../share";
 import { PLANS, UI } from "../wording";
 
-export const metadata: Metadata = { title: `${PLANS.title} - ${UI.title}` };
+export const metadata: Metadata = share(`${PLANS.title} - ${UI.title}`, "/plans");
 
 // The plans page (RR-06, part D4): the planned plans and prices of docs/PRD.md section 3, clearly marked as planned. There are no payments in version 1: nothing here can be bought.
 export default function Plans() {

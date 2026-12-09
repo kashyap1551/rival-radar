@@ -29,6 +29,6 @@ describe("the polish check", () => {
   it("gives a button a pressed state and a table its steady numbers, on a screen only", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     expect(css).toMatch(/\.ui-btn:active:not\(:disabled\)/);
-    expect(css).toMatch(/table,\s*\.move-figure\s*\{\s*font-variant-numeric: tabular-nums/);
+    expect(css).toMatch(/table,\s*\.move-figure,\s*\.stat-number,\s*\.b-number\s*\{\s*font-variant-numeric: tabular-nums/);
   });
 });

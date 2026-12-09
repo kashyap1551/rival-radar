@@ -86,7 +86,7 @@ export function StartForm() {
         <div className="mt-2 space-y-1">
           {COUNTRIES.map((code, i) => (
             <label key={code} className="flex min-h-11 items-center gap-3">
-              <input type="checkbox" name="country" value={code} ref={i === 0 ? firstCountry : undefined} className="size-5 accent-accent" />
+              <input type="checkbox" name="country" value={code} ref={i === 0 ? firstCountry : undefined} className="size-5 accent-ink" />
               {COUNTRY_NAMES[code]}
             </label>
           ))}

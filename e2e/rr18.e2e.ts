@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { ANSWER_VIEW, BRIEF_VIEW, FRAME, VOICE_VIEW } from "../src/app/wording";
+import { ANSWER_VIEW, BRIEF_VIEW, FRAME, REPORT_VIEW, VOICE_VIEW } from "../src/app/wording";
+import { SECTION_VIEWS } from "../src/lib/report/views";
 import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
@@ -58,25 +59,32 @@ for (const { id } of SAMPLES) {
       }
     }
 
-    // The sidebar: the number beside "Battlecards".
-    await openMenu(page);
-    const parts = page.getByRole("navigation", { name: ANSWER_VIEW.jump });
-    await expect(parts.getByRole("link")).toHaveText([BRIEF_VIEW.brief, `${BRIEF_VIEW.battlecards}${report.competitors.length}`, ANSWER_VIEW.changes, ANSWER_VIEW.sources]);
+    // The report's one list of parts (RR-33): the number beside "Battlecards" is plain grey.
+    const parts = page.getByRole("navigation", { name: REPORT_VIEW.contents });
+    await expect(parts.getByRole("link")).toHaveText([
+      BRIEF_VIEW.brief,
+      `${BRIEF_VIEW.battlecards}${report.competitors.length}`,
+      ...(expected.changes > 0 ? [ANSWER_VIEW.changes] : []),
+      ...SECTION_VIEWS.map((view, i) => `${i + 1}. ${REPORT_VIEW.sections[view]}`),
+    ]);
+    expect(await parts.locator(".count").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   });
 }
 
-test("the sidebar of a report goes to its parts and marks the one gone to; it says that every claim has a source, and the mockup's other things are not there", async ({ page }) => {
+test("a report has one list of its parts, which marks the one gone to; the side menu holds the pages of the app only and marks the page; it says that every claim has a source, and the mockup's other things are not there", async ({ page }) => {
   await page.goto("/samples/us-meeting-notes", { waitUntil: "networkidle" });
-  await openMenu(page);
-  const parts = page.getByRole("navigation", { name: ANSWER_VIEW.jump });
+  const parts = page.getByRole("navigation", { name: REPORT_VIEW.contents });
   await expect(parts.locator("[aria-current]")).toHaveText(BRIEF_VIEW.brief);
-  await expect(page.getByRole("navigation", { name: FRAME.nav }).locator("[aria-current]")).toHaveCount(0);
+  await openMenu(page);
+  await expect(page.getByRole("navigation", { name: ANSWER_VIEW.jump })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: FRAME.nav }).getByRole("link")).toHaveText([FRAME.newBrief, FRAME.samples, FRAME.plans]);
+  await expect(page.getByRole("navigation", { name: FRAME.nav }).locator("[aria-current]")).toHaveText(FRAME.samples);
   await expect(page.getByText(FRAME.sourceTitle)).toBeVisible();
-  await parts.getByRole("link", { name: ANSWER_VIEW.sources }).click();
+  await page.keyboard.press("Escape");
+  await parts.getByRole("link", { name: new RegExp(REPORT_VIEW.sections.sources) }).click();
   await expect(page).toHaveURL(/\?view=sources$/);
   await expect(page.locator("#section-sources")).toBeInViewport();
-  await openMenu(page);
-  await expect(parts.locator("[aria-current]")).toHaveText(ANSWER_VIEW.sources);
+  await expect(parts.locator("[aria-current]")).toHaveText(new RegExp(REPORT_VIEW.sections.sources));
 
   // No search box, no avatar, no button without a page behind it.
   await expect(page.getByRole("searchbox")).toHaveCount(0);
@@ -93,10 +101,10 @@ test("the sidebar of a report goes to its parts and marks the one gone to; it sa
   await expect(page.getByText(FRAME.sourceTitle)).toHaveCount(0);
 });
 
-// The paper of the app, light and dark (RR-19).
-const LIGHT = "rgb(247, 244, 238)";
-const DARK = "rgb(6, 5, 4)";
-const canvas = (page: Page) => page.locator(".shell").evaluate((e) => getComputedStyle(e).backgroundColor);
+// The ground of the app, light and dark (RR-19; the calm look, RR-33).
+const LIGHT = "rgb(255, 255, 255)";
+const DARK = "rgb(15, 17, 21)";
+const canvas = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 test("Light, Dark and System: the system is followed until a choice is made, the choice is kept, and paper is always light", async ({ page, baseURL }) => {
   const seen = watch(page, baseURL!);
@@ -127,7 +135,7 @@ test("Light, Dark and System: the system is followed until a choice is made, the
   await page.goto("/samples/uk-mtd-bookkeeping", { waitUntil: "networkidle" });
   await expect(page.locator(".evidence")).toBeAttached();
   await page.emulateMedia({ media: "print", colorScheme: "light" });
-  expect(await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color])).toEqual(["rgb(255, 255, 255)", "rgb(17, 19, 24)"]);
+  expect(await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color])).toEqual(["rgb(255, 255, 255)", "rgb(20, 22, 26)"]);
   await page.emulateMedia({ media: "screen", colorScheme: "light" });
 
   await choose(FRAME.themes.system);

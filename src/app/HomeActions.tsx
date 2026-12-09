@@ -20,7 +20,7 @@ export const StartLink = () => (
 
 export function HeroActions() {
   return (
-    <div className="hero-actions op-in op-in-3">
+    <div className="hero-actions">
       <div>
         <Link href="/start" onClick={forget} className={`${button} home-big`}>
           {HOME.freeBrief}

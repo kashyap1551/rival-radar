@@ -1,10 +1,7 @@
 {
- "src/app/Radar.tsx": {
-  "{}px {}px": "not shown: code"
- },
  "src/app/opengraph-image.tsx": {
   "64px 72px": "not shown: code",
-  "2px solid #3b2a1c": "not shown: code"
+  "2px solid #e4e6eb": "not shown: code"
  },
  "src/app/page.tsx": {
   "(max-width: 48rem) 220vw, (max-width: 1200px) 100vw, 1144px": "not shown: code"
@@ -38,7 +35,7 @@
   "noopener noreferrer": "not shown: code"
  },
  "src/app/run/[id]/Summary.tsx": {
-  "underline decoration-accent decoration-1 underline-offset-2": "not shown: code"
+  "underline decoration-dotted decoration-1 underline-offset-2": "not shown: code"
  },
  "src/app/run/[id]/VoiceList.tsx": {
   "noopener noreferrer": "not shown: code"
@@ -67,11 +64,6 @@
   "See the plans": "approved",
   "Site": "approved",
   "Competitor intelligence": "approved",
-  "Changes in the sample reports": "approved",
-  "Price {} → {}": "approved",
-  "Price changed": "approved",
-  "Main promise changed": "approved",
-  "Audience changed": "approved",
   "Reads": "approved",
   "Home pages": "approved",
   "Product pages": "approved",

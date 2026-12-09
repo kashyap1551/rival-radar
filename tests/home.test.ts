@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HOME_LOOK } from "@/app/wording";
-import { blipOf, blipsOf, briefCountsOf, labelCellOf, offerCellOf, offersLeftOut, PICTURE_SAMPLE, priceCellOf, type Saved } from "@/lib/home/facts";
+import { briefCountsOf, heroPieceOf, labelCellOf, offerCellOf, offersLeftOut, PICTURE_SAMPLE, PIECE_QUOTE_CHARS, priceCellOf, type Saved } from "@/lib/home/facts";
 import { savedSamples } from "@/lib/home/samples";
 import { leftOutAsBilling, leftOutAsDiscount } from "@/lib/report/assemble";
 import { parseReportFile } from "@/lib/report/file";
@@ -9,7 +9,7 @@ import { SOURCE_KINDS, SOURCE_WHAT, sourceKindOf } from "@/lib/report/sourceKind
 import type { Change, Report } from "@/lib/report/types";
 import { SAMPLES, sampleFile } from "@/lib/samples/list";
 
-// RR-19, part C2: every blip, cell and count of the home page is read by code from the saved samples. The page itself is checked against the saved files in e2e/rr19.e2e.ts.
+// RR-19, part C2; RR-33: every piece, cell and count of the home page is read by code from the saved samples. The page itself is checked against the saved files in e2e/rr19.e2e.ts and e2e/rr33.e2e.ts.
 
 const file = (id: string): Report => {
   const opened = parseReportFile(readFileSync(`public${sampleFile(id)}`, "utf8"));
@@ -36,22 +36,41 @@ describe("the home page's facts", () => {
     expect(savedSamples()).toEqual(saved);
   });
 
-  it("gives a sample its newest price change, else a change in how a competitor describes itself, else no blip, so that every blip has a claim to open (RR-24)", () => {
+  it("shows beside the headline the newest price change, else the newest change of a headline, else of an audience, of the pictured sample, so that the piece has a claim to open (RR-33)", () => {
+    const at = (report: Report) => heroPieceOf([{ id: PICTURE_SAMPLE, report }]);
     const report = bare();
-    expect(blipOf({ id: "x", report })).toBeNull();
+    expect(at(report)).toBeNull();
     report.positioning = [{ competitor: "Zephyr", audience: null, promise: null, changes: [promise], notFound: [] }];
-    expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "headline", claimId: "c002" });
+    expect(at(report)).toMatchObject({ sample: PICTURE_SAMPLE, claimId: "c002", competitor: "Zephyr", claim: "The headline changed.", before: { quote: "Old words here" }, after: { quote: "New words here" } });
+    // An offer that was left out is no claim, so it is no piece.
     report.sources.couldNotRead = [discount];
-    // An offer that was left out is no claim, so it is no blip.
-    expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "headline", claimId: "c002" });
+    expect(at(report)?.claimId).toBe("c002");
     report.pricing = [row([price])];
-    expect(blipOf({ id: "x", report })).toEqual({ sample: "x", competitor: "Zephyr", kind: "price", claimId: "c001", prices: { from: "$11", to: "$14" } });
+    expect(at(report)).toMatchObject({ claimId: "c001", before: { quote: "Team $11 a month" }, after: { quote: "Team $14 a month" } });
+  });
+
+  it("has a piece only in the pictured sample, and never one whose words are too long to show whole", () => {
+    const report = bare();
+    report.positioning = [{ competitor: "Zephyr", audience: null, promise: null, changes: [promise], notFound: [] }];
+    expect(heroPieceOf([{ id: "another", report }])).toBeNull();
+    const long = change("c004", "headline", "The headline changed.", "Old words here", "x".repeat(PIECE_QUOTE_CHARS + 1));
+    report.positioning = [{ competitor: "Zephyr", audience: null, promise: null, changes: [long], notFound: [] }];
+    expect(heroPieceOf([{ id: PICTURE_SAMPLE, report }])).toBeNull();
+  });
+
+  it("shows, for the three samples as saved, a piece whose words are the page's own, found in the saved report", () => {
+    const piece = heroPieceOf(saved)!;
+    expect(piece).not.toBeNull();
+    const report = file(PICTURE_SAMPLE);
+    const claim = report.positioning.flatMap((p) => p.changes).find((c) => c.id === piece.claimId)!;
+    expect([piece.before.quote, piece.after.quote]).toEqual([claim.before.quote, claim.quote]);
+    expect(piece.domain).toBe(report.competitors.find((c) => c.name === piece.competitor)!.domain);
   });
 
   it("takes a change of a free plan or a trial for neither a price change nor a change of self-description", () => {
     const report = bare();
     report.pricing = [row([change("c003", "trial", "The trial changed.", "14 days free", "30 days free")])];
-    expect(blipOf({ id: "x", report })).toBeNull();
+    expect(heroPieceOf([{ id: PICTURE_SAMPLE, report }])).toBeNull();
     expect(priceCellOf([{ id: "x", report }])).toBeNull();
   });
 
@@ -72,7 +91,6 @@ describe("the home page's facts", () => {
     expect(labelCellOf(saved)).toMatchObject({ sample: "us-meeting-notes" });
     expect(offerCellOf([{ id: "x", report: bare() }])).toBeNull();
     expect(labelCellOf([{ id: "x", report: bare() }])).toBeNull();
-    expect(blipsOf([{ id: "x", report: bare() }])).toEqual([]);
   });
 
   it("counts the pictured sample's competitors, and its pages without the lists of reviews and comments", () => {
@@ -103,7 +121,7 @@ describe("the strip of what is read", () => {
 });
 
 // Nothing is typed in: no competitor of a sample and no price stands in the files that draw the home page.
-describe.each(["src/app/page.tsx", "src/app/Radar.tsx", "src/app/HomeActions.tsx", "src/lib/home/facts.ts", "src/lib/home/samples.ts", "src/app/wording.ts"])("%s", (path) => {
+describe.each(["src/app/page.tsx", "src/app/HomeActions.tsx", "src/lib/home/facts.ts", "src/lib/home/samples.ts", "src/app/wording.ts"])("%s", (path) => {
   const source = readFileSync(path, "utf8");
   // The plans page's planned prices are in wording.ts, and are not a competitor's.
   const home = path === "src/app/wording.ts" ? source.slice(source.indexOf("export const HOME_LOOK"), source.indexOf("// The frame of every page")) + source.slice(source.indexOf("export const HOME = {"), source.indexOf("export const HOME_LOOK")) : source;

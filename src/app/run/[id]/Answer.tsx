@@ -53,10 +53,10 @@ function Numbers({ report }: { report: Report }) {
   };
   return (
     <ul className="stats" aria-label={WORDS.numbers}>
-      {statsOf(report).map((stat, i) => {
+      {statsOf(report).map((stat) => {
         const Icon = ICONS[stat.id];
         return (
-          <li key={stat.id} className={`${card} stat${i === 0 ? " stat-hero" : ""}`} data-stat={stat.id}>
+          <li key={stat.id} className={`${card} stat`} data-stat={stat.id}>
             <div className="stat-top">
               <span className="tile">
                 <Icon />
@@ -111,7 +111,7 @@ function Prices({ report }: { report: Report }) {
                 </p>
               ) : null}
               <p className="mt-1 text-sm">
-                <a href={`#${claimAnchor(change.id)}`} className="underline decoration-accent underline-offset-2">
+                <a href={`#${claimAnchor(change.id)}`} className="underline decoration-dotted underline-offset-2">
                   {changeSentence(change)}
                 </a>
               </p>
@@ -135,7 +135,7 @@ function Changes({ report }: { report: Report }) {
       <ul>
         {changes.map((shown) => (
           <li key={shown.change.id} className="change-row">
-            <span className={`change-dot change-dot-${shown.place % 3}`} aria-hidden="true" />
+            <span className="change-dot" aria-hidden="true" />
             <div className="min-w-0">
               <p className="text-sm font-medium wrap-anywhere">
                 <a href={`#${claimAnchor(shown.change.id)}`} className="hover:underline">

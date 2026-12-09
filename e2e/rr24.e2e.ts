@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { ANSWER_VIEW, BRIEF_VIEW, FRAME, PROOF_VIEW, REPORT_VIEW } from "../src/app/wording";
+import { ANSWER_VIEW, BRIEF_VIEW, PROOF_VIEW, REPORT_VIEW } from "../src/app/wording";
 import { changesOf, statsOf } from "../src/lib/brief/screen";
 import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
@@ -84,14 +84,14 @@ for (const { id, report } of reports) {
 
   test(`every menu item and number tile of ${id} shows its view's heading`, async ({ page }) => {
     await open(page, id);
+    // The report's one list of parts (RR-33): the side menu holds the pages of the app only.
     const menu = async (name: string) => {
-      if (phone(page)) await page.getByRole("button", { name: FRAME.menu }).click();
-      await page.getByRole("navigation", { name: ANSWER_VIEW.jump }).getByRole("link", { name: new RegExp(`^${name}`) }).click();
+      await page.getByRole("navigation", { name: REPORT_VIEW.contents }).getByRole("link", { name: new RegExp(`^${name}`) }).click();
     };
     const items: [string, View][] = [
       [BRIEF_VIEW.battlecards, "battlecards"],
       ...(changesOf(report).length > 0 ? [[ANSWER_VIEW.changes, "changes"] as [string, View]] : []),
-      [ANSWER_VIEW.sources, "sources"],
+      [`8\\. ${REPORT_VIEW.sections.sources}`, "sources"],
       [BRIEF_VIEW.brief, "brief"],
     ];
     for (const [name, view] of items) {
@@ -222,8 +222,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.screenshot({ path: `${SHOTS}/${info.project.name}-brief-${theme}.png` });
     expect(await moving(), "the first view is simply there").toEqual([]);
     await tab(page, "pricing").click();
-    // The fade: under 200 ms.
-    await expect.poll(moving).toEqual(["view-in 160"]);
+    // The fade: 150 ms (RR-33).
+    await expect.poll(moving).toEqual(["view-in 150"]);
     await accessible(page);
     await page.screenshot({ path: `${SHOTS}/${info.project.name}-pricing-${theme}.png` });
     await page.locator('#section-pricing a[href^="#claim-"]').first().click();

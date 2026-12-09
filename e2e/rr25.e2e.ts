@@ -104,7 +104,9 @@ for (const size of ["desktop", "phone"] as const) {
       const family = at.url.startsWith("/samples/") ? "report" : at.url;
       const todo: Found[] = [];
       for (const c of found) {
-        if (c.w < HIT || c.h < HIT) {
+        // A button or a field is 36 px high on a computer, the round's size (RR-33); on a phone, where the finger presses, it is 40 (globals.css, "pointer: coarse").
+        const high = size === "desktop" && /(^|\.)ui-(btn|input)(\.|$)/.test(c.cls) ? 36 : HIT;
+        if (c.w < HIT || c.h < high) {
           if (c.inline) skipped.set("too small to press, but inside a sentence", (skipped.get("too small to press, but inside a sentence") ?? 0) + 1);
           else if (c.clipped) skipped.set("too small to press: the link is the text of a battlecard line that is cut to a fixed number of lines, so a taller box would break the cut", (skipped.get("too small to press: the link is the text of a battlecard line that is cut to a fixed number of lines, so a taller box would break the cut") ?? 0) + 1);
           else small.push(`${at.name}: ${c.label} (${c.cls}) is ${c.w} by ${c.h}`);

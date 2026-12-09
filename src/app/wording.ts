@@ -33,13 +33,6 @@ export const HOME = {
 // number and change beside these words comes from a saved sample (src/lib/home/facts.ts).
 export const HOME_LOOK = {
   eyebrow: "Competitor intelligence",
-  radar: "Changes in the sample reports",
-  blip: {
-    price: (from: string, to: string) => `Price ${from} → ${to}`,
-    priceChanged: "Price changed",
-    headline: "Main promise changed",
-    audience: "Audience changed",
-  },
   reads: "Reads",
   readKinds: {
     home: "Home pages",

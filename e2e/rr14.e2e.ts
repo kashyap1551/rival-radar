@@ -66,15 +66,15 @@ async function open(page: Page, found: Case) {
   await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.brief })).toBeVisible();
 }
 
-/** The words are measured in the Inter the site serves, not in a stand-in or in one the computer happens to have. */
+/** The words are measured in the Geist the site serves (Inter before RR-33), not in a stand-in or in one the computer happens to have. */
 async function interLoaded(page: Page) {
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].some((font) => font.family.replace(/["']/g, "") === "Inter" && font.status === "loaded");
+    return [...document.fonts].some((font) => font.family.replace(/["']/g, "") === "Geist" && font.status === "loaded");
   });
-  expect(loaded, "the site's own Inter is loaded").toBe(true);
+  expect(loaded, "the site's own Geist is loaded").toBe(true);
   const family = await page.locator('[data-sheet="brief-1"]').evaluate((e) => getComputedStyle(e).fontFamily);
-  expect(family.replace(/["']/g, ""), "the brief is set in it first").toMatch(/^Inter,/);
+  expect(family.replace(/["']/g, ""), "the brief is set in it first").toMatch(/^Geist,/);
 }
 
 /** The room of each sheet, in pixels: from the bottom of its body to the top of its footer. */

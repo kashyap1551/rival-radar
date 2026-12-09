@@ -1,11 +1,12 @@
-import { beforeAfter, changesOf, priceChangesOf } from "../brief/screen";
+import { changeSentence } from "../brief/profile";
+import { beforeAfter, changesOf, priceChangesOf, type Shown } from "../brief/screen";
 import { REPORT_VIEW } from "../../app/wording";
 import { leftOutAsDiscount } from "../report/assemble";
 import { playerLabel } from "../report/players";
 import { isPage } from "../report/sourceKinds";
 import type { Report } from "../report/types";
 
-// Every name, number and change on the home page (RR-19, part C2), read by code from the saved samples. Nothing here is written by hand and nothing is asked or read again: what a
+// Every name, number and change on the home page (RR-19, part C2; RR-33), read by code from the saved samples. Nothing here is written by hand and nothing is asked or read again: what a
 // sample does not hold is not shown. Pure.
 
 export type Saved = { id: string; report: Report };
@@ -24,20 +25,50 @@ export function offersLeftOut(report: Report): OfferLeftOut[] {
   });
 }
 
-/** How a competitor describes itself: its main promise and who it says it is for. */
-const describes = (report: Report) => changesOf(report).filter((s) => s.change.field === "headline" || s.change.field === "audience");
+/** The piece of a report that the home page shows beside its headline (RR-33): one change, with the claim it is, where it was read, and the old and the new words. */
+export type HeroPiece = {
+  sample: string;
+  claimId: string;
+  competitor: string;
+  /** The competitor's own address. */
+  domain: string;
+  /** The change as its sentence says it, without the dates that code added. */
+  claim: string;
+  /** What the report says was read ("Home page, an earlier copy"); null when it lists no such page. */
+  page: string | null;
+  capturedAt: string;
+  before: { quote: string; capturedAt: string };
+  after: { quote: string };
+};
 
-export type Blip = { sample: string; competitor: string; claimId: string } & ({ kind: "price"; prices: { from: string; to: string } | null } | { kind: "headline" | "audience" });
+/** The most characters of a side's words in the piece: it holds the words whole, so a long side makes a piece that is not a glance. */
+export const PIECE_QUOTE_CHARS = 140;
 
-/** At most one blip a sample, and each names a claim whose proof it opens (RR-24, part E): its newest price change, else its newest change in how a competitor describes itself. A sample with neither has no blip. */
-export function blipOf({ id, report }: Saved): Blip | null {
-  const price = priceChangesOf(report)[0]?.change;
-  if (price) return { sample: id, competitor: price.competitor, kind: "price", claimId: price.id, prices: beforeAfter(price) };
-  const change = describes(report)[0]?.change;
-  return change ? { sample: id, competitor: change.competitor, kind: change.field as "headline" | "audience", claimId: change.id } : null;
+/**
+ * The newest change of a price, else of a competitor's headline, else of who it says it is for, in the sample that the home page pictures, whose old and new words are both short enough to
+ * show whole. Null when the sample has none: the home page then shows no piece. A sample that is not saved gives none.
+ */
+export function heroPieceOf(saved: readonly Saved[]): HeroPiece | null {
+  const sample = saved.find((s) => s.id === PICTURE_SAMPLE);
+  if (!sample) return null;
+  const { report } = sample;
+  const fits = (s: Shown) => s.change.quote.length <= PIECE_QUOTE_CHARS && s.change.before.quote.length <= PIECE_QUOTE_CHARS;
+  const all = changesOf(report).filter(fits);
+  const found = all.find((s) => s.change.field === "price") ?? all.find((s) => s.change.field === "headline") ?? all.find((s) => s.change.field === "audience");
+  if (!found) return null;
+  const { change, page } = found;
+  return {
+    sample: sample.id,
+    claimId: change.id,
+    competitor: change.competitor,
+    domain: report.competitors.find((c) => c.name === change.competitor)?.domain ?? change.competitor,
+    claim: changeSentence(change),
+    page,
+    capturedAt: change.capturedAt,
+    before: { quote: change.before.quote, capturedAt: change.before.capturedAt },
+    after: { quote: change.quote },
+  };
 }
-
-export const blipsOf = (saved: readonly Saved[]): Blip[] => saved.flatMap((s) => blipOf(s) ?? []);
 
 export type PriceCell = { sample: string; competitor: string; claimId: string; prices: { from: string; to: string }; page: string; capturedAt: string };
 

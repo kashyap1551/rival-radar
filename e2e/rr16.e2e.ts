@@ -128,7 +128,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(seen.problems.filter((p) => !p.includes("404"))).toEqual([]);
     });
 
-    test("the home page is black in both themes, with a picture of a sample brief that its frame cuts off", async ({ page, baseURL }) => {
+    test("the home page follows the theme, with a picture of a sample brief that its frame cuts off", async ({ page, baseURL }) => {
       const seen = watch(page, baseURL!);
       await seen.start();
       await page.goto("/", { waitUntil: "networkidle" });
@@ -136,9 +136,10 @@ for (const theme of ["light", "dark"] as const) {
       const picture = page.getByRole("img", { name: HOME.pictureAlt });
       await expect(picture).toBeVisible();
       expect(await picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), "the picture is loaded").toBe(true);
-      const [frame, image] = await Promise.all([page.locator(".op-shot").boundingBox(), picture.boundingBox()]);
+      const [frame, image] = await Promise.all([page.locator(".home-shot").boundingBox(), picture.boundingBox()]);
       expect(image!.height, "the picture goes on past its frame").toBeGreaterThan(frame!.height);
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(5, 4, 3)");
+      // The calm look (RR-33): the page is white in light and near black in dark, as every other page is.
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === "light" ? "rgb(255, 255, 255)" : "rgb(15, 17, 21)");
       await expect(page.getByRole("link", { name: HOME.fullTitle })).toHaveAttribute("href", "#full");
       await accessible(page);
       expect(seen.outside, "requests to other hosts").toEqual([]);
@@ -156,18 +157,17 @@ for (const theme of ["light", "dark"] as const) {
         const cards = page.getByRole("list", { name: ANSWER_VIEW.numbers }).getByRole("listitem");
         await expect(cards).toHaveCount(stats.length);
         for (const [i, stat] of stats.entries()) await expect(cards.nth(i)).toContainText(`${stat.figure.toLocaleString("en-US")} ${ANSWER_VIEW.unit[stat.id](stat.figure)}`);
-        // One card is filled, the first: black, in light and in dark (RR-19).
+        // No card is filled with a colour of its own (RR-33): all stand on the same soft grey.
         const filled = await cards.evaluateAll((all) => all.map((e) => getComputedStyle(e).backgroundColor));
-        expect(filled.filter((c) => c === "rgb(13, 10, 8)")).toEqual([filled[0]]);
+        expect(new Set(filled).size).toBe(1);
 
         await expect(page.locator("[data-move]")).toHaveCount(priceChangesOf(report).length);
         await expect(page.locator("#changes .change-row")).toHaveCount(changesOf(report).length);
-        // The parts the sidebar names are on the page (RR-18); on a phone the sidebar is folded.
-        if (info.project.name === "phone") await page.getByRole("button", { name: FRAME.menu }).click();
-        const parts = page.getByRole("navigation", { name: ANSWER_VIEW.jump });
-        await expect(parts.getByRole("link")).toHaveCount(4);
-        for (const link of await parts.getByRole("link").all()) expect(await link.getAttribute("href")).toMatch(/^\?view=(brief|battlecards|changes|sources)$/);
-        if (info.project.name === "phone") await page.keyboard.press("Escape");
+        // The parts of the report are in its one list (RR-33), and the side menu holds the pages of the app only.
+        const parts = page.getByRole("navigation", { name: REPORT_VIEW.contents });
+        await expect(parts.getByRole("link")).toHaveCount(changesOf(report).length > 0 ? 11 : 10);
+        for (const link of await parts.getByRole("link").all()) expect(await link.getAttribute("href")).toMatch(/^\?view=(brief|battlecards|changes|market|positioning|pricing|offer|selling|voice|lessons|sources)$/);
+        await expect(page.getByRole("navigation", { name: ANSWER_VIEW.jump })).toHaveCount(0);
         await expect(primaries(page)).toHaveText(REPORT_VIEW.print);
         await accessible(page);
         // A change opens the words it rests on.

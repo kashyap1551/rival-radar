@@ -29,11 +29,11 @@ describe("README.md", () => {
     expect(readme).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
-  it("says plainly what is not done: not deployed, nothing can be bought, the limits, and that the case study waits for approval", () => {
-    expect(readme).toContain("**not deployed yet**");
+  it("says plainly what is not done: nothing can be bought, the limits, and that the case study waits for approval (RR-26: the site is live, so it is no longer \"not deployed\")", () => {
+    expect(readme).toContain("https://rival-radar-olive.vercel.app");
     expect(readme).toContain("Nothing can be bought");
     expect(readme).toContain("22 of 30");
-    expect(readme).toContain("About 4 full reports a day on the free plan");
+    expect(readme).toContain("About 4 full reports and 10 free briefs a day on the free plan");
     expect(readme).toContain("waits for the owner's approval");
     // It points at where the case study will be, and does not hold it.
     expect(existsSync("docs/CASE-STUDY.md")).toBe(false);

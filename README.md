@@ -2,7 +2,13 @@
 
 Describe your startup idea. Get a market report built on evidence: who your competitors are, how they price, what they promise, how they sell, and what their customers love and hate. **Every claim shows the quote it comes from, and a claim whose quote cannot be found on the saved page is dropped, never shown.** It reads competitors' own websites, their old pages from the Internet Archive's Wayback Machine, App Store reviews and Hacker News comments. Every number in the customer section is counted by code, not written by an AI. It is for founders anywhere; the United States, India and the United Kingdom come first.
 
-Status: version 1 is built and tested on the builder's computer. It is **not deployed yet**; the steps are in [docs/DEPLOY.md](docs/DEPLOY.md). Nothing can be bought, and no payment is taken.
+**Live site:** https://rival-radar-olive.vercel.app. **Demo, no code and no sign-up:** https://rival-radar-olive.vercel.app/samples. Nothing can be bought, and no payment is taken.
+
+![A claim's proof opened beside the pricing view of the sample report, on a computer](docs/pictures/report-proof-computer-light.jpg)
+
+**Time to first value:** two clicks from the home page to a sample report's headline and its numbers, 0.3 seconds on the builder's computer, measured on 9 December 2026 against a local build (no network between the page and the browser). Details in [the RR-25 report](docs/rounds/RR-25-report.md).
+
+Built with Claude Code as the builder and the owner as the product manager: every round's plan, report and decisions are in [docs/rounds/](docs/rounds/) and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Read a sample report
 
@@ -14,11 +20,17 @@ Three full reports are saved in [public/samples/](public/samples/) as JSON, and 
 | `in-gst-billing` | GST billing and invoicing for small shops in India |
 | `uk-mtd-bookkeeping` | Bookkeeping for Making Tax Digital for Income Tax in the United Kingdom |
 
-To open them: `npm install`, `npm run dev`, then open `http://localhost:3000/samples`. Each report has eight sections, and any claim opens to its quote, its page address and the date it was read. A report can be copied as Markdown, printed, or downloaded as JSON.
+To open them: `npm install`, `npm run dev`, then open `http://localhost:3000/samples`. A report shows one view at a time (the brief, the battlecards, what changed, the market, positioning, pricing, the offer, how they sell, customer voice, lessons for you, and the sources). A click on a claim opens its quote, its page address and the date it was read beside the report, and the print holds everything. A report can be copied as Markdown, printed, or downloaded as JSON. A report you made can be checked again against the competitors' pages with "Re-check now", which reads them again and compares lines by code, with no AI.
+
+![The same proof on a phone, in light](docs/pictures/report-proof-phone-light.jpg)
+![The opening view of a report on a phone, in dark](docs/pictures/report-brief-phone-dark.jpg)
+![The same pricing view in dark, on a computer](docs/pictures/report-proof-computer-dark.jpg)
 
 A sample is a reading of public pages on one day, and it says so. The US sample was made on 6 December 2026, after the fixes of the round RR-07; the India and UK samples were made again on 7 December 2026, after the fixes of RR-07 to RR-10, and replaced the first ones. Each run is recorded in [the results files](docs/evals/), with its misses next to its passes. The finished report says how many claims the checks set aside and does not show them.
 
 ## How a report is made
+
+A full report needs the owner's access code and covers 5 to 8 competitors. Without a code you get a free brief on 3 competitors, which reads fewer pages.
 
 1. **Propose.** An AI model proposes competitors for the idea; code adds apps from an App Store search and checks that each address is a public website that answers and allows reading. You tick the right ones.
 2. **Read.** Code reads each competitor's pages (robots.txt obeyed, one request a second) and old copies of its pricing and home pages from the web archive.
@@ -31,7 +43,7 @@ A sample is a reading of public pages on one day, and it says so. The US sample 
 ## How quality is kept
 
 - **The evals.** Every live check wrote its question, bars and token cap into a file in [docs/evals/](docs/evals/) before any call, and the bars were not changed after the runs. They cover finding competitors (PROPOSE), facts (FACTS), the support check (SUPPORT), price history (HISTORY), customer voice and tags (VOICE-1 to VOICE-4), the lessons (LESSONS-1, LESSONS-2) and the whole reports (SAMPLES-1 to SAMPLES-4). Each results file keeps the failures next to the passes.
-- **Tests that never call the network or the AI.** `npm run verify` runs the linter, the type check, the unit tests and the build; `npm run e2e` runs the browser tests (desktop and phone, light and dark, with accessibility checks). The last run of both was green: 1,045 unit tests and 92 browser tests.
+- **Tests that never call the network or the AI.** `npm run verify` runs the linter, the type check, the unit tests and the build; `npm run e2e` runs the browser tests (desktop and phone, light and dark, with accessibility checks). On 9 December 2026 the last runs of both were green: 1,633 unit tests, and 290 browser tests passed (32 are skipped, because they run on one size only). One browser test clicks every control a visitor can reach, on a computer and on a phone, and fails on a click that shows nothing.
 - **Live calls are in three scripts only** (`day0`, `sample`, `eval`), and each prints the tokens it used. A free Groq account is all they need.
 - **People rate what a machine cannot.** Whether a lesson is specific and whether a tag is right are rated by a person and recorded beside the numbers. The builder never rates its own output.
 - **Every round leaves a report** in [docs/rounds/](docs/rounds/): what was done, the checks, the tokens, the new wording and the questions.
@@ -41,14 +53,14 @@ A sample is a reading of public pages on one day, and it says so. The US sample 
 - **Tags are 22 of 30 right** on the rated test texts (the bar was 24). The counts are exact; the tagging behind them is not perfect. No more tag rounds are planned.
 - **Some price pages cannot be read right.** A page that puts a plan's name far from its price (Busy's does) leaves those prices out, on purpose: a looser rule brought back prices shown on the wrong plan.
 - **Dropped claims are a little above the 10% bar** in the sample reports measured after the fixes.
-- **About 4 full reports a day on the free plan.** That is the free AI allowance, not the cost of a report.
+- **About 4 full reports and 10 free briefs a day on the free plan.** That is the free AI allowance, not the cost of a report, and the site says so when the day's number is reached.
 - **A report says "not found on the pages read", never "has no".** A page cannot prove that something is missing.
 - **It sees public pages only.** No traffic, ad spend or revenue, and no Reddit, G2, Capterra, Trustpilot or Google Play.
-- **Nothing has been timed on a live host yet.** The checks ran on one computer.
+- **The live host has not been timed.** The seconds above were measured on a local build, on one computer.
 
 ## The stack
 
-Next.js (App Router), React and TypeScript, Tailwind CSS, Zod for every schema. Groq's free API runs three models (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b` and `openai/gpt-oss-20b`), each with its own job, paced by Groq's rate-limit headers. Cheerio reads pages. Vitest for unit tests, Playwright and axe for browser and accessibility tests, GitHub Actions for the checks, and Vercel's Hobby plan as the target host. Reports are saved in the browser (IndexedDB) and exported as files; there is no database and no login in version 1.
+Next.js (App Router), React and TypeScript, Tailwind CSS, Zod for every schema. Groq's free API runs three models (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b` and `openai/gpt-oss-20b`), each with its own job, paced by Groq's rate-limit headers. Cheerio reads pages. Vitest for unit tests, Playwright and axe for browser and accessibility tests, GitHub Actions for the checks, and Vercel's Hobby plan as the host. Reports are saved in the browser (IndexedDB) and exported as files; there is no database and no login in version 1.
 
 ## Run it yourself
 

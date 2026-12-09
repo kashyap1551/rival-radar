@@ -207,3 +207,7 @@ One dated line for each round.
 
 - 2026-12-09 (RR-25, the QA kit): the kit is adapted from ECC (github.com/affaan-m/ECC, MIT licence), not installed. We take its ideas for a click-path audit, a silent-failure reviewer and a polish list, as three files in `docs/qa-kit/`, copied to `.claude/skills/` and `.claude/agents/`. We do not install ECC's installer, which would add 72 agents, 328 skills and about 30 hooks that run on every tool call on the owner's computer, and so change how every builder works two days before the deadline. Our own checks (`verify`, the browser tests, break checks and the zero-tolerance gates) already cover most of what its hooks do.
 - 2026-12-09 (RR-25, the owner's rule, after Career's "Open" did nothing): a click must show its result where the visitor is looking.
+
+## RR-26
+
+- 2026-12-09 (RR-26, the README): the README is the first page a visitor to the repository reads, and a hiring manager may read nothing else. It said the site was not deployed and gave test counts from three rounds ago. It now opens with the live site, the demo that needs no code, a picture taken from the local build with invented data, and the time to first value, and every number carries its date. The case study draft in `private/` has today's changes of mind and the measured numbers, and stays in `private/` until the owner approves it.

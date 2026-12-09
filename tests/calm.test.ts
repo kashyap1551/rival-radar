@@ -85,7 +85,8 @@ describe("the orange is for three things", () => {
 
 describe("what is gone", () => {
   it("has no glow, no radar, no crosshair marks, no bracket labels and no grid behind the page", () => {
-    expect(stripped).not.toMatch(/radar|op-tick|op-sphere|op-glow|crosshair|keyframes\s+op-in|radial-gradient|mask-image|box-shadow:\s*0 0 \d+px/);
+    // RR-35: the only mask is the straight fade at the edge of the scrolling list of a report's parts.
+    expect(stripped).not.toMatch(/radar|op-tick|op-sphere|op-glow|crosshair|keyframes\s+op-in|radial-gradient|mask-image:[ \t]*(?![ \t]|linear-gradient)|box-shadow:\s*0 0 \d+px/);
     expect(stripped).not.toMatch(/content:\s*"\[/);
     expect(stripped).not.toMatch(/background-size:\s*(32|40)px (32|40)px/);
     expect(code.some((f) => f.endsWith("Radar.tsx"))).toBe(false);

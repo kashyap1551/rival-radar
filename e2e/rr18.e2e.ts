@@ -152,6 +152,8 @@ const sideways = (page: Page) =>
     for (const e of document.querySelectorAll<HTMLElement>("body *")) {
       const style = getComputedStyle(e);
       if (!["auto", "scroll"].includes(style.overflowX) || e.clientWidth === 0) continue;
+      // The list of a report's parts is one line that scrolls sideways on purpose (RR-35).
+      if (e.matches(".view-tabs")) continue;
       if (e.scrollWidth > e.clientWidth + 1) found.push(`${e.tagName.toLowerCase()}.${e.className}: ${e.scrollWidth} in ${e.clientWidth}`);
     }
     return found;

@@ -40,7 +40,7 @@ export const FIND = `(() => {
       seen.add(list);
     } else if (seen.has('k:' + key)) skip = 'the same control (name and target) as one already clicked on this page';
     seen.add('k:' + key);
-    out.push({ i: out.length, key, cls: (typeof e.className === 'string' ? e.className : '').split(/\\s+/).filter(Boolean).slice(0, 2).join('.') || tag, label, href, w: Math.round(box.width), h: Math.round(box.height), inline: Boolean(sentence), clipped: tag === 'a' && e.classList.contains('b-link') && e.parentElement.tagName === 'SPAN', skip });
+    out.push({ i: out.length, key, cls: (typeof e.className === 'string' ? e.className : '').split(/\\s+/).filter(Boolean).slice(0, 2).join('.') || tag, label, href, w: Math.round(box.width), h: Math.round(box.height), inline: Boolean(sentence), clipped: tag === 'a' && (e.classList.contains('b-link') || e.classList.contains('b-claim')) && e.parentElement.tagName === 'SPAN', skip });
     e.setAttribute('data-sweep', String(out.length - 1));
   }
   return out;

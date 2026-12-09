@@ -6,7 +6,7 @@ import { holds, siteFiles, visitorStrings } from "./helpers/visitorWords";
 // of that document it is, or that it is approved, or why no visitor reads it. A new or changed sentence has no entry there, so this fails until the sentence is listed.
 //
 // A new DRAFT sentence: add a row to the document, with the next number never used, and the code's string with that number to the record. Approved by the owner: take the row out, and write
-// "approved" for its strings. Rows 1 to 282 were approved on 2026-12-09 (RR-23).
+// "approved" for its strings. Rows 1 to 282 were approved on 2026-12-09 (RR-23), and 283 to 297 by the reviewer for the owner, at his request, the same day (RR-36).
 
 type Row = { words: string; where: string; round: string };
 
@@ -48,8 +48,8 @@ describe("docs/WORDS-TO-APPROVE.md", () => {
   it("says for each row where it shows and which round added it, and never uses a number twice", () => {
     const numbers = [...rows.keys()];
     expect(numbers).toEqual([...numbers].sort((x, y) => x - y));
-    // Rows 1 to 282 were approved and taken out: a new row takes a later number, so that an approval by number keeps its meaning.
-    expect(numbers.filter((no) => no <= 282)).toEqual([]);
+    // Rows 1 to 297 were approved and taken out: a new row takes a later number, so that an approval by number keeps its meaning.
+    expect(numbers.filter((no) => no <= 297)).toEqual([]);
     for (const [no, row] of rows) {
       expect(row.words, `row ${no}`).not.toBe("");
       expect(row.where, `row ${no}`).not.toBe("");

@@ -502,23 +502,23 @@
   "lines hold": "approved",
   "No page of theirs was read for this report, so there is nothing to compare.": "approved",
   "This page is long, so only its first part was compared.": "approved",
-  "Close": 284,
-  "Back to the report": 285,
-  "Open the source": 286,
-  "Up and Down move to the previous or next claim.": 287,
-  "Previous": 288,
-  "Next": 289,
-  "We could not save your report in this browser, so nothing was started. Try again. If it keeps happening, free some space or try another browser.": 290,
-  "A sample report: its one-line answer, a row of numbers and a list of what changed.": 291,
-  "Sample report": 292,
-  "Open this sample report": 293,
-  "Read this sample report": 294,
-  "page or copy": 295,
-  "pages and copies": 295,
-  "list": 296,
-  "lists": 296,
-  "{} {} of reviews or comments": 296,
-  "{} other": 297
+  "Close": "approved",
+  "Back to the report": "approved",
+  "Open the source": "approved",
+  "Up and Down move to the previous or next claim.": "approved",
+  "Previous": "approved",
+  "Next": "approved",
+  "We could not save your report in this browser, so nothing was started. Try again. If it keeps happening, free some space or try another browser.": "approved",
+  "A sample report: its one-line answer, a row of numbers and a list of what changed.": "approved",
+  "Sample report": "approved",
+  "Open this sample report": "approved",
+  "Read this sample report": "approved",
+  "page or copy": "approved",
+  "pages and copies": "approved",
+  "list": "approved",
+  "lists": "approved",
+  "{} {} of reviews or comments": "approved",
+  "{} other": "approved"
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1132,7 +1132,7 @@
   "The search service's monthly allowance is used up.": "approved",
   "The search service answered {}.": "approved",
   "The search service sent an answer we could not read.": "approved",
-  "The search service refused the key.": 283
+  "The search service refused the key.": "approved"
  },
  "src/lib/sources/wayback.ts": {
   "The archive's list of copies has no timestamp or original column.": "not shown: an error that code turns into one of the listed reasons"

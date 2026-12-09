@@ -2,15 +2,15 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { buildSheet } from "../scripts/approveSheet";
+import { buildSheet, type Row } from "../scripts/approveSheet";
 
-// RR-34: the approval sheet in a real browser, opened from a file as the owner opens it. It is built here from the word list and two invented questions, so it needs no private file.
+// RR-34: the approval sheet in a real browser, opened from a file as the owner opens it. It is built here from invented rows and two invented questions, so it needs no private file and works when the word list has nothing waiting (RR-36).
 
 const file = path.join(mkdtempSync(path.join(tmpdir(), "approve-")), "approve.html");
-const { rows } = buildSheet(undefined, []);
+const rows: Row[] = Array.from({ length: 6 }, (_, i) => ({ n: 401 + i, text: `Invented sentence ${i + 1}`, where: `Somewhere ${i + 1}`, round: "RR-34", group: i < 3 ? "A first part" : "A second part", before: i ? `Invented sentence ${i}` : "", after: "" }));
 
 test.beforeAll(() => {
-  writeFileSync(file, buildSheet(undefined, [{ n: 1, ask: "Invented question one? yes / no.", changes: "Changes: a sentence." }, { n: 2, ask: "Invented question two?", changes: "" }]).html);
+  writeFileSync(file, buildSheet("", [{ n: 1, ask: "Invented question one? yes / no.", changes: "Changes: a sentence." }, { n: 2, ask: "Invented question two?", changes: "" }], rows).html);
 });
 
 test("ticks, changes, answers and the copied line, and the ticks stay after a reload", async ({ page, context }) => {

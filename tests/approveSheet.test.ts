@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildSheet, draftRows, parseQuestions, place } from "../scripts/approveSheet";
+import { buildSheet, draftRows, parseQuestions, place, type Question } from "../scripts/approveSheet";
 
 // RR-34: npm run approve-sheet writes private/approve.html, the owner's one-page sheet for the new words. The functions that run in the browser are loaded from the file as it is.
 const client = new Function(`${readFileSync("scripts/approveSheetClient.js", "utf8")}\nreturn { hash, ranges, copyText, restore };`)() as {
@@ -10,46 +10,75 @@ const client = new Function(`${readFileSync("scripts/approveSheetClient.js", "ut
   restore: (saved: unknown, rows: { n: number; h: string }[]) => { state: Record<string, { s: string; t?: string }>; dropped: number };
 };
 
-const list = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8");
+// The real list has no DRAFT row now (RR-36), so the sheet's rows are tested on a list of their own: eight invented rows under two headings, and the strings of an invented file that they stand beside.
+const TEXTS = ["First sentence", "Close", "Back to the report", "Open the source", "Second heading's one", "Another one", "A last one", "Never shown on a page"];
+const list = `# Words to approve
+
+## A first part
+
+| No. | Words | Where it shows | Added |
+|---|---|---|---|
+${TEXTS.slice(0, 4).map((t, i) => `| ${1001 + i} | ${t} | Somewhere ${i} | RR-34 |`).join("\n")}
+
+## A second part
+
+| No. | Words | Where it shows | Added |
+|---|---|---|---|
+${TEXTS.slice(4).map((t, i) => `| ${1005 + i} | ${t} | Elsewhere ${i} | RR-35 |`).join("\n")}
+`;
+const strings = [{ file: "a.ts", text: "Lead-in text that is already approved" }, ...TEXTS.map((text) => ({ file: "a.ts", text })), { file: "a.ts", text: "Closing text that is already approved" }];
+const known = { "a.ts": Object.fromEntries([["Lead-in text that is already approved", "approved"], ...TEXTS.map((t, i) => [t, 1001 + i]), ["Closing text that is already approved", "approved"]]) } as Record<string, Record<string, number | string>>;
 const drafts = draftRows(list);
+const build = (text = list, questions: Question[] = []) => buildSheet(text, questions, place(text, known, strings));
 const idsIn = (html: string) => [...html.matchAll(/data-row="(\d+)"/g)].map((m) => Number(m[1]));
 
 describe("the sheet's rows", () => {
   it("shows every DRAFT row of the word list once, and nothing else", () => {
-    const { html, rows } = buildSheet(list, []);
-    expect(drafts.length).toBeGreaterThan(0);
+    const { html, rows } = build();
+    expect(drafts).toHaveLength(8);
     expect(idsIn(html)).toEqual(drafts.map((row) => row.n));
     expect(rows.map((row) => row.n)).toEqual(drafts.map((row) => row.n));
     expect(new Set(idsIn(html)).size).toBe(idsIn(html).length);
   });
 
-  it("shows no approved row: a row taken out of the list is not on the sheet, and no number up to 282 is", () => {
+  it("shows no approved row: a row taken out of the list is not on the sheet", () => {
     const taken = drafts[2].n;
     const without = list.split("\n").filter((line) => !line.startsWith(`| ${taken} |`)).join("\n");
-    const { html } = buildSheet(without, []);
+    const { html } = build(without);
     expect(idsIn(html)).not.toContain(taken);
     expect(idsIn(html)).toHaveLength(drafts.length - 1);
-    expect(idsIn(buildSheet(list, []).html).filter((n) => n <= 282)).toEqual([]);
+  });
+
+  it("is empty when the real word list has no DRAFT row, as it has since RR-36, and says so", () => {
+    const real = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8");
+    expect(draftRows(real)).toEqual([]);
+    const sheet = buildSheet(real, [], []);
+    expect(sheet.rows).toEqual([]);
+    expect(idsIn(sheet.html)).toEqual([]);
+    expect(sheet.html).toContain("No sentence is waiting for approval.");
+    expect(sheet.html).toContain("0 approved, 0 to change, 0 left");
   });
 
   it("puts each sentence with the one before and the one after it, in the parts the list has", () => {
-    const rows = place(list);
+    const rows = place(list, known, strings);
     expect(rows.every((row) => row.where !== "" && row.round !== "" && row.group !== "")).toBe(true);
-    expect(rows.some((row) => row.before !== "")).toBe(true);
-    expect(rows.some((row) => row.after !== "")).toBe(true);
-    // A row's own sentence is never given as its own neighbour.
+    // The first has an approved sentence before it, the last one after it; none is its own neighbour.
+    expect(rows[0].before).toBe("Lead-in text that is already approved");
+    expect(rows[0].after).toBe("Close");
+    expect(rows[7].after).toBe("Closing text that is already approved");
+    expect(rows[3].before).toBe("Back to the report");
     expect(rows.filter((row) => row.before === row.text || row.after === row.text)).toEqual([]);
-    expect(new Set(rows.map((row) => row.group)).size).toBeGreaterThan(1);
+    expect(rows.map((row) => row.group)).toEqual([...Array(4).fill("A first part"), ...Array(4).fill("A second part")]);
   });
 
   it("stops, and says which row, when a DRAFT row is on no string in the code", () => {
     const extra = `${list}\n| 9999 | A sentence that is nowhere | Nowhere | RR-34 |`;
-    expect(() => buildSheet(extra, [])).toThrow(/row 9999/);
+    expect(() => place(extra, known, strings)).toThrow(/row 9999/);
   });
 });
 
 describe("the sheet's page", () => {
-  const { html } = buildSheet(list, [{ n: 1, ask: "Did you talk to a founder? yes (how many) / no.", changes: "Changes: the last sentence." }]);
+  const { html } = build(list, [{ n: 1, ask: "Did you talk to a founder? yes (how many) / no.", changes: "Changes: the last sentence." }]);
 
   it("is one file that asks for nothing outside itself", () => {
     expect(html).not.toMatch(/<link|<img|<iframe|@import|url\(|\ssrc=|\shref=|https?:\/\//);
@@ -68,7 +97,7 @@ describe("the sheet's page", () => {
     expect(html.lastIndexOf("Questions (1)")).toBeGreaterThan(html.lastIndexOf('data-row="'));
     expect(html).toContain('data-question="1"');
     expect(html).toContain("Your answer to Q1");
-    expect(buildSheet(list, []).html).not.toContain("Questions (");
+    expect(build().html).not.toContain("Questions (");
   });
 });
 
@@ -79,6 +108,12 @@ describe("the questions at the top of a document", () => {
       { n: 1, ask: "Did you talk to a founder? yes / no.", changes: "Changes: the last sentence of The problem." },
       { n: 2, ask: "May the page name the tools? name / no.", changes: "Changes: one sentence." },
     ]);
+  });
+});
+
+describe("a document whose questions are answered", () => {
+  it("gives no question when it has no top block, even if its own text has numbered, bold lines", () => {
+    expect(parseQuestions("# A title\n\n1. **Feedback.** Have three founders rate it.\n2. **Monitoring.** Time it.\n")).toEqual([]);
   });
 });
 

@@ -47,8 +47,10 @@ export function place(list: string, known = record(), strings = visitorStrings()
   });
 }
 
-/** The questions at the top of a document (before its first rule), each as "1. **Ask?** Changes: ...". */
+/** The questions at the top of a document (before its first rule; none if it has no rule), each as "1. **Ask?** Changes: ...". */
 export function parseQuestions(document: string): Question[] {
+  // A document with no rule has no top block: its numbered lines are its own text, not questions (the owner's questions were answered and removed in RR-36).
+  if (!/^---\s*$/m.test(document)) return [];
   const top = document.split(/^---\s*$/m)[0];
   return top
     .split("\n")

@@ -2,6 +2,7 @@ import { cutAtWord } from "../day0/text";
 import { amountsIn } from "../history/judge";
 import type { Change, Report, Topic } from "../report/types";
 import type { EntryPrice } from "./money";
+import { sourceCountsOf } from "../report/sourceKinds";
 import { profilesOf } from "./profile";
 
 // What the top of a report shows on the screen (RR-16, part B.3; RR-18, part C): a few numbers, the prices that moved, what changed and a summary of the battlecards. Every one is
@@ -16,6 +17,8 @@ export type Stat = {
   names?: string[];
   /** For the sources: how many things could not be read, said beside them. */
   notRead?: number;
+  /** For the sources: what the figure is made of (RR-31): pages and copies, lists of reviews and comments, and anything else, which add up to the figure. */
+  made?: { pages: number; lists: number; other: number };
 };
 
 const priceMoves = (report: Report) => report.pricing.flatMap((row) => row.priceMoves.filter((c) => c.field === "price"));
@@ -27,9 +30,10 @@ const priceMoves = (report: Report) => report.pricing.flatMap((row) => row.price
 export function statsOf(report: Report): Stat[] {
   const moved = priceMoves(report);
   const notRead = report.sources.couldNotRead.length;
+  const made = sourceCountsOf(report.sources.used);
   const stats: Stat[] = [
     moved.length > 0 ? { id: "price_changes", figure: moved.length, names: [...new Set(moved.map((c) => c.competitor))] } : { id: "competitors", figure: report.competitors.length },
-    { id: "sources", figure: report.sources.used.length, ...(notRead > 0 ? { notRead } : {}) },
+    { id: "sources", figure: report.sources.used.length, made: { pages: made.pages, lists: made.lists, other: made.other }, ...(notRead > 0 ? { notRead } : {}) },
     { id: "reviews", figure: report.voice.flatMap((row) => row.counts).reduce((sum, c) => sum + (c.source === "appstore" ? c.read : 0), 0) },
   ];
   return stats.filter((s) => s.figure > 0 || s.notRead);

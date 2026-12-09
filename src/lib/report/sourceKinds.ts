@@ -37,3 +37,16 @@ export const isPage = (what: string) => {
   const kind = sourceKindOf(what);
   return kind !== null && kind !== "appstore" && kind !== "hn";
 };
+
+/**
+ * What a report's list of things read is made of (RR-31): the pages (a page as it is, an earlier copy of one, a careers page) and the lists (the App Store reviews of one country, the Hacker News comments). The three numbers
+ * `pages + lists + other` always add up to the entries of the list. `other` is an entry whose words no step writes: it is counted, never dropped, so that a label made from these numbers cannot be wrong.
+ */
+export function sourceCountsOf(used: readonly { what: string }[]): { pages: number; lists: number; other: number; total: number } {
+  const pages = used.filter((s) => isPage(s.what)).length;
+  const lists = used.filter((s) => {
+    const kind = sourceKindOf(s.what);
+    return kind === "appstore" || kind === "hn";
+  }).length;
+  return { pages, lists, other: used.length - pages - lists, total: used.length };
+}

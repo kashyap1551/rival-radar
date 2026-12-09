@@ -90,9 +90,10 @@ export default function Home() {
                   {sampleById(pictured.id)!.title}
                 </Link>
               </div>
-              <div className="op-shot">
+              <Link href={`/samples/${pictured.id}`} className="op-shot op-shot-link">
                 <Image src={homeBrief} alt={HOME.pictureAlt} sizes="(max-width: 48rem) 220vw, (max-width: 1200px) 100vw, 1144px" loading="eager" />
-              </div>
+                <span className="op-shot-open">{LOOK.openSample}</span>
+              </Link>
             </div>
           </section>
 

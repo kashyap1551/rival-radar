@@ -65,3 +65,7 @@ A full report needs keys and an access code in `.env.local` (names only in `.env
 ## The case study
 
 A case study (the problem, the evals and what they found, the decisions that changed, and what comes next) is written and waits for the owner's approval. It will be at `docs/CASE-STUDY.md` once it is approved.
+
+## Credits
+
+The three checks in [docs/qa-kit/](docs/qa-kit/) (a click-path audit, a silent-failure hunt and a polish check) are adapted from [ECC](https://github.com/affaan-m/ECC), used under its MIT licence.

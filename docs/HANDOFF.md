@@ -23,6 +23,10 @@ The reviewer opens the pull request for each round: `gh` is not installed on thi
 
 The Groq key is already in `.env.local` on this computer.
 
+## Before every push that touches the interface
+
+Follow [docs/qa-kit/click-path-audit.md](qa-kit/click-path-audit.md) for the pages you changed: for each button and link, the result must be seen without scrolling, on a computer (1280 by 800) and a phone (390 by 844). `e2e/rr25.e2e.ts` does this for every page a visitor can reach and fails on a click that shows nothing. The other two files of the kit, [the polish check](qa-kit/ui-polish-check.md) and [the silent-failure hunt](qa-kit/silent-failure-hunter.md), are also in `.claude/skills/` and `.claude/agents/`. (RR-25. This rule is here, not in CLAUDE.md, which is the owner's.)
+
 ## Known limits
 
 Accepted by the reviewer on 2026-12-06 (RR-02, part A). Each stays until a round says otherwise.

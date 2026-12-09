@@ -6,7 +6,8 @@ import { BRIEF_VIEW as WORDS } from "../../wording";
 import { summaryOf, type SummaryRow } from "@/lib/brief/screen";
 import { viewHref } from "@/lib/report/views";
 import { ANSWER_VIEW, VOICE_VIEW } from "../../wording";
-import { Mark, SheetFooter, Source } from "./Brief";
+import { featureLabel } from "@/lib/brief/featureLabel";
+import { firstOnly, Mark, SheetFooter, Source } from "./Brief";
 
 // One battlecard for each competitor (RR-14, part D): what it says, what it costs, how you buy and what changed, each line linking to its claim in the evidence. A line with
 // nothing behind it is left out. In print two cards make one A4 page. On the screen (RR-33) a card ends with the tone of its App Store reviews, as the three numbers counted, and a link to its sources.
@@ -27,6 +28,8 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
 
 function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined }) {
   const { audience, promise, entry, freePlan, freeTrial, buy, change, features } = profile;
+  // The first quote of a card is the one that shows it opens (RR-35); the others are underlined when pointed at.
+  const lead = firstOnly();
   const found = audience || promise || entry || freePlan || freeTrial || buy || change || features.length > 0;
   return (
     <li className="b-card b-battle">
@@ -38,7 +41,7 @@ function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined 
           {audience ? (
             <Line label={WORDS.card.audience}>
               <span className="b-clamp">
-                <Source id={audience.id}>{audience.text}</Source>
+                <Source lead={lead()} id={audience.id}>{audience.text}</Source>
               </span>
               <Mark show={audience.kind === "reading"} />
             </Line>
@@ -46,34 +49,34 @@ function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined 
           {promise ? (
             <Line label={WORDS.card.promise}>
               <span className="b-clamp">
-                <Source id={promise.id}>{promise.text}</Source>
+                <Source lead={lead()} id={promise.id}>{promise.text}</Source>
               </span>
               <Mark show={promise.kind === "reading"} />
             </Line>
           ) : null}
           {entry ? (
             <Line label={WORDS.card.entry}>
-              <Source id={entry.claimId}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
+              <Source lead={lead()} id={entry.claimId}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
               <Mark show={entry.reading} />
             </Line>
           ) : null}
           {freePlan || freeTrial ? (
             <Line label={WORDS.card.free}>
-              {freePlan ? <Source id={freePlan}>{WORDS.freePlanWords}</Source> : null}
+              {freePlan ? <Source lead={lead()} id={freePlan}>{WORDS.freePlanWords}</Source> : null}
               {freePlan && freeTrial ? ", " : null}
-              {freeTrial ? <Source id={freeTrial}>{WORDS.freeTrialWords}</Source> : null}
+              {freeTrial ? <Source lead={lead()} id={freeTrial}>{WORDS.freeTrialWords}</Source> : null}
             </Line>
           ) : null}
           {buy ? (
             <Line label={WORDS.card.buy}>
-              <Source id={buy.claimId}>{WORDS.ways[buy.way]}</Source>
+              <Source lead={lead()} id={buy.claimId}>{WORDS.ways[buy.way]}</Source>
               <Mark show={buy.reading} />
             </Line>
           ) : null}
           {change ? (
             <Line label={WORDS.card.change}>
               <span className="b-clamp">
-                <Source id={change.id}>{changeSentence(change)}</Source>
+                <Source lead={lead()} id={change.id}>{changeSentence(change)}</Source>
               </span>
               <span className="b-dates">{WORDS.changeDates(dateInWords(change.before.capturedAt), dateInWords(change.capturedAt))}</span>
             </Line>
@@ -83,7 +86,7 @@ function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined 
               <ul className="b-features">
                 {features.map((feature) => (
                   <li key={feature.name}>
-                    <Source id={feature.claimId}>{feature.name}</Source>
+                    <Source lead={lead()} id={feature.claimId}>{featureLabel(feature.name)}</Source>
                   </li>
                 ))}
               </ul>

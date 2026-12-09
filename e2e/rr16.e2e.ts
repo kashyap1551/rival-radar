@@ -63,7 +63,10 @@ for (const sample of SAMPLES) {
     }
     const before = kept[sample.id];
     expect(before?.madeAt, "the sample was made again: record its printed words again (see the top of this file)").toBe(opened.report.createdAt);
-    const lost = Object.entries(before.words).flatMap(([word, times]) => ((words[word] ?? 0) < times ? [`${word} (${words[word] ?? 0} of ${times})`] : []));
+    // Not by case: a feature's name is printed in sentence case now (RR-35), so "crm" was a word and "CRM" is the same word.
+    const folded = (counts: Record<string, number>) => Object.entries(counts).reduce<Record<string, number>>((all, [word, times]) => ({ ...all, [word.toLowerCase()]: (all[word.toLowerCase()] ?? 0) + times }), {});
+    const now = folded(words);
+    const lost = Object.entries(folded(before.words)).flatMap(([word, times]) => ((now[word] ?? 0) < times ? [`${word} (${now[word] ?? 0} of ${times})`] : []));
     expect(lost, "words that are no longer printed").toEqual([]);
   });
 

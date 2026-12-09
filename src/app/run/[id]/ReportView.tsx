@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { featureLabel } from "@/lib/brief/featureLabel";
 import { printPageCss } from "@/lib/brief/print";
 import { motionShown } from "@/lib/brief/profile";
 import { changesOf } from "@/lib/brief/screen";
@@ -13,6 +14,7 @@ import type { Change, Claim, Report } from "@/lib/report/types";
 import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type View } from "@/lib/report/views";
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
 import { card, link, pill, quietButton } from "../../styles";
+import { ScrollingTabs } from "./ScrollingTabs";
 import { ANSWER_VIEW, BRIEF_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
 import { useReportInFrame } from "../../reportNav";
@@ -290,7 +292,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
       <style>{printPageCss(report.idea)}</style>
       {view === "brief" ? null : <p className="no-print mb-2 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>}
       {/* The one list of the report's parts (RR-33): the brief, the battlecards, the changes when there are some, then the eight sections. The side menu holds the pages of the app only. */}
-      <nav aria-label={REPORT_VIEW.contents} className="no-print view-tabs">
+      <ScrollingTabs label={REPORT_VIEW.contents} current={view}>
         <ol>
           <li>
             <a href={viewHref("brief")} aria-current={view === "brief" ? "page" : undefined}>
@@ -318,7 +320,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
             </li>
           ))}
         </ol>
-      </nav>
+      </ScrollingTabs>
 
       <Answer report={report} view={view} startup={startup} meta={meta} />
 
@@ -527,7 +529,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                       {report.offer.map((feature) => (
                         <tr key={feature.name}>
                           <th scope="row" className="font-medium">
-                            {feature.name}
+                            {featureLabel(feature.name)}
                             {feature.onlyOne ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.offerOnlyOne(feature.onlyOne)}</span> : null}
                           </th>
                           {report.competitors.map((c) => {
@@ -535,7 +537,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                             return (
                               <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs" data-label={c.name}>
                                 {claim ? (
-                                  <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` ${REPORT_VIEW.reading}` : ""}: ${c.name}, ${feature.name}`}>
+                                  <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` ${REPORT_VIEW.reading}` : ""}: ${c.name}, ${featureLabel(feature.name)}`}>
                                     <span className="underline decoration-dotted underline-offset-2">{REPORT_VIEW.offerListed}</span>
                                     {claim.kind === "reading" ? " " : null}
                                     {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}

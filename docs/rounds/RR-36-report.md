@@ -48,4 +48,9 @@ Yes: nothing is waiting, and the case study is ready for the owner to read. The 
 
 None for visitors.
 
+
+## RR-37: main brought in
+
+RR-35 was merged (pull request #31) and the pull request for this round (#32) conflicted with main in `docs/DECISIONS.md` and `docs/HANDOFF.md`. `origin/main` was merged into this branch (RR-37): both files keep both sides, RR-35's entries then RR-36's, with the "where it stands" and "next step" lines of the handoff brought up to date. No other file and no product word changed. `npm run verify` exits 0.
+
 GitHub: left to the reviewer.

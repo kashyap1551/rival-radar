@@ -16,9 +16,20 @@ export const lessonAnchor = (id: string) => `lesson-${id}`;
 
 export const Mark = ({ show }: { show: boolean }) => (show ? <span className="b-mark">{WORDS.readingMark}</span> : null);
 
-export const Source = ({ id, children }: { id: string | null | undefined; children: React.ReactNode }) =>
+/** Hands out true once: the first quote of a card or a row carries the mark that says a quote opens (RR-35). */
+export function firstOnly() {
+  let first = true;
+  return () => {
+    const now = first;
+    first = false;
+    return now;
+  };
+}
+
+/** A quote's link. Only the first one of a card or row is underlined (dotted); the others show it when pointed at or focused, and all show it on a screen that cannot point. */
+export const Source = ({ id, children, lead }: { id: string | null | undefined; children: React.ReactNode; lead?: boolean }) =>
   id ? (
-    <a href={`#${claimAnchor(id)}`} className="b-link">
+    <a href={`#${claimAnchor(id)}`} className={lead ? "b-claim b-lead" : "b-claim"}>
       {children}
     </a>
   ) : (
@@ -62,34 +73,37 @@ function Cards({ brief }: { brief: BriefData }) {
   if (brief.cards.length === 0) return null;
   return (
     <ul className="b-cards">
-      {brief.cards.map((card) => (
-        <li key={card.id} className="b-card" data-card={card.id}>
-          <h3 className="b-label">{card.title}</h3>
-          <p>
-            <span className={card.id === "change" ? "b-number b-number-name" : "b-number"}>{card.value}</span> <span className="b-caption">{card.caption}</span>
-          </p>
-          <p className="b-source">
-            {card.source}{" "}
-            {card.links.map((link, i) => (
-              <span key={`${link.claimId}-${i}`}>
-                {i > 0 ? ", " : ""}
-                <Source id={link.claimId}>{link.label}</Source>
-              </span>
-            ))}
-            {card.note ? `. ${card.note}` : ""}
-          </p>
-        </li>
-      ))}
+      {brief.cards.map((card) => {
+        const lead = firstOnly();
+        return (
+          <li key={card.id} className="b-card" data-card={card.id}>
+            <h3 className="b-label">{card.title}</h3>
+            <p>
+              <span className={card.id === "change" ? "b-number b-number-name" : "b-number"}>{card.value}</span> <span className="b-caption">{card.caption}</span>
+            </p>
+            <p className="b-source">
+              {card.source}{" "}
+              {card.links.map((link, i) => (
+                <span key={`${link.claimId}-${i}`}>
+                  {i > 0 ? ", " : ""}
+                  <Source id={link.claimId} lead={lead()}>{link.label}</Source>
+                </span>
+              ))}
+              {card.note ? `. ${card.note}` : ""}
+            </p>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-function entryCell(row: Profile) {
+function entryCell(row: Profile, lead: boolean) {
   if (!row.entry) return <Dash />;
   const { entry } = row;
   return (
     <>
-      <Source id={entry.claimId}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
+      <Source id={entry.claimId} lead={lead}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
       <Mark show={entry.reading} />
     </>
   );
@@ -123,38 +137,41 @@ function Field({ rows }: { rows: Profile[] }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.domain}>
-                <th scope="row">{row.name}</th>
-                <td className="b-audience" data-label={WORDS.columns.audience}>
-                  {row.audience ? (
-                    <span className="b-one">
-                      <span className="b-clip">
-                        <Source id={row.audience.id}>{shortAudience(row.audience.text)}</Source>
+            {rows.map((row) => {
+              const lead = firstOnly();
+              return (
+                <tr key={row.domain}>
+                  <th scope="row">{row.name}</th>
+                  <td className="b-audience" data-label={WORDS.columns.audience}>
+                    {row.audience ? (
+                      <span className="b-one">
+                        <span className="b-clip">
+                          <Source id={row.audience.id} lead={lead()}>{shortAudience(row.audience.text)}</Source>
+                        </span>
+                        <Mark show={row.audience.kind === "reading"} />
                       </span>
-                      <Mark show={row.audience.kind === "reading"} />
-                    </span>
-                  ) : (
-                    <Dash />
-                  )}
-                </td>
-                <td data-label={WORDS.columns.entry}>{entryCell(row)}</td>
-                <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan}>{WORDS.yes}</Source> : <Dash />}</td>
-                <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial}>{WORDS.yes}</Source> : <Dash />}</td>
-                <td data-label={WORDS.columns.buy}>
-                  {row.buy ? (
-                    <>
-                      <span className={`b-way b-way-${row.buy.way}`}>
-                        <Source id={row.buy.claimId}>{WORDS.ways[row.buy.way]}</Source>
-                      </span>
-                      <Mark show={row.buy.reading} />
-                    </>
-                  ) : (
-                    <Dash />
-                  )}
-                </td>
-              </tr>
-            ))}
+                    ) : (
+                      <Dash />
+                    )}
+                  </td>
+                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead())}</td>
+                  <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
+                  <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
+                  <td data-label={WORDS.columns.buy}>
+                    {row.buy ? (
+                      <>
+                        <span className={`b-way b-way-${row.buy.way}`}>
+                          <Source id={row.buy.claimId} lead={lead()}>{WORDS.ways[row.buy.way]}</Source>
+                        </span>
+                        <Mark show={row.buy.reading} />
+                      </>
+                    ) : (
+                      <Dash />
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -181,7 +198,7 @@ const Names = ({ names, claimIds }: { names: string[]; claimIds: string[] }) => 
     {names.map((name, i) => (
       <span key={name}>
         {i > 0 ? ", " : ""}
-        <Source id={claimIds[i]}>{name}</Source>
+        <Source id={claimIds[i]} lead={i === 0}>{name}</Source>
       </span>
     ))}
   </>
@@ -234,7 +251,7 @@ function PriceLadder({ ladder }: { ladder: Ladder }) {
           {ladder.noPeriod.map((item, i) => (
             <span key={item.name}>
               {i > 0 ? ", " : ""}
-              <Source id={item.claimId}>
+              <Source id={item.claimId} lead={i === 0}>
                 {item.name} ({item.shown})
               </Source>
             </span>

@@ -1,6 +1,6 @@
 # RR-35 report: three small polish items after the calm look
 
-Branch `rr-35-polish`, from `main` after RR-33 was merged (PR #29, `cc8d45a`). It does not contain RR-34 (`rr-34-approve-sheet`, not merged); the two branches touch no file in common except `docs/HANDOFF.md`, where the second to merge will meet a small conflict in the "where it stands" lines.
+Branch `rr-35-polish`, from `main` after RR-33 was merged (PR #29, `cc8d45a`). RR-34 (PR #30) was merged while this round ran; its merge was brought into this branch (one conflict, in `docs/HANDOFF.md`, settled by hand).
 
 ## Status
 

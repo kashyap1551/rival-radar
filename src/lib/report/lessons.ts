@@ -155,7 +155,7 @@ function idOf(given: string): string | null {
 
 // ── One lesson for each complaint (RR-08, part B3) ──────────────────────────────────────────────────────────────────────
 
-/** DRAFT (RR-08, part B3): why a lesson is dropped when another lesson of its kind already rests on all the entries it cites. Shown in "Sources and limits". */
+/** Approved by the owner, 2026-12-09 (RR-08, part B3, approved in RR-23): why a lesson is dropped when another lesson of its kind already rests on all the entries it cites. Shown in "Sources and limits". */
 export const REPEATS_ANOTHER = "it makes the same point as another lesson: every entry it cites is also cited by another lesson of the same kind";
 
 /**

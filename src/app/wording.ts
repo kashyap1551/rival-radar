@@ -1,6 +1,6 @@
 import type { SourceKind } from "../lib/report/sourceKinds";
 
-// Every sentence a user sees on a page. A sentence is DRAFT until it is approved (listed in the round reports); the comment above a block says who approved it and when.
+// Every sentence a user sees on a page. A sentence is DRAFT until it is approved, and is listed in docs/WORDS-TO-APPROVE.md until then; the comment above a block says who approved it and when.
 // Plain English, sentence case, no emoji.
 
 export const UI = {
@@ -24,12 +24,12 @@ export const HOME = {
   fullSubmit: "Start a full report",
   codeMissing: "Enter your access code, or start a free brief.",
   plans: "See the plans",
-  // DRAFT (RR-16): the name of the header's links, read out by a screen reader, and what the picture of a sample brief shows.
+  // Approved by the owner, 2026-12-09 (RR-16, approved in RR-23): the name of the header's links, read out by a screen reader, and what the picture of a sample brief shows.
   nav: "Site",
   pictureAlt: "A sample brief: its one-line answer, a row of numbers and a list of what changed.",
 } as const;
 
-// DRAFT (RR-19, part C): the words that the "Operator" look adds to the home page. The headline, the lead, the buttons and their help are the approved words above. Every name,
+// Approved by the owner, 2026-12-09 (RR-19, part C, approved in RR-23): the words that the "Operator" look adds to the home page. The headline, the lead, the buttons and their help are the approved words above. Every name,
 // number and change beside these words comes from a saved sample (src/lib/home/facts.ts).
 export const HOME_LOOK = {
   eyebrow: "Competitor intelligence",
@@ -68,8 +68,8 @@ export const HOME_LOOK = {
   footer: "Rival Radar is a portfolio project by Chinmay Ramesh Kashyap",
 } as const;
 
-// The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu" are DRAFT, read out by a screen reader.
-// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, is DRAFT. The two sentences of the card beside a report were approved by the owner,
+// The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu", read out by a screen reader, were approved by the owner, 2026-12-09 (RR-23).
+// RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, was approved by the owner, 2026-12-09 (RR-23). The two sentences of the card beside a report were approved by the owner,
 // 2026-12-08 (RR-18, approved in RR-19).
 export const FRAME = {
   newBrief: "New brief",
@@ -83,7 +83,7 @@ export const FRAME = {
   sourceNote: "Open a claim to see the words it rests on, the page and the day it was read.",
 } as const;
 
-// DRAFT (RR-11, part C5): the 404 page and the general error page. Plain words, no cause shown: a visitor never sees an error message or a stack trace.
+// Approved by the owner, 2026-12-09 (RR-11, part C5, approved in RR-23): the 404 page and the general error page. Plain words, no cause shown: a visitor never sees an error message or a stack trace.
 export const ERROR_PAGES = {
   notFoundTitle: "This page was not found",
   notFoundBody: "The address may have a typing mistake, or the page may have moved. The sample reports are still here.",
@@ -161,16 +161,16 @@ export const RUN = {
   evidenceNote: "What each step found, in detail",
   needsYou: "Your answer is needed: confirm the competitors below.",
   stopped: "A step stopped. You can try it again in the list below.",
-  // DRAFT (RR-11, part C3): which step stopped, and that what was done is kept. "For now" is a wait (the free allowance, a limit, a cap, a lock); otherwise the step failed.
+  // Approved by the owner, 2026-12-09 (RR-11, part C3, approved in RR-23): which step stopped, and that what was done is kept. "For now" is a wait (the free allowance, a limit, a cap, a lock); otherwise the step failed.
   stoppedAt: (label: string, forNow: boolean) =>
     forNow
       ? `The step "${label}" stopped for now. Everything done so far is kept. Try again later: the button in the list below carries on from this step.`
       : `The step "${label}" failed. Everything done so far is kept. You can try it again from the list below.`,
-  // DRAFT (RR-14, part E7): the line above the steps when the report's own token limit stopped one. Nothing can be tried again.
+  // Approved by the owner, 2026-12-09 (RR-14, part E7, approved in RR-23): the line above the steps when the report's own token limit stopped one. Nothing can be tried again.
   stoppedAtLimit: (label: string) => `The step "${label}" stopped. Everything done so far is kept.`,
   retry: "Try again",
   retryLater: "Try again later",
-  // DRAFT (RR-12, part C): the button of a step that the free allowance stopped, while the wait that the server named is not over. It is greyed and says when. Rounded up, so that it never says too soon.
+  // Approved by the owner, 2026-12-09 (RR-12, part C, approved in RR-23): the button of a step that the free allowance stopped, while the wait that the server named is not over. It is greyed and says when. Rounded up, so that it never says too soon.
   retryIn: (ms: number) => {
     const seconds = Math.max(1, Math.ceil(ms / 1000));
     if (seconds < 60) return `Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}`;
@@ -239,7 +239,7 @@ export const FACTS_VIEW = {
   notesTitle: "Notes",
 } as const;
 
-// DRAFT (RR-03, part D): the history of prices and promises.
+// Approved by the owner, 2026-12-09 (RR-03, part D, approved in RR-23): the history of prices and promises.
 export const HISTORY_VIEW = {
   title: "What changed over time",
   intro: "Each change shows the words from both copies of the page. Code copied those words from the saved copies and found them there again. A price change is counted only when the old price and the new price each stand in two copies in a row.",
@@ -259,7 +259,7 @@ export const HISTORY_VIEW = {
   results: { changes: "Changes found", unchanged: "No change", unconfirmed: "Not confirmed", unreadable: "No history" },
 } as const;
 
-// DRAFT (RR-04, part D5): what customers say, counted from reviews and comments.
+// Approved by the owner, 2026-12-09 (RR-04, part D5, approved in RR-23): what customers say, counted from reviews and comments.
 export const VOICE_VIEW = {
   title: "What customers say",
   intro: "Reviews come from the App Store and comments from Hacker News. An AI only tags each text by topic and tone. Code counts the tags, and code found each example quote again in the text it was taken from.",
@@ -272,7 +272,7 @@ export const VOICE_VIEW = {
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
   noTopics: "No text could be counted by topic.",
-  // RR-14, part E1. The first is the round file's sentence; the second is DRAFT.
+  // RR-14, part E1. The first is the round file's sentence; the second was approved by the owner, 2026-12-09 (RR-23).
   tooFewTalk: "Too little talk on Hacker News to count.",
   setAside: (count: number) => `Code set aside ${count} of those without asking the AI: ${count === 1 ? "it does" : "they do"} not name the product's web address, link to its site, or name the product beside a word for what it does.`,
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
@@ -318,10 +318,10 @@ export const REPORT_VIEW = {
   quoteAfter: "After:",
   readOn: (date: string) => `Read on ${date}.`,
   archiveCopy: "A copy from the web archive.",
-  // DRAFT (RR-14b, part E): the printed appendix shows 5 items of a longer list.
+  // Approved by the owner, 2026-12-09 (RR-14b, part E, approved in RR-23): the printed appendix shows 5 items of a longer list.
   printMore: (n: number) => `and ${n} more in the report on screen`,
   counted: "Counted by code",
-  // DRAFT (RR-07, part B2): a recent review or comment that code picked as an example of a counted topic; it is not a count.
+  // Approved by the owner, 2026-12-09 (RR-07, part B2, approved in RR-23): a recent review or comment that code picked as an example of a counted topic; it is not a count.
   picked: "Picked by code",
   // 2. Positioning
   audience: "Audience",
@@ -396,7 +396,7 @@ export const REPORT_VIEW = {
 // The top of a report on the screen (RR-16, part B.3; RR-18, part C). "Changes" and "Sources" are named in the round file. The headline,
 // "What changed", "Battlecards", "The brief", "Read on {date}." and "Print or save as PDF" are the report's own words.
 // Approved by the owner, 2026-12-08 (RR-18, approved in RR-19): the words of `unit`, `reviewsRead`, `notRead`, `summaryTitle`, `summaryNote`, `describes` and `lowStar`. Every other
-// sentence here is DRAFT.
+// sentence here was approved by the owner, 2026-12-09 (RR-23).
 export const ANSWER_VIEW = {
   jump: "Parts of this report",
   changes: "Changes",
@@ -424,10 +424,10 @@ export const ANSWER_VIEW = {
 } as const;
 
 // The brief and the battlecards (RR-14, parts B to D). Approved in the round file: the titles of the two pages and their blocks, the sentences of the four cards, the line of the
-// price ladder's gap, "Price on request", "Possible opening", the line under the market map, and the example second line. Every other sentence here is DRAFT.
+// price ladder's gap, "Price on request", "Possible opening", the line under the market map, and the example second line. Every other sentence here was approved by the owner, 2026-12-09 (RR-23).
 export const BRIEF_VIEW = {
   brief: "The brief",
-  // The one-line verdict (RR-15, part C). DRAFT.
+  // The one-line verdict (RR-15, part C). Approved by the owner, 2026-12-09 (RR-23).
   verdictTitle: "In one line",
   verdictNote: "Written by AI from the lines below and checked against them.",
   battlecards: "Battlecards",
@@ -516,7 +516,7 @@ export const OPEN_SAVED = {
   unreadable: "The file could not be read. Choose a JSON file that you saved from a report.",
 } as const;
 
-// DRAFT (RR-20): "Re-check now" on a report the visitor made, and what it found. "Re-check now" is the name in docs/PRD.md; "No change since {date}" and "Changed" are named in the
+// Approved by the owner, 2026-12-09 (RR-20, approved in RR-23): "Re-check now" on a report the visitor made, and what it found. "Re-check now" is the name in docs/PRD.md; "No change since {date}" and "Changed" are named in the
 // round file. The sentences that say why a page was not compared are saved with the report, in src/lib/recheck/words.ts.
 export const RECHECK_VIEW = {
   button: "Re-check now",

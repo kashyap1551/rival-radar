@@ -61,7 +61,7 @@ describe("the last three steps", () => {
 
   it("stops at the lessons with the server's sentence when the model is gone, offers to try again, and goes on when it works", async () => {
     let fail = true;
-    const gone = "The model qwen/qwen3.8-27b is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.";
+    const gone = "The AI service is not available right now. Try again later, or open a sample report.";
     const { runner } = runnerFor(
       apiWith(async () => {
         if (fail) throw new StepError(gone, { refused: false, tokens: 0 });

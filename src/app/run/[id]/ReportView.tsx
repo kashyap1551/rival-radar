@@ -21,7 +21,7 @@ import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
 
 // The finished report (RR-05, part D; RR-14): the brief first, then the evidence: a contents list and the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
-// A reading carries the reading mark. All wording is in src/app/wording.ts (DRAFT).
+// A reading carries the reading mark. All wording is in src/app/wording.ts.
 // On paper the evidence is shorter than on the screen: quotes and long lists are cut (PrintShort.tsx; RR-14b, part E).
 
 const SECTIONS = [

@@ -14,7 +14,7 @@ import type { SellingOutcome } from "../selling/types";
 import { StepError } from "./runner";
 
 // The requests the browser makes for the steps (src/app/api/run/*). Each answer is `{ ok: true, ... }` or `{ ok: false, kind, message, tokens }`.
-// A cap or a used-up allowance becomes a "refused" step; everything else a "failed" one. Wording is DRAFT (RR-01 report).
+// A cap or a used-up allowance becomes a "refused" step; everything else a "failed" one. The wording was approved by the owner, 2026-12-09 (RR-23).
 
 export const COULD_NOT_REACH = "The server could not be reached. Check your connection and try again.";
 /** The answers of the server that mean "not now": the step is shown as stopped for now, with the server's sentence. */

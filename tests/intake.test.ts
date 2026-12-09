@@ -234,11 +234,11 @@ describe("the propose step", () => {
     expect(answer.message).toContain("also on the second try");
   });
 
-  it("names the model when Groq has retired it", async () => {
+  it("says only that the AI service is not available when Groq has retired the model", async () => {
     const gone = () => jsonResponse({ error: { message: "The model `openai/gpt-oss-120b` has been decommissioned.", code: "model_decommissioned" } }, 400);
     const { answer } = await ask(handlePropose, post(proposeBody()), setUp({ groq: gone }).deps);
     expect(answer).toMatchObject({ kind: "model_gone" });
-    expect(answer.message).toContain("openai/gpt-oss-120b");
+    expect(answer.message).toBe("The AI service is not available right now. Try again later, or open a sample report.");
   });
 
   it("adds search results to the question only when a search key is set", async () => {

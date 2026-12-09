@@ -7,10 +7,10 @@
 export const DEFAULT_REPORTS_DAILY_CAP = 4;
 export const DEFAULT_BRIEFS_DAILY_CAP = 10;
 
-/** DRAFT (RR-11, part C4): what the page says when the day's number is reached. */
+/** Approved by the owner, 2026-12-09 (RR-11, part C4, approved in RR-23): what the page says when the day's number is reached. */
 export const REPORTS_USED_UP = "Today's free reports are used up. Try again tomorrow, or open a sample report.";
 
-/** DRAFT (RR-12, part B): what the page says when the day's number of free briefs is reached. */
+/** Approved by the owner, 2026-12-09 (RR-12, part B, approved in RR-23): what the page says when the day's number of free briefs is reached. */
 export const BRIEFS_USED_UP = "Today's free briefs are used up. Try again tomorrow, or open a sample report.";
 
 /** A whole number, 0 or more. Anything else (not set, empty, text, a fraction, a negative number) is the default. */
@@ -62,7 +62,7 @@ export const DEFAULT_RECHECKS_DAILY_CAP = 20;
 /** The most competitors one re-check asks about: the most a report has. */
 export const RECHECK_COMPETITORS = 8;
 
-/** DRAFT (RR-20): what the page says when the day's number of re-checks is reached. */
+/** Approved by the owner, 2026-12-09 (RR-20, approved in RR-23): what the page says when the day's number of re-checks is reached. */
 export const RECHECKS_USED_UP = "Today's re-checks are used up. Try again tomorrow, or open a sample report.";
 
 /** The cap from the setting RECHECKS_DAILY_CAP, read the same way as the other two: the default is 20, and 0 stops re-checks altogether. */

@@ -191,3 +191,9 @@ One dated line for each round.
 - 2026-12-09 (RR-22, record 2, the owner's decisions): **RR-21, the weekly re-check, is cut for now.** It would publish other companies' lines into a public repository every week, unreviewed, and it is first in the cut order. Its branch `rr-21-weekly` stays unmerged. RR-20, "Re-check now", is merged after one real test by the reviewer, on a free brief (Groq's free plan, $0).
 - 2026-12-09 (RR-22, record 3, RR-20's three points): (1) the real test is the reviewer's; (2) the pages route stays open, with its existing limit (60 requests in 10 minutes for each visitor), because the cost is page reads only: accepted; (3) a report opened from a saved file cannot be re-checked: accepted.
 - 2026-12-09 (RR-22, record 4, the deadline): about 36 hours. This is Rival Radar's last build round, before the owner's approvals.
+
+## RR-23
+
+- 2026-12-09 (RR-23, the owner's approval, given in chat with the reviewer): all 282 rows of `docs/WORDS-TO-APPROVE.md`, with one change. Row 282: a visitor never sees developer text (the name of a setting, a file path, a model's name to change). The visitor now sees "The AI service is not available right now. Try again later, or open a sample report.", and the detail goes to the server's log line only.
+- 2026-12-09 (RR-23, where the round left room): the search service's note also named a setting, so "(check TAVILY_API_KEY)" went to the log too, and the shortened sentence is DRAFT (row 283), because the owner has not seen it. Beside the new sentence the page shows the link to the sample reports, as it does for the other refusals that name them. A new row takes a number never used before.
+

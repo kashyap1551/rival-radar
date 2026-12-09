@@ -39,12 +39,12 @@ export function pagesAreAsRead(key: Buffer, reportId: string, pages: readonly { 
   return pages.every((page) => pageIsAsRead(key, { reportId, url: page.url, text: page.text, capturedAt: page.capturedAt }, page.signature));
 }
 
-/** DRAFT: shown when the facts route finds text that no longer matches its signature. */
+/** Approved by the owner, 2026-12-09 (RR-23): shown when the facts route finds text that no longer matches its signature. */
 export const PAGE_CHANGED = "This page text was changed after it was read. Read the pages again.";
 
 /** The fields of a review or a comment that its signature covers: the same four as a page's, so the same key and scheme are used (RR-04, part D). */
 export const textIsAsRead = (key: Buffer, reportId: string, text: { url: string; text: string; date: string; signature: string }): boolean =>
   pageIsAsRead(key, { reportId, url: text.url, text: text.text, capturedAt: text.date }, text.signature);
 
-/** DRAFT: shown when the tags route finds a text that no longer matches its signature. */
+/** Approved by the owner, 2026-12-09 (RR-23): shown when the tags route finds a text that no longer matches its signature. */
 export const TEXT_CHANGED = "A review or comment was changed after it was read. Read the reviews and comments again.";

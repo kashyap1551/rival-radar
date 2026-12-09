@@ -57,7 +57,7 @@ export const SUMMARY = {
   lessonsDoing: "Writing the lessons",
   noEvidence: "There is not enough evidence to write lessons: fewer than 2 claims or counted numbers were found.",
   assembled: "The report is put together.",
-  // The brief's one-line verdict (RR-15, part C). DRAFT.
+  // The brief's one-line verdict (RR-15, part C). Approved by the owner, 2026-12-09 (RR-23).
   verdictDoing: "Writing the one-line verdict",
   verdictRefused: "No one-line verdict passed the check, so the brief has none.",
   noVerdict: (why: string) => `No one-line verdict: ${why}`,
@@ -353,7 +353,7 @@ export function lessonsSummary(result: LessonsResult): string {
   return parts.filter(Boolean).join(" ");
 }
 
-/** The line under the step when the history is read (DRAFT). */
+/** The line under the step when the history is read. Approved by the owner, 2026-12-09 (RR-23). */
 export function historySummary(outcomes: readonly HistoryOutcome[]): string {
   const count = (result: HistoryOutcome["result"]) => outcomes.filter((o) => o.result === result).length;
   const changes = outcomes.reduce((total, o) => total + o.changes.length, 0);
@@ -370,7 +370,7 @@ export function historySummary(outcomes: readonly HistoryOutcome[]): string {
   return parts.filter(Boolean).join(" ");
 }
 
-/** The line under the offer step (DRAFT). */
+/** The line under the offer step. Approved by the owner, 2026-12-09 (RR-23). */
 export function offerSummary(outcomes: readonly OfferOutcome[]): string {
   const features = outcomes.reduce((total, o) => total + o.claims.length, 0);
   const withFeatures = outcomes.filter((o) => o.claims.length > 0).length;
@@ -378,7 +378,7 @@ export function offerSummary(outcomes: readonly OfferOutcome[]): string {
   return `Found ${plural(features, "feature", "features")} for ${plural(withFeatures, "competitor", "competitors")}.${dropped > 0 ? ` ${dropped} could not be kept and ${dropped === 1 ? "was" : "were"} set aside.` : ""}`;
 }
 
-/** The line under the how-they-sell step (DRAFT). */
+/** The line under the how-they-sell step. Approved by the owner, 2026-12-09 (RR-23). */
 export function sellingSummary(outcomes: readonly SellingOutcome[]): string {
   const roles = outcomes.reduce((total, o) => total + o.roles.length, 0);
   const withPage = outcomes.filter((o) => o.page).length;
@@ -404,14 +404,14 @@ export function countsOf(competitor: string, read: VoiceRead, voice: Pick<VoiceT
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** The line under the step when the reviews and comments are read (DRAFT). */
+/** The line under the step when the reviews and comments are read. Approved by the owner, 2026-12-09 (RR-23). */
 export function reviewsSummary(reads: readonly VoiceRead[]): string {
   const of = (source: "appstore" | "hn") => reads.reduce((total, r) => total + r.texts.filter((t) => t.source === source).length, 0);
   const withApp = reads.filter((r) => r.apps.length > 0).length;
   return `Read ${plural(of("appstore"), "review", "reviews")} and ${plural(of("hn"), "comment", "comments")} for ${plural(reads.length, "competitor", "competitors")}. ${plural(withApp, "competitor", "competitors")} with an app that is clearly theirs.`;
 }
 
-/** The line under the step when the texts are tagged (DRAFT). */
+/** The line under the step when the texts are tagged. Approved by the owner, 2026-12-09 (RR-23). */
 export function tagsSummary(voices: readonly VoiceTagged[]): string {
   const sum = (pick: (c: VoiceTagged["counts"][number]) => number) => voices.reduce((total, v) => total + v.counts.reduce((n, c) => n + pick(c), 0), 0);
   // The texts that were sent to the AI: the newest ones of each competitor (RR-05, answer 3). The older ones are not counted here.

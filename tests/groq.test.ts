@@ -163,7 +163,7 @@ describe("one chat request", () => {
     expect(error.message).toContain("it asks to wait 40 seconds");
   });
 
-  it("stops with the model's name when Groq has retired it, and never tries another model", async () => {
+  it("stops when Groq has retired the model, tells the visitor nothing about it, and never tries another model", async () => {
     const retired = () => jsonResponse({ error: { message: "The model `qwen/qwen3.8-27b` has been decommissioned and is no longer supported.", code: "model_decommissioned" } }, 400);
     const missing = () => jsonResponse({ error: { message: "The model `qwen/qwen3.8-27b` does not exist or you do not have access to it.", code: "model_not_found" } }, 404);
     for (const answer of [retired, missing]) {
@@ -171,8 +171,7 @@ describe("one chat request", () => {
       const error = await client.chat({ ...ask, job: "page_facts" }).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(AiError);
       expect((error as AiError).kind).toBe("model_gone");
-      expect((error as AiError).message).toContain("qwen/qwen3.8-27b");
-      expect((error as AiError).message).toContain("src/lib/ai/models.ts");
+      expect((error as AiError).message).toBe("The AI service is not available right now. Try again later, or open a sample report.");
       expect(calls).toHaveLength(1);
     }
   });
@@ -190,7 +189,7 @@ describe("one chat request", () => {
   it("never puts the key or an account id into a message", async () => {
     const denied = setUp([() => jsonResponse({ error: { message: `bad key ${KEY}` } }, 401)]);
     const first = (await denied.client.chat(ask).catch((e: unknown) => e)) as Error;
-    expect(first.message).toBe("Groq refused the key (status 401). Check GROQ_API_KEY.");
+    expect(first.message).toBe("The AI service is not available right now. Try again later, or open a sample report.");
     const other = setUp([() => jsonResponse({ error: { message: "problem for org_ABC123xyz here" } }, 413)]);
     const second = (await other.client.chat(ask).catch((e: unknown) => e)) as Error;
     expect(second.message).toContain("org_[hidden]");

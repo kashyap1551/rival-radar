@@ -7,7 +7,7 @@ import type { PageKind } from "../facts/types";
 export const CHANGE_KINDS = ["price", "plan", "free_tier", "trial", "promise", "audience"] as const;
 export type ChangeKind = (typeof CHANGE_KINDS)[number];
 
-/** The words a user sees for a kind (DRAFT). */
+/** The words a user sees for a kind. Approved by the owner, 2026-12-09 (RR-23). */
 export const KIND_NAME: Record<ChangeKind, string> = { price: "Price", plan: "Plan", free_tier: "Free tier", trial: "Trial", promise: "Promise", audience: "Audience" };
 
 /** The pages whose history is read: the home page and the pricing page. */
@@ -33,7 +33,7 @@ export type HeldChange = HistoryChange & { why: string };
 export const DROP_REASONS = ["lines_not_found", "not_consecutive", "quote_too_short", "no_amount", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "no_change_shown", "currency_differs", "old_price_still_shown", "promotion", "billing_differs", "quote_not_found"] as const;
 export type HistoryDropReason = (typeof DROP_REASONS)[number];
 
-/** DRAFT: why a change was set aside, in words for the list of what was set aside. */
+/** Approved by the owner, 2026-12-09 (RR-23): why a change was set aside, in words for the list of what was set aside. */
 export const DROP_TEXT: Record<HistoryDropReason, string> = {
   lines_not_found: "the lines it points to are not in the copies",
   not_consecutive: "the two sides are not from two copies of the same page in a row",
@@ -82,7 +82,7 @@ export type HistoryOutcome = {
   competitor: string;
   domain: string;
   result: HistoryResult;
-  /** One plain sentence for the end of the competitor's line (DRAFT). */
+  /** One plain sentence for the end of the competitor's line. Approved by the owner, 2026-12-09 (RR-23). */
   summary: string;
   changes: HistoryChange[];
   held: HeldChange[];

@@ -13,6 +13,6 @@ export default defineConfig({
     unstubGlobals: true,
     unstubEnvs: true,
     // The line each AI request logs (src/lib/ai/log.ts) is tested in tests/aiLog.test.ts and left out of every other test's output.
-    onConsoleLog: (log) => !log.startsWith('{"event":"ai-call"'),
+    onConsoleLog: (log) => !/^\{"event":"(ai-call|fault)"/.test(log),
   },
 });

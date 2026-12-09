@@ -41,7 +41,7 @@ export type Dropped = { text: string; reason: DropReason; quote?: string; cited?
 export const DROP_REASONS = ["lines_not_found", "quote_too_short", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "states_absence", "quote_not_found", "not_supported"] as const;
 export type DropReason = (typeof DROP_REASONS)[number];
 
-/** In words a user sees. DRAFT (RR-02 report). */
+/** In words a user sees. Approved by the owner, 2026-12-09 (RR-23). */
 export const DROP_TEXT: Record<DropReason, string> = {
   lines_not_found: "the lines it named are not on the pages",
   quote_too_short: "the quote is too short to prove it",

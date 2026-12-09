@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
-import { FREE_CAPACITY_USED_UP, TOKEN_LIMIT_REACHED, type Confirmed, type Proposal } from "../src/lib/intake/types";
+import { AI_SERVICE_UNAVAILABLE, FREE_CAPACITY_USED_UP, TOKEN_LIMIT_REACHED, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
 import { accessible, watch } from "./helpers";
@@ -908,6 +908,27 @@ for (const theme of ["light", "dark"] as const) {
       expect(calls.propose).toBe(2);
       expect(seen.outside, "requests to other hosts").toEqual([]);
       expect(seen.problems.filter((p) => !p.includes("429"))).toEqual([]);
+    });
+
+    test("when the AI service refuses the site, the page says only that it is not available and points to the samples (RR-23)", async ({ page, baseURL }) => {
+      const seen = watch(page, baseURL!);
+      await seen.start();
+      // The server's own status for a fault of this kind (src/lib/intake/serve.ts).
+      await page.route("**/api/run/propose", (route) => route.fulfill({ status: 502, json: { ok: false, kind: "model_gone", message: AI_SERVICE_UNAVAILABLE, tokens: 0 } }));
+
+      await page.goto("/start", { waitUntil: "networkidle" });
+      await page.getByLabel(START.ideaLabel).fill(IDEA);
+      await page.getByLabel("United States").check();
+      await page.getByRole("button", { name: START.submit }).click();
+      await expect(page).toHaveURL(/\/run\/[\w-]+$/);
+
+      const row = stepRow(page, "Propose competitors");
+      await expect(row.getByText(AI_SERVICE_UNAVAILABLE, { exact: true })).toBeVisible();
+      await expect(row.getByRole("link", { name: RUN.readSample })).toHaveAttribute("href", "/samples");
+      await expect(row.getByRole("button", { name: RUN.retry, exact: true })).toBeVisible();
+      await accessible(page);
+      expect(seen.outside, "requests to other hosts").toEqual([]);
+      expect(seen.problems.filter((p) => !/429|502/.test(p))).toEqual([]);
     });
 
     test("the finished report has the eight sections, and every claim opens to the words and the page it rests on", async ({ page, baseURL }, info) => {

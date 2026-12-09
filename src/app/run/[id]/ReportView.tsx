@@ -13,7 +13,7 @@ import type { Change, Claim, Report } from "@/lib/report/types";
 import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type View } from "@/lib/report/views";
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
 import { card, link, pill, quietButton } from "../../styles";
-import { BRIEF_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
+import { ANSWER_VIEW, BRIEF_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
 import { useReportInFrame } from "../../reportNav";
 import { Answer } from "./Answer";
@@ -273,8 +273,8 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
     };
   }, []);
 
-  // The sidebar holds the report's parts while it is shown.
-  useReportInFrame(report.competitors.length, hasChanges);
+  // The side menu says that every claim has a source while a report is shown.
+  useReportInFrame();
 
   const day = report.createdAt.slice(0, 10);
   const name = `rival-radar-report-${day}`;
@@ -289,8 +289,27 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
     <article ref={article} aria-label="Report" data-report="" className="mt-4 print:mt-0" onClick={follow}>
       <style>{printPageCss(report.idea)}</style>
       {view === "brief" ? null : <p className="no-print mb-2 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>}
+      {/* The one list of the report's parts (RR-33): the brief, the battlecards, the changes when there are some, then the eight sections. The side menu holds the pages of the app only. */}
       <nav aria-label={REPORT_VIEW.contents} className="no-print view-tabs">
         <ol>
+          <li>
+            <a href={viewHref("brief")} aria-current={view === "brief" ? "page" : undefined}>
+              {BRIEF_VIEW.brief}
+            </a>
+          </li>
+          <li>
+            <a href={viewHref("battlecards")} aria-current={view === "battlecards" ? "page" : undefined}>
+              {BRIEF_VIEW.battlecards}
+              <span className="count">{report.competitors.length}</span>
+            </a>
+          </li>
+          {hasChanges ? (
+            <li>
+              <a href={viewHref("changes")} aria-current={view === "changes" ? "page" : undefined}>
+                {ANSWER_VIEW.changes}
+              </a>
+            </li>
+          ) : null}
           {SECTION_VIEWS.map((id, i) => (
             <li key={id}>
               <a href={viewHref(id)} aria-current={view === id ? "page" : undefined}>
@@ -517,7 +536,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                               <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs" data-label={c.name}>
                                 {claim ? (
                                   <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` ${REPORT_VIEW.reading}` : ""}: ${c.name}, ${feature.name}`}>
-                                    <span className="underline decoration-accent underline-offset-2">{REPORT_VIEW.offerListed}</span>
+                                    <span className="underline decoration-dotted underline-offset-2">{REPORT_VIEW.offerListed}</span>
                                     {claim.kind === "reading" ? " " : null}
                                     {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
                                   </a>

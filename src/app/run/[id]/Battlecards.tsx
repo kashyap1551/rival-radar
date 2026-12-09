@@ -3,10 +3,13 @@ import { changeSentence, profilesOf, type Profile } from "@/lib/brief/profile";
 import { dateInWords } from "@/lib/facts/words";
 import type { Report } from "@/lib/report/types";
 import { BRIEF_VIEW as WORDS } from "../../wording";
+import { summaryOf, type SummaryRow } from "@/lib/brief/screen";
+import { viewHref } from "@/lib/report/views";
+import { ANSWER_VIEW, VOICE_VIEW } from "../../wording";
 import { Mark, SheetFooter, Source } from "./Brief";
 
 // One battlecard for each competitor (RR-14, part D): what it says, what it costs, how you buy and what changed, each line linking to its claim in the evidence. A line with
-// nothing behind it is left out. In print two cards make one A4 page.
+// nothing behind it is left out. In print two cards make one A4 page. On the screen (RR-33) a card ends with the tone of its App Store reviews, as the three numbers counted, and a link to its sources.
 
 /** Cards to a page. */
 export const CARDS_A_PAGE = 2;
@@ -22,7 +25,7 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function Card({ profile }: { profile: Profile }) {
+function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined }) {
   const { audience, promise, entry, freePlan, freeTrial, buy, change, features } = profile;
   const found = audience || promise || entry || freePlan || freeTrial || buy || change || features.length > 0;
   return (
@@ -90,6 +93,14 @@ function Card({ profile }: { profile: Profile }) {
       ) : (
         <p className="b-note">{WORDS.nothingFound}</p>
       )}
+      {row ? (
+        <p className="b-glance no-print">
+          {row.tone ? <span>{VOICE_VIEW.toneLine(row.tone.positive, row.tone.mixed, row.tone.negative)}</span> : null}
+          <a href={viewHref("sources")} className="b-link">
+            {row.sources} {ANSWER_VIEW.unit.sources(row.sources)}
+          </a>
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -97,6 +108,7 @@ function Card({ profile }: { profile: Profile }) {
 export function Battlecards({ report }: { report: Report }) {
   const profiles = profilesOf(report);
   if (profiles.length === 0) return null;
+  const rows = new Map(summaryOf(report).map((row) => [row.name, row]));
   const pages = Array.from({ length: Math.ceil(profiles.length / CARDS_A_PAGE) }, (_, i) => profiles.slice(i * CARDS_A_PAGE, (i + 1) * CARDS_A_PAGE));
   return (
     <section aria-labelledby="h-battlecards" id="battlecards" className="b-brief">
@@ -110,7 +122,7 @@ export function Battlecards({ report }: { report: Report }) {
             ) : null}
             <ul className="b-battles">
               {page.map((profile) => (
-                <Card key={profile.domain} profile={profile} />
+                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} />
               ))}
             </ul>
           </div>

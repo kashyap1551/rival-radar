@@ -2,8 +2,8 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-29 are merged. Not merged: RR-31 (what the reviewer found walking the live site, `rr-31-reviewer-walk`). **RR-30 (faster on a slow phone) is not done:** the owner stopped it on 2026-12-09 after its measuring step, and nothing of it is committed or pushed. What it found is kept in a git stash on this computer (`git stash list`, "RR-30 unfinished"): the measuring script and one experiment. The main numbers are in [docs/rounds/RR-31-report.md](rounds/RR-31-report.md), under "RR-30".
-- The next step is the reviewer's: read [docs/rounds/RR-31-report.md](rounds/RR-31-report.md), **starting with "Decide before merging"**, then merge RR-31. After the merge, look at the live home page once: the picture is now one link, and the card under it says what its sources are made of. RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-29 and RR-31 are merged. Not merged: RR-33 (the calm look, `rr-33-calm-look`). **RR-30 (faster on a slow phone) is not done:** the owner stopped it on 2026-12-09 after its measuring step, and nothing of it is committed or pushed. What it found is kept in a git stash on this computer (`git stash list`, "RR-30 unfinished"): the measuring script and one experiment. The main numbers are in [docs/rounds/RR-31-report.md](rounds/RR-31-report.md), under "RR-30".
+- The next step is the reviewer's: read [docs/rounds/RR-33-report.md](rounds/RR-33-report.md), **starting with "Decide before merging"** (the one colour that is not the round's, and the screenshots), then merge RR-33. The look of every page changed and the words did not. RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
 - Then the owner's: approve or change the eight sentences left in [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md) (rows 1 to 282 were approved on 2026-12-09), and look at the live site on a phone and a computer, in light and dark.
 - The owner's: read the case study draft, `private/CASE-STUDY-DRAFT.md` (on this computer only), and approve it in chat. The older draft, `private/case-study.md`, is left beside it.
 - The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on any round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).
@@ -12,7 +12,7 @@
 
 ## The open steps
 
-As of 2026-12-09, RR-00 to RR-29 are merged (pull requests #1 to #27). The merge commit of #27 (RR-29) is `f1c7cb5`. Open: RR-31 on `rr-31-reviewer-walk`.
+As of 2026-12-09, RR-00 to RR-29 and RR-31 are merged (pull requests #1 to #28). The merge commit of #28 (RR-31) is `c40004a`. Open: RR-33 on `rr-33-calm-look`.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.

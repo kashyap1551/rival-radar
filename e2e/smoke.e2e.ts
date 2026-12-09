@@ -4,9 +4,8 @@ import { accessible, watch } from "./helpers";
 
 // Screenshots go to screenshots/rr-00/ (not kept in git).
 
-// "Operator" (RR-19): the home page is black whatever the visitor's setting; every other page follows it, on warm paper in light and near black in dark.
-const HOME_BACKGROUND = "rgb(5, 4, 3)";
-const PAPER = { light: "rgb(247, 244, 238)", dark: "rgb(6, 5, 4)" } as const;
+// The calm look (RR-33): every page, the home page too, follows the visitor's setting: white in light and near black in dark.
+const GROUND = { light: "rgb(255, 255, 255)", dark: "rgb(15, 17, 21)" } as const;
 
 for (const theme of ["light", "dark"] as const) {
   test(`${theme}: the home page shows the name and what the product does`, async ({ page, baseURL }, info) => {
@@ -19,12 +18,12 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByText(UI.title, { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: HOME.headline })).toBeVisible();
     await expect(page.getByText(HOME.lead, { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(HOME_BACKGROUND);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(GROUND[theme]);
     await accessible(page);
     await page.screenshot({ path: `screenshots/rr-00/home-${info.project.name}-${theme}.png`, fullPage: true });
 
     await page.goto("/start", { waitUntil: "networkidle" });
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(PAPER[theme]);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(GROUND[theme]);
 
     expect(seen.outside, "requests to other hosts").toEqual([]);
     expect(seen.problems, "console errors and page errors").toEqual([]);

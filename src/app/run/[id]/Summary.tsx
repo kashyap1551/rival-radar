@@ -9,7 +9,7 @@ import { claimAnchor } from "./Brief";
 // src/lib/brief/screen.ts; this file only draws it. On a phone each row stands as a block (globals.css, "stacks").
 
 // A claim's link is underlined as the brief's are: a phone has no pointer to hover with, so nothing else would say it opens.
-const claimLink = "underline decoration-accent decoration-1 underline-offset-2";
+const claimLink = "underline decoration-dotted decoration-1 underline-offset-2";
 
 const Reading = ({ show }: { show: boolean }) => (show ? <span className={`ml-2 ${pill}`}>{REPORT_VIEW.reading}</span> : null);
 
@@ -70,7 +70,7 @@ function Row({ row, reviews }: { row: SummaryRow; reviews: boolean }) {
           <td data-label={WORDS.lowStar}>{lowStar ? lowStarWords(lowStar) : <Dash says={BRIEF_VIEW.notFound} />}</td>
         </>
       ) : null}
-      <td data-label={WORDS.sources} className="whitespace-nowrap">
+      <td data-label={WORDS.sources} className="num whitespace-nowrap">
         <a href="#section-sources" className={link}>
           {row.sources} {WORDS.unit.sources(row.sources)}
         </a>
@@ -108,7 +108,9 @@ export function Summary({ report }: { report: Report }) {
                 <th scope="col">{WORDS.lowStar}</th>
               </>
             ) : null}
-            <th scope="col">{WORDS.sources}</th>
+            <th scope="col" className="num">
+              {WORDS.sources}
+            </th>
           </tr>
         </thead>
         <tbody>

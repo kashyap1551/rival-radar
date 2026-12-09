@@ -948,9 +948,9 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.progressNote, { exact: true })).toBeVisible();
       await expect(page.getByText(RUN.evidenceNote, { exact: true })).toBeVisible();
 
-      // The contents list has a link to each of the eight sections, and each is a view of its own (RR-24).
+      // The contents list has a link to each of the eight sections, and each is a view of its own (RR-24). Before them stand the brief, the battlecards and, when there are changes, the changes (RR-33).
       const contents = page.getByRole("navigation", { name: REPORT_VIEW.contents });
-      await expect(contents.getByRole("link")).toHaveCount(8);
+      await expect(contents.getByRole("link", { name: /^\d\. / })).toHaveCount(8);
       for (const [i, [view, title]] of Object.entries(REPORT_VIEW.sections).entries()) {
         await showSection(page, view);
         await expect(article.getByRole("heading", { level: 2, name: `${i + 1}. ${title}` })).toBeInViewport();

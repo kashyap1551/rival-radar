@@ -70,7 +70,7 @@ export function Confirm({ mode, proposals, onChange, onAdd, onConfirm }: Props) 
                   disabled={!p.check.ok || (full && !p.ticked)}
                   onChange={(event) => tick(p.domain, event.target.checked)}
                   aria-describedby={`why-${p.domain} detail-${p.domain}`}
-                  className="mt-1 size-5 shrink-0 accent-accent"
+                  className="mt-1 size-5 shrink-0 accent-ink"
                 />
                 <span>
                   <span className="font-medium">{p.product}</span>

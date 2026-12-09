@@ -18,7 +18,7 @@ const report = (id: string) => {
 // 2. The picture on the home page is one link.
 test("the picture of a sample report on the home page is one link to that report, says so in words, and looks like one", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const link = page.locator("a.op-shot-link");
+  const link = page.locator("a.home-shot-link");
   await expect(link).toHaveCount(1);
   expect(await link.getAttribute("href")).toBe(`/samples/${PICTURE_SAMPLE}`);
   await expect(link).toContainText(HOME_LOOK.openSample);
@@ -26,7 +26,7 @@ test("the picture of a sample report on the home page is one link to that report
   expect(await link.evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
   await link.scrollIntoViewIfNeeded();
   // The label is seen without pointing at anything, and is big enough to press.
-  const label = link.locator(".op-shot-open");
+  const label = link.locator(".home-shot-open");
   await expect(label).toBeInViewport({ ratio: 1 });
   const box = (await label.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
@@ -74,7 +74,7 @@ test("a sample is a report in the menu, on the list, on its button and on the ho
   await expect(page.getByRole("link", { name: SAMPLES_VIEW.read })).toHaveCount(SAMPLES.length);
   expect(SAMPLES_VIEW.read).toBe("Read this sample report");
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator(".op-status")).toContainText(HOME_LOOK.briefStatus);
+  await expect(page.locator(".home-status")).toContainText(HOME_LOOK.briefStatus);
   expect(HOME_LOOK.briefStatus).toBe("Sample report");
 });
 

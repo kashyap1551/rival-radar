@@ -1,14 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// RR-16: the colours and sizes of the site are those of the Product Family design (docs/design/product-family-tokens.css), with Rival Radar's orange as the accent, and every text
-// can be read on its ground in light and in dark. Print uses the light values: the dark ones are for the screen only.
-// RR-18: one value differs from the design's file, the light control border, because a field or a switch may stand straight on the grey canvas. Light and dark follow the system,
-// or the visitor's own choice (src/app/theme.ts).
-// RR-19, "Operator": the family's values stay, and the values named --op-* are Rival Radar's own: the paper and cards of the app, and the black and amber of the home page and of a
-// report's first number card. Every pair of text and ground is held to 4.5 to 1, WCAG AA for text of any size: the large-text rule is not used.
+// RR-33, the calm look: the seven values of the owner's decision, in light and in dark, and every pair of text and ground, of control border and ground, read at WCAG AA. Earlier rounds held the colours
+// to the Product Family design (docs/design/product-family-tokens.css, RR-16) and to the black and amber of "Operator" (RR-19); the calm look replaces both, so those checks are gone with them.
+// One value is not the round's: the light accent is #cc440e and not #d9480f. White on #d9480f reaches 4.30 to 1 and the primary button's label needs 4.5; #cc440e reaches 4.77 (the test below says so).
+// Print uses the light values: the dark ones are for the screen only.
 
-const design = readFileSync("docs/design/product-family-tokens.css", "utf8");
 const site = readFileSync("src/app/globals.css", "utf8");
 
 /** The names and values of the block that starts at `opening`. */
@@ -19,45 +16,49 @@ function block(css: string, opening: string): Record<string, string> {
   return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 }
 
-const designLight = block(design, ':root, [data-theme="light"] {');
-const designDark = block(design, '[data-theme="dark"] {');
-const designSizes = block(design, ":root {\n  --space-1");
 const light = block(site, ":root {\n  color-scheme: light;");
 const darkScreen = block(site, '@media screen and (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {');
-/** Dark where it is asked for: the home page, and a visitor's own choice. */
+/** Dark where it is asked for: a visitor's own choice. */
 const darkChosen = block(site, '@media screen {\n  [data-theme="dark"] {');
 const shared = block(site, ":root,\n[data-theme] {");
 
-/** The other three products' accents, the family's default accent (Pipefinch's) and its focus ring: Rival Radar takes its own. */
-const theirs = (name: string) => /pipefinch|career|pinquote/.test(name) || ["accent", "accent-soft", "on-accent", "focus-ring"].includes(name);
-const family = (tokens: Record<string, string>) => Object.entries(tokens).filter(([name]) => !theirs(name));
+/** The round's table, with the one light accent that differs (the note above). */
+const SEVEN = {
+  light: { bg: "#ffffff", surface: "#f6f7f9", border: "#e4e6eb", ink: "#14161a", "ink-2": "#5b616e", accent: "#cc440e", "accent-soft": "#fff1ea" },
+  dark: { bg: "#0f1115", surface: "#171a20", border: "#262a33", ink: "#eceef2", "ink-2": "#9aa1ae", accent: "#ff7a33", "accent-soft": "#2a1a12" },
+};
 
-describe("the tokens are the design's", () => {
-  it.each(family(designLight).filter(([name]) => name !== "border-control"))("light --%s", (name, value) => expect(light[name]).toBe(value));
-  it("takes Pipefinch's darker control border in light, in place of the file's (3.11 to 1 on the canvas; the file's reaches 2.88)", () => {
-    expect(designLight["border-control"]).toBe("#8a919e");
-    expect(light["border-control"]).toBe("#848b98");
-    expect(contrast(light["border-control"], light.canvas)).toBeCloseTo(3.11, 2);
-    expect(contrast(designLight["border-control"], light.canvas)).toBeCloseTo(2.88, 2);
-  });
-  it.each(family(designDark))("dark --%s, on a dark screen and where dark is chosen", (name, value) => {
+describe("the seven values of the calm look", () => {
+  it.each(Object.entries(SEVEN.light))("light --%s", (name, value) => expect(light[name]).toBe(value));
+  it.each(Object.entries(SEVEN.dark))("dark --%s, on a dark screen and where dark is chosen", (name, value) => {
     expect(darkScreen[name]).toBe(value);
     expect(darkChosen[name]).toBe(value);
   });
-  it.each(Object.entries(designSizes).filter(([name]) => name !== "font-sans"))("--%s", (name, value) => expect(light[name]).toBe(value));
-
-  it("takes Rival Radar's orange as the accent and the focus ring", () => {
-    expect(shared).toMatchObject({ accent: "var(--accent-radar)", "accent-soft": "var(--accent-radar-soft)", "on-accent": "var(--on-accent-radar)", "accent-ink": "var(--on-accent-radar)", "focus-ring": "var(--accent-radar)" });
-    expect([light["accent-radar"], light["on-accent-radar"]]).toEqual(["#c2410c", "#ffffff"]);
-    expect([darkScreen["accent-radar"], darkScreen["on-accent-radar"]]).toEqual(["#fb923c", "#1f0d02"]);
-    expect(readFileSync("src/app/icon.svg", "utf8")).toContain('fill="#c2410c"');
+  it("says in the stylesheet that the light accent is not the round's, and why", () => {
+    expect(site).toContain("the light --accent is #cc440e and not #d9480f");
+    expect(contrast("#ffffff", "#d9480f")).toBeLessThan(4.5);
+    expect(contrast("#ffffff", light.accent)).toBeGreaterThanOrEqual(4.5);
   });
-
+  it("makes the names of the older pages from the seven", () => {
+    expect(light).toMatchObject({ canvas: "var(--bg)", "surface-raised": "var(--surface)", "surface-sunken": "var(--bg)", "border-subtle": "var(--border)", "ink-secondary": "var(--ink-2)" });
+    expect(shared).toMatchObject({ paper: "var(--bg)", muted: "var(--ink-2)", edge: "var(--border)", "accent-ink": "var(--on-accent)" });
+  });
   it("keeps the dark values off paper, whether the system or the visitor asks for dark", () => {
     expect(site.match(/prefers-color-scheme: dark/g)).toHaveLength(1);
     expect(site).toContain("@media screen and (prefers-color-scheme: dark)");
     // The two blocks above are the only ones that set a dark value, and both are for a screen.
-    expect(site.match(/--canvas: #0a0b0d/g)).toHaveLength(2);
+    expect(site.match(/--bg: #0f1115/g)).toHaveLength(2);
+  });
+  it("has no value of the black and amber of the older look", () => {
+    expect(site).not.toMatch(/--op-|--accent-radar|--font-op|--font-inter|--font-jetbrains/);
+    expect(site).not.toContain("JetBrains");
+  });
+  it("has a shadow in light only under a dialog, and a faint one in dark", () => {
+    for (const name of ["shadow-xs", "shadow-sm", "shadow-md"]) {
+      expect(light[name]).toBe("none");
+      expect(darkScreen[name]).not.toBe("none");
+      expect(darkChosen[name]).toBe(darkScreen[name]);
+    }
   });
 });
 
@@ -72,75 +73,34 @@ const contrast = (a: string, b: string) => {
   const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 };
-/** A colour laid over another at a share of itself. */
-const over = (top: string, share: number, under: string) => `#${rgb(top).map((c, i) => Math.round(c * share + rgb(under)[i] * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 
-const GROUNDS = ["canvas", "surface", "surface-raised", "surface-sunken", "op-paper", "op-card"];
-/** Text and the grounds it stands on: 4.5 to 1. */
+/** The grounds that text stands on: the page, a card, the side menu, a hovered row, a selected control and the marker's own ground. Where a value is made from another, its value is read through the name. */
+const GROUNDS = ["bg", "surface", "surface-hover", "surface-selected", "accent-soft"];
+/** Text and the grounds it stands on: 4.5 to 1, WCAG AA for text of any size (the large-text rule is not used). */
 const TEXT: [string, string[]][] = [
-  ["ink", [...GROUNDS, "surface-hover", "accent-radar-soft"]],
-  ["ink-secondary", [...GROUNDS, "surface-hover", "accent-radar-soft"]],
-  ["ink-tertiary", GROUNDS],
-  ["accent-radar", [...GROUNDS, "accent-radar-soft"]],
-  ["danger", GROUNDS],
-  ["on-accent-radar", ["accent-radar"]],
+  ["ink", GROUNDS],
+  ["ink-2", GROUNDS],
+  ["ink-tertiary", ["bg", "surface", "surface-hover"]],
+  ["danger", ["bg", "surface"]],
+  ["on-accent", ["accent"]],
   ["warning", ["warning-soft"]],
 ];
-/** Control borders, focus rings and icons: 3 to 1. A control may stand on the canvas or on a card. */
+/** Control borders, focus rings and the orange shapes (the marker, the bar of the current place, the logo): 3 to 1. A control may stand on the page or on a card. */
 const SHAPES: [string, string[]][] = [
-  ["border-control", GROUNDS],
-  ["accent-radar", GROUNDS],
+  ["border-control", ["bg", "surface"]],
+  ["ink", ["bg", "surface"]],
+  ["accent", ["bg", "surface", "accent-soft"]],
 ];
 
 describe.each([
   ["light, on screen and on paper", light],
   ["dark", darkScreen],
 ])("contrast, %s", (_, tokens) => {
+  const of = (name: string) => tokens[name] ?? light[name];
   it.each(TEXT.flatMap(([text, grounds]) => grounds.map((ground) => [text, ground])))("--%s reads on --%s", (text, ground) => {
-    expect(contrast(tokens[text], tokens[ground])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(of(text), of(ground))).toBeGreaterThanOrEqual(4.5);
   });
   it.each(SHAPES.flatMap(([shape, grounds]) => grounds.map((ground) => [shape, ground])))("--%s shows on --%s", (shape, ground) => {
-    expect(contrast(tokens[shape], tokens[ground])).toBeGreaterThanOrEqual(3);
-  });
-});
-
-// ── "Operator": black and amber (RR-19) ─────────────────────────────────────────────────────────────────────────────
-
-/** A see-through colour of the site, laid over a ground. */
-const lay = (rgba: string, under: string) => {
-  const [r, g, b, share] = rgba.match(/[\d.]+/g)!.map(Number);
-  return over(`#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`, share, under);
-};
-
-const GROUND = light["op-ground"];
-const HERO = light["op-hero"];
-/** What text stands on: the black, the black under the amber glow, the status bar, and the first number card without and with its glow. */
-const BLACK: Record<string, string> = {
-  "the black": GROUND,
-  "the black under a glow": lay(light["op-glow"], GROUND),
-  "the status bar": light["op-bar"],
-  "the number card": HERO,
-  "the number card under its glow": lay(light["op-hero-glow"], HERO),
-};
-const ON_BLACK: [string, string[]][] = [
-  // The light grey of the mono labels, the navigation, the status bar and the footer.
-  ["op-quiet", ["the black", "the black under a glow", "the status bar"]],
-  ["op-body", ["the black", "the black under a glow"]],
-  ["op-amber", Object.keys(BLACK)],
-  ["op-ink", Object.keys(BLACK)],
-  ["op-hero-label", ["the number card", "the number card under its glow"]],
-];
-
-describe("contrast, black and amber, the same in light and in dark", () => {
-  it.each(ON_BLACK.flatMap(([text, grounds]) => grounds.map((ground) => [text, ground])))("--%s reads on %s", (text, ground) => {
-    expect(contrast(light[text], BLACK[ground])).toBeGreaterThanOrEqual(4.5);
-  });
-  it("keeps one value of each in both themes: the dark blocks set only the app's paper, cards, rules and grid", () => {
-    for (const block of [darkScreen, darkChosen]) expect(Object.keys(block).filter((name) => name.startsWith("op-"))).toEqual(["op-paper", "op-card", "op-rule", "op-grid"]);
-  });
-  it("reads amber text on black and on paper: the accent of the dark on the black, the accent of the light on the paper and the cards", () => {
-    expect(contrast(darkChosen["accent-radar"], GROUND)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(light["op-amber"], GROUND)).toBeGreaterThanOrEqual(4.5);
-    for (const ground of [light["op-paper"], light["op-card"]]) expect(contrast(light["accent-radar"], ground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(of(shape), of(ground))).toBeGreaterThanOrEqual(3);
   });
 });

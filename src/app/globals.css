@@ -2445,3 +2445,50 @@
     transition: none !important;
   }
 }
+
+/* RR-25: on a screen, every control that stands on its own has a hit area of at least 40 by 40 pixels.
+   Print is left as it was, so no page count moves. */
+@media screen {
+  .theme-switch button {
+    min-height: 2.5rem;
+  }
+  .brand {
+    min-height: 2.5rem;
+  }
+  summary.min-h-6 {
+    min-height: 2.5rem;
+    display: flex;
+    align-items: center;
+  }
+  .home-links a,
+  .op-status-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+  /* A link that stands alone on its line (not inside a sentence) is as tall as a button. */
+  .stat-number a,
+  p.no-print > a.text-accent,
+  td > a.text-accent,
+  p.text-sm > a.hover\:underline,
+  span.meta > a,
+  td > a.b-link,
+  li > a.b-link,
+  dd > a.b-link,
+  .home-access,
+  .home-links a,
+  .op-access p > a,
+  .op-ui p > a,
+  p.text-sm > a.decoration-accent,
+  td.summary-words > a,
+  h3 > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
+  .stat-number a {
+    min-height: 2.5rem;
+  }
+}

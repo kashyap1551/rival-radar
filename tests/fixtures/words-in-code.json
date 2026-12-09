@@ -7,6 +7,7 @@
  },
  "src/app/run/[id]/Answer.tsx": {
   "noopener noreferrer": "not shown: code",
+  "opens the browser's own print dialog": "not shown: a marker for the click test",
   "view view-off": "not shown: code"
  },
  "src/app/run/[id]/Confirm.tsx": {
@@ -23,8 +24,9 @@
   "noopener noreferrer": "not shown: code"
  },
  "src/app/run/[id]/ReportView.tsx": {
-  "noopener noreferrer": "not shown: code",
-  "Report": "approved"
+  "Report": "approved",
+  "a download of a file": "not shown: a marker for the click test",
+  "noopener noreferrer": "not shown: code"
  },
  "src/app/run/[id]/RunView.tsx": {
   "The check failed. Try again.": "approved",

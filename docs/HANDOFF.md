@@ -2,8 +2,8 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-24 are merged. Not merged: RR-25 (the QA kit, the dead-click sweep and the polish, `rr-25-qa-kit`) RR-26 (the README, `rr-26-readme`), which is built on RR-25, and RR-27 (the README in the owner's style, `rr-27-readme`), which is built on RR-26.
-- The next step is the reviewer's: read [docs/rounds/RR-27-report.md](rounds/RR-27-report.md), [docs/rounds/RR-26-report.md](rounds/RR-26-report.md) and [docs/rounds/RR-25-report.md](rounds/RR-25-report.md), each **starting with "Decide before merging"**; then merge RR-25, RR-26 and RR-27 in that order. RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-28 are merged (RR-28: only `main` deploys, so a branch push makes no preview). Not merged: RR-29 (the launch check of the live site, `rr-29-live-check`).
+- The next step is the reviewer's: read [docs/rounds/RR-29-report.md](rounds/RR-29-report.md), **starting with "Decide before merging"**, then merge RR-29. After the merge, check on Vercel that the picture and tags are there: paste the live address into a chat, or run `npm run smoke:live` and `npm run live:check` (both read the live site only; the second takes about ten minutes and writes screenshots to `private/live-check/`). RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
 - Then the owner's: approve or change the eight sentences left in [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md) (rows 1 to 282 were approved on 2026-12-09), and look at the live site on a phone and a computer, in light and dark.
 - The owner's: read the case study draft, `private/CASE-STUDY-DRAFT.md` (on this computer only), and approve it in chat. The older draft, `private/case-study.md`, is left beside it.
 - The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on any round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).
@@ -12,7 +12,7 @@
 
 ## The open steps
 
-As of 2026-12-09, RR-00 to RR-24 are merged (pull requests #1 to #24). The merge commit of #24 is `2fc7a55`. Open: RR-25 on `rr-25-qa-kit`, RR-26 on `rr-26-readme` and RR-27 on `rr-27-readme`, each holding the commits of the one before.
+As of 2026-12-09, RR-00 to RR-28 are merged (pull requests #1 to #26). The merge commit of #26 (RR-28) is `0d65a86`. Open: RR-29 on `rr-29-live-check`.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.

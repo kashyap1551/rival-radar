@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import homeBrief from "../../public/home-brief.png";
@@ -10,8 +11,12 @@ import { AccessCard, HeroActions, LastCall, StartLink } from "./HomeActions";
 import { Mark } from "./icons";
 import { Radar } from "./Radar";
 import { claimAnchor } from "./run/[id]/Brief";
+import { share } from "./share";
 import { link } from "./styles";
 import { ANSWER_VIEW, BRIEF_VIEW, FRAME, HOME, HOME_LOOK as LOOK, REPORT_VIEW, UI } from "./wording";
+
+// RR-29: the home page shares under the site's own name, and says where its own address is.
+export const metadata: Metadata = share(UI.title, "/");
 
 // The home page (RR-06, part D3; RR-16, part B.4; the "Operator" look, RR-19, part C2): a radar beside what the product does, what it reads, a picture of a sample brief, what the
 // checks catch, and a place for the access code of a full report. The headline, the lead, the buttons and their help are approved by the reviewer (2026-12-07, RR-06 approved in

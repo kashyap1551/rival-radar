@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sampleById, SAMPLES } from "@/lib/samples/list";
+import { share } from "../../share";
 import { SAMPLES_VIEW, UI } from "../../wording";
 import { SampleView } from "./SampleView";
 
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/samples/[id]">): Promise<Metadata> {
   const sample = sampleById((await params).id);
-  return { title: sample ? `${sample.title} - ${SAMPLES_VIEW.title} - ${UI.title}` : UI.title };
+  return sample ? share(`${sample.title} - ${SAMPLES_VIEW.title} - ${UI.title}`, `/samples/${sample.id}`, sample.idea) : { title: UI.title };
 }
 
 export default async function SamplePage({ params }: PageProps<"/samples/[id]">) {

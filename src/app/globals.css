@@ -2325,6 +2325,12 @@
   }
 }
 
+/* A changed line of a re-check (RR-20): an amber mark at its side, with the word "Changed" beside it. The mark prints too. */
+.changed-line {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.75rem;
+}
+
 /* A visitor who asks for less motion gets none: no sweep, no pulse, no load sequence and no fade (RR-19, part C5). */
 @media (prefers-reduced-motion: reduce) {
   *,

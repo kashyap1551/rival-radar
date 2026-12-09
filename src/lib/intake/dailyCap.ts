@@ -55,3 +55,46 @@ export function createDailyCap(now: () => number = () => Date.now()): DailyCap {
     started: () => today(),
   };
 }
+
+// ── "Re-check now" (RR-20) ──────────────────────────────────────────────────────────────────────────────────────────
+
+export const DEFAULT_RECHECKS_DAILY_CAP = 20;
+/** The most competitors one re-check asks about: the most a report has. */
+export const RECHECK_COMPETITORS = 8;
+
+/** DRAFT (RR-20): what the page says when the day's number of re-checks is reached. */
+export const RECHECKS_USED_UP = "Today's re-checks are used up. Try again tomorrow, or open a sample report.";
+
+/** The cap from the setting RECHECKS_DAILY_CAP, read the same way as the other two: the default is 20, and 0 stops re-checks altogether. */
+export function rechecksDailyCap(env: Record<string, string | undefined> = process.env): number {
+  return wholeNumber(env.RECHECKS_DAILY_CAP, DEFAULT_RECHECKS_DAILY_CAP);
+}
+
+export type RecheckCap = {
+  /** May this competitor's pages be read for this re-check? A re-check is counted once, at its first competitor; the same competitor asked again is another re-check. */
+  take(id: string, domain: string, limit: number): boolean;
+};
+
+export function createRecheckCap(now: () => number = () => Date.now()): RecheckCap {
+  const started = createDailyCap(now);
+  let day = "";
+  const running = new Map<string, Set<string>>();
+  return {
+    take(id, domain, limit) {
+      const key = new Date(now()).toISOString().slice(0, 10);
+      if (key !== day) {
+        day = key;
+        running.clear();
+      }
+      const asked = running.get(id);
+      if (asked && !asked.has(domain) && asked.size < RECHECK_COMPETITORS) {
+        asked.add(domain);
+        return true;
+      }
+      if (started.isFull(limit)) return false;
+      started.count();
+      running.set(id, new Set([domain]));
+      return true;
+    },
+  };
+}

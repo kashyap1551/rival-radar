@@ -179,3 +179,8 @@ One dated line for each round.
 - 2026-12-08 (RR-19, record 2, the owner's approval): RR-18's DRAFT words 2 to 13, word for word as listed in RR-18's report. Words 1, 14, 15 and 16 stay DRAFT ("Theme", the "{topics}: {n}" patterns, "Of {n} tagged review(s)" and "No App Store reviews were counted"). RR-16's other DRAFT words are still waiting.
 - 2026-12-08 (RR-19, record 3, the owner's choice): each product gets its own look. Rival Radar's is "Operator", as set out in `docs/design/own-look/DESIGN.md`.
 - 2026-12-08 (RR-19, record 4, the owner's choice): the owner keeps his full name in the mockups' footers. They are portfolio pieces.
+
+## RR-20
+
+- 2026-12-08 (RR-20, record 1): the reviewer answers RR-19's report in the next round.
+- 2026-12-08 (RR-20, record 2, the reviewer): "Re-check now" is built without AI. It reads the same pages again and compares lines by code; it shows the changed lines themselves and does not say what they mean; it costs no AI allowance. The weekly scheduled re-check and "What changed this week" stay unbuilt in this round; the weekly re-check is first in the cut order.

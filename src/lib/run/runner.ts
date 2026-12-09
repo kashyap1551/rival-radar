@@ -14,7 +14,8 @@ export class StepError extends Error {
   constructor(
     message: string,
     /** `retryAfterMs`: a short wait that the server asked for (the free AI allowance is per minute); the step may wait and ask again. */
-    readonly options: { refused: boolean; tokens: number; retryAfterMs?: number },
+    /** `access`: the server asked for the access code, or refused the one it was given. */
+    readonly options: { refused: boolean; tokens: number; retryAfterMs?: number; access?: true },
   ) {
     super(message);
     this.name = "StepError";

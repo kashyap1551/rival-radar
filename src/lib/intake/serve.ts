@@ -12,7 +12,7 @@ import type { HnClient } from "../sources/hn";
 import type { JobBoardClient } from "../sources/jobBoards";
 import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
-import { BRIEFS_USED_UP, REPORTS_USED_UP, type DailyCap } from "./dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP, type DailyCap, type RecheckCap } from "./dailyCap";
 import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
@@ -87,6 +87,10 @@ export type ServeDeps = {
   briefsCap?: DailyCap;
   /** The most free briefs started in a day (the setting BRIEFS_DAILY_CAP). Left out: no cap. */
   briefsDailyCap?: number;
+  /** Counts the re-checks of finished reports this server admitted today (RR-20). Left out: no cap (tests). */
+  recheckCap?: RecheckCap;
+  /** The most re-checks in a day (the setting RECHECKS_DAILY_CAP). Left out: no cap. */
+  rechecksDailyCap?: number;
   /** The web archive, for a page that the site turned our reader away from. Left out: not used. */
   wayback?: Pick<WaybackClient, "latest" | "history"> | null;
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */

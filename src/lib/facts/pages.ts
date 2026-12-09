@@ -6,7 +6,7 @@ import type { ArchivedPage, WaybackClient } from "../sources/wayback";
 import { looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
 import type { SourceNote } from "../intake/types";
 import { countryAddresses, countryPagesOn, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
-import { MAX_PAGE_CHARS, PAGE_NAME, type PageKind, type PageRecord } from "./types";
+import { CUT_NOTE, MAX_PAGE_CHARS, PAGE_NAME, type PageKind, type PageRecord } from "./types";
 
 // Reading a competitor's pages (RR-02, part C1): the home page, the product page and the pricing page, with the Day 0 adapters.
 // robots.txt rule (RR-01, answer 3): a page that robots.txt asks us not to read is not read, live or from the web archive. Any other
@@ -40,7 +40,7 @@ export function cutPageText(text: string, max = MAX_PAGE_CHARS): { text: string;
 }
 
 export const ARCHIVE_NOTE = (what: string, why: string) => `${what}: read from the web archive (${why}).`;
-export const CUT_NOTE = (what: string) => `${what}: long, so only its first part is kept.`;
+export { CUT_NOTE };
 
 export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, into: PagesOutput = { pages: [], notes: [], sources: [] }): Promise<PagesOutput> {
   const domain = normalizeDomain(input.domain);

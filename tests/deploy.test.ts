@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BRIEFS_USED_UP, DEFAULT_BRIEFS_DAILY_CAP, DEFAULT_REPORTS_DAILY_CAP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
+import { BRIEFS_USED_UP, DEFAULT_BRIEFS_DAILY_CAP, DEFAULT_RECHECKS_DAILY_CAP, DEFAULT_REPORTS_DAILY_CAP, RECHECKS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { TOO_MANY_WRONG_CODES } from "@/lib/access/lockout";
 
 // RR-08, part D: docs/DEPLOY.md is a checklist for the owner. Its table of function time limits must say what the routes say, and it must hold no key, no code and no value of any setting.
@@ -82,6 +82,16 @@ describe("docs/DEPLOY.md", () => {
     // What it cannot confirm is listed, and no value of the new setting is written.
     expect(doc).toContain("x-forwarded-for");
     expect(doc).not.toMatch(/REPORTS_DAILY_CAP\s*=\s*\S/);
+  });
+
+  it("says what the daily number of re-checks is, what the page says over it, and what it does not guard (RR-20)", () => {
+    expect(doc).toContain("| `RECHECKS_DAILY_CAP` | No |");
+    const row = doc.slice(doc.indexOf("| `RECHECKS_DAILY_CAP` | No |"), doc.indexOf("\n", doc.indexOf("| `RECHECKS_DAILY_CAP` | No |")));
+    expect(row).toContain(`it is **${DEFAULT_RECHECKS_DAILY_CAP}**`);
+    expect(row).toContain(RECHECKS_USED_UP);
+    expect(row).toContain("kept in the server's memory");
+    expect(row).toContain("guard the button, not the pages route");
+    expect(doc).not.toMatch(/RECHECKS_DAILY_CAP\s*=\s*\S/);
   });
 
   it("says what the free brief's own daily number is, and that the address question is answered (RR-12)", () => {

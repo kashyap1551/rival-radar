@@ -24,6 +24,14 @@ export type PageRecord = {
 /** The longest text kept of one page. A page that is longer is cut at a line, and the report says so. */
 export const MAX_PAGE_CHARS = 40_000;
 
+/** What is said of a page that was cut. */
+export const CUT_NOTE = (what: string) => `${what}: long, so only its first part is kept.`;
+
+/** The address a page had before the web archive served it: the part of a snapshot address after its time stamp. */
+export function originalOf(url: string): string | null {
+  return /^https:\/\/web\.archive\.org\/web\/\d{14}[a-z]{0,3}_?\/(https?:\/\/.+)$/.exec(url)?.[1] ?? null;
+}
+
 /** `cited`: the first and last line the AI cited for the claim, in the numbers of the pages it was shown (RR-12, part D); left out in a record made before that. Never shown to a user. */
 export type Dropped = { text: string; reason: DropReason; quote?: string; cited?: [number, number] };
 

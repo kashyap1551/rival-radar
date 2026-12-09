@@ -11,8 +11,8 @@ const tavily = `tvly-${"x9Y8".repeat(6)}`;
 const openrouter = `sk-or-v1-${"c3D4".repeat(8)}`;
 
 describe("the scan of the served files", () => {
-  it("looks for every setting name the server reads, and REPORTS_DAILY_CAP, BRIEFS_DAILY_CAP and THINKING_PROVIDER", () => {
-    expect([...SERVER_SETTINGS].sort()).toEqual([...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP", "THINKING_PROVIDER"].sort());
+  it("looks for every setting name the server reads, and REPORTS_DAILY_CAP, BRIEFS_DAILY_CAP, RECHECKS_DAILY_CAP and THINKING_PROVIDER", () => {
+    expect([...SERVER_SETTINGS].sort()).toEqual([...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP", "RECHECKS_DAILY_CAP", "THINKING_PROVIDER"].sort());
     for (const name of SETTING_NAMES) expect(scanText("a.js", `var x = process.env.${name};`)).toEqual([{ file: "a.js", what: `the setting name ${name}`, count: 1 }]);
   });
 

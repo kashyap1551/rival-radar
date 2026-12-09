@@ -8,7 +8,7 @@ import { createWebsiteReader } from "../sources/website";
 import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
 import { HISTORY_ARCHIVE } from "../history/serve";
-import { briefsDailyCap, createDailyCap, reportsDailyCap } from "./dailyCap";
+import { briefsDailyCap, createDailyCap, createRecheckCap, rechecksDailyCap, reportsDailyCap } from "./dailyCap";
 import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT, VERDICT_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
 
@@ -33,6 +33,7 @@ const verdictLimiter = createRateLimiter(VERDICT_LIMIT);
 const codeLock = createCodeLock();
 const dailyCap = createDailyCap();
 const briefsCap = createDailyCap();
+const recheckCap = createRecheckCap();
 
 /** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
 export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
@@ -65,6 +66,8 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     reportsDailyCap: reportsDailyCap(env),
     briefsCap,
     briefsDailyCap: briefsDailyCap(env),
+    recheckCap,
+    rechecksDailyCap: rechecksDailyCap(env),
     // The archive is asked once and gently: a route lives 60 seconds, and a server has no disk to keep answers on.
     wayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: 8_000, retryDelaysMs: [] }),
     historyWayback: createWaybackClient({ cache: historyArchiveCache, timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs] }),

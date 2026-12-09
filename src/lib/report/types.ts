@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { LedgerData } from "../ai/ledger";
+import type { PageKind } from "../facts/types";
 import type { Mode } from "../intake/types";
 import type { AppUsed, NoApp } from "../voice/types";
 
@@ -151,8 +152,35 @@ export type SourcesAndLimits = {
   tokens: LedgerData;
 };
 
-/** The version of the saved file (RR-05). A file of another version is refused. */
-export const REPORT_VERSION = 1;
+/** The version of the saved file (RR-05). 2 since RR-20, which added the re-check; a file saved as version 1 still opens (src/lib/report/file.ts). A file of another version is refused. */
+export const REPORT_VERSION = 2;
+
+// ── "Re-check now" (RR-20) ──────────────────────────────────────────────────────────────────────────────────────────
+
+/** A changed line, as it is written on each side. Null: that side of the page has no such line. */
+export type RecheckLine = { before: string | null; after: string | null };
+
+export type RecheckPage = {
+  page: PageKind;
+  /** The address read now; for a page that could not be read, the address the report read. */
+  url: string;
+  /** The address and the day of the saved text; null for a page that the report did not read. */
+  savedUrl: string | null;
+  savedAt: string | null;
+  /** The day it was read again; null when it was not. */
+  readAt: string | null;
+  /** The changed lines that hold an amount, a plan word or a trial word. */
+  lines: RecheckLine[];
+  /** How many other lines changed. */
+  otherLines: number;
+  /** Why nothing was compared, as a sentence; null when the page was compared. */
+  problem: string | null;
+  /** True when the page is longer than what is kept of one, so only its first part was compared. */
+  cut?: true;
+};
+
+/** What reading the pages again found: no AI, and nothing about what a change means. A competitor with no pages had none saved. */
+export type Recheck = { checkedAt: string; competitors: { competitor: string; pages: RecheckPage[] }[] };
 
 /** A number that code counted (a voice count, a price move with its dates, a tally of free plans), written as one sentence. */
 export type CountedNumber = { id: string; competitor: string | null; text: string; /** True for a recent review or comment that code picked as an example of a counted topic (RR-07, part B2): it is not a count. */ example?: true };
@@ -178,6 +206,8 @@ export type Report = {
   sources: SourcesAndLimits;
   /** The brief's one-line verdict, written by AI and checked by code (RR-15). It is checked again every time it is drawn (src/lib/brief/verdict.ts). Absent in an older report; null when no answer passed. */
   verdict?: string | null;
+  /** The last re-check of the pages (RR-20). Absent until one is run. */
+  recheck?: Recheck;
 };
 
 // ── What the AI returns ─────────────────────────────────────────────────────────────────────────────────────────────

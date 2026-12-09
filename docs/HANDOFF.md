@@ -2,18 +2,18 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-18 are merged. RR-19 (Rival Radar's own look, "Operator") is on the branch `rr-19-operator`, not merged.
-- The next step is the reviewer's: read [docs/rounds/RR-19-report.md](rounds/RR-19-report.md), **starting with "Decide before merging"** (two cells in place of three, the owner's name in the live footer, a folder still to delete, two blips that read alike, and the browser tests close to their time limit), and open the pull request.
-- Then the owner's: look at the live site on a phone and a computer, in light and dark, and approve the DRAFT words of that report, with the ones of RR-16 and RR-18 that are left.
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-18 are merged. Not merged, each branch built on the one before: RR-19 (the "Operator" look, `rr-19-operator`) and RR-20 ("Re-check now", `rr-20-recheck`).
+- The next step is the reviewer's: read [docs/rounds/RR-19-report.md](rounds/RR-19-report.md) and then [docs/rounds/RR-20-report.md](rounds/RR-20-report.md), **starting with "Decide before merging"** in each, and open the pull requests in that order.
+- Then the owner's: look at the live site on a phone and a computer, in light and dark, and approve the DRAFT words of those reports, with the ones of RR-16 and RR-18 that are left. After the merge of RR-20, run one real re-check on a report of your own: it has never read a real website.
 - `docs/design/new-direction/` is still on this computer and not committed. RR-19 asked for it to be deleted, and the command was refused: `rm -rf docs/design/new-direction`.
 - The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on this round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).
 - **The thinking steps stay on Groq until that test passes.** `THINKING_PROVIDER` is not set in Vercel before then.
 - Waiting on the owner, and not blocking anything: read the case study draft in `private/` and approve it in chat.
-- Not built yet: the weekly re-check, "Re-check now" and "What changed this week".
+- Not built yet: the weekly re-check and "What changed this week".
 
 ## The open steps
 
-As of 2026-12-08, RR-00 to RR-18 are merged (pull requests #1 to #19). The merge commit of #19 is `a6aad39`. Open on the branch `rr-19-operator`: RR-19.
+As of 2026-12-08, RR-00 to RR-18 are merged (pull requests #1 to #19). The merge commit of #19 is `a6aad39`. Open: RR-19 on `rr-19-operator`, and RR-20 on `rr-20-recheck`, which holds RR-19's commits too.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.
@@ -96,3 +96,4 @@ Accepted by the reviewer on 2026-12-06 (RR-02, part A). Each stays until a round
 - RR-16: `e2e/printed-words.json` holds every word each sample prints; when a sample is made again, record it again (`RECORD_PRINT=1 npx playwright test e2e/rr16.e2e.ts --project=desktop`). The home page's picture is made by `scripts/heroPicture.ts` from the US sample and is not remade by itself.
 - RR-18: the home page is dark in both themes. The Light, Dark or System choice is kept in the browser only. The report has no price line chart, because no competitor in a sample has prices at three dates (`tests/screen.test.ts` says when that changes). The summary does not say what reviewers like, because the report does not count it.
 - RR-19: the home page's blips, cells and counts are read from the three saved samples when the site is built. No sample holds a price change, so no price is shown there. The picture in the frame is still made by hand with `scripts/heroPicture.ts`.
+- RR-20: "Re-check now" works on a report made in this browser, not on one opened from a file or on a sample. It compares lines, so a redesigned page shows many changes, and text inside images or drawn by scripts is not seen. `RECHECKS_DAILY_CAP` and the code guard the button, not the pages route. No real website has been re-checked yet.

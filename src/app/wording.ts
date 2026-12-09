@@ -515,3 +515,27 @@ export const OPEN_SAVED = {
   opening: "Opening the file",
   unreadable: "The file could not be read. Choose a JSON file that you saved from a report.",
 } as const;
+
+// DRAFT (RR-20): "Re-check now" on a report the visitor made, and what it found. "Re-check now" is the name in docs/PRD.md; "No change since {date}" and "Changed" are named in the
+// round file. The sentences that say why a page was not compared are saved with the report, in src/lib/recheck/words.ts.
+export const RECHECK_VIEW = {
+  button: "Re-check now",
+  help: "Reads the same pages again and shows which lines changed since the report. No AI is used.",
+  working: (done: number, total: number) => `Reading the pages again: ${done} of ${total} competitors done.`,
+  codeLabel: "Access code",
+  fromFile: "A report opened from a file cannot be checked again: the file does not hold the pages as they were read.",
+  last: (date: string) => `Last checked on ${date}.`,
+  see: "See what the re-check found",
+  title: "Re-check of their pages",
+  checkedOn: (date: string) => `Checked on ${date}. The changed lines are shown as they are written. What they mean is not said.`,
+  page: { home: "Home page", product: "Product page", pricing: "Pricing page" },
+  noChange: (date: string) => `No change since ${date}`,
+  changed: "Changed",
+  before: (date: string) => `Before, read on ${date}`,
+  after: (date: string) => `Now, read on ${date}`,
+  notThen: "Not on the page then",
+  notNow: "Not on the page now",
+  others: (n: number) => `${n} other changed ${n === 1 ? "line holds" : "lines hold"} no amount, plan word or trial word.`,
+  noPages: "No page of theirs was read for this report, so there is nothing to compare.",
+  cut: "This page is long, so only its first part was compared.",
+} as const;

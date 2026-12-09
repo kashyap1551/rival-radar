@@ -1,6 +1,6 @@
 import type { Mode, SourceNote } from "../intake/types";
 import { cutPageText } from "../facts/pages";
-import { PAGE_NAME, type PageRecord } from "../facts/types";
+import { originalOf, PAGE_NAME, type PageRecord } from "../facts/types";
 import { FAILURE_REASON } from "../sources/reasons";
 import type { WaybackClient } from "../sources/wayback";
 import type { WebsiteReader } from "../sources/website";
@@ -17,10 +17,7 @@ export type CopiesInput = { domain: string; pages: readonly PageRecord[]; now: D
 export type CopiesDeps = { web: Pick<WebsiteReader, "allowed">; wayback: Pick<WaybackClient, "history"> | null };
 export type CopiesOutput = { copies: PageRecord[]; notes: string[]; sources: SourceNote[] };
 
-/** The address a page had before the archive served it: the part of a snapshot address after its time stamp. */
-export function originalOf(url: string): string | null {
-  return /^https:\/\/web\.archive\.org\/web\/\d{14}[a-z]{0,3}_?\/(https?:\/\/.+)$/.exec(url)?.[1] ?? null;
-}
+export { originalOf };
 
 export const NO_PAGE_NOTE = (what: string) => `${what}: no page was read, so there is no history of it.`;
 export const ROBOTS_NOTE = (what: string) => `${what}: ${FAILURE_REASON.robots}.`;

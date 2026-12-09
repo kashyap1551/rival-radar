@@ -17,6 +17,7 @@ export function StartForm() {
   const [idea, setIdea] = useState("");
   const [problems, setProblems] = useState<{ idea?: string; countries?: string }>({});
   const [starting, setStarting] = useState(false);
+  const [saveProblem, setSaveProblem] = useState(false);
   const ideaRef = useRef<HTMLTextAreaElement>(null);
   const firstCountry = useRef<HTMLInputElement>(null);
   // The code kept on this device: nothing on the server, "" until the page is in the browser.
@@ -33,11 +34,19 @@ export function StartForm() {
       return;
     }
     setStarting(true);
+    setSaveProblem(false);
     const code = String(data.get("code") ?? "").trim();
     storeAccessCode(code);
-    const { store } = await openRunStore();
     const run = newRun({ id: newRunId(), idea, countries, mode: code ? "full" : "brief", now: Date.now() });
-    await store.put(run);
+    try {
+      const { store } = await openRunStore();
+      await store.put(run);
+    } catch {
+      // The button is not left on "Starting" with nothing happening (RR-25, SILENT-2).
+      setStarting(false);
+      setSaveProblem(true);
+      return;
+    }
     router.push(`/run/${run.id}`);
   }
 
@@ -98,6 +107,12 @@ export function StartForm() {
         </p>
         <input id="code" name="code" type="password" autoComplete="off" key={saved} defaultValue={saved} aria-describedby="code-help" className={`${input} mt-2`} />
       </div>
+
+      {saveProblem ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {START.saveFailed}
+        </p>
+      ) : null}
 
       <button type="submit" disabled={starting} className={button}>
         {starting ? START.starting : START.submit}

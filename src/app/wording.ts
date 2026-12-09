@@ -136,6 +136,8 @@ export const START = {
   continueIntro: "Reports in progress are kept in this browser. Open one to carry on where it stopped.",
   openReport: (idea: string) => `Open the report: ${idea}`,
   noStorage: "This browser cannot keep reports. Progress is lost when you close this tab.",
+  // DRAFT (RR-25, part D): the start page when the report could not be saved in this browser.
+  saveFailed: "We could not save your report in this browser, so nothing was started. Try again. If it keeps happening, free some space or try another browser.",
 } as const;
 
 export const RUN = {

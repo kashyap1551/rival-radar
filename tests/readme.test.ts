@@ -7,17 +7,18 @@ import { describe, expect, it } from "vitest";
 const readme = readFileSync("README.md", "utf8");
 
 describe("README.md", () => {
-  it("has the parts of the round: what it is, the samples, how a report is made, how quality is kept, the limits, the stack, and where the case study will be", () => {
-    for (const heading of ["## Read a sample report", "## How a report is made", "## How quality is kept", "## The honest limits", "## The stack", "## The case study"]) expect(readme, heading).toContain(`\n${heading}\n`);
+  it("has the parts of the round (RR-27): what it is, how it works, what I am proud of, what it is built with, how to run it, and its status and limits", () => {
     expect(readme.startsWith("# Rival Radar\n")).toBe(true);
+    for (const heading of ["## How it works", "## What I'm proud of", "## Built with", "## Run it locally", "## Status and limits"]) expect(readme, heading).toContain(heading);
   });
 
-  it("points only at files and folders that exist, and names the three samples that are saved", () => {
+  it("points only at files and folders that exist, and the three saved samples are kept in docs/HOW-IT-WORKS.md", () => {
     const links = [...readme.matchAll(/\]\(([^)#\s]+)\)/g)].map((m) => m[1]).filter((target) => !/^https?:/.test(target));
     expect(links.length).toBeGreaterThanOrEqual(8);
     for (const target of links) expect(existsSync(target), `${target} does not exist`).toBe(true);
+    const how = readFileSync("docs/HOW-IT-WORKS.md", "utf8");
     for (const id of ["us-meeting-notes", "in-gst-billing", "uk-mtd-bookkeeping"]) {
-      expect(readme).toContain(`\`${id}\``);
+      expect(how).toContain(`\`${id}\``);
       expect(existsSync(`public/samples/${id}.json`)).toBe(true);
     }
   });
@@ -29,13 +30,12 @@ describe("README.md", () => {
     expect(readme).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
-  it("says plainly what is not done: not deployed, nothing can be bought, the limits, and that the case study waits for approval", () => {
-    expect(readme).toContain("**not deployed yet**");
-    expect(readme).toContain("Nothing can be bought");
+  it("says plainly what is not perfect: the limits, and the live site (RR-26: it is no longer \"not deployed\")", () => {
+    expect(readme).toContain("https://rival-radar-olive.vercel.app");
     expect(readme).toContain("22 of 30");
-    expect(readme).toContain("About 4 full reports a day on the free plan");
-    expect(readme).toContain("waits for the owner's approval");
-    // It points at where the case study will be, and does not hold it.
+    expect(readme).toContain("about 4 full reports and 10 free briefs a day");
+    // The case study is in private/ until the owner approves it: the README does not point at it, and docs/ does not hold it.
     expect(existsSync("docs/CASE-STUDY.md")).toBe(false);
+    expect(readme).not.toMatch(/CASE-STUDY/);
   });
 });

@@ -316,10 +316,10 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
             <h2 className="section-name font-semibold">{REPORT_VIEW.exportTitle}</h2>
             <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <button type="button" className={quietButton} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
+              <button type="button" className={quietButton} data-qa-skip="a download of a file" onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
                 {REPORT_VIEW.downloadJson}
               </button>
-              <button type="button" className={quietButton} onClick={() => download(`${name}.md`, reportToMarkdown(report), "text/markdown")}>
+              <button type="button" className={quietButton} data-qa-skip="a download of a file" onClick={() => download(`${name}.md`, reportToMarkdown(report), "text/markdown")}>
                 {REPORT_VIEW.downloadMarkdown}
               </button>
             </div>

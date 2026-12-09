@@ -22,3 +22,4 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 | 287 | Up and Down move to the previous or next claim. | The foot of the evidence panel, on a computer | RR-24 |
 | 288 | Previous / Previous: {section name} | The button in the evidence panel, and the one under a section of a report | RR-24 |
 | 289 | Next / Next: {section name} | The button in the evidence panel, and the one under a section of a report | RR-24 |
+| 290 | We could not save your report in this browser, so nothing was started. Try again. If it keeps happening, free some space or try another browser. | The start page, under the form, when the browser refuses to keep the new report (a full disk or a blocked store) | RR-25 |

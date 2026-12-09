@@ -32,7 +32,7 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
         )}
         {meta}
       </div>
-      <button type="button" className={button} onClick={() => window.print()}>
+      <button type="button" className={button} data-qa-skip="opens the browser's own print dialog" onClick={() => window.print()}>
         <PrintIcon />
         {REPORT_VIEW.print}
       </button>

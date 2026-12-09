@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { AiError, createGroqClient } from "@/lib/ai/groq";
 import { faultLine } from "@/lib/ai/log";
+import { stopped as stoppedResponse } from "@/lib/intake/serve";
 import { SETTING_NAMES } from "@/lib/config";
 import { AI_SERVICE_UNAVAILABLE } from "@/lib/intake/types";
 import { createTavilyClient } from "@/lib/sources/tavily";
@@ -71,6 +72,16 @@ describe("the faults the visitor is told nothing about", () => {
     const found = await createTavilyClient({ apiKey: KEY, fetcher: fakeFetch(() => jsonResponse({}, 401)).fetcher }).search("invented");
     expect(found).toEqual({ ok: false, reason: "The search service refused the key." });
     expect(String(log.mock.calls[0][0])).toContain("TAVILY_API_KEY");
+    log.mockRestore();
+  });
+
+  it("logs the kind of an unexpected error, never its message, when a step stops on one (SILENT-1, RR-25)", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = stoppedResponse(new TypeError("the idea the visitor typed"), "brief", 0);
+    expect(await response.json()).toMatchObject({ ok: false, kind: "failed", message: "The step failed. Try again." });
+    const line = String(log.mock.calls[0][0]);
+    expect(JSON.parse(line)).toMatchObject({ event: "fault", fault: "step_crashed", error: "TypeError" });
+    expect(line).not.toContain("the idea");
     log.mockRestore();
   });
 

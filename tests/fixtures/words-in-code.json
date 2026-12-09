@@ -7,6 +7,7 @@
  },
  "src/app/run/[id]/Answer.tsx": {
   "noopener noreferrer": "not shown: code",
+  "opens the browser's own print dialog": "not shown: a marker for the click test",
   "view view-off": "not shown: code"
  },
  "src/app/run/[id]/Confirm.tsx": {
@@ -23,8 +24,9 @@
   "noopener noreferrer": "not shown: code"
  },
  "src/app/run/[id]/ReportView.tsx": {
-  "noopener noreferrer": "not shown: code",
-  "Report": "approved"
+  "Report": "approved",
+  "a download of a file": "not shown: a marker for the click test",
+  "noopener noreferrer": "not shown: code"
  },
  "src/app/run/[id]/RunView.tsx": {
   "The check failed. Try again.": "approved",
@@ -515,7 +517,8 @@
   "Open the source": 286,
   "Up and Down move to the previous or next claim.": 287,
   "Previous": 288,
-  "Next": 289
+  "Next": 289,
+  "We could not save your report in this browser, so nothing was started. Try again. If it keeps happening, free some space or try another browser.": 290
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1165,7 +1168,8 @@
  "src/lib/ai/log.ts": {
   "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log",
   "Groq refused the key. Check GROQ_API_KEY.": "not shown: the server's log",
-  "The search service refused the key. Check TAVILY_API_KEY.": "not shown: the server's log"
+  "The search service refused the key. Check TAVILY_API_KEY.": "not shown: the server's log",
+  "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.": "not shown: the server's log"
  },
  "src/app/address.ts": {
   "[data-report] .view:not(.view-off) :is(h1, h2)": "not shown: code"

@@ -5,6 +5,7 @@ import { ACCESS_HEADER } from "../access/header";
 import { TOO_MANY_WRONG_CODES, type CodeLock } from "../access/lockout";
 import { AiError, createGroqClient, type AnswerRecord } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
+import { logFault } from "../ai/log";
 import type { Provider } from "../ai/models";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
@@ -252,6 +253,8 @@ export function stopped(error: unknown, mode: Mode, tokens: number): Response {
     if (error.kind === "not_set_up") return fail("not_set_up", error.message, tokens);
     return fail("failed", error.message, tokens);
   }
+  // An error the code did not expect: the visitor is told to try again, and the server log keeps the kind of the error (SILENT-1, RR-25), never its message.
+  logFault("step_crashed", { error: error instanceof Error ? error.name : typeof error });
   return fail("failed", "The step failed. Try again.", tokens);
 }
 

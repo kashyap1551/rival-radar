@@ -37,15 +37,19 @@ const FAULTS = {
   model_gone: "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.",
   key_refused: "Groq refused the key. Check GROQ_API_KEY.",
   search_key_refused: "The search service refused the key. Check TAVILY_API_KEY.",
+  step_crashed: "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.",
 } as const;
 
 export type Fault = keyof typeof FAULTS;
 
-export function faultLine(fault: Fault, about: { model?: unknown; status?: unknown } = {}): string {
-  return JSON.stringify({ event: "fault", fault, model: ALLOWED.model(about.model) ? about.model : null, status: ALLOWED.status(about.status) ? about.status : null, todo: FAULTS[fault] });
+type FaultAbout = { model?: unknown; status?: unknown; /** The kind of an error ("TypeError"): letters only, never its message. */ error?: unknown };
+
+export function faultLine(fault: Fault, about: FaultAbout = {}): string {
+  const kind = typeof about.error === "string" && /^[A-Za-z]{1,40}$/.test(about.error) ? about.error : null;
+  return JSON.stringify({ event: "fault", fault, model: ALLOWED.model(about.model) ? about.model : null, status: ALLOWED.status(about.status) ? about.status : null, ...(kind ? { error: kind } : {}), todo: FAULTS[fault] });
 }
 
-export function logFault(fault: Fault, about?: { model?: unknown; status?: unknown }): void {
+export function logFault(fault: Fault, about?: FaultAbout): void {
   console.error(faultLine(fault, about));
 }
 

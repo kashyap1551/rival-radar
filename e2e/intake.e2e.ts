@@ -1013,7 +1013,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(section("offer").getByText(REPORT_VIEW.offerNote, { exact: true })).toBeVisible();
       await expect(grid.getByRole("columnheader")).toHaveText([REPORT_VIEW.offerFeature, "Splitly", "Billmate", "Roomfund", "Chorepay", "Paypool"]);
       await expect(grid.getByRole("row")).toHaveCount(4);
-      const row = (name: string) => grid.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${name}`) }) });
+      const row = (name: string) => grid.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${name}`, "i") }) });
       await expect(row("split bills").getByText(REPORT_VIEW.offerListed, { exact: true })).toHaveCount(5);
       await expect(row("split bills").getByText(REPORT_VIEW.offerOnlyOne("Splitly"))).toHaveCount(0);
       await expect(row("flatmate setup").getByText(REPORT_VIEW.offerOnlyOne("Splitly"))).toBeVisible();

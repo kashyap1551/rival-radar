@@ -1370,6 +1370,28 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
+/* A quote's link (RR-35). Not every quote underlined: the first one of a card or a row carries a dotted line that says a quote opens; the others are underlined when pointed at or
+   focused. A screen that cannot point has no hover to show it, so there every quote keeps the dotted line. */
+.b-claim {
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.b-claim.b-lead {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+}
+.b-claim:hover,
+.b-claim:focus-visible {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+}
+@media (hover: none) {
+  .b-claim {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+  }
+}
 
 .b-scroll {
   position: relative;
@@ -2007,12 +2029,29 @@
     }
   }
   /* The list of the report's parts: the one navigation inside a report (RR-33). A line under it; the part shown has a bar of orange under its name. */
+  .view-tabs {
+    --fade-left: 0px;
+    --fade-right: 0px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+  }
+  .view-tabs[data-left="true"] {
+    --fade-left: 2rem;
+  }
+  .view-tabs[data-right="true"] {
+    --fade-right: 2rem;
+  }
   .view-tabs ol {
     display: flex;
-    flex-wrap: wrap;
+    width: max-content;
+    min-width: 100%;
     gap: 0 var(--space-5);
     margin-bottom: var(--space-4);
     border-bottom: 1px solid var(--border);
+  }
+  .view-tabs li {
+    flex: none;
   }
   .view-tabs a {
     display: flex;
@@ -2022,6 +2061,7 @@
     border-bottom: 2px solid transparent;
     color: var(--ink-secondary);
     font-size: 0.9375rem;
+    white-space: nowrap;
   }
   .view-tabs a:hover {
     color: var(--ink);
@@ -2135,6 +2175,9 @@
   td > a.b-link,
   li > a.b-link,
   dd > a.b-link,
+  td > a.b-claim,
+  li > a.b-claim,
+  dd > a.b-claim,
   .home-access,
   .home-links a,
   .home-ui p > a,

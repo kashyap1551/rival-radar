@@ -1,3 +1,4 @@
+import { featureLabel } from "../brief/featureLabel";
 import { BRIEF_VIEW, REPORT_VIEW } from "../../app/wording";
 import type { Change, Claim, Report } from "./types";
 
@@ -26,7 +27,7 @@ export function proofsOf(report: Report): Map<string, Proof> {
     name(row.freeTierClaimId, changedWhat.free_tier);
     name(row.trialClaimId, changedWhat.trial);
   }
-  for (const feature of report.offer) for (const id of Object.values(feature.claimIdByCompetitor)) name(id, `${REPORT_VIEW.offerFeature}: ${feature.name}`);
+  for (const feature of report.offer) for (const id of Object.values(feature.claimIdByCompetitor)) name(id, `${REPORT_VIEW.offerFeature}: ${featureLabel(feature.name)}`);
   for (const row of report.selling) {
     name(row.motionClaimId, REPORT_VIEW.motionTitle);
     name(row.trialClaimId, changedWhat.trial);

@@ -2492,3 +2492,24 @@
     min-height: 2.5rem;
   }
 }
+
+/* RR-25, part F (the polish check): a press you can feel, numbers that keep their width, and headings that break evenly. On a screen only, so that no printed page moves. */
+@media screen {
+  .ui-btn,
+  .theme-switch button {
+    transition: transform 0.12s ease-out;
+  }
+  .ui-btn:active:not(:disabled),
+  .theme-switch button:active {
+    transform: scale(0.97);
+  }
+  table,
+  .move-figure {
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}

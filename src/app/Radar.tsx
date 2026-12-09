@@ -22,7 +22,7 @@ const SPOTS: { x: number; y: number; words: React.CSSProperties }[] = [
   { x: 330, y: 372, words: { right: "4%", top: "76%" } },
 ];
 
-const href = (blip: Blip) => `/samples/${blip.sample}#${blip.kind === "offer" ? "section-sources" : claimAnchor(blip.claimId)}`;
+const href = (blip: Blip) => `/samples/${blip.sample}#${claimAnchor(blip.claimId)}`;
 
 const says = (blip: Blip) =>
   blip.kind === "price" ? (blip.prices ? WORDS.blip.price(blip.prices.from, blip.prices.to) : WORDS.blip.priceChanged) : WORDS.blip[blip.kind];
@@ -54,6 +54,10 @@ export function Radar({ blips }: { blips: readonly Blip[] }) {
         ))}
         <circle cx="260" cy="260" r="4" fill="#fdba74" />
       </svg>
+      {/* The dot is a way in for a pointer. The keyboard and a screen reader have the named link beside it, once. */}
+      {shown.map((blip, i) => (
+        <Link key={blip.sample} href={href(blip)} className="radar-dot" tabIndex={-1} aria-hidden="true" data-dot={blip.sample} style={{ left: `${(SPOTS[i].x / 520) * 100}%`, top: `${(SPOTS[i].y / 520) * 100}%` }} />
+      ))}
       <ul aria-label={WORDS.radar}>
         {shown.map((blip, i) => (
           <li key={blip.sample} style={SPOTS[i].words} data-blip={blip.sample} data-kind={blip.kind}>

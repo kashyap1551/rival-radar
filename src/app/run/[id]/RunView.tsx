@@ -5,7 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { AI_SERVICE_UNAVAILABLE, CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, TOKEN_LIMIT_REACHED, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
+import { changesOf } from "@/lib/brief/screen";
 import type { Recheck } from "@/lib/report/types";
+import { placeOf } from "@/lib/report/views";
+import { useAddress } from "../../address";
 import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
 import { openRunStore } from "@/lib/run/idb";
@@ -51,6 +54,7 @@ export function RunView({ id }: { id: string }) {
   const [saved, setSaved] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const runner = useRef<Runner | null>(null);
+  const address = useAddress();
   // The report as it is on the screen now, for the actions that wait for an answer (adding a competitor takes a moment).
   const latest = useRef<RunRecord | null>(null);
   // The access code of this tab. The page asks for it when a full report is opened without one.
@@ -234,8 +238,8 @@ export function RunView({ id }: { id: string }) {
 
       {run.report ? <ReportView report={run.report} meta={<RecheckControl run={run} api={api} code={code} onCode={keepCode} onFound={keepRecheck} />} /> : null}
 
-      {/* Under a finished report these keep the width of its evidence. */}
-      <div className={run.report ? "report-body" : undefined}>
+      {/* Under a finished report these keep the width of its evidence, and stand under its first view only (RR-24). */}
+      <div className={run.report ? `report-body${placeOf(address, changesOf(run.report).length > 0).view === "brief" ? "" : " view-off"}` : undefined}>
         {/* While the report is made the steps are shown; once it is done they fold away, and a reader can still open them. */}
         <Fold folded={Boolean(run.report)} id="progress" title={run.report ? RUN.progressNote : RUN.progress}>
           <ol className="mt-4 space-y-3">

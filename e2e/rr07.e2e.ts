@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { HOME, PLANS, REPORT_VIEW } from "../src/app/wording";
 import { parseReportFile } from "../src/lib/report/file";
 import { sampleFile, SAMPLES } from "../src/lib/samples/list";
-import { accessible, headlineOf, watch } from "./helpers";
+import { accessible, headlineOf, showSection, watch } from "./helpers";
 
 // RR-07: what a person can now see. The US sample, made again with the new lessons, shows "Picked by code" next to a recent review or comment that code picked as an example of a counted
 // topic (it is not a count); the home and plans pages carry the reviewer's wording. The published file is served as it is; nothing here reaches a step route, another host or an AI.
@@ -35,10 +35,11 @@ for (const theme of ["light", "dark"] as const) {
       await page.goto(`/samples/${US.id}`, { waitUntil: "networkidle" });
       await expect(page.getByRole("heading", { level: 1, name: headlineOf(opened.report) })).toBeVisible();
       await expect(page.getByText(US.title, { exact: true })).toBeVisible();
+      await showSection(page, "lessons");
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
-      const picked = page.getByText(REPORT_VIEW.picked, { exact: true });
+      const picked = page.getByText(REPORT_VIEW.picked, { exact: true }).filter({ visible: true });
       await expect(picked.first()).toBeVisible();
-      await expect(page.getByText(REPORT_VIEW.counted, { exact: true }).first()).toBeVisible();
+      await expect(page.getByText(REPORT_VIEW.counted, { exact: true }).filter({ visible: true }).first()).toBeVisible();
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-07/sample-us-${info.project.name}-${theme}.png`, fullPage: true });
       await picked.first().scrollIntoViewIfNeeded();

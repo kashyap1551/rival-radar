@@ -1,90 +1,92 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { linkedClaims, printPageCss } from "@/lib/brief/print";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { printPageCss } from "@/lib/brief/print";
 import { motionShown } from "@/lib/brief/profile";
 import { changesOf } from "@/lib/brief/screen";
 import { dateInWords } from "@/lib/facts/words";
 import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import { playerLabel } from "@/lib/report/players";
+import { proofsOf, sectionListOf } from "@/lib/report/proof";
 import type { Change, Claim, Report } from "@/lib/report/types";
+import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type View } from "@/lib/report/views";
+import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
 import { card, link, pill, quietButton } from "../../styles";
-import { BRIEF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
+import { BRIEF_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
 import { useReportInFrame } from "../../reportNav";
 import { Answer } from "./Answer";
 import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
-import { Quote, ShortList } from "./PrintShort";
+import { EvidencePanel } from "./EvidencePanel";
+import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
 
-// The finished report (RR-05, part D; RR-14): the brief first, then the evidence: a contents list and the eight sections of docs/PRD.md section 5. Every claim line links to its source and shows its quote when opened.
+// The finished report (RR-05, part D; RR-14): the brief first, then the evidence: the eight sections of docs/PRD.md section 5. On the screen one view is shown at a time, and a claim's
+// quote and source open beside it (RR-24, parts B and C). On paper everything is there, each claim with its quote and source under it.
 // A reading carries the reading mark. All wording is in src/app/wording.ts.
-// On paper the evidence is shorter than on the screen: quotes and long lists are cut (PrintShort.tsx; RR-14b, part E).
-
-const SECTIONS = [
-  ["market", REPORT_VIEW.sections.market],
-  ["positioning", REPORT_VIEW.sections.positioning],
-  ["pricing", REPORT_VIEW.sections.pricing],
-  ["offer", REPORT_VIEW.sections.offer],
-  ["selling", REPORT_VIEW.sections.selling],
-  ["voice", REPORT_VIEW.sections.voice],
-  ["lessons", REPORT_VIEW.sections.lessons],
-  ["sources", REPORT_VIEW.sections.sources],
-] as const;
+// On paper quotes are cut, and long lists that are not claims (PrintShort.tsx; RR-14b, part E).
 
 const badge = pill;
 
-function Source({ url, capturedAt, fromArchive }: { url: string; capturedAt: string; fromArchive?: boolean }) {
+/** The claims that a list on the page links to, each once. */
+const claimsIn = (box: Element | null) => [...new Set([...(box?.querySelectorAll('a[href^="#claim-"]') ?? [])].map((a) => a.getAttribute("href")!.slice("#claim-".length)))];
+
+function showTarget(id: string) {
+  const found = document.getElementById(id);
+  found?.setAttribute("tabindex", "-1");
+  found?.scrollIntoView();
+  found?.focus({ preventScroll: true });
+}
+
+/** What a claim says, as the way to its proof. */
+function ProofLink({ claim }: { claim: Claim }) {
   return (
-    <p className="mt-1 text-sm text-muted wrap-anywhere">
-      {REPORT_VIEW.readOn(dateInWords(capturedAt))}{" "}
-      <a href={url} target="_blank" rel="noopener noreferrer" className={link}>
-        {url}
-      </a>
-      {fromArchive ? ` ${REPORT_VIEW.archiveCopy}` : ""}
-    </p>
+    <a href={`#${claimAnchor(claim.id)}`} className="claim-open">
+      {claim.text}
+      {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+      <span className="claim-more no-print">{REPORT_VIEW.showQuote}</span>
+    </a>
   );
 }
 
-/** One claim: what it says, the reading mark if it is one, and its quote and source when opened. */
+/** One claim: what it says, and the reading mark if it is one. Its quote and source open beside the report; on paper they stand under it. */
 export function ClaimLine({ claim, anchor }: { claim: Claim; anchor?: string }) {
   return (
     <div id={anchor}>
       <p className="wrap-anywhere">
-        {claim.text}
-        {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+        <ProofLink claim={claim} />
       </p>
-      <details className="mt-1 text-sm">
-        <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
+      <div className="claim-proof mt-1 text-sm" data-proof={claim.id}>
         <Quote text={claim.quote} className="mt-2 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
         <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
-      </details>
+      </div>
     </div>
   );
 }
 
-/** A change over time: both quotes and both addresses when opened. */
+/** A change over time: both quotes and both addresses are its proof. */
 function ChangeLine({ change, anchor }: { change: Change; anchor?: string }) {
   return (
     <div id={anchor}>
-      <p className="wrap-anywhere">{change.text}</p>
-      <details className="mt-1 text-sm">
-        <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showQuote}</summary>
+      <p className="wrap-anywhere">
+        <ProofLink claim={change} />
+      </p>
+      <div className="claim-proof mt-1 text-sm" data-proof={change.id}>
         <p className="mt-2 font-medium">{REPORT_VIEW.quoteBefore}</p>
-        <blockquote className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere print:hidden">{change.before.quote}</blockquote>
+        <Quote text={change.before.quote} className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
         <Source url={change.before.sourceUrl} capturedAt={change.before.capturedAt} fromArchive={change.before.sourceUrl.includes("web.archive.org")} />
         <p className="mt-3 font-medium">{REPORT_VIEW.quoteAfter}</p>
         <Quote text={change.quote} className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
         <Source url={change.sourceUrl} capturedAt={change.capturedAt} fromArchive={change.sourceUrl.includes("web.archive.org")} />
-      </details>
+      </div>
     </div>
   );
 }
 
-/** The number of a section, on the screen only: the print leaves the market section out, so it numbers none. */
+/** The number of a section, on the screen only. */
 const SectionNumber = ({ n }: { n: number }) => <span className="no-print">{n}. </span>;
 
 type Known = { claims: Map<string, Claim>; counted: Map<string, Report["counted"][number]>; changes: Map<string, Change> };
@@ -92,7 +94,7 @@ type Known = { claims: Map<string, Claim>; counted: Map<string, Report["counted"
 /** What a lesson or a role rests on: the claims (with their quotes) and the counted numbers. */
 function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   return (
-    <ShortList items={ids} keyOf={(id) => id} className="mt-2 space-y-3">
+    <ShortList items={ids} keyOf={(id) => id} className="mt-2 space-y-3" data-claim-list>
       {(id) => {
         const change = known.changes.get(id);
         const claim = known.claims.get(id);
@@ -113,14 +115,40 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   );
 }
 
+/** Under a section: when the report was made, what a reading is, and the section before and after. */
+function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
+  const at = SECTION_VIEWS.indexOf(section);
+  const to = [
+    [SECTION_VIEWS[at - 1], PROOF_VIEW.previous],
+    [SECTION_VIEWS[at + 1], PROOF_VIEW.next],
+  ] as const;
+  return (
+    <div className="no-print mt-8">
+      <p className="text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(madeOn))}</p>
+      <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
+      <div className="mt-4 flex flex-wrap justify-between gap-3">
+        {to.map(([id, label]) =>
+          id ? (
+            <a key={label} href={viewHref(id)} className={`${quietButton} ${label === PROOF_VIEW.next ? "ml-auto" : ""}`}>
+              {label}: {REPORT_VIEW.sections[id]}
+            </a>
+          ) : null,
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. */
 export function ReportView({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
   const claims = useMemo(() => new Map(report.claims.map((c) => [c.id, c])), [report]);
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
   const known: Known = { claims, counted, changes };
-  // What the brief and the battlecards link to is printed even where a list is cut.
-  const linked = useMemo(() => linkedClaims(report), [report]);
+  const proofs = useMemo(() => proofsOf(report), [report]);
+  const hasChanges = changesOf(report).length > 0;
+  const { view, claim: claimId, target } = placeOf(useAddress(), hasChanges);
+  const open = claimId ? (proofs.get(claimId) ?? null) : null;
 
   // The brief and the battlecards link to a claim in the evidence. Each claim carries its name in the first place it stands, and only there, so that no name is on the page twice.
   const anchored = new Set<string>();
@@ -130,15 +158,98 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
     return claimAnchor(id);
   };
 
-  // Following such a link opens the claim's words.
-  useEffect(() => {
-    const open = () => {
-      const id = window.location.hash.slice(1);
-      if (id.startsWith("claim-")) document.getElementById(id)?.querySelector("details")?.setAttribute("open", "");
-    };
-    window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
+  // ── What the address shows (RR-24) ──
+
+  const article = useRef<HTMLElement>(null);
+  /** The link that the proof was opened from, where the focus returns. */
+  const opener = useRef<HTMLElement | null>(null);
+  /** The claims of the list it was opened from, which Up and Down move along. */
+  const [list, setList] = useState<string[]>([]);
+  const wasOpen = useRef(false);
+  const shownView = useRef<View | null>(null);
+  /** What to go to once the view it is in is shown. */
+  const wanted = useRef<string | null>(null);
+
+  function follow(event: React.MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const from = (event.target as Element).closest("a[href]");
+    const href = from?.getAttribute("href") ?? "";
+    if (href.startsWith("#claim-")) {
+      if (!proofs.has(href.slice("#claim-".length))) return;
+      event.preventDefault();
+      opener.current = from as HTMLElement;
+      setList(claimsIn(from!.closest("[data-claim-list]")));
+      const address = `${window.location.search}${href}`;
+      // One step back closes the panel, however many claims were looked at in it.
+      if (claimId) replaceAddress(address);
+      else pushAddress(address, { rrProof: true });
+      return;
+    }
+    if (!href.startsWith("?view=") && !(href.startsWith("#") && viewOfAnchor(href.slice(1)))) return;
+    event.preventDefault();
+    const { view: next, target: to } = placeOf(href, hasChanges);
+    if (!to) return goToView(next);
+    if (next === view) return showTarget(to);
+    wanted.current = to;
+    pushAddress(viewHref(next));
+  }
+
+  const closeProof = useCallback(() => {
+    if (window.history.state?.rrProof) window.history.back();
+    else replaceAddress(window.location.search);
   }, []);
+
+  // The browser's own place on a page does not fit a page whose views change: each view starts at its top.
+  useEffect(() => {
+    const before = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = before;
+    };
+  }, []);
+
+  // An address of the old long page goes to the view that holds its part, and is written as that view's address.
+  useEffect(() => {
+    if (!viewOfAnchor(window.location.hash.slice(1))) return;
+    const to = target;
+    replaceAddress(viewHref(view));
+    if (to) requestAnimationFrame(() => showTarget(to));
+  }, [view, target]);
+
+  // While a proof is open, the lines that lead to it are marked, so that the eye finds its place in the report.
+  useEffect(() => {
+    if (!claimId) return;
+    const lines = article.current!.querySelectorAll(`a[href="#claim-${CSS.escape(claimId)}"]`);
+    lines.forEach((a) => a.setAttribute("data-proof-shown", ""));
+    return () => lines.forEach((a) => a.removeAttribute("data-proof-shown"));
+  }, [claimId, view]);
+
+  // The proof closed: the focus returns to the claim, and the claim is in view.
+  useEffect(() => {
+    if (open) {
+      if (!wasOpen.current) opener.current?.scrollIntoView({ block: "nearest" });
+      wasOpen.current = true;
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      const back = opener.current;
+      if (back?.isConnected && back.getClientRects().length > 0) {
+        back.scrollIntoView({ block: "nearest" });
+        back.focus({ preventScroll: true });
+      }
+    }
+  }, [open]);
+
+  // Another view: the page starts at its top, with the view's heading in focus. Not when the report is first shown.
+  useEffect(() => {
+    const before = shownView.current;
+    shownView.current = view;
+    if (before === null || before === view) return;
+    article.current!.dataset.moved = "";
+    const to = wanted.current;
+    wanted.current = null;
+    if (to) showTarget(to);
+    else showTop();
+  }, [view]);
 
   // Print or "Save as PDF": every closed quote is opened for the print and closed again afterwards, so that the document shows what the page hides.
   useEffect(() => {
@@ -163,39 +274,64 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
   }, []);
 
   // The sidebar holds the report's parts while it is shown.
-  useReportInFrame(report.competitors.length, changesOf(report).length > 0);
+  useReportInFrame(report.competitors.length, hasChanges);
 
   const day = report.createdAt.slice(0, 10);
   const name = `rival-radar-report-${day}`;
+  /** On the screen one view is shown; on paper all of them (globals.css). */
+  const pane = (shown: boolean, rest = "") => `view${shown ? "" : " view-off"} ${rest}`;
+  const section = SECTION_VIEWS.find((v) => v === view) ?? null;
+  // A proof opened from its address was opened from no list.
+  const step = !claimId ? [] : list.includes(claimId) ? list : sectionListOf(report, claimId);
+  const at = claimId ? step.indexOf(claimId) : -1;
 
   return (
-    <article aria-label="Report" className="mt-4 print:mt-0">
+    <article ref={article} aria-label="Report" data-report="" className="mt-4 print:mt-0" onClick={follow}>
       <style>{printPageCss(report.idea)}</style>
-      <Answer report={report} startup={startup} meta={meta} />
+      {view === "brief" ? null : <p className="no-print mb-2 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>}
+      <nav aria-label={REPORT_VIEW.contents} className="no-print view-tabs">
+        <ol>
+          {SECTION_VIEWS.map((id, i) => (
+            <li key={id}>
+              <a href={viewHref(id)} aria-current={view === id ? "page" : undefined}>
+                {i + 1}. {REPORT_VIEW.sections[id]}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <Answer report={report} view={view} startup={startup} meta={meta} />
 
       {/* A re-check (RR-20) stands under the top of the report on the screen. On paper it follows the battlecards, so that the print still starts with the brief. */}
       {report.recheck ? (
-        <div className="report-body no-print">
+        <div className={pane(view === "brief", "report-body no-print")}>
           <RecheckResults recheck={report.recheck} anchor="recheck" />
         </div>
       ) : null}
 
       <div className="report-body">
-        <div className={`no-print ${card} mt-6`}>
-          <h2 className="section-name font-semibold">{REPORT_VIEW.exportTitle}</h2>
-          <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <button type="button" className={quietButton} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
-              {REPORT_VIEW.downloadJson}
-            </button>
-            <button type="button" className={quietButton} onClick={() => download(`${name}.md`, reportToMarkdown(report), "text/markdown")}>
-              {REPORT_VIEW.downloadMarkdown}
-            </button>
+        <div className={pane(view === "brief")}>
+          <div className={`no-print ${card} mt-6`}>
+            <h2 className="section-name font-semibold">{REPORT_VIEW.exportTitle}</h2>
+            <p className="mt-1 text-sm text-muted">{REPORT_VIEW.exportHelp}</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className={quietButton} onClick={() => download(`${name}.json`, exportReportJson(report, new Date()), "application/json")}>
+                {REPORT_VIEW.downloadJson}
+              </button>
+              <button type="button" className={quietButton} onClick={() => download(`${name}.md`, reportToMarkdown(report), "text/markdown")}>
+                {REPORT_VIEW.downloadMarkdown}
+              </button>
+            </div>
           </div>
         </div>
 
-        <Brief report={report} />
-        <Battlecards report={report} />
+        <div className={pane(view === "brief")} data-claim-list>
+          <Brief report={report} />
+        </div>
+        <div className={pane(view === "battlecards")} data-claim-list>
+          <Battlecards report={report} />
+        </div>
         {report.recheck ? (
           <div className="hidden print:block">
             <RecheckResults recheck={report.recheck} />
@@ -204,38 +340,17 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
 
         {/* Everything from here on is the appendix of the print: it starts a new page, and flows with a footer on each (src/lib/brief/print.ts). */}
         <div className="evidence">
-          <h2 className="section-name mt-12 text-2xl font-semibold print:mt-0">{BRIEF_VIEW.evidence}</h2>
-          <p className="mt-2 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
-          <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
-          <nav aria-label={REPORT_VIEW.contents} className="no-print mt-4">
-            <h2 className="section-name text-lg font-semibold">{REPORT_VIEW.contents}</h2>
-            <ul className="mt-2 space-y-1">
-              <li>
-                <a href="#brief" className={link}>
-                  {BRIEF_VIEW.brief}
-                </a>
-              </li>
-              <li>
-                <a href="#battlecards" className={link}>
-                  {BRIEF_VIEW.battlecards}
-                </a>
-              </li>
-            </ul>
-            <ol className="mt-2 list-inside list-decimal space-y-1">
-              {SECTIONS.map(([id, title]) => (
-                <li key={id}>
-                  <a href={`#section-${id}`} className={link}>
-                    {title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <div className="hidden print:block">
+            <h2 className="section-name text-2xl font-semibold">{BRIEF_VIEW.evidence}</h2>
+            <p className="mt-2 text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(report.createdAt))}</p>
+            <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
+          </div>
 
-          {/* 1. Market. Left out of the print: the brief's two pages are the print's market on one page. */}
-          <section id="section-market" aria-labelledby="h-market" className="no-print mt-10">
+          {/* 1. Market */}
+          <section id="section-market" aria-labelledby="h-market" data-claim-list className={pane(view === "market", "mt-6")}>
             <h2 id="h-market" className="text-xl font-semibold">
-              1. {REPORT_VIEW.sections.market}
+              <SectionNumber n={1} />
+              {REPORT_VIEW.sections.market}
             </h2>
             <h3 className="mt-4 font-medium">{REPORT_VIEW.playersTitle}</h3>
             <p className="mt-1 text-sm text-muted">{REPORT_VIEW.playersIntro}</p>
@@ -273,7 +388,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 2. Positioning */}
-          <section id="section-positioning" aria-labelledby="h-positioning" className="mt-10">
+          <section id="section-positioning" aria-labelledby="h-positioning" data-claim-list className={pane(view === "positioning", "mt-6 print:mt-10")}>
             <h2 id="h-positioning" className="text-xl font-semibold">
               <SectionNumber n={2} />
               {REPORT_VIEW.sections.positioning}
@@ -290,9 +405,13 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                   {row.changes.length === 0 ? (
                     <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
                   ) : (
-                    <ShortList items={row.changes} keyOf={(c) => c.id} linked={(c) => linked.has(c.id)} className="mt-2 space-y-3">
-                      {(c) => <ChangeLine change={c} anchor={anchor(c.id)} />}
-                    </ShortList>
+                    <ul className="mt-2 space-y-3">
+                      {row.changes.map((c) => (
+                        <li key={c.id} className="wrap-anywhere">
+                          <ChangeLine change={c} anchor={anchor(c.id)} />
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {row.notFound.length > 0 ? (
                     <ul className="mt-3 space-y-1 text-sm">
@@ -307,7 +426,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 3. Pricing */}
-          <section id="section-pricing" aria-labelledby="h-pricing" className="mt-10">
+          <section id="section-pricing" aria-labelledby="h-pricing" data-claim-list className={pane(view === "pricing", "mt-6 print:mt-10")}>
             <h2 id="h-pricing" className="text-xl font-semibold">
               <SectionNumber n={3} />
               {REPORT_VIEW.sections.pricing}
@@ -323,9 +442,13 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                     {row.plans.length === 0 ? (
                       <p className="mt-1 text-sm">{REPORT_VIEW.noPlans}</p>
                     ) : (
-                      <ShortList items={row.plans.flatMap((plan) => claims.get(plan.claimId) ?? [])} keyOf={(claim) => claim.id} linked={(claim) => linked.has(claim.id)} className="mt-2 space-y-3">
-                        {(claim) => <ClaimLine claim={claim} anchor={anchor(claim.id)} />}
-                      </ShortList>
+                      <ul className="mt-2 space-y-3">
+                        {row.plans.flatMap((plan) => claims.get(plan.claimId) ?? []).map((claim) => (
+                          <li key={claim.id} className="wrap-anywhere">
+                            <ClaimLine claim={claim} anchor={anchor(claim.id)} />
+                          </li>
+                        ))}
+                      </ul>
                     )}
                     {([["freeTier", REPORT_VIEW.freeTier, row.freeTier, shown(row.freeTierClaimId), /free (plan|tier)/i, row.olderFreeTier], ["trial", REPORT_VIEW.trial, row.trial, shown(row.trialClaimId), /trial/i, row.olderTrial]] as const).map(([key, label, value, claim, find, older]) => (
                       <div key={key} className="mt-3">
@@ -340,9 +463,13 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                     {row.priceMoves.length === 0 ? (
                       <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
                     ) : (
-                      <ShortList items={row.priceMoves} keyOf={(c) => c.id} linked={(c) => linked.has(c.id)} className="mt-2 space-y-3">
-                        {(c) => <ChangeLine change={c} anchor={anchor(c.id)} />}
-                      </ShortList>
+                      <ul className="mt-2 space-y-3">
+                        {row.priceMoves.map((c) => (
+                          <li key={c.id} className="wrap-anywhere">
+                            <ChangeLine change={c} anchor={anchor(c.id)} />
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </li>
                 );
@@ -351,7 +478,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 4. Offer (RR-06, part C1) */}
-          <section id="section-offer" aria-labelledby="h-offer" className="mt-10">
+          <section id="section-offer" aria-labelledby="h-offer" data-claim-list className={pane(view === "offer", "mt-6 print:mt-10")}>
             <h2 id="h-offer" className="text-xl font-semibold">
               <SectionNumber n={4} />
               {REPORT_VIEW.sections.offer}
@@ -389,15 +516,10 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                             return (
                               <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs" data-label={c.name}>
                                 {claim ? (
-                                  <details>
-                                    <summary className="min-h-6 cursor-pointer">
-                                      {REPORT_VIEW.offerListed}
-                                      {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
-                                    </summary>
-                                    <p className="mt-2 wrap-anywhere">{claim.text}</p>
-                                    <blockquote className="mt-2 border-l-2 border-edge pl-3 text-muted wrap-anywhere">{claim.quote}</blockquote>
-                                    <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
-                                  </details>
+                                  <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}: ${c.name}, ${feature.name}`}>
+                                    <span className="underline decoration-accent underline-offset-2">{REPORT_VIEW.offerListed}</span>
+                                    {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+                                  </a>
                                 ) : (
                                   <>
                                     <span aria-hidden="true">-</span>
@@ -421,18 +543,18 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
                       return listed.length > 0 ? (
                         <li key={c.domain}>
                           <h3 className="font-medium">{c.name}</h3>
-                          <ShortList items={listed} keyOf={(claim, i) => `${claim.id}-${i}`} linked={(claim) => linked.has(claim.id)} className="mt-2 space-y-2 text-sm">
-                            {(claim) => (
-                              <>
+                          <ul className="mt-2 space-y-2 text-sm">
+                            {listed.map((claim, i) => (
+                              <li key={`${claim.id}-${i}`} className="wrap-anywhere" data-proof={claim.id}>
                                 <p className="wrap-anywhere">
                                   {claim.text}
                                   {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
                                 </p>
                                 <Quote text={claim.quote} className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
                                 <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
-                              </>
-                            )}
-                          </ShortList>
+                              </li>
+                            ))}
+                          </ul>
                         </li>
                       ) : null;
                     })}
@@ -443,7 +565,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 5. How they sell (RR-06, part C2) */}
-          <section id="section-selling" aria-labelledby="h-selling" className="mt-10">
+          <section id="section-selling" aria-labelledby="h-selling" data-claim-list className={pane(view === "selling", "mt-6 print:mt-10")}>
             <h2 id="h-selling" className="text-xl font-semibold">
               <SectionNumber n={5} />
               {REPORT_VIEW.sections.selling}
@@ -514,7 +636,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 6. Customer voice */}
-          <section id="section-voice" aria-labelledby="h-voice" className="mt-10">
+          <section id="section-voice" aria-labelledby="h-voice" data-claim-list className={pane(view === "voice", "mt-6 print:mt-10")}>
             <h2 id="h-voice" className="text-xl font-semibold">
               <SectionNumber n={6} />
               {REPORT_VIEW.sections.voice}
@@ -531,7 +653,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 7. Lessons */}
-          <section id="section-lessons" aria-labelledby="h-lessons" className="mt-10">
+          <section id="section-lessons" aria-labelledby="h-lessons" data-claim-list className={pane(view === "lessons", "mt-6 print:mt-10")}>
             <h2 id="h-lessons" className="text-xl font-semibold">
               <SectionNumber n={7} />
               {REPORT_VIEW.sections.lessons}
@@ -569,7 +691,7 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           </section>
 
           {/* 8. Sources and limits */}
-          <section id="section-sources" aria-labelledby="h-sources" className="mt-10">
+          <section id="section-sources" aria-labelledby="h-sources" data-claim-list className={pane(view === "sources", "mt-6 print:mt-10")}>
             <h2 id="h-sources" className="text-xl font-semibold">
               <SectionNumber n={8} />
               {REPORT_VIEW.sections.sources}
@@ -625,8 +747,12 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
               </ul>
             )}
           </section>
+          {section ? <Pager section={section} madeOn={report.createdAt} /> : null}
         </div>
       </div>
+      {open && claimId ? (
+        <EvidencePanel proof={open} previous={at > 0 ? step[at - 1] : null} next={at >= 0 ? (step[at + 1] ?? null) : null} onStep={(id) => replaceAddress(`${window.location.search}#${claimAnchor(id)}`)} onClose={closeProof} />
+      ) : null}
     </article>
   );
 }

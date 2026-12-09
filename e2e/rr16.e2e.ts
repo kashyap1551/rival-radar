@@ -8,11 +8,15 @@ import { accessible, watch } from "./helpers";
 
 // RR-16, part C: the printed brief is tighter and drops nothing. `printed-words.json` holds every word that each published sample put on paper before the new look, with how often.
 // A later print may add words; it may not lose one. When a sample is made again, record its words again: RECORD_PRINT=1 npx playwright test e2e/rr16.e2e.ts --project=desktop
+// Recorded again in RR-24: the claim lists print whole, so some "and N more in the report on screen" lines are gone. Their words were the only ones lost.
 
 // The rest of this file is the new look on the screen (parts B and D).
 
-/** The most pages each sample may print in (RR-16, part C2); it was 33, 32 and 29 before. */
-const MOST_PAGES: Record<string, number> = { "us-meeting-notes": 28, "in-gst-billing": 25, "uk-mtd-bookkeeping": 25 };
+/**
+ * The most pages each sample may print in (RR-16, part C2); it was 33, 32 and 29 before. RR-24, part D, prints every claim list whole and the market section again, which takes the
+ * US and India samples from 24 and 23 pages to 31 and 28.
+ */
+const MOST_PAGES: Record<string, number> = { "us-meeting-notes": 31, "in-gst-billing": 28, "uk-mtd-bookkeeping": 25 };
 
 const RECORD = process.env.RECORD_PRINT === "1";
 const FILE = "e2e/printed-words.json";
@@ -162,15 +166,14 @@ for (const theme of ["light", "dark"] as const) {
         if (info.project.name === "phone") await page.getByRole("button", { name: FRAME.menu }).click();
         const parts = page.getByRole("navigation", { name: ANSWER_VIEW.jump });
         await expect(parts.getByRole("link")).toHaveCount(4);
-        for (const link of await parts.getByRole("link").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+        for (const link of await parts.getByRole("link").all()) expect(await link.getAttribute("href")).toMatch(/^\?view=(brief|battlecards|changes|sources)$/);
         if (info.project.name === "phone") await page.keyboard.press("Escape");
         await expect(primaries(page)).toHaveText(REPORT_VIEW.print);
         await accessible(page);
         // A change opens the words it rests on.
         const first = page.locator("#changes .change-row a[href^='#claim-']").first();
-        const target = (await first.getAttribute("href"))!;
         await first.click();
-        await expect(page.locator(`${target} blockquote`).first()).toBeVisible();
+        await expect(page.getByRole("dialog").locator("blockquote").first()).toBeInViewport();
         await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
         await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.changeTitle })).toBeVisible();
         await page.screenshot({ path: `screenshots/rr-16/after/top-${sample.id}-${info.project.name}-${theme}.png`, fullPage: false });

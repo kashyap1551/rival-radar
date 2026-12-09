@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME, PLANS, REPORT_VIEW, SAMPLES_VIEW, START, UI } from "../src/app/wording";
 import { SAMPLES } from "../src/lib/samples/list";
-import { accessible, headlineOf, watch } from "./helpers";
+import { accessible, closeProof, headlineOf, proof, showSection, watch } from "./helpers";
 import { parseReportFile } from "../src/lib/report/file";
 import { dateInWords } from "../src/lib/facts/words";
 import { sampleFile } from "../src/lib/samples/list";
@@ -155,14 +155,19 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("link", { name: SAMPLES_VIEW.all })).toHaveAttribute("href", "/samples");
       await expect(page.getByRole("status").filter({ hasText: SAMPLES_VIEW.banner("6 December 2026") })).toBeVisible();
       await expect(page.getByText("An invoicing app for small shops that sell on credit.", { exact: true })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 2, name: `1. ${REPORT_VIEW.sections.market}` })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 2, name: `8. ${REPORT_VIEW.sections.sources}` })).toBeVisible();
       await expect(page.getByRole("link", { name: SAMPLES_VIEW.start })).toHaveAttribute("href", "/start");
       expect(asked, "the saved file is asked for once").toBe(1);
 
+      await showSection(page, "market");
+      await expect(page.getByRole("heading", { level: 2, name: `1. ${REPORT_VIEW.sections.market}` })).toBeVisible();
+      await showSection(page, "sources");
+      await expect(page.getByRole("heading", { level: 2, name: `8. ${REPORT_VIEW.sections.sources}` })).toBeVisible();
+
       // Every claim opens to the words it rests on.
+      await showSection(page, "positioning");
       await page.locator("#section-positioning").getByText(REPORT_VIEW.showQuote).first().click();
-      await expect(page.locator("#section-positioning blockquote").first()).toBeVisible();
+      await expect(proof(page).locator("blockquote").first()).toBeVisible();
+      await closeProof(page);
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-06/sample-${info.project.name}-${theme}.png`, fullPage: true });
 
@@ -191,7 +196,11 @@ for (const theme of ["light", "dark"] as const) {
         await expect(page.getByText(sample.title, { exact: true })).toBeVisible();
         await expect(page.getByRole("status").filter({ hasText: SAMPLES_VIEW.banner(dateInWords(report.createdAt)) })).toBeVisible();
         await expect(page.getByText(sample.idea, { exact: true })).toBeVisible();
-        for (const [i, name] of Object.values(REPORT_VIEW.sections).entries()) await expect(page.getByRole("heading", { level: 2, name: `${i + 1}. ${name}` })).toBeVisible();
+        for (const [i, [view, name]] of Object.entries(REPORT_VIEW.sections).entries()) {
+          await showSection(page, view);
+          await expect(page.getByRole("heading", { level: 2, name: `${i + 1}. ${name}` })).toBeVisible();
+        }
+        await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
         // Every claim of the file is on the page, each with its words one click away.
         await expect(page.locator("article details").first()).toBeAttached();
         await accessible(page);

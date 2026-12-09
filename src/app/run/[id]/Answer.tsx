@@ -5,13 +5,14 @@ import { shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
+import { viewHref, type View } from "@/lib/report/views";
 import { FileIcon, MovedIcon, PrintIcon, RadarIcon, SpeechIcon } from "../../icons";
 import { button, card, link, title } from "../../styles";
 import { ANSWER_VIEW as WORDS, BRIEF_VIEW, REPORT_VIEW, RUN } from "../../wording";
 import { claimAnchor } from "./Brief";
 import { Summary } from "./Summary";
 
-// The top of a report on the screen (RR-16, part B.3; RR-18, part C): the answer first, as the page's headline, then the numbers, the prices that moved, what changed and the battlecards
+// The top of a report on the screen (RR-16, part B.3; RR-18, part C; its views, RR-24): the answer first, as the page's headline, then the numbers, the prices that moved, what changed and the battlecards
 // in one table. None of it is printed: the brief and the evidence below say all of it on paper. The mockup's price line is not drawn: no report holds a price at three dates.
 
 /** The headline: the one-line verdict when the report has one that passes its check, else the brief's own first line, which code wrote. Beside it, the one thing to do with it. */
@@ -40,7 +41,7 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
 }
 
 const ICONS: Record<StatId, () => React.ReactNode> = { price_changes: MovedIcon, competitors: RadarIcon, sources: FileIcon, reviews: SpeechIcon };
-const TARGETS: Record<StatId, string> = { price_changes: "#prices", competitors: "#battlecards", sources: "#section-sources", reviews: "#section-voice" };
+const TARGETS: Record<StatId, View> = { price_changes: "changes", competitors: "battlecards", sources: "sources", reviews: "voice" };
 
 function Numbers({ report }: { report: Report }) {
   /** The line under a figure: what it counts. */
@@ -63,7 +64,7 @@ function Numbers({ report }: { report: Report }) {
               {stat.notRead ? <span className="stat-pill">{WORDS.notRead(stat.notRead.toLocaleString("en-US"))}</span> : null}
             </div>
             <p className="stat-number">
-              <a href={TARGETS[stat.id]}>
+              <a href={viewHref(TARGETS[stat.id])}>
                 {stat.figure.toLocaleString("en-US")} {WORDS.unit[stat.id](stat.figure)}
               </a>
             </p>
@@ -92,7 +93,7 @@ function Prices({ report }: { report: Report }) {
   const moves = priceChangesOf(report);
   if (moves.length === 0) return null;
   return (
-    <section id="prices" aria-labelledby="h-prices" className="mt-6">
+    <section id="prices" aria-labelledby="h-prices" data-claim-list className="mt-6">
       <h2 id="h-prices" className="font-semibold">
         {WORDS.pricesTitle}
       </h2>
@@ -127,7 +128,7 @@ function Changes({ report }: { report: Report }) {
   const changes = changesOf(report);
   if (changes.length === 0) return null;
   return (
-    <section id="changes" aria-labelledby="h-changes" className={`${card} mt-4`}>
+    <section id="changes" aria-labelledby="h-changes" data-claim-list className={`${card} mt-4`}>
       <h2 id="h-changes" className="mb-1.5 font-semibold">
         {BRIEF_VIEW.changeTitle}
       </h2>
@@ -150,16 +151,24 @@ function Changes({ report }: { report: Report }) {
   );
 }
 
-export function Answer({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
+/** The prices that moved and what changed are also a view of their own (RR-24, part B1). */
+export function Answer({ report, view, startup, meta }: { report: Report; view: View; startup?: string; meta?: React.ReactNode }) {
+  const pane = (shown: boolean) => (shown ? "view" : "view view-off");
   return (
     <div className="no-print">
-      <Head report={report} startup={startup} meta={meta} />
-      <div className="mt-5">
-        <Numbers report={report} />
+      <div className={pane(view === "brief")}>
+        <Head report={report} startup={startup} meta={meta} />
+        <div className="mt-5">
+          <Numbers report={report} />
+        </div>
       </div>
-      <Prices report={report} />
-      <Changes report={report} />
-      <Summary report={report} />
+      <div className={pane(view === "brief" || view === "changes")}>
+        <Prices report={report} />
+        <Changes report={report} />
+      </div>
+      <div className={pane(view === "brief")}>
+        <Summary report={report} />
+      </div>
     </div>
   );
 }

@@ -22,12 +22,10 @@ const newest = (changes: Change[]) => [...changes].sort((a, b) => b.capturedAt.l
 const priceChange = (report: Report) => newest(report.pricing.flatMap((p) => p.priceMoves).filter((c) => c.field === "price"));
 const offerLine = (report: Report) => report.sources.couldNotRead.find((n) => n.what.startsWith("Price changes of ") && n.reason.includes("words show a discount or an offer"));
 
-/** The blip each sample should have: its newest price change, else the offer it left out, else the newest change in how a competitor describes itself. */
+/** The blip each sample should have: its newest price change, else the newest change in how a competitor describes itself (RR-24, part E). */
 const blips = reports.flatMap(({ id, report }): { id: string; name: string; says: string | RegExp; anchor: string }[] => {
   const price = priceChange(report);
   if (price) return [{ id, name: price.competitor, says: /^Price/, anchor: `claim-${price.id}` }];
-  const offer = offerLine(report);
-  if (offer) return [{ id, name: offer.what.replace("Price changes of ", ""), says: HOME_LOOK.blip.offer, anchor: "section-sources" }];
   const change = newest(report.positioning.flatMap((p) => p.changes).filter((c) => c.field === "headline" || c.field === "audience"));
   return change ? [{ id, name: change.competitor, says: change.field === "headline" ? HOME_LOOK.blip.headline : HOME_LOOK.blip.audience, anchor: `claim-${change.id}` }] : [];
 });
@@ -85,12 +83,25 @@ test("every blip, cell and count on the home page is what the saved samples hold
   expect(seen.problems, "console errors and page errors").toEqual([]);
 });
 
-test("a blip opens the sample at what it is about", async ({ page }) => {
+test("a blip and its dot each open the sample with the proof of that claim (RR-24)", async ({ page }) => {
   for (const blip of blips) {
-    await page.goto("/", { waitUntil: "networkidle" });
-    await page.getByRole("list", { name: HOME_LOOK.radar }).locator(`[data-blip="${blip.id}"] a`).click();
-    await expect(page).toHaveURL(new RegExp(`/samples/${blip.id}#${blip.anchor}$`));
-    await expect(page.locator(`#${blip.anchor}`)).toBeInViewport();
+    for (const way of [`[data-blip="${blip.id}"] a`, `[data-dot="${blip.id}"]`]) {
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.locator(`.radar ${way}`).click();
+      await expect(page).toHaveURL(new RegExp(`/samples/${blip.id}#${blip.anchor}$`));
+      const panel = page.getByRole("dialog");
+      await expect(panel.getByRole("heading", { level: 2 })).toBeInViewport();
+      await expect(panel.getByRole("heading", { level: 2 })).toContainText(blip.name);
+    }
+  }
+  // The keyboard reaches each blip once, in order, by a name.
+  await page.goto("/", { waitUntil: "networkidle" });
+  const links = page.getByRole("list", { name: HOME_LOOK.radar }).getByRole("link");
+  await links.first().focus();
+  for (const [i, blip] of blips.entries()) {
+    if (i > 0) await page.keyboard.press("Tab");
+    await expect(links.nth(i)).toBeFocused();
+    await expect(links.nth(i)).toHaveAccessibleName(new RegExp(blip.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
   }
 });
 

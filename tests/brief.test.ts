@@ -1,11 +1,9 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildBrief, ladderOf, mapOf } from "@/lib/brief/brief";
 import { amountsOf, amountsOfClaim, entryPriceOf, money } from "@/lib/brief/money";
-import { cssString, footerIdea, footerText, linkedClaims, printKept, printPageCss, printQuote } from "@/lib/brief/print";
+import { cssString, footerIdea, footerText, printKept, printPageCss, printQuote } from "@/lib/brief/print";
 import { featuresOf, levelOf, newestChange, profilesOf, shortAudience, type Profile } from "@/lib/brief/profile";
 import { motionOf } from "@/lib/report/assemble";
-import { parseReportFile } from "@/lib/report/file";
 import type { Change, Claim, Report } from "@/lib/report/types";
 import { BRIEF_VIEW, REPORT_VIEW } from "@/app/wording";
 
@@ -287,24 +285,6 @@ describe("the shorter printed appendix (RR-14b, part E)", () => {
     expect(printKept([1, 2, 3, 4, 5])).toEqual([true, true, true, true, true]);
     expect(printKept([1, 2, 3, 4, 5, 6, 7])).toEqual([true, true, true, true, true, false, false]);
     expect(printKept([])).toEqual([]);
-  });
-
-  it("keeps among the 5 what the brief or a battlecard links to, in the order of the page", () => {
-    expect(printKept([1, 2, 3, 4, 5, 6, 7, 8], (n) => n === 8)).toEqual([true, true, true, true, false, false, false, true]);
-    // More than 5 linked items are all printed: no link may lead nowhere.
-    expect(printKept([1, 2, 3, 4, 5, 6, 7], (n) => n > 1)).toEqual([false, true, true, true, true, true, true]);
-  });
-
-  it("knows which claims the brief and the battlecards link to", () => {
-    for (const sample of ["us-meeting-notes", "in-gst-billing", "uk-mtd-bookkeeping"]) {
-      const opened = parseReportFile(readFileSync(`public/samples/${sample}.json`, "utf8"));
-      if (!opened.ok) throw new Error(opened.message);
-      const linked = linkedClaims(opened.report);
-      const brief = buildBrief(opened.report);
-      for (const link of brief.cards.flatMap((card) => card.links)) expect(linked.has(link.claimId), link.claimId).toBe(true);
-      for (const id of brief.ladder.points.flatMap((point) => point.claimIds)) expect(linked.has(id), id).toBe(true);
-      expect(linked.size).toBeGreaterThan(0);
-    }
   });
 
   it("says how many more there are", () => {

@@ -145,6 +145,9 @@ for (const theme of ["light", "dark"] as const) {
         const opened = parseReportFile(found.body);
         if (!opened.ok) throw new Error(opened.message);
         const competitors = opened.report.competitors.length;
+        // The battlecards are a view of their own (RR-24).
+        await page.goto(`/samples/${found.sample}?view=battlecards`, { waitUntil: "networkidle" });
+        await expect(page.getByRole("heading", { level: 2, name: BRIEF_VIEW.battlecards })).toBeVisible();
         await expect(page.locator("#battlecards .b-battle")).toHaveCount(competitors);
         await expect(page.locator("#battlecards .sheet")).toHaveCount(Math.ceil(competitors / 2));
         const dead = await page.locator("#battlecards a[href^='#']").evaluateAll((links) => links.map((a) => a.getAttribute("href")!.slice(1)).filter((id) => !document.getElementById(id)));
@@ -246,7 +249,8 @@ for (const theme of ["light", "dark"] as const) {
       const link = page.locator('[data-sheet="brief-1"] table a[href^="#claim-"]').first();
       const target = (await link.getAttribute("href"))!;
       await link.click();
-      await expect(page.locator(`${target} blockquote`)).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`${target}$`));
+      await expect(page.getByRole("dialog").locator("blockquote").first()).toBeInViewport();
     });
   });
 }

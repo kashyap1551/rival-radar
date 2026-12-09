@@ -4,7 +4,7 @@ import { BRIEFS_USED_UP, REPORTS_USED_UP } from "../src/lib/intake/dailyCap";
 import { AI_SERVICE_UNAVAILABLE, FREE_CAPACITY_USED_UP, TOKEN_LIMIT_REACHED, type Confirmed, type Proposal } from "../src/lib/intake/types";
 import { CONFIRM, FACTS_VIEW, HISTORY_VIEW, OPEN_SAVED, REPORT_VIEW, RUN, START, VOICE_VIEW } from "../src/app/wording";
 import { FILE_PROBLEM, parseReportFile } from "../src/lib/report/file";
-import { accessible, watch } from "./helpers";
+import { accessible, closeProof, proof, showSection, watch } from "./helpers";
 
 // RR-01: the start page, the report page with its progress view, and the confirm step, in a real browser. RR-02: the steps that read
 // the pages and find the facts. RR-03: the step that reads their history. RR-04: the steps that read and tag reviews and comments. RR-05: the lessons, the report page and the exports. The server's step routes are answered by the test (page.route),
@@ -948,19 +948,20 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.progressNote, { exact: true })).toBeVisible();
       await expect(page.getByText(RUN.evidenceNote, { exact: true })).toBeVisible();
 
-      // The contents list has a link to the brief, one to the battlecards and one to each of the eight sections.
+      // The contents list has a link to each of the eight sections, and each is a view of its own (RR-24).
       const contents = page.getByRole("navigation", { name: REPORT_VIEW.contents });
-      await expect(contents.getByRole("link")).toHaveCount(10);
-      const titles = Object.values(REPORT_VIEW.sections);
-      for (const [i, title] of titles.entries()) await expect(article.getByRole("heading", { level: 2, name: `${i + 1}. ${title}` })).toBeVisible();
-      await contents.getByRole("link", { name: REPORT_VIEW.sections.voice }).click();
-      await expect(page).toHaveURL(/#section-voice$/);
-      await expect(page.getByRole("heading", { level: 2, name: `6. ${REPORT_VIEW.sections.voice}` })).toBeInViewport();
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(contents.getByRole("link")).toHaveCount(8);
+      for (const [i, [view, title]] of Object.entries(REPORT_VIEW.sections).entries()) {
+        await showSection(page, view);
+        await expect(article.getByRole("heading", { level: 2, name: `${i + 1}. ${title}` })).toBeInViewport();
+      }
+      await showSection(page, "voice");
+      await expect(page).toHaveURL(/\?view=voice$/);
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-05/report-top-${info.project.name}-${theme}.png`, fullPage: false });
 
       // 1. Market: a role for each player that has evidence, and what rests behind it.
+      await showSection(page, "market");
       const splitlyPlayer = card("market", "Splitly").or(section("market").getByRole("listitem").filter({ hasText: "Splitly" }).first());
       // The AI called Splitly the leader on an audience line and one plan price: one kind of thing, so the label says what it rests on (RR-17, part D).
       await expect(splitlyPlayer.getByText(REPORT_VIEW.judgedOnly(REPORT_VIEW.signals.prices), { exact: true })).toBeVisible();
@@ -971,7 +972,8 @@ for (const theme of ["light", "dark"] as const) {
       await expect(splitlyPlayer.getByText("It is for flatmates.")).toBeVisible();
       await expect(section("market").getByText("Prices are moving and customers talk about price.")).toBeVisible();
 
-      // 2. Positioning: the claim, its words and its page.
+      // 2. Positioning: the claim, and its words and its page beside it.
+      await showSection(page, "positioning");
       const position = card("positioning", "Splitly");
       await expect(position.getByText("It is for flatmates.")).toBeVisible();
       await expect(position.getByText(REPORT_VIEW.notFound, { exact: true })).toBeVisible();
@@ -979,11 +981,13 @@ for (const theme of ["light", "dark"] as const) {
       await expect(position.locator("blockquote")).toHaveCount(1);
       await expect(position.locator("blockquote")).toBeHidden();
       await position.getByText(REPORT_VIEW.showQuote).click();
-      await expect(position.locator("blockquote")).toHaveText("Built for flatmates");
-      await expect(position.getByRole("link", { name: "https://splitly.example.com/" })).toHaveAttribute("href", "https://splitly.example.com/");
-      await expect(position.getByText(REPORT_VIEW.readOn("6 December 2026"))).toBeVisible();
+      await expect(proof(page).locator("blockquote")).toHaveText("Built for flatmates");
+      await expect(proof(page).getByRole("link", { name: "https://splitly.example.com/" })).toHaveAttribute("href", "https://splitly.example.com/");
+      await expect(proof(page).getByText(REPORT_VIEW.readOn("6 December 2026"))).toBeVisible();
+      await closeProof(page);
 
       // 3. Pricing: a plan marked as a reading, what was not found (never "has none"), and the changes with both quotes.
+      await showSection(page, "pricing");
       const price = card("pricing", "Splitly");
       await expect(price.getByText("The Plus plan costs $5 per month.")).toBeVisible();
       await expect(price.getByText(REPORT_VIEW.reading, { exact: true })).toBeVisible();
@@ -993,17 +997,18 @@ for (const theme of ["light", "dark"] as const) {
       await expect(price.getByText(/has no free/i)).toHaveCount(0);
       await expect(price.getByText(/The Plus plan went from \$5 to \$6 per month\. Seen on 10 June 2026, then on 10 September 2026\./)).toBeVisible();
       await price.getByText(REPORT_VIEW.showQuote).nth(1).click();
-      const opened = price.locator("details[open]");
-      await expect(opened).toHaveCount(1);
+      const opened = proof(page);
       await expect(opened.getByText(REPORT_VIEW.quoteBefore, { exact: true })).toBeVisible();
       await expect(opened.getByText(REPORT_VIEW.quoteAfter, { exact: true })).toBeVisible();
       await expect(opened.getByText("Plus $5 per month", { exact: true })).toBeVisible();
       await expect(opened.getByText("Plus $6 per month", { exact: true })).toBeVisible();
       await expect(opened.getByRole("link", { name: /^https:\/\/web\.archive\.org\/web\/20260610100000\// })).toBeVisible();
       await expect(opened.getByText(REPORT_VIEW.archiveCopy)).toHaveCount(2);
+      await closeProof(page);
       await expect(section("pricing").getByText(REPORT_VIEW.ownCurrency)).toBeVisible();
 
       // 4. Offer: a grid with a row for each feature and a column for each competitor; a dash is "not listed on the pages read", and a feature that only one lists is marked.
+      await showSection(page, "offer");
       const grid = section("offer").getByRole("table", { name: REPORT_VIEW.offerGridLabel });
       await expect(section("offer").getByText(REPORT_VIEW.offerNote, { exact: true })).toBeVisible();
       await expect(grid.getByRole("columnheader")).toHaveText([REPORT_VIEW.offerFeature, "Splitly", "Billmate", "Roomfund", "Chorepay", "Paypool"]);
@@ -1017,14 +1022,16 @@ for (const theme of ["light", "dark"] as const) {
       await expect(row("flatmate setup").getByText(REPORT_VIEW.offerNotListed)).toHaveCount(4);
       await expect(section("offer").getByText(REPORT_VIEW.offerOnlyOneHelp)).toBeVisible();
       // A cell opens to the sentence, the words it rests on and the page.
-      const cell = row("monthly plans").locator("details");
+      const cell = row("monthly plans").locator("a.claim-cell");
       await expect(cell).toHaveCount(1);
-      await cell.getByText(REPORT_VIEW.offerListed, { exact: true }).click();
-      await expect(cell.locator("blockquote")).toHaveText("$5 per month");
-      await expect(cell.getByText("Lists monthly plans: It has a plan that is paid by the month.")).toBeVisible();
-      await expect(cell.getByRole("link", { name: "https://billmate.example.com/pricing" })).toHaveAttribute("href", "https://billmate.example.com/pricing");
+      await cell.click();
+      await expect(proof(page).locator("blockquote")).toHaveText("$5 per month");
+      await expect(proof(page).getByText("Lists monthly plans: It has a plan that is paid by the month.")).toBeVisible();
+      await expect(proof(page).getByRole("link", { name: "https://billmate.example.com/pricing" })).toHaveAttribute("href", "https://billmate.example.com/pricing");
+      await closeProof(page);
 
       // 5. How they sell: the roles counted by code, each with the line it was listed on; no careers page says why, and nothing is made up.
+      await showSection(page, "selling");
       const selling = card("selling", "Splitly");
       await expect(selling.getByRole("heading", { level: 4, name: `${REPORT_VIEW.motionTitle}: ${REPORT_VIEW.motion.unknown}` })).toBeVisible();
       await expect(selling.getByText("Splitly lists 2 open roles on its careers page (read on 6 December 2026): Engineering 1, Sales 1.")).toBeVisible();
@@ -1035,10 +1042,12 @@ for (const theme of ["light", "dark"] as const) {
       await expect(card("selling", "Roomfund").getByText("No careers page was found. The links of the home page, /careers, /jobs and /about/careers were tried.")).toBeVisible();
       await expect(card("selling", "Roomfund").getByText(REPORT_VIEW.noRoles)).toHaveCount(0);
       await expect(section("selling").getByText(REPORT_VIEW.notYet, { exact: true })).toHaveCount(0);
-      await section("offer").screenshot({ path: `screenshots/rr-06/offer-${info.project.name}-${theme}.png` });
       await section("selling").screenshot({ path: `screenshots/rr-06/selling-${info.project.name}-${theme}.png` });
+      await showSection(page, "offer");
+      await section("offer").screenshot({ path: `screenshots/rr-06/offer-${info.project.name}-${theme}.png` });
 
       // 6. Customer voice: the counts of RR-04, by code.
+      await showSection(page, "voice");
       const voice = card("voice", "Splitly");
       await expect(voice.getByText(VOICE_VIEW.appUsed("US", "Splitly: Split Bills", "Splitly Labs"))).toBeVisible();
       await expect(voice.getByText(VOICE_VIEW.topicLine("price", 2, 4))).toBeVisible();
@@ -1046,6 +1055,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(card("voice", "Billmate").getByText(VOICE_VIEW.noTexts)).toBeVisible();
 
       // 7. Lessons: three passed the checks, so three are shown and the page says why there are not five.
+      await showSection(page, "lessons");
       const lessons = page.locator("#section-lessons > ol > li");
       await expect(lessons).toHaveCount(3);
       await expect(section("lessons").getByText(REPORT_VIEW.fewLessons(3))).toBeVisible();
@@ -1061,6 +1071,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(lessons.nth(1).getByText(/Seen on 10 June 2026, then on 10 September 2026\./)).toBeVisible();
 
       // 8. Sources and limits: what was read, what could not be, what the checks set aside, and the tokens of each model.
+      await showSection(page, "sources");
       const sources = section("sources");
       await expect(sources.getByText(/^Splitly: home page, 6 December 2026: https:\/\/splitly\.example\.com\/$/)).toBeVisible();
       await expect(sources.getByText(/^Splitly: pricing page, 6 December 2026 \(web archive copy\): https:\/\/splitly\.example\.com\/pricing$/)).toBeVisible();
@@ -1157,9 +1168,12 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByText(RUN.tokens(0, 150000))).toHaveCount(0);
       await expect(page.locator("#brief").getByText(IDEA, { exact: true })).toBeVisible();
       await expect(page.locator("#section-lessons > ol > li")).toHaveCount(3);
+      await showSection(page, "sources");
       await expect(page.getByText(REPORT_VIEW.tokensLine("qwen/qwen3.8-27b", 2, 3200 + 850, 800 + 50), { exact: true })).toBeVisible();
+      await showSection(page, "positioning");
       await page.locator("#section-positioning").getByText(REPORT_VIEW.showQuote).first().click();
-      await expect(page.locator("#section-positioning blockquote").first()).toHaveText("Built for flatmates");
+      await expect(proof(page).locator("blockquote")).toHaveText("Built for flatmates");
+      await closeProof(page);
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-05/report-from-file-${info.project.name}-${theme}.png`, fullPage: true });
       // It does not call any step route, and it is listed on the start page beside the first report.
@@ -1183,20 +1197,19 @@ for (const theme of ["light", "dark"] as const) {
 
       const quotes = page.locator("article blockquote");
       await expect(quotes.first()).toBeHidden();
-      // The browser fires these two events around a print, and the page opens every quote for it and closes them again afterwards.
+      // The browser fires these two events around a print, and the page opens every closed part for it and closes them again afterwards.
       await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
       await expect(page.locator("article details:not([open])")).toHaveCount(0);
-      await expect(quotes.first()).toBeVisible();
       await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
       await expect(page.locator("article details[open]")).toHaveCount(0);
-      await expect(quotes.first()).toBeHidden();
 
       await page.emulateMedia({ media: "print" });
       await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.exportTitle })).toBeHidden();
       await expect(page.getByRole("navigation", { name: REPORT_VIEW.contents })).toBeHidden();
       await expect(page.getByRole("button", { name: REPORT_VIEW.print })).toBeHidden();
-      // The print is the brief, then the appendix. The market section is left out of it (the brief says it), and the sections of the appendix are not numbered.
-      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.market })).toBeHidden();
+      // The print is the brief, then the appendix with all eight sections (RR-24, part D), unnumbered. A claim's words stand under it on paper, and only there.
+      await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.market, exact: true })).toBeVisible();
+      await expect(page.locator("#section-positioning blockquote").first()).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: REPORT_VIEW.sections.positioning, exact: true })).toBeVisible();
       await linksShowTheirAddress(page);
       // The print is light whatever the screen is.

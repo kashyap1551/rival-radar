@@ -37,7 +37,6 @@ export const HOME_LOOK = {
   blip: {
     price: (from: string, to: string) => `Price ${from} → ${to}`,
     priceChanged: "Price changed",
-    offer: "Offer, left out",
     headline: "Main promise changed",
     audience: "Audience changed",
   },
@@ -425,6 +424,16 @@ export const ANSWER_VIEW = {
 
 // The brief and the battlecards (RR-14, parts B to D). Approved in the round file: the titles of the two pages and their blocks, the sentences of the four cards, the line of the
 // price ladder's gap, "Price on request", "Possible opening", the line under the market map, and the example second line. Every other sentence here was approved by the owner, 2026-12-09 (RR-23).
+export const PROOF_VIEW = {
+  // DRAFT (RR-24, part C): the evidence panel that opens beside a claim, and the way from one section of a report to the next.
+  close: "Close",
+  back: "Back to the report",
+  openSource: "Open the source",
+  keys: "Up and Down move to the previous or next claim.",
+  previous: "Previous",
+  next: "Next",
+} as const;
+
 export const BRIEF_VIEW = {
   brief: "The brief",
   // The one-line verdict (RR-15, part C). Approved by the owner, 2026-12-09 (RR-23).

@@ -6,7 +6,8 @@
   "(max-width: 48rem) 220vw, (max-width: 1200px) 100vw, 1144px": "not shown: code"
  },
  "src/app/run/[id]/Answer.tsx": {
-  "noopener noreferrer": "not shown: code"
+  "noopener noreferrer": "not shown: code",
+  "view view-off": "not shown: code"
  },
  "src/app/run/[id]/Confirm.tsx": {
   "by": "approved",
@@ -64,7 +65,6 @@
   "Changes in the sample reports": "approved",
   "Price {} → {}": "approved",
   "Price changed": "approved",
-  "Offer, left out": "approved",
   "Main promise changed": "approved",
   "Audience changed": "approved",
   "Reads": "approved",
@@ -509,7 +509,13 @@
   "line holds": "approved",
   "lines hold": "approved",
   "No page of theirs was read for this report, so there is nothing to compare.": "approved",
-  "This page is long, so only its first part was compared.": "approved"
+  "This page is long, so only its first part was compared.": "approved",
+  "Close": 284,
+  "Back to the report": 285,
+  "Open the source": 286,
+  "Up and Down move to the previous or next claim.": 287,
+  "Previous": 288,
+  "Next": 289
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1160,5 +1166,15 @@
   "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log",
   "Groq refused the key. Check GROQ_API_KEY.": "not shown: the server's log",
   "The search service refused the key. Check TAVILY_API_KEY.": "not shown: the server's log"
+ },
+ "src/app/address.ts": {
+  "[data-report] .view:not(.view-off) :is(h1, h2)": "not shown: code"
+ },
+ "src/app/run/[id]/EvidencePanel.tsx": {
+  "(min-width: 64rem)": "not shown: code",
+  "noopener noreferrer": "not shown: code"
+ },
+ "src/app/run/[id]/PrintShort.tsx": {
+  "noopener noreferrer": "not shown: code"
  }
 }

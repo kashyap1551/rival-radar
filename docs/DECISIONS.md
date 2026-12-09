@@ -184,3 +184,10 @@ One dated line for each round.
 
 - 2026-12-08 (RR-20, record 1): the reviewer answers RR-19's report in the next round.
 - 2026-12-08 (RR-20, record 2, the reviewer): "Re-check now" is built without AI. It reads the same pages again and compares lines by code; it shows the changed lines themselves and does not say what they mean; it costs no AI allowance. The weekly scheduled re-check and "What changed this week" stay unbuilt in this round; the weekly re-check is first in the cut order.
+
+## RR-22
+
+- 2026-12-09 (RR-22, record 1): the reviewer merged RR-19 (pull request #20). Answers to its five points: (1) two cells instead of three: accepted; (2) the footer with the owner's full name: the owner's decision, 2026-12-08; (3) `docs/design/new-direction/` is deleted by the owner; (4) the two "Audience changed" blips: accepted; (5) the e2e job's time is watched.
+- 2026-12-09 (RR-22, record 2, the owner's decisions): **RR-21, the weekly re-check, is cut for now.** It would publish other companies' lines into a public repository every week, unreviewed, and it is first in the cut order. Its branch `rr-21-weekly` stays unmerged. RR-20, "Re-check now", is merged after one real test by the reviewer, on a free brief (Groq's free plan, $0).
+- 2026-12-09 (RR-22, record 3, RR-20's three points): (1) the real test is the reviewer's; (2) the pages route stays open, with its existing limit (60 requests in 10 minutes for each visitor), because the cost is page reads only: accepted; (3) a report opened from a saved file cannot be re-checked: accepted.
+- 2026-12-09 (RR-22, record 4, the deadline): about 36 hours. This is Rival Radar's last build round, before the owner's approvals.

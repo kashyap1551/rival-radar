@@ -84,6 +84,8 @@ export function Summary({ report }: { report: Report }) {
   if (rows.length === 0) return null;
   // A free brief reads no reviews: it has no columns for them.
   const reviews = rows.some((row) => row.tone);
+  // RR-31: a "Reading" chip says what it means where it shows: the report's own sentence for it (the one under the report's facts), once, when a chip is in the table.
+  const reading = rows.some((row) => row.entry?.reading || row.promise?.reading);
   return (
     <section id="summary" aria-labelledby="h-summary" data-claim-list className={`${card} mt-4`}>
       <h2 id="h-summary" className="font-semibold">
@@ -92,6 +94,7 @@ export function Summary({ report }: { report: Report }) {
       <p className="status-line mt-1 mb-3 text-sm text-faint">
         {reviews ? `${WORDS.summaryNote} ` : ""}
         {BRIEF_VIEW.fieldNote}
+        {reading ? ` ${REPORT_VIEW.readingHelp}` : ""}
       </p>
       <table className="summary stacks">
         <caption className="sr-only">{WORDS.summaryTitle}</caption>

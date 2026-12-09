@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { ANSWER_VIEW, HOME_LOOK } from "@/app/wording";
 import { beforeAfter, changesOf, priceChangesOf, statsOf, summaryOf, SUMMARY_WORDS_CHARS } from "@/lib/brief/screen";
+import { briefCountsOf } from "@/lib/home/facts";
 import { profilesOf } from "@/lib/brief/profile";
 import { parseReportFile } from "@/lib/report/file";
+import { sourceCountsOf } from "@/lib/report/sourceKinds";
 import type { Change, Report } from "@/lib/report/types";
 import { SAMPLES, sampleFile } from "@/lib/samples/list";
 
@@ -37,13 +40,41 @@ describe("the numbers of a report", () => {
     const report = { ...sample("us-meeting-notes"), voice: [] };
     report.sources = { ...report.sources, couldNotRead: [] };
     expect(statsOf(report).map((s) => s.id)).toEqual(["competitors", "sources"]);
-    expect(statsOf(report)[1]).toEqual({ id: "sources", figure: report.sources.used.length });
+    expect(statsOf(report)[1]).toMatchObject({ id: "sources", figure: report.sources.used.length });
+    expect(statsOf(report)[1].notRead).toBeUndefined();
   });
 
   it("keep what could not be read even where nothing was read", () => {
     const report = sample("us-meeting-notes");
     report.sources = { ...report.sources, used: [] };
-    expect(statsOf(report)[1]).toEqual({ id: "sources", figure: 0, notRead: report.sources.couldNotRead.length });
+    expect(statsOf(report)[1]).toMatchObject({ id: "sources", figure: 0, notRead: report.sources.couldNotRead.length });
+  });
+});
+
+describe("the numbers on one screen add up the way their labels say (RR-31)", () => {
+  it.each(SAMPLES.map((s) => s.id))("%s: the sources are the pages and copies plus the lists of reviews and comments, and the strip on the home page counts the same pages", (id) => {
+    const report = sample(id);
+    const sources = statsOf(report).find((s) => s.id === "sources")!;
+    const reviews = statsOf(report).find((s) => s.id === "reviews")!;
+    // Every entry of the list is one of the two kinds: nothing is left over, so the label cannot leave something out.
+    expect(sources.made!.other).toBe(0);
+    expect(sources.made!.pages + sources.made!.lists + sources.made!.other).toBe(sources.figure);
+    expect(briefCountsOf(report).pages).toBe(sources.made!.pages);
+    // The label says exactly those numbers, in its own words.
+    const label = ANSWER_VIEW.madeOf(sources.made!.pages, sources.made!.lists, sources.made!.other);
+    expect(label).toContain(`${sources.made!.pages} pages and copies`);
+    expect(label).toContain(`${sources.made!.lists} lists of reviews or comments`);
+    // The reviews are inside the lists, not beside the sources: there are more reviews than lists, which is why the two numbers are labelled apart.
+    expect(reviews.figure).toBeGreaterThan(sources.made!.lists);
+    expect(ANSWER_VIEW.reviewsRead).toBe("App Store reviews read");
+    // The strip and the card use the same unit for the same pages.
+    expect(HOME_LOOK.pagesRead(sources.made!.pages)).toBe(`${sources.made!.pages} pages and copies read`);
+  });
+
+  it("counts an entry that no step words as 'other', so that the parts still add up", () => {
+    const counts = sourceCountsOf([{ what: "Avoma: home page" }, { what: "Avoma: Hacker News comments" }, { what: "Somebody: something else" }]);
+    expect(counts).toEqual({ pages: 1, lists: 1, other: 1, total: 3 });
+    expect(ANSWER_VIEW.madeOf(1, 1, 1)).toBe("1 page or copy, 1 list of reviews or comments, 1 other");
   });
 });
 

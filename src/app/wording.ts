@@ -26,7 +26,7 @@ export const HOME = {
   plans: "See the plans",
   // Approved by the owner, 2026-12-09 (RR-16, approved in RR-23): the name of the header's links, read out by a screen reader, and what the picture of a sample brief shows.
   nav: "Site",
-  pictureAlt: "A sample brief: its one-line answer, a row of numbers and a list of what changed.",
+  pictureAlt: "A sample report: its one-line answer, a row of numbers and a list of what changed.",
 } as const;
 
 // Approved by the owner, 2026-12-09 (RR-19, part C, approved in RR-23): the words that the "Operator" look adds to the home page. The headline, the lead, the buttons and their help are the approved words above. Every name,
@@ -50,8 +50,11 @@ export const HOME_LOOK = {
     appstore: "App Store reviews",
     hn: "Hacker News comments",
   } satisfies Record<SourceKind, string>,
-  briefStatus: "Sample brief",
-  pagesRead: (n: number) => `${n} ${n === 1 ? "page" : "pages"} read`,
+  briefStatus: "Sample report",
+  // RR-31: the label on the picture of a sample report, which is a link to it.
+  openSample: "Open this sample report",
+  // RR-31: the same count as the "sources" card of a report, in the card's own words (`ANSWER_VIEW.madeOf`): pages and copies.
+  pagesRead: (n: number) => `${n} ${n === 1 ? "page or copy" : "pages and copies"} read`,
   catches: "What it catches",
   priceLabel: "Price changes",
   priceTitle: (name: string) => `${name} changed a price`,
@@ -72,7 +75,7 @@ export const HOME_LOOK = {
 // 2026-12-08 (RR-18, approved in RR-19).
 export const FRAME = {
   newBrief: "New brief",
-  samples: "Sample briefs",
+  samples: "Sample reports",
   plans: "Plans",
   nav: "Main",
   menu: "Menu",
@@ -110,7 +113,7 @@ export const PLANS = {
 export const SAMPLES_VIEW = {
   title: "Sample reports",
   intro: "Three finished reports on real markets. They are read-only: opening one uses no AI and starts no work on the server.",
-  read: "Read this sample",
+  read: "Read this sample report",
   countries: (names: string) => `Countries: ${names}`,
   loading: "Opening the sample",
   notPublished: "This sample is not published yet.",
@@ -411,6 +414,15 @@ export const ANSWER_VIEW = {
     reviews: (n: number) => (n === 1 ? "review" : "reviews"),
   },
   reviewsRead: "App Store reviews read",
+  // RR-31: what the "sources" figure is made of. A list is the App Store reviews of one country, or the Hacker News comments: one source, many reviews. The two numbers always add up to the figure (tests/screen.test.ts).
+  madeOf: (pages: number, lists: number, other: number) =>
+    [
+      pages > 0 ? `${pages.toLocaleString("en-US")} ${pages === 1 ? "page or copy" : "pages and copies"}` : null,
+      lists > 0 ? `${lists.toLocaleString("en-US")} ${lists === 1 ? "list" : "lists"} of reviews or comments` : null,
+      other > 0 ? `${other.toLocaleString("en-US")} other` : null,
+    ]
+      .filter(Boolean)
+      .join(", "),
   notRead: (n: string) => `${n} could not be read`,
   // The battlecard summary. Its other column titles are the report's own words ("Competitor", "App Store reviews", "Sources"), as are "Entry price", the tone line and the note on a dash.
   summaryTitle: "Battlecard summary",

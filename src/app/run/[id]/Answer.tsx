@@ -48,7 +48,7 @@ function Numbers({ report }: { report: Report }) {
   const under: Record<StatId, (stat: Stat) => string> = {
     price_changes: (stat) => (stat.names ?? []).join(", "),
     competitors: () => report.competitors.map((c) => c.name).join(", "),
-    sources: () => REPORT_VIEW.usedTitle,
+    sources: (stat) => (stat.made ? WORDS.madeOf(stat.made.pages, stat.made.lists, stat.made.other) : REPORT_VIEW.usedTitle),
     reviews: () => WORDS.reviewsRead,
   };
   return (

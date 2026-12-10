@@ -28,7 +28,7 @@ One thing, in a script, not on the site: `npm run smoke:live` failed because it 
 
 ## Listed, not fixed
 
-1. **Saved copies on web.archive.org.** None could be confirmed by opening it: web.archive.org answered "429, too many requests" to the checker, and of five tried in a browser around 12:10 one opened, two said "Internet Archive: Temporarily Offline" and two timed out. The Internet Archive's own index confirms that 142 of the 156 exist at the exact date linked, gave no answer for 14, and reported none missing. So the links look right but the Archive is unsteady today: a visitor who presses one may have to try again. Nothing on our side fixes that. Open one or two by hand before 13:00.
+1. **Saved copies on web.archive.org.** These could not be checked by opening them all: web.archive.org answered "429, too many requests" to the checker, and of five tried in a browser around 12:10 one opened, two said "Internet Archive: Temporarily Offline" and two timed out. The Internet Archive's own index confirms that 142 of the 156 exist at the exact date linked, gave no answer for 14, and reported none missing. So the links look right but the Archive is unsteady today: a visitor who presses one may have to try again. Nothing on our side fixes that. Open one or two by hand before 13:00.
 2. **Two sage.com links** (`https://www.sage.com/de-de/` and `https://www.sage.com/en-sg/company/careers/`) answer 403 with a Cloudflare check page, to a script and to an automated browser. That is a block on robots; open them once by hand to be sure.
 3. **No link to the case study** on the site or in the README: it is not published (still in `private/`). The site also has no link to GitHub. Adding either needs new words.
 

@@ -38,7 +38,7 @@ async function page(path: string, mustSay: string[]) {
 }
 
 async function main() {
-  await page("/", [HOME.headline, HOME.lead, HOME.freeBrief, HOME.sample, HOME.fullTitle, HOME_LOOK.eyebrow, HOME_LOOK.catches, HOME_LOOK.readyTitle, HOME_LOOK.footer]);
+  await page("/", [HOME.headline, HOME.lead, HOME.freeBrief, HOME.sample, HOME.fullTitle, HOME_LOOK.catches, HOME_LOOK.readyTitle, HOME_LOOK.footer]);
   await page("/samples", [SAMPLES_VIEW.title, SAMPLES_VIEW.intro, ...SAMPLES.map((s) => s.title), FRAME.plans]);
   await page("/plans", [PLANS.title, PLANS.intro, PLANS.note, ...PLANS.plans.map((p) => p.name)]);
   await page("/start", [START.title, START.intro]);

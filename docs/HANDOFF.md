@@ -2,9 +2,9 @@
 
 ## Start here
 
-- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-29, RR-31, RR-33, RR-34 and RR-35 are merged. Not merged: RR-36 (the owner's approvals and answers, `rr-36-approvals`). **RR-30 (faster on a slow phone) is not done:** the owner stopped it on 2026-12-09 after its measuring step, and nothing of it is committed or pushed. What it found is kept in a git stash on this computer (`git stash list`, "RR-30 unfinished"): the measuring script and one experiment. The main numbers are in [docs/rounds/RR-31-report.md](rounds/RR-31-report.md), under "RR-30".
+- Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-29, RR-31 and RR-33 to RR-37 are merged. Not merged: RR-38 (the launch-day check of the live site, `rr-38-final-check`; no page changed). **RR-30 (faster on a slow phone) is not done:** the owner stopped it on 2026-12-09 after its measuring step, and nothing of it is committed or pushed. What it found is kept in a git stash on this computer (`git stash list`, "RR-30 unfinished"): the measuring script and one experiment. The main numbers are in [docs/rounds/RR-31-report.md](rounds/RR-31-report.md), under "RR-30".
 - To approve the new words: run `npm run approve-sheet`, open `private/approve.html` in a browser, press Approve or Change on each sentence, then Copy for the reviewer and paste the line in chat (RR-34).
-- The next step is the reviewer's: read [docs/rounds/RR-36-report.md](rounds/RR-36-report.md) (starting with "Decide before merging") and merge RR-36 (RR-35, the polish round, and RR-34, the owner's approval sheet, are merged: `npm run approve-sheet`, then open `private/approve.html`). RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
+- The next step is the reviewer's: read [docs/rounds/RR-38-report.md](rounds/RR-38-report.md) (the live site passed; "Listed, not fixed" has what is left) and merge RR-38. RR-20's "Re-check now" is merged; as of its report it had not read a real website, so try one re-check on a free brief if that has not been done.
 - Then the owner's: read the words the reviewer approved for him (rows 283 to 297, in [docs/DECISIONS.md](DECISIONS.md), RR-36; none is waiting in [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md)) and change what he wants, and look at the live site on a phone and a computer, in light and dark.
 - The owner's: read the case study draft, `private/CASE-STUDY-DRAFT.md` (on this computer only), and approve it in chat. The older draft, `private/case-study.md`, is left beside it.
 - The owner's paid test of the thinking steps (`thinking1`) is still open and does not depend on any round: a new OpenRouter key for Rival Radar only, with a credit limit; put it in `.env.local`; run `RR_OPENROUTER_GO=yes npm run eval -- thinking1` (the steps are at the end of [docs/rounds/RR-15-report.md](rounds/RR-15-report.md)).
@@ -13,7 +13,7 @@
 
 ## The open steps
 
-As of 2026-12-09, RR-00 to RR-29, RR-31 and RR-33 to RR-35 are merged (pull requests #1 to #31; RR-30 was dropped and RR-32 is the case study kept in `private/`). The merge commit of #31 (RR-35) is `bf00957`. Open: RR-36 on `rr-36-approvals` (pull request #32).
+As of 2026-12-10, RR-00 to RR-29, RR-31 and RR-33 to RR-37 are merged (pull requests #1 to #32; RR-30 was dropped and RR-32 is the case study kept in `private/`). The merge commit of #32 (RR-36 and RR-37) is `d8aebf0`. Open: RR-38 on `rr-38-final-check`.
 
 1. **The Day 0 lessons were rated: done** (2026-12-06). US Set A (`qwen/qwen3.8-27b`) 10 of 10 specific, rated by the owner; US Set B (`openai/gpt-oss-120b`) 6 of 10, India Set A 9 of 10 and India Set B 9 of 10, rated by the reviewer, blind. Bar 7 is met by Set A in both markets, so Qwen stays the lessons model; the fallback misses the bar in the US. See [day0/DAY0-REPORT.md](../day0/DAY0-REPORT.md).
 2. **Replaced by item 3.** The competitor lists of the RR-01 check are no longer judged: the RR-02 lists replaced them.

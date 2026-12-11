@@ -227,3 +227,6 @@ One dated line for each round.
 - 2026-12-11 (RR-39, left out): the **"this is wrong" note stays in the reader's browser**. The site has no store of its own, and sending notes anywhere is a decision about visitors' data that the owner has not made. The page says "saved in this browser only".
 - 2026-12-11 (RR-39, left out): battlecards are in the JSON download, not in the Markdown one.
 - 2026-12-11 (RR-39): Phase B asks Claude through Message Batches, at half price, and keeps every answer on disk, so a run that stops is carried on without paying twice. It runs only with `RR_CLAUDE_GO=yes`.
+- 2026-12-11 (RR-39, the owner, with "go RR-39-B"): the public samples get battlecards **only if Phase B passes its bars**; decided after the results are in.
+- 2026-12-11 (RR-39, the owner): "This is wrong" notes **stay in the reader's browser** and are not sent, the same privacy promise as in the owner's other products. This closes the question left open above.
+- 2026-12-11 (RR-39, the owner): before any switch to Claude, **the README and the site must say that pages and reviews go to Anthropic**. The wording is drafted for the owner to approve and is not in the repository yet.

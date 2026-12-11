@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { SHAPES } from "@/lib/ai/shapes";
+import { cardAnswerSchema, openingsAnswerSchema } from "@/lib/battlecards/ask";
 import { factsAnswerSchema, supportAnswerSchema } from "@/lib/facts/answer";
 import { changesAnswerSchema } from "@/lib/history/answer";
 import { moreNamesAnswerSchema, proposalsAnswerSchema } from "@/lib/intake/propose";
@@ -25,6 +26,8 @@ const ZOD: Record<keyof typeof SHAPES, z.ZodType> = {
   lessons: lessonsStepAnswerSchema,
   lessonsAgain: lessonsAnswerSchema,
   verdict: z.object({ verdict: z.string().min(1) }),
+  card: cardAnswerSchema,
+  openings: openingsAnswerSchema,
 };
 
 /** The smallest answer that has every key of a shape. */
@@ -60,7 +63,7 @@ describe("the answer shapes", () => {
   });
 
   it("is passed by every call a report makes", () => {
-    const files = ["intake/propose", "facts/find", "history/find", "voice/tag", "offer/find", "selling/find", "report/lessons", "report/lessonCheck", "brief/verdict"];
+    const files = ["intake/propose", "facts/find", "history/find", "voice/tag", "offer/find", "selling/find", "report/lessons", "report/lessonCheck", "brief/verdict", "battlecards/ask"];
     for (const file of files) {
       const code = readFileSync(`src/lib/${file}.ts`, "utf8");
       const calls = code.split(/\.chat\(\{/).slice(1);

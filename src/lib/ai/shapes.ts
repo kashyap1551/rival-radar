@@ -39,4 +39,6 @@ export const SHAPES = {
   lessons: object({ lessons: list(lesson), players: list(object({ competitor: text, role: text, claim_ids: list(text) })), summary: list(cited) }),
   lessonsAgain: object({ lessons: list(lesson) }),
   verdict: object({ verdict: text }),
+  card: object({ win: list(object({ text, evidence: text })), objections: list(object({ objection: text, answer: text, evidence: text })) }),
+  openings: object({ topics: list(object({ topic: word(TOPICS), answeredBy: list(text), opportunity: text })) }),
 } as const;

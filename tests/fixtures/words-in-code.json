@@ -518,7 +518,42 @@
   "list": "approved",
   "lists": "approved",
   "{} {} of reviews or comments": "approved",
-  "{} other": "approved"
+  "{} other": "approved",
+  "Write battlecards": 304,
+  "Write them again": 305,
+  "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This uses AI.": 306,
+  "Writing battlecards: {} of {} competitors done.": 307,
+  "Looking for complaints nobody answers.": 308,
+  "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.": 309,
+  "Battlecards written on {}.": 310,
+  "See the battlecards": 311,
+  "Battlecard: {}": 314,
+  "Code checks every quote and counts every complaint. The suggestions are written by AI, so judge them yourself.": 315,
+  "What they say": 316,
+  "What they charge": 317,
+  "No price was found on the pages read.": 318,
+  "What unhappy reviewers complain about": 319,
+  "{} of {} tagged App Store reviews gave 1 or 2 stars and mention {}.": 320,
+  "No complaint was counted for them.": 321,
+  "Where your idea can win": 322,
+  "No suggestion passed the checks.": 323,
+  "Likely objections, and answers you could give": 324,
+  "You could say:": 325,
+  "Source, read on {}": 326,
+  "Complaints nobody answers": 327,
+  "{} reviews with 1 or 2 stars mention {}.": 328,
+  "No topic has 3 or more reviews with 1 or 2 stars, so there is no gap to name.": 329,
+  "No gap is named: no topic with 3 or more complaints was left unanswered by every competitor.": 330,
+  "{} {} failed a check and {} left out.": 331,
+  "line or suggestion": 331,
+  "lines or suggestions": 331,
+  "was": 331,
+  "were": 331,
+  "This is wrong": 332,
+  "What is wrong?": 333,
+  "Save note": 334,
+  "Your note, saved in this browser only:": 335,
+  "The note could not be saved in this browser.": 336
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -770,7 +805,8 @@
  "src/lib/intake/dailyCap.ts": {
   "Today's free reports are used up. Try again tomorrow, or open a sample report.": "approved",
   "Today's free briefs are used up. Try again tomorrow, or open a sample report.": "approved",
-  "Today's re-checks are used up. Try again tomorrow, or open a sample report.": "approved"
+  "Today's re-checks are used up. Try again tomorrow, or open a sample report.": "approved",
+  "Today's battlecards are used up. Try again tomorrow, or open a sample report.": 313
  },
  "src/lib/intake/propose.ts": {
   "The AI gave no search words for the App Store, so it was not searched.": "approved",
@@ -1191,5 +1227,16 @@
  },
  "src/app/run/[id]/PrintShort.tsx": {
   "noopener noreferrer": "not shown: code"
+ },
+ "src/lib/battlecards/serve.ts": {
+  "Battlecards need the access code.": 312,
+  "these battlecards": "not shown: the name of a token limit that is not shown"
+ },
+ "src/app/run/[id]/Playcards.tsx": {
+  "noopener noreferrer": "not shown: code"
+ },
+ "src/lib/battlecards/ask.ts": {
+  "battlecard for {}": "not shown: the name of an AI request",
+  "open ground": "not shown: the name of an AI request"
  }
 }

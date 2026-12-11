@@ -6,6 +6,7 @@ import { BRIEFS_USED_UP, REPORTS_USED_UP } from "@/lib/intake/dailyCap";
 import { AI_SERVICE_UNAVAILABLE, CONFIRM_RANGE, confirmedOf, COUNTRY_NAMES, FREE_CAPACITY_USED_UP, TOKEN_CAP, TOKEN_LIMIT_REACHED, type Proposal } from "@/lib/intake/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { changesOf } from "@/lib/brief/screen";
+import type { BattlecardSet } from "@/lib/battlecards/types";
 import type { Recheck } from "@/lib/report/types";
 import { placeOf } from "@/lib/report/views";
 import { useAddress } from "../../address";
@@ -18,6 +19,7 @@ import { isSettled, secondsLeft, STEPS, timeLeftText, waitLeftMs } from "@/lib/r
 import { tokensOf, type RunRecord } from "@/lib/run/types";
 import { button, card, link, title as heading } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
+import { BattlecardsControl } from "./BattlecardsControl";
 import { CodePrompt } from "./CodePrompt";
 import { FactsList } from "./FactsList";
 import { HistoryList } from "./HistoryList";
@@ -191,6 +193,15 @@ export function RunView({ id }: { id: string }) {
     await runner.current?.edit(next);
   }
 
+  /** So are the battlecards (RR-39). */
+  async function keepBattlecards(battlecards: BattlecardSet) {
+    const shown = latest.current ?? run;
+    if (!shown.report) return;
+    const next = { ...shown, report: { ...shown.report, battlecards } };
+    show(next);
+    await runner.current?.edit(next);
+  }
+
   /** Returns a sentence when it could not be done. */
   async function confirm(): Promise<string | null> {
     const shown = latest.current ?? run;
@@ -236,7 +247,13 @@ export function RunView({ id }: { id: string }) {
       {askForCode ? <CodePrompt onCarryOn={carryOn} /> : null}
       {needsAnswer ? <Confirm mode={run.mode} proposals={run.proposals} onChange={change} onAdd={add} onConfirm={confirm} /> : null}
 
-      {run.report ? <ReportView report={run.report} meta={<RecheckControl run={run} api={api} code={code} onCode={keepCode} onFound={keepRecheck} />} /> : null}
+      {run.report ? (
+        <ReportView
+          report={run.report}
+          meta={<RecheckControl run={run} api={api} code={code} onCode={keepCode} onFound={keepRecheck} />}
+          writing={<BattlecardsControl run={run} api={api} code={code} onCode={keepCode} onWritten={keepBattlecards} />}
+        />
+      ) : null}
 
       {/* Under a finished report these keep the width of its evidence, and stand under its first view only (RR-24). */}
       <div className={run.report ? `report-body${placeOf(address, changesOf(run.report).length > 0).view === "brief" ? "" : " view-off"}` : undefined}>

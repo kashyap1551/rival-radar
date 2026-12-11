@@ -14,7 +14,7 @@ import type { HnClient } from "../sources/hn";
 import type { JobBoardClient } from "../sources/jobBoards";
 import type { WaybackClient } from "../sources/wayback";
 import { realClock, type Clock, type Fetcher } from "../sources/http";
-import { BRIEFS_USED_UP, REPORTS_USED_UP, type DailyCap, type RecheckCap } from "./dailyCap";
+import { BRIEFS_USED_UP, REPORTS_USED_UP, type BattlecardsCap, type DailyCap, type RecheckCap } from "./dailyCap";
 import { visitorOf, type RateLimiter } from "./rateLimit";
 import { createTavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
@@ -77,6 +77,12 @@ export type ServeDeps = {
   /** The same for the route that reads one competitor's careers page, which reads a website and uses the free AI allowance (RR-06). */
   sellingLimiter?: RateLimiter;
   verdictLimiter?: RateLimiter;
+  /** The same for the route that writes battlecards, which asks the AI (RR-39). */
+  battlecardsLimiter?: RateLimiter;
+  /** Counts the runs of battlecards this server admitted today (RR-39). Left out: no cap (tests). */
+  battlecardsCap?: BattlecardsCap;
+  /** The most runs of battlecards in a day (the setting BATTLECARDS_DAILY_CAP). Left out: no cap. */
+  battlecardsDailyCap?: number;
   /** Called with the raw answer of every request that Groq answers, usable or not, so that a script can keep what a failed ask said (RR-09, part B1). Left out: nothing is kept. */
   onAnswer?: (answer: AnswerRecord) => void;
   /** Counts the wrong access codes of each visitor and locks an address that sends ten (RR-11, part C1). Left out: no lock (tests). */

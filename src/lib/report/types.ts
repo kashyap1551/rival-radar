@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { LedgerData } from "../ai/ledger";
+import type { BattlecardSet } from "../battlecards/types";
 import type { PageKind } from "../facts/types";
 import type { Mode } from "../intake/types";
 import type { AppUsed, NoApp } from "../voice/types";
@@ -208,6 +209,8 @@ export type Report = {
   verdict?: string | null;
   /** The last re-check of the pages (RR-20). Absent until one is run. */
   recheck?: Recheck;
+  /** The battlecards written from this report (RR-39). Absent until somebody asks for them. */
+  battlecards?: BattlecardSet;
 };
 
 // ── What the AI returns ─────────────────────────────────────────────────────────────────────────────────────────────

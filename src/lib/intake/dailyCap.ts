@@ -98,3 +98,46 @@ export function createRecheckCap(now: () => number = () => Date.now()): RecheckC
     },
   };
 }
+
+// ── Battlecards (RR-39) ─────────────────────────────────────────────────────────────────────────────────────────────
+
+export const DEFAULT_BATTLECARDS_DAILY_CAP = 4;
+/** The most requests that count as one run: a question for each of 8 competitors and one for the openings, and as many again for waits that are sat out. */
+export const BATTLECARDS_REQUESTS_A_RUN = (RECHECK_COMPETITORS + 1) * 2;
+
+/** DRAFT (RR-39): what the page says when the day's number of battlecard runs is reached. */
+export const BATTLECARDS_USED_UP = "Today's battlecards are used up. Try again tomorrow, or open a sample report.";
+
+/** The cap from the setting BATTLECARDS_DAILY_CAP, read the same way as the others: the default is 4, and 0 stops battlecards altogether. */
+export function battlecardsDailyCap(env: Record<string, string | undefined> = process.env): number {
+  return wholeNumber(env.BATTLECARDS_DAILY_CAP, DEFAULT_BATTLECARDS_DAILY_CAP);
+}
+
+export type BattlecardsCap = {
+  /** May this run ask one more question? A run is counted once, at its first request; one that asks more than a run needs is counted again. */
+  take(id: string, limit: number): boolean;
+};
+
+export function createBattlecardsCap(now: () => number = () => Date.now()): BattlecardsCap {
+  const started = createDailyCap(now);
+  let day = "";
+  const asked = new Map<string, number>();
+  return {
+    take(id, limit) {
+      const key = new Date(now()).toISOString().slice(0, 10);
+      if (key !== day) {
+        day = key;
+        asked.clear();
+      }
+      const requests = asked.get(id);
+      if (requests !== undefined && requests < BATTLECARDS_REQUESTS_A_RUN) {
+        asked.set(id, requests + 1);
+        return true;
+      }
+      if (started.isFull(limit)) return false;
+      started.count();
+      asked.set(id, 1);
+      return true;
+    },
+  };
+}

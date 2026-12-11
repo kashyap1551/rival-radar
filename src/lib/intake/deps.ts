@@ -9,8 +9,8 @@ import { createWebsiteReader } from "../sources/website";
 import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
 import { HISTORY_ARCHIVE } from "../history/serve";
-import { briefsDailyCap, createDailyCap, createRecheckCap, rechecksDailyCap, reportsDailyCap } from "./dailyCap";
-import { CHECK_LIMIT, createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT, VERDICT_LIMIT } from "./rateLimit";
+import { battlecardsDailyCap, briefsDailyCap, createBattlecardsCap, createDailyCap, createRecheckCap, rechecksDailyCap, reportsDailyCap } from "./dailyCap";
+import { BATTLECARDS_LIMIT, CHECK_LIMIT,createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT, VERDICT_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
 
 /**
@@ -30,11 +30,13 @@ const lessonsLimiter = createRateLimiter(LESSONS_LIMIT);
 const offerLimiter = createRateLimiter(OFFER_LIMIT);
 const sellingLimiter = createRateLimiter(SELLING_LIMIT);
 const verdictLimiter = createRateLimiter(VERDICT_LIMIT);
+const battlecardsLimiter = createRateLimiter(BATTLECARDS_LIMIT);
 // Wrong access codes, the day's full reports and the day's free briefs, counted in this server's memory (RR-11, parts C1 and C4; RR-12, part B): each server counts for itself, so on Vercel none is exact.
 const codeLock = createCodeLock();
 const dailyCap = createDailyCap();
 const briefsCap = createDailyCap();
 const recheckCap = createRecheckCap();
+const battlecardsCap = createBattlecardsCap();
 
 /** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
 export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
@@ -65,6 +67,9 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     offerLimiter,
     sellingLimiter,
     verdictLimiter,
+    battlecardsLimiter,
+    battlecardsCap,
+    battlecardsDailyCap: battlecardsDailyCap(env),
     codeLock,
     dailyCap,
     reportsDailyCap: reportsDailyCap(env),

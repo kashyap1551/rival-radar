@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ACCESS_HEADER } from "@/lib/access/header";
 import { createCodeLock, LOCK_MS, TOO_MANY_WRONG_CODES, WRONG_CODES_BEFORE_LOCK } from "@/lib/access/lockout";
+import { handleBattlecards } from "@/lib/battlecards/serve";
 import { handlePages, handleFacts } from "@/lib/facts/serve";
 import { handleHistory } from "@/lib/history/serve";
 import { handleVerdict } from "@/lib/brief/serve";
@@ -33,6 +34,7 @@ const ROUTES: { route: string; file: string; handle: Handler; limiter: keyof Ser
   { route: "selling", file: "selling/serve.ts", handle: handleSelling, limiter: "sellingLimiter" },
   { route: "lessons", file: "report/serve.ts", handle: handleLessons, limiter: "lessonsLimiter" },
   { route: "verdict", file: "brief/serve.ts", handle: handleVerdict, limiter: "verdictLimiter" },
+  { route: "battlecards", file: "battlecards/serve.ts", handle: handleBattlecards, limiter: "battlecardsLimiter" },
 ];
 
 const touched: string[] = [];

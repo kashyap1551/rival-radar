@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { TokenCapError } from "../ai/budget";
 import { AiError, type GroqClient } from "../ai/groq";
 import { supportAnswerSchema, type SupportAnswer } from "../facts/answer";
@@ -58,6 +59,7 @@ export async function askLessonCheck(ai: Pick<GroqClient, "chat">, input: CheckI
     system: LESSON_CHECK.system,
     user: LESSON_CHECK.user(input.lessons.map((l) => ({ text: l.text, entries: entryLines(l.claimIds, input.items) }))),
     schema: supportAnswerSchema,
+    shape: SHAPES.support,
     maxCompletionTokens: LESSON_CHECK.maxCompletionTokens(input.lessons.length),
     // A list that was cut off after its first entries must not be taken for the whole answer (RR-04, part C).
     requireComplete: true,

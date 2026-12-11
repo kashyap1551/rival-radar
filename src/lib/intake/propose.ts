@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { z } from "zod";
 import { AiError, type GroqClient } from "../ai/groq";
 import type { ModelId } from "../ai/models";
@@ -108,6 +109,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
     system: PROPOSE.system,
     user: PROPOSE.user(input.idea, input.countries, wanted, candidates?.ok ? candidates.candidates : []),
     schema: proposalsAnswerSchema,
+    shape: SHAPES.proposals,
     maxCompletionTokens: PROPOSE.maxCompletionTokens,
     // A list cut off at the token limit still reads as a list: it is asked for again (RR-05, answer 7).
     requireComplete: true,
@@ -164,6 +166,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
           system: PROPOSE_AGAIN.system,
           user: PROPOSE_AGAIN.user(input.idea, input.countries, wanted, checked.map((p) => ({ product: p.product, domain: p.domain })), found.candidates.filter((c) => !tried.has(c.domain) && sharesAWord(c, input.idea))),
           schema: moreNamesAnswerSchema,
+          shape: SHAPES.moreNames,
           maxCompletionTokens: PROPOSE_AGAIN.maxCompletionTokens,
           requireComplete: true,
           timeoutMs: Math.min(30_000, remaining() - 8_000),

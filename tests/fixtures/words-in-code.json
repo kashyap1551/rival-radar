@@ -549,7 +549,15 @@
   "the JSON had the wrong shape ({})": "approved",
   "The AI step \"{}\" failed: {} answered {}. {}": "approved",
   "The AI step \"{}\" failed: {}, also on the second try.": "approved",
-  "{}\n\nYour previous answer could not be used: {}. Reply again with only one JSON object in the described shape. Keep it short.": "not shown: to the AI"
+  "{}\n\nYour previous answer could not be used: {}. Reply again with only one JSON object in the described shape. Keep it short.": "not shown: to the AI",
+  "The AI step \"{}\" ran out of time before Claude answered.": 298,
+  "The AI step \"{}\" failed: Claude declined to answer.": 299,
+  "Claude is busy for {} (it asks to wait {}). Stopped at \"{}\". Try again later.": 300,
+  "The AI step \"{}\" failed: Claude answered {}.": 301,
+  "Claude could not be reached": 301,
+  "Claude answered {}": 301,
+  "Claude is busy for {}: waiting {}.": 302,
+  "The AI step \"{}\" has too much text to send, so nothing was sent.": 303
  },
  "src/lib/ai/ledger.ts": {
   "guessed (Groq gave no count)": "not shown: printed by the scripts only",
@@ -1169,7 +1177,10 @@
   "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log",
   "Groq refused the key. Check GROQ_API_KEY.": "not shown: the server's log",
   "The search service refused the key. Check TAVILY_API_KEY.": "not shown: the server's log",
-  "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.": "not shown: the server's log"
+  "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.": "not shown: the server's log",
+  "AI_PROVIDER says anthropic and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER back to groq.": "not shown: the server's log",
+  "Anthropic refused the key. Check ANTHROPIC_API_KEY.": "not shown: the server's log",
+  "The model is no longer available from Anthropic. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log"
  },
  "src/app/address.ts": {
   "[data-report] .view:not(.view-off) :is(h1, h2)": "not shown: code"

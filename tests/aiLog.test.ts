@@ -7,11 +7,11 @@ import { fakeClock, fakeFetch, jsonResponse, timeoutError } from "./helpers/fake
 
 // RR-15, part E: one allowlisted log line for each request to a provider. No call is made.
 
-const FIELDS = ["job", "provider", "model", "promptHash", "ok", "status", "ms", "tokensIn", "tokensOut", "costEstimateCents", "attempt"];
+const FIELDS = ["job", "provider", "model", "promptHash", "promptVersion", "ok", "status", "ms", "tokensIn", "tokensOut", "costUsd", "costEstimateCents", "attempt"];
 const SYSTEM = "Reply in JSON about the market.";
 const HASH = createHash("sha256").update(SYSTEM).digest("hex").slice(0, 10);
 
-const good = { job: "lessons", provider: "groq", model: "qwen/qwen3.8-27b", promptHash: HASH, ok: true, status: 200, ms: 1200, tokensIn: 100, tokensOut: 20, costEstimateCents: 0, attempt: 1 };
+const good = { job: "lessons", provider: "groq", model: "qwen/qwen3.8-27b", promptHash: HASH, promptVersion: "1", ok: true, status: 200, ms: 1200, tokensIn: 100, tokensOut: 20, costUsd: 0, costEstimateCents: 0, attempt: 1 };
 
 describe("the line", () => {
   it("holds the listed fields and nothing else", () => {
@@ -23,7 +23,7 @@ describe("the line", () => {
   });
 
   it("writes null for a value of the wrong kind", () => {
-    const wrong = { job: "https://acme.example.com", provider: "Acme", model: "acme-model", promptHash: "An invoicing app.", ok: "yes", status: "200 https://acme.example.com", ms: -1, tokensIn: 1.5, tokensOut: "20", costEstimateCents: Number.NaN, attempt: 0 };
+    const wrong = { job: "https://acme.example.com", provider: "Acme", model: "acme-model", promptHash: "An invoicing app.", promptVersion: "Acme", ok: "yes", status: "200 https://acme.example.com", ms: -1, tokensIn: 1.5, tokensOut: "20", costUsd: -1, costEstimateCents: Number.NaN, attempt: 0 };
     const line = aiCallLine(wrong);
     expect(JSON.parse(line)).toEqual({ event: "ai-call", ...Object.fromEntries(FIELDS.map((name) => [name, null])) });
     expect(line).not.toMatch(/acme|invoicing/i);
@@ -52,7 +52,7 @@ describe("one line for each request sent", () => {
   it("says what ran and what it used, and costs nothing on Groq's free plan", async () => {
     const w = setUp([() => reply()]);
     await w.client.chat(ask);
-    expect(w.read()).toEqual([{ event: "ai-call", job: "lessons", provider: "groq", model: "qwen/qwen3.8-27b", promptHash: HASH, ok: true, status: 200, ms: 0, tokensIn: 100, tokensOut: 20, costEstimateCents: 0, attempt: 1 }]);
+    expect(w.read()).toEqual([{ event: "ai-call", job: "lessons", provider: "groq", model: "qwen/qwen3.8-27b", promptHash: HASH, promptVersion: "1", ok: true, status: 200, ms: 0, tokensIn: 100, tokensOut: 20, costUsd: 0, costEstimateCents: 0, attempt: 1 }]);
     for (const hidden of ["acme", "invoicing", "secret", "https", "blue"]) expect(w.lines.join()).not.toContain(hidden);
   });
 

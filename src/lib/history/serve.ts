@@ -4,7 +4,7 @@ import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { pageBody, FACTS_MAX_BODY_BYTES } from "../facts/serve";
 import { PAGE_CHANGED, pagesAreAsRead, signingKey } from "../facts/sign";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { within } from "../intake/within";
 import { normalizeDomain } from "../sources/address";
@@ -74,6 +74,7 @@ export async function handleHistory(request: Request, deps: ServeDeps): Promise<
   const used = () => body.usedTokens + tokensOf(ledger.total());
   const ai = createGroqClient({
     apiKey: deps.groqKey,
+    ...claudeFor(mode, deps),
     fetcher: deps.fetcher,
     clock,
     ledger,

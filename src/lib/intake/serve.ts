@@ -6,7 +6,8 @@ import { TOO_MANY_WRONG_CODES, type CodeLock } from "../access/lockout";
 import { AiError, createGroqClient, type AnswerRecord } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { logFault } from "../ai/log";
-import type { Provider } from "../ai/models";
+import type { ClaudeSender } from "../ai/anthropic";
+import type { AiProvider, Provider } from "../ai/models";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
@@ -97,6 +98,10 @@ export type ServeDeps = {
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
   historyWayback?: Pick<WaybackClient, "history"> | null;
   /** The most the pages route may spend reading. Left out: 48 seconds. */
+  /** AI_PROVIDER (RR-39). Left out: Groq. */
+  aiProvider?: AiProvider;
+  /** Made from ANTHROPIC_API_KEY (src/lib/ai/anthropicSdk.ts). Left out: there is no key. */
+  claude?: ClaudeSender;
   pagesBudgetMs?: number;
   /** The most the history route may spend reading the web archive. Left out: 150 seconds. */
   historyReadBudgetMs?: number;
@@ -112,6 +117,11 @@ export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const
  */
 export const PROPOSE_ROUTE_SECONDS = 120;
 export const PROPOSE_PAID_LIMITS = { timeoutMs: 60_000, totalBudgetMs: 105_000 } as const;
+
+/** What a client needs to ask Claude (RR-39): only a full report, and only when AI_PROVIDER says so. With no key the sender is missing, and the step says it is not set up. */
+export function claudeFor(mode: Mode, deps: Pick<ServeDeps, "aiProvider" | "claude">): { provider?: "anthropic"; claude?: ClaudeSender } {
+  return mode === "full" && deps.aiProvider === "anthropic" ? { provider: "anthropic", claude: deps.claude } : {};
+}
 
 /** What a client needs for the thinking steps. A free brief never gets the paid model or its key: anyone can start one, so it must cost nothing (RR-15, part A5). */
 export function thinkingFor(mode: Mode, deps: Pick<ServeDeps, "thinking" | "openrouterKey">): { thinking: Provider; openrouterKey?: string } {
@@ -218,10 +228,12 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   const used = () => body.usedTokens + tokensOf(ledger.total());
   // A route lives a limited time: no waiting for long, and the report's own cap counts what earlier steps used.
   const thinking = thinkingFor(mode, deps);
-  const paid = thinking.thinking === "openrouter";
+  const claude = claudeFor(mode, deps);
+  const paid = thinking.thinking === "openrouter" || claude.provider === "anthropic";
   const ai = createGroqClient({
     apiKey: deps.groqKey,
     ...thinking,
+    ...claude,
     fetcher: deps.fetcher,
     clock: deps.clock ?? realClock,
     ledger,

@@ -1,17 +1,18 @@
 import type { z } from "zod";
 import { AI_SERVICE_UNAVAILABLE } from "../intake/types";
 import { realClock, USER_AGENT, type Clock, type Fetcher } from "../sources/http";
+import { backoffMs, CLAUDE_MAX_BUSY, claudeMaxTokens, claudeParams, claudeSlot, type ClaudeParams, type ClaudeSender, type JsonShape } from "./anthropic";
 import { TokenCapError, type Budget } from "./budget";
 import { Ledger } from "./ledger";
 import { logAiCall, logFault, promptHash } from "./log";
-import { modelFor, PROVIDER_OF_MODEL, type GroqModelId, type Job, type ModelId, type Provider, type ReasoningEffort } from "./models";
+import { claudeChoice, modelFor, PROVIDER_OF_MODEL, STEPS, type AiProvider, type ClaudeModelId, type GroqModelId, type Job, type ModelId, type Provider, type ReasoningEffort } from "./models";
 import { createPacer, type Pacer } from "./pacer";
 import { dollarsOf, GROQ_URL, outputLimit, PROVIDER_NAME, PROVIDER_URL, requestBody, type Message } from "./providers";
 
 // One way to talk to the AI: ask for JSON, check it against a schema, try once more if it will not do, wait out a "too many requests", and write down every token. Server code and
 // scripts only. The keys are handed in; no message here ever holds one. It was written for Groq (https://console.groq.com/docs/api-reference#chat-create) and keeps its name; since
-// RR-15 the thinking jobs may go to OpenRouter, which takes the same chat request (providers.ts). OpenRouter is paid, so it is treated more carefully: a request that may have been
-// worked on is never sent again by itself, and a spent credit ends the step.
+// RR-15 the thinking jobs may go to OpenRouter, which takes the same chat request (providers.ts), and since RR-39 every step of a full report may go to Claude (anthropic.ts).
+// Both are paid, so they are treated more carefully: a request that may have been worked on is never sent again by itself, and a spent credit ends the step.
 
 export { GROQ_URL };
 
@@ -21,6 +22,9 @@ export type AiErrorKind = "invalid_answer" | "capacity" | "refused" | "unavailab
 export const AI_NOT_SET_UP = "The AI for this step is not set up.";
 /** Approved by the owner, 2026-12-09 (RR-15, part B6, approved in RR-23): OpenRouter answered 402 or 403. */
 export const CREDITS_USED_UP = "The AI credits for this site are used up for now. Try again later.";
+
+/** No prompt of this many tokens or more is sent to any provider (RR-39). The count is the client's own generous guess. */
+export const MAX_PROMPT_TOKENS = 100_000;
 
 export class AiError extends Error {
   constructor(
@@ -44,6 +48,8 @@ export type ChatRequest<T> = {
   system: string;
   user: string;
   schema: z.ZodType<T>;
+  /** The same shape as a JSON Schema (shapes.ts). Claude is held to it; the other providers are asked for JSON by the instructions. The answer is checked by `schema` either way. */
+  shape?: JsonShape;
   maxCompletionTokens: number;
   /** Left out: as little thinking as the model allows. */
   reasoningEffort?: ReasoningEffort;
@@ -191,6 +197,10 @@ export function createGroqClient(options: {
   openrouterKey?: string;
   /** Where the thinking jobs run (THINKING_PROVIDER). Left out: Groq, like every other job. */
   thinking?: Provider;
+  /** Which company runs the steps (AI_PROVIDER). Left out: Groq. "anthropic" comes before `thinking`. */
+  provider?: AiProvider;
+  /** How a request reaches Claude (anthropicSdk.ts), made with ANTHROPIC_API_KEY. Left out: no step can go to Claude, and one that should says that it is not set up. */
+  claude?: ClaudeSender;
   fetcher?: Fetcher;
   clock?: Clock;
   pacer?: Pacer;
@@ -218,9 +228,15 @@ export function createGroqClient(options: {
   const maxWaitMs = options.maxWaitMs ?? 10 * 60_000;
   const log = options.log ?? logAiCall;
 
+  /** The line of one request that was sent: which step, which wording, which model, what it was answered, what it used and what that cost. */
+  const writeLine = (model: ModelId, about: { job: Job; promptHash: string | null }, status: number | null, used: readonly [number, number], ok: boolean, ms: number, attempt: number) => {
+    const dollars = dollarsOf(model, used[0], used[1]);
+    log({ job: about.job, provider: PROVIDER_OF_MODEL[model], model, promptHash: about.promptHash, promptVersion: STEPS[about.job].promptVersion, ok, status, ms: Math.max(0, Math.round(ms)), tokensIn: used[0], tokensOut: used[1], costUsd: Math.round(dollars * 1_000_000) / 1_000_000, costEstimateCents: Math.round(dollars * 1_000_000) / 10_000, attempt });
+  };
+
   /** One answered request: waits for room, retries what may be retried, records tokens, and logs one line for each request sent. `done` logs the line of the answer that is given back. */
   async function send(model: ModelId, label: string, request: object, estimate: Estimate, requestLimitMs: number, stats: CallStats, about: { job: Job; promptHash: string | null }, deadlineAt?: number): Promise<{ status: number; body: Body; done: (ok: boolean) => void }> {
-    const provider = PROVIDER_OF_MODEL[model];
+    const provider = PROVIDER_OF_MODEL[model] as Exclude<Provider, "anthropic">;
     const name = PROVIDER_NAME[provider];
     const paid = provider === "openrouter";
     const key = paid ? options.openrouterKey : options.apiKey;
@@ -255,8 +271,7 @@ export function createGroqClient(options: {
         stats.requests++;
         const attempt = stats.requests;
         /** The log line of this request: what it was answered and what it is counted as having used. */
-        const line = (status: number | null, used: readonly [number, number], ok: boolean) =>
-          log({ job: about.job, provider, model, promptHash: about.promptHash, ok, status, ms: Math.max(0, Math.round(clock.now() - sentAt)), tokensIn: used[0], tokensOut: used[1], costEstimateCents: Math.round(dollarsOf(model, used[0], used[1]) * 1_000_000) / 10_000, attempt });
+        const line = (status: number | null, used: readonly [number, number], ok: boolean) => writeLine(model, about, status, used, ok, clock.now() - sentAt, attempt);
         const nothing = [0, 0] as const;
         let response: Response;
         let body: Body;
@@ -362,14 +377,105 @@ export function createGroqClient(options: {
     }
   }
 
+  /**
+   * One answered request to Claude, given back in the shape of the others. At most two are out at once. A "too busy" answer (429 or 529) is waited out and sent again, because
+   * nothing was billed; anything else that may have been worked on is counted as used and not sent again.
+   */
+  async function sendClaude(model: ModelId, label: string, params: ClaudeParams, estimate: Estimate, requestLimitMs: number, stats: CallStats, about: { job: Job; promptHash: string | null }, deadlineAt?: number): Promise<{ status: number; body: Body; done: (ok: boolean) => void }> {
+    const send = options.claude!;
+    const nothing = [0, 0] as const;
+    for (let busy = 0; ; ) {
+      let waitMs: number;
+      const release = options.budget?.reserve(estimate.input + estimate.output, model, estimate);
+      try {
+        const heldFrom = clock.now();
+        const free = await claudeSlot();
+        try {
+          const sentAt = clock.now();
+          stats.heldMs += sentAt - heldFrom;
+          let limitMs = requestLimitMs;
+          if (deadlineAt !== undefined) {
+            const left = deadlineAt - sentAt;
+            if (left < MIN_REQUEST_MS) throw new AiError("unavailable", `The AI step "${label}" ran out of time before Claude answered.`);
+            limitMs = Math.min(limitMs, left);
+          }
+          stats.requests++;
+          const attempt = stats.requests;
+          const reply = await send(params, limitMs);
+          const ms = clock.now() - sentAt;
+          stats.answerMs += ms;
+          const line = (status: number | null, used: readonly [number, number], ok: boolean) => writeLine(model, about, status, used, ok, ms, attempt);
+
+          if (reply.ok) {
+            const used = [reply.tokensIn, reply.tokensOut] as const;
+            stats.promptTokens += used[0];
+            stats.completionTokens += used[1];
+            ledger.record(model, used[0], used[1]);
+            options.onUsage?.(model, used[0], used[1]);
+            if (reply.stopReason === "refusal") {
+              // Never a quiet switch to another model: the step says so and stops.
+              line(200, used, false);
+              throw new AiError("refused", `The AI step "${label}" failed: Claude declined to answer.`);
+            }
+            const body: Body = { choices: [{ message: { content: reply.text }, finish_reason: reply.stopReason === "max_tokens" ? "length" : (reply.stopReason ?? undefined) }], usage: { prompt_tokens: used[0], completion_tokens: used[1], total_tokens: used[0] + used[1] } };
+            return { status: 200, body, done: (ok) => line(200, used, ok) };
+          }
+
+          const { status } = reply;
+          if (status === 429 || status === 529) {
+            line(status, nothing, false);
+            busy++;
+            waitMs = reply.retryAfterMs ?? backoffMs(busy);
+            stats.waitsAsked++;
+            stats.askedMs += waitMs;
+            if (waitMs > maxWaitMs || busy > CLAUDE_MAX_BUSY) throw new AiError("capacity", `Claude is busy for ${model} (it asks to wait ${waitInWords(waitMs)}). Stopped at "${label}". Try again later.`, waitMs);
+          } else if (reply.billing) {
+            line(status, nothing, false);
+            throw new AiError("no_credit", CREDITS_USED_UP);
+          } else if (status === 401 || status === 403) {
+            line(status, nothing, false);
+            logFault("claude_key_refused", { model, status });
+            throw new AiError("not_set_up", AI_NOT_SET_UP);
+          } else if (status === 404) {
+            line(status, nothing, false);
+            logFault("claude_model_gone", { model, status });
+            throw new AiError("model_gone", AI_SERVICE_UNAVAILABLE);
+          } else if (status !== null && status < 500) {
+            line(status, nothing, false);
+            throw new AiError("refused", `The AI step "${label}" failed: Claude answered ${status}.`);
+          } else {
+            // The request may have been worked on and billed: its guess is counted, and it is not sent again.
+            ledger.record(model, estimate.input, estimate.output, true);
+            options.onUsage?.(model, estimate.input, estimate.output);
+            line(status, [estimate.input, estimate.output], false);
+            throw new AiError("unavailable", `The AI step "${label}" failed: ${status === null ? "Claude could not be reached" : `Claude answered ${status}`}.`);
+          }
+        } finally {
+          free();
+        }
+      } finally {
+        release?.();
+      }
+      // The place is free while this one waits.
+      if (waitMs > 5_000) options.onWait?.(`Claude is busy for ${model}: waiting ${waitInWords(waitMs)}.`);
+      await clock.sleep(waitMs);
+    }
+  }
+
   async function chat<T>(request: ChatRequest<T>): Promise<ChatResult<T>> {
-    const model = request.model ?? modelFor(request.job, options.thinking);
+    const model = request.model ?? modelFor(request.job, options.thinking, options.provider);
     const started = clock.now();
     const stats: CallStats = { requests: 0, heldMs: 0, answerMs: 0, waitsAsked: 0, askedMs: 0, timeouts: 0, promptTokens: 0, completionTokens: 0 };
     let stopped: CallRecord["stopped"] = null;
     try {
       // Never a quiet switch to Groq when the paid model has no key (RR-15, part B2).
       if (PROVIDER_OF_MODEL[model] === "openrouter" && !options.openrouterKey) throw new AiError("not_set_up", AI_NOT_SET_UP);
+      // Nor when Claude has no key (RR-39).
+      if (PROVIDER_OF_MODEL[model] === "anthropic" && !options.claude) {
+        logFault("claude_not_set_up", { model });
+        throw new AiError("not_set_up", AI_NOT_SET_UP);
+      }
+      if (estimateTokens(request.system) + estimateTokens(request.user) >= MAX_PROMPT_TOKENS) throw new AiError("refused", `The AI step "${request.label}" has too much text to send, so nothing was sent.`);
       return await converse(request, model, stats);
     } catch (error) {
       stopped = error instanceof AiError ? error.kind : error instanceof TokenCapError ? "cap" : "unavailable";
@@ -403,10 +509,14 @@ export function createGroqClient(options: {
         { role: "system", content: request.system },
         { role: "user", content: user },
       ];
-      const payload = requestBody(model, messages, request.maxCompletionTokens, effort);
-      const estimate = { input: estimateTokens(request.system) + estimateTokens(user), output: outputLimit(model, request.maxCompletionTokens) };
+      const claude = PROVIDER_OF_MODEL[model] === "anthropic" ? claudeChoice(request.job, model as ClaudeModelId) : null;
+      const input = estimateTokens(request.system) + estimateTokens(user);
+      const estimate = { input, output: claude ? claudeMaxTokens(request.maxCompletionTokens, claude) : outputLimit(model, request.maxCompletionTokens) };
       const provider = PROVIDER_NAME[PROVIDER_OF_MODEL[model]];
-      const { status, body, done } = await send(model, request.label, payload, estimate, request.timeoutMs ?? timeoutMs, stats, about, request.deadlineAt);
+      const limitMs = request.timeoutMs ?? timeoutMs;
+      const { status, body, done } = claude
+        ? await sendClaude(model, request.label, claudeParams({ choice: claude, system: request.system, user, maxCompletionTokens: request.maxCompletionTokens, shape: request.shape }), estimate, limitMs, stats, about, request.deadlineAt)
+        : await send(model, request.label, requestBody(model, messages, request.maxCompletionTokens, effort), estimate, limitMs, stats, about, request.deadlineAt);
 
       // An answer that is not a 200 is never used.
       if (status !== 200) done(false);

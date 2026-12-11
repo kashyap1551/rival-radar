@@ -1,5 +1,6 @@
 import { createCodeLock } from "../access/lockout";
-import { thinkingProvider } from "../ai/setting";
+import { claudeSender } from "../ai/anthropicSdk";
+import { aiProvider, thinkingProvider } from "../ai/setting";
 import { optionalSetting } from "../config";
 import { createAppStoreClient } from "../sources/appstore";
 import { createHnClient } from "../sources/hn";
@@ -37,12 +38,15 @@ const recheckCap = createRecheckCap();
 
 /** The real parts, read from the environment when a request comes in. The keys are never put into a message. */
 export function realServeDeps(env: Record<string, string | undefined> = process.env): ServeDeps {
+  const anthropicKey = optionalSetting("ANTHROPIC_API_KEY", env);
   return {
     accessCode: optionalSetting("ACCESS_CODE", env),
     groqKey: optionalSetting("GROQ_API_KEY", env),
     tavilyKey: optionalSetting("TAVILY_API_KEY", env),
     openrouterKey: optionalSetting("OPENROUTER_API_KEY", env),
     thinking: thinkingProvider(env),
+    aiProvider: aiProvider(env),
+    claude: anthropicKey ? claudeSender(anthropicKey) : undefined,
     // New for each request: robots.txt rules are read afresh. The reader connects only to public addresses (src/lib/sources/safeFetch.ts).
     web: createWebsiteReader(),
     // New for each request, like the reader: Apple's limit is about 20 searches a minute, and the client spaces its own.

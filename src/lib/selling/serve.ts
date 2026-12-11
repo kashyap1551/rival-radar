@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { within } from "../intake/within";
 import { normalizeDomain } from "../sources/address";
@@ -56,7 +56,7 @@ export async function handleSelling(request: Request, deps: ServeDeps): Promise<
 
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
-  const ai = createGroqClient({ apiKey: deps.groqKey, fetcher: deps.fetcher, clock, ledger, budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]), onAnswer: deps.onAnswer, ...SELLING_AI_LIMITS });
+  const ai = createGroqClient({ apiKey: deps.groqKey, ...claudeFor(mode, deps), fetcher: deps.fetcher, clock, ledger, budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]), onAnswer: deps.onAnswer, ...SELLING_AI_LIMITS });
   try {
     const outcome = await findRoles({ competitor: body.competitor, domain, page, notes }, { ai, limits: { timeoutMs: SELLING_AI_LIMITS.timeoutMs, deadlineAt: started + SELLING_DEADLINE_MS } });
     return send(200, { ok: true, mode, outcome, sources, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });

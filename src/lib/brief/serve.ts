@@ -2,11 +2,11 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { writeVerdict } from "./verdict";
 
-// The server side of the brief's one-line verdict (RR-15, part C). The keys stay here. A free brief asks Groq; a full report asks where THINKING_PROVIDER says.
+// The server side of the brief's one-line verdict (RR-15, part C). The keys stay here. A free brief asks Groq; a full report asks where AI_PROVIDER or THINKING_PROVIDER says.
 
 /** The route lives 60 seconds (`src/app/api/run/verdict/route.ts` says the same number; a test checks), and both asks must end within 55. */
 export const VERDICT_ROUTE_SECONDS = 60;
@@ -31,16 +31,18 @@ export async function handleVerdict(request: Request, deps: ServeDeps): Promise<
   const started = now();
   const ledger = new Ledger();
   const thinking = thinkingFor(mode, deps);
+  const claude = claudeFor(mode, deps);
   const ai = createGroqClient({
     apiKey: deps.groqKey,
     ...thinking,
+    ...claude,
     fetcher: deps.fetcher,
     clock: deps.clock,
     ledger,
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used: () => body.usedTokens + tokensOf(ledger.total()) }]),
     onAnswer: deps.onAnswer,
     ...ROUTE_AI_LIMITS,
-    ...(thinking.thinking === "openrouter" ? { timeoutMs: VERDICT_PAID_TIMEOUT_MS } : {}),
+    ...(thinking.thinking === "openrouter" || claude.provider === "anthropic" ? { timeoutMs: VERDICT_PAID_TIMEOUT_MS } : {}),
   });
   try {
     const result = await writeVerdict({ ai, mode, lines: body.lines, deadlineAt: started + VERDICT_DEADLINE_MS });

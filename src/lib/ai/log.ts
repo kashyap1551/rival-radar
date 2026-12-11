@@ -1,4 +1,4 @@
-import { MODEL_FOR_JOB, MODELS, type ModelId } from "./models";
+import { MODELS, STEPS, type ModelId } from "./models";
 
 // One log line for every request sent to a provider (RR-15, part E). It holds only what is listed here, so that no address, domain, company name, idea, quote, access code or IP address can
 // reach a log: a field that is not listed is dropped, and a value of the wrong kind is written as null.
@@ -6,17 +6,20 @@ import { MODEL_FOR_JOB, MODELS, type ModelId } from "./models";
 const whole = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 
 const ALLOWED = {
-  job: (value: unknown) => typeof value === "string" && Object.hasOwn(MODEL_FOR_JOB, value),
-  provider: (value: unknown) => value === "groq" || value === "openrouter",
+  job: (value: unknown) => typeof value === "string" && Object.hasOwn(STEPS, value),
+  provider: (value: unknown) => value === "groq" || value === "openrouter" || value === "anthropic",
   model: (value: unknown) => Object.values(MODELS).includes(value as ModelId),
   /** The first 10 hex digits of the SHA-256 of the system instruction: says which wording ran, never what was asked about. */
   promptHash: (value: unknown) => typeof value === "string" && /^[0-9a-f]{10}$/.test(value),
+  /** The version of the step's instructions, from models.ts (RR-39). */
+  promptVersion: (value: unknown) => typeof value === "string" && /^[0-9]{1,4}$/.test(value),
   ok: (value: unknown) => typeof value === "boolean",
   status: (value: unknown) => whole(value),
   ms: whole,
   tokensIn: whole,
   tokensOut: whole,
-  /** An estimate from the listed prices, in US cents: 0 on Groq's free plan. */
+  /** An estimate from the price table in providers.ts, in US dollars (RR-39) and in US cents: 0 on Groq's free plan. */
+  costUsd: (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0,
   costEstimateCents: (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0,
   attempt: (value: unknown) => whole(value) && value !== 0,
 } as const;
@@ -36,6 +39,9 @@ export function logAiCall(fields: Record<string, unknown>): void {
 const FAULTS = {
   model_gone: "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.",
   key_refused: "Groq refused the key. Check GROQ_API_KEY.",
+  claude_not_set_up: "AI_PROVIDER says anthropic and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER back to groq.",
+  claude_key_refused: "Anthropic refused the key. Check ANTHROPIC_API_KEY.",
+  claude_model_gone: "The model is no longer available from Anthropic. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.",
   search_key_refused: "The search service refused the key. Check TAVILY_API_KEY.",
   step_crashed: "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.",
 } as const;

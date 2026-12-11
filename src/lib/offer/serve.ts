@@ -4,7 +4,7 @@ import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { pageBody, FACTS_MAX_BODY_BYTES } from "../facts/serve";
 import { PAGE_CHANGED, pagesAreAsRead, signingKey } from "../facts/sign";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { realClock } from "../sources/http";
 import { findOffer } from "./find";
@@ -48,7 +48,7 @@ export async function handleOffer(request: Request, deps: ServeDeps): Promise<Re
   const clock = deps.clock ?? realClock;
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
-  const ai = createGroqClient({ apiKey: deps.groqKey, fetcher: deps.fetcher, clock, ledger, budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]), onAnswer: deps.onAnswer, ...OFFER_AI_LIMITS });
+  const ai = createGroqClient({ apiKey: deps.groqKey, ...claudeFor(mode, deps), fetcher: deps.fetcher, clock, ledger, budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used }]), onAnswer: deps.onAnswer, ...OFFER_AI_LIMITS });
   const started = clock.now();
   try {
     const outcome = await findOffer(

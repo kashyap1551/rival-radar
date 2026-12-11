@@ -3,7 +3,7 @@ import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import type { Provider } from "../ai/models";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { realClock } from "../sources/http";
 import { writeLessons, type LessonsInput } from "./lessons";
@@ -24,7 +24,7 @@ export const LESSONS_PAID_LIMITS = { timeoutMs: 110_000, firstDeadlineMs: 130_00
 
 /** The times of the lessons step, from its start, by where it runs. Used by the route and by the test of the paid model (src/lib/eval/thinking.ts). */
 export function lessonsTimes(thinking: Provider, started: number): NonNullable<LessonsInput["limits"]> {
-  if (thinking !== "openrouter") return { timeoutMs: LESSONS_AI_LIMITS.timeoutMs, firstDeadlineAt: started + LESSONS_FIRST_DEADLINE_MS, rewriteDeadlineAt: started + LESSONS_REWRITE_DEADLINE_MS };
+  if (thinking === "groq") return { timeoutMs: LESSONS_AI_LIMITS.timeoutMs, firstDeadlineAt: started + LESSONS_FIRST_DEADLINE_MS, rewriteDeadlineAt: started + LESSONS_REWRITE_DEADLINE_MS };
   return {
     timeoutMs: LESSONS_PAID_LIMITS.timeoutMs,
     firstDeadlineAt: started + LESSONS_PAID_LIMITS.firstDeadlineMs,
@@ -67,9 +67,11 @@ export async function handleLessons(request: Request, deps: ServeDeps): Promise<
   const ledger = new Ledger();
   const used = () => body.usedTokens + tokensOf(ledger.total());
   const thinking = thinkingFor(mode, deps);
+  const claude = claudeFor(mode, deps);
   const ai = createGroqClient({
     apiKey: deps.groqKey,
     ...thinking,
+    ...claude,
     fetcher: deps.fetcher,
     clock,
     ledger,
@@ -85,7 +87,7 @@ export async function handleLessons(request: Request, deps: ServeDeps): Promise<
       countryNames: body.countryNames,
       names: body.names,
       items: body.items,
-      limits: lessonsTimes(thinking.thinking, started),
+      limits: lessonsTimes(claude.provider ?? thinking.thinking, started),
     });
     return send(200, { ok: true, mode, result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {

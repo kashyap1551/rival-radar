@@ -10,7 +10,7 @@ const client = new Function(`${readFileSync("scripts/approveSheetClient.js", "ut
   restore: (saved: unknown, rows: { n: number; h: string }[]) => { state: Record<string, { s: string; t?: string }>; dropped: number };
 };
 
-// The real list has no DRAFT row now (RR-36), so the sheet's rows are tested on a list of their own: eight invented rows under two headings, and the strings of an invented file that they stand beside.
+// The real list changes from round to round, so the sheet's rows are tested on a list of their own: eight invented rows under two headings, and the strings of an invented file that they stand beside.
 const TEXTS = ["First sentence", "Close", "Back to the report", "Open the source", "Second heading's one", "Another one", "A last one", "Never shown on a page"];
 const list = `# Words to approve
 
@@ -49,10 +49,15 @@ describe("the sheet's rows", () => {
     expect(idsIn(html)).toHaveLength(drafts.length - 1);
   });
 
-  it("is empty when the real word list has no DRAFT row, as it has since RR-36, and says so", () => {
+  it("shows what is waiting in the real word list, each row on a string of the code", () => {
     const real = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8");
-    expect(draftRows(real)).toEqual([]);
-    const sheet = buildSheet(real, [], []);
+    expect(idsIn(buildSheet(real, []).html)).toEqual(draftRows(real).map((row) => row.n));
+  });
+
+  it("is empty when the word list has no DRAFT row, and says so", () => {
+    const empty = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8").split("\n").filter((line) => !/^\| \d+ \|/.test(line)).join("\n");
+    expect(draftRows(empty)).toEqual([]);
+    const sheet = buildSheet(empty, [], []);
     expect(sheet.rows).toEqual([]);
     expect(idsIn(sheet.html)).toEqual([]);
     expect(sheet.html).toContain("No sentence is waiting for approval.");

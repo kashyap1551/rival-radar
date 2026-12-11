@@ -3,7 +3,7 @@ import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { signingKey, signPage, textIsAsRead, TEXT_CHANGED } from "../facts/sign";
-import { bodyOf, fail, guard, NOT_SET_UP, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
 import { isCountry, TOKEN_CAP, type SourceNote } from "../intake/types";
 import { COUNTRIES, type VoiceSource } from "../report/types";
 import { normalizeDomain } from "../sources/address";
@@ -110,6 +110,7 @@ export async function handleTags(request: Request, deps: ServeDeps): Promise<Res
   const used = () => body.usedTokens + tokensOf(ledger.total());
   const ai = createGroqClient({
     apiKey: deps.groqKey,
+    ...claudeFor(mode, deps),
     fetcher: deps.fetcher,
     clock,
     ledger,

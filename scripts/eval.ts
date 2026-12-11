@@ -1,4 +1,8 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { claudeBatches } from "../src/lib/ai/anthropicSdk";
+import { ARM_MODELS, ARM_NAMES, CLAUDE1, estimate, lineCounts, ratingSheets, recorder, renderResults as renderClaudeResults, runArm, type Ai, type Frozen, type Inputs } from "../src/lib/eval/claude1";
+import { createBatchSender, emptyBatchState, type BatchState } from "../src/lib/eval/claudeBatch";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient, type AnswerRecord, type CallRecord } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
@@ -45,10 +49,11 @@ import type { RunRecord } from "../src/lib/run/types";
 // npm run eval -- voice2    (docs/evals/VOICE-2.md: the UK, the newest texts only, cap 22,000 tokens, all on gpt-oss-20b; lists 30 tagged texts for the reviewer)
 // npm run eval -- lessons1 [us|in]  (docs/evals/LESSONS-1.md: US and India, the saved claims, changes and counts of FACTS-2, HISTORY-2 and VOICE-1, cap 40,000 tokens, all on qwen/qwen3.8-27b)
 // npm run eval -- thinking1 [--dry]  (docs/evals/THINKING-1.md: lessons, proposals and verdicts on Sonnet 5.5 through OpenRouter. PAID, at most $1.00, and only with RR_OPENROUTER_GO=yes; --dry sends nothing)
+// npm run eval -- claude1 [--dry]  (docs/evals/CLAUDE-1.md: Groq's models against Claude Haiku 5.5 and Sonnet 5.5, and the battlecards. PAID, at most $4.00, and only with RR_CLAUDE_GO=yes; --dry sends nothing)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry]";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry] | claude1 [--dry]";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -448,9 +453,108 @@ async function runThinking(dry: boolean): Promise<number> {
   return stopped ? 2 : 0;
 }
 
+/** CLAUDE-1 (RR-39, Phase B). The state, the rating sheets and their key stay in .cache/claude1, which git ignores. */
+async function runClaude1(dry: boolean): Promise<number> {
+  const missing = [...CLAUDE1.samples.map((s) => s.file), CLAUDE1.texts].filter((file) => !existsSync(file));
+  if (missing.length > 0) {
+    console.log(`Saved data is missing: ${missing.join(", ")}`);
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const inputs: Inputs = {
+    samples: CLAUDE1.samples.map(({ id, file }) => ({ id, run: (JSON.parse(readFileSync(file, "utf8")) as { run: RunRecord }).run })),
+    texts: JSON.parse(readFileSync(CLAUDE1.texts, "utf8")) as Frozen[],
+  };
+  const log = (line: string) => console.log(line);
+  const now = () => Date.now();
+
+  if (dry) {
+    const { ai, calls } = recorder();
+    await runArm(ai, inputs, { together: false, now, log });
+    console.log("Dry run: nothing is sent. Battlecard lines, which code writes without any AI:");
+    for (const line of lineCounts(inputs.samples)) console.log(`  ${line}`);
+    let likely = 0;
+    let most = 0;
+    for (const arm of ["haiku", "sonnet"] as const) {
+      const e = estimate(calls, ARM_MODELS[arm]);
+      likely += e.likely;
+      most += e.most;
+      console.log(`  ${ARM_NAMES[arm]}: about ${e.calls} questions, ${e.input} input tokens; likely $${e.likely.toFixed(2)}, at most $${e.most.toFixed(2)}`);
+    }
+    console.log(`  ${ARM_NAMES.groq}: the same questions, on the free plan ($0)`);
+    console.log(`  Claude in all: likely $${likely.toFixed(2)}, at most $${most.toFixed(2)}, cap $${CLAUDE1.capDollars.toFixed(2)}`);
+    console.log("Tokens used: 0");
+    return 0;
+  }
+
+  if (process.env[CLAUDE1.goVariable] !== "yes") {
+    console.log(`This run costs money. It runs only with ${CLAUDE1.goVariable}=yes, after the owner has typed "go RR-39-B".`);
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const groqKey = requireSetting("GROQ_API_KEY");
+  const claudeKey = requireSetting("ANTHROPIC_API_KEY");
+  mkdirSync(CLAUDE1.dir, { recursive: true });
+  const stateFile = `${CLAUDE1.dir}/state.json`;
+  type State = { batch: BatchState; groq: Record<string, unknown> };
+  const state: State = existsSync(stateFile) ? (JSON.parse(readFileSync(stateFile, "utf8")) as State) : { batch: emptyBatchState(), groq: {} };
+  const save = () => writeFileSync(stateFile, `${JSON.stringify(state)}\n`, "utf8");
+  const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+  const batches = createBatchSender({ api: claudeBatches(claudeKey), state: state.batch, save, capDollars: CLAUDE1.capDollars, quietMs: 3_000, pollMs: 30_000, sleep, log });
+  await batches.resume();
+
+  const groqLedger = new Ledger();
+  const groq = createGroqClient({ apiKey: groqKey, ledger: groqLedger, timeoutMs: 120_000, maxWaitMs: MAX_WAIT_MS, onWait: log });
+  // Groq's answers are kept too, so that a second run does not use the day's allowance again.
+  const groqAi: Ai = {
+    chat: async (request) => {
+      const key = createHash("sha256").update(`${request.job}\n${request.system}\n${request.user}`).digest("hex");
+      const kept = state.groq[key] as Awaited<ReturnType<typeof groq.chat<ReturnType<typeof request.schema.parse>>>> | undefined;
+      if (kept) return kept;
+      const answered = await groq.chat(request);
+      state.groq[key] = answered;
+      save();
+      return answered;
+    },
+  };
+  // The batches have their own queue, so the site's "two at once" does not hold them back.
+  const claude = createGroqClient({ apiKey: "not used", claude: batches.send, claudeSlot: async () => () => {}, ledger: new Ledger(), maxWaitMs: 0 });
+  const claudeAi = (model: (typeof ARM_MODELS)[keyof typeof ARM_MODELS]): Ai => ({ chat: (request) => claude.chat({ ...request, model, deadlineAt: undefined }) });
+
+  const [fromGroq, haiku, sonnet] = await Promise.all([
+    runArm(groqAi, inputs, { together: false, now, log }),
+    runArm(claudeAi(ARM_MODELS.haiku), inputs, { together: true, now, log }),
+    runArm(claudeAi(ARM_MODELS.sonnet), inputs, { together: true, now, log }),
+  ]);
+  const results = { groq: fromGroq, haiku, sonnet };
+  writeFileSync(`${CLAUDE1.dir}/answers.json`, `${JSON.stringify(results, null, 2)}\n`, "utf8");
+  const { sheets, key } = ratingSheets(results, inputs, Math.random);
+  for (const [name, text] of Object.entries(sheets)) writeFileSync(freeName(`${CLAUDE1.dir}/rate-${name}.md`, (n) => `${CLAUDE1.dir}/rate-${name}-${n}.md`), text, "utf8");
+  writeFileSync(freeName(`${CLAUDE1.dir}/rating-key.json`, (n) => `${CLAUDE1.dir}/rating-key-${n}.json`), `${JSON.stringify(key, null, 2)}\n`, "utf8");
+
+  const tokenLines = [...Object.entries(state.batch.tokens).map(([model, t]) => `${model}: ${t!.calls} answers, ${t!.input} tokens in, ${t!.output} out`), ...groqLedger.lines()];
+  const out = freeName(CLAUDE1.results, (n) => CLAUDE1.results.replace(".md", `-${n}.md`));
+  writeFileSync(out, renderClaudeResults(results, inputs.samples, { claudeDollars: state.batch.spentDollars, tokenLines, stopped: batches.stopped(), at: new Date().toISOString().slice(0, 10) }), "utf8");
+  console.log("Tokens used:");
+  for (const line of tokenLines) console.log(`  ${line}`);
+  console.log(`Spent: $${state.batch.spentDollars.toFixed(4)} of $${CLAUDE1.capDollars.toFixed(2)}`);
+  console.log(`Results: ${out}`);
+  console.log(`Rating sheets: ${CLAUDE1.dir}/rate-*.md (the key, to open after rating: ${CLAUDE1.dir}/rating-key.json)`);
+  if (batches.stopped()) console.log(`STOPPED: ${batches.stopped()}`);
+  return batches.stopped() ? 2 : 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
+  if (which === "claude1") {
+    if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
+      console.log(USAGE);
+      return 1;
+    }
+    return runClaude1(args[1] === "--dry");
+  }
   if (which === "thinking1") {
     if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
       console.log(USAGE);

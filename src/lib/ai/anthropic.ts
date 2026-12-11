@@ -26,6 +26,14 @@ export type ClaudeReply =
 /** Sends one request, once: the client does its own waiting and trying again. It never throws. */
 export type ClaudeSender = (params: ClaudeParams, timeoutMs: number) => Promise<ClaudeReply>;
 
+/** Many requests handed over at once and answered later, at half price (Message Batches). Used by scripts only. Each of these throws when Anthropic cannot be reached or refuses. */
+export type ClaudeBatches = {
+  create: (requests: { custom_id: string; params: ClaudeParams }[]) => Promise<string>;
+  ended: (id: string) => Promise<boolean>;
+  /** The answers of an ended batch, in any order. */
+  results: (id: string) => Promise<{ key: string; reply: ClaudeReply }[]>;
+};
+
 /** Room for the model's thinking, added to the answer's own limit. A ceiling: what is not used is not billed. */
 export const CLAUDE_THINKING_ROOM = 4_000;
 /** The most requests to Claude that are out at the same time, in one server. */

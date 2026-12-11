@@ -201,6 +201,8 @@ export function createGroqClient(options: {
   provider?: AiProvider;
   /** How a request reaches Claude (anthropicSdk.ts), made with ANTHROPIC_API_KEY. Left out: no step can go to Claude, and one that should says that it is not set up. */
   claude?: ClaudeSender;
+  /** The queue a request to Claude waits in. Only a script that sends batches gives its own: the site's is two at once. */
+  claudeSlot?: () => Promise<() => void>;
   fetcher?: Fetcher;
   clock?: Clock;
   pacer?: Pacer;
@@ -389,7 +391,7 @@ export function createGroqClient(options: {
       const release = options.budget?.reserve(estimate.input + estimate.output, model, estimate);
       try {
         const heldFrom = clock.now();
-        const free = await claudeSlot();
+        const free = await (options.claudeSlot ?? claudeSlot)();
         try {
           const sentAt = clock.now();
           stats.heldMs += sentAt - heldFrom;

@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { claudeBatches } from "../src/lib/ai/anthropicSdk";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { claudeParams } from "../src/lib/ai/anthropic";
+import { anthropicClient, claudeBatches } from "../src/lib/ai/anthropicSdk";
+import { claudeChoice } from "../src/lib/ai/models";
+import { dollarsOf } from "../src/lib/ai/providers";
+import { SHAPES } from "../src/lib/ai/shapes";
 import { ARM_MODELS, ARM_NAMES, CLAUDE1, estimate, lineCounts, ratingSheets, recorder, renderResults as renderClaudeResults, runArm, type Ai, type Frozen, type Inputs } from "../src/lib/eval/claude1";
 import { createBatchSender, emptyBatchState, type BatchState } from "../src/lib/eval/claudeBatch";
 import { createBudget } from "../src/lib/ai/budget";
@@ -496,13 +500,40 @@ async function runClaude1(dry: boolean): Promise<number> {
   const claudeKey = requireSetting("ANTHROPIC_API_KEY");
   mkdirSync(CLAUDE1.dir, { recursive: true });
   const stateFile = `${CLAUDE1.dir}/state.json`;
-  type State = { batch: BatchState; groq: Record<string, unknown> };
+  type State = { batch: BatchState; groq: Record<string, unknown>; checked?: boolean };
   const state: State = existsSync(stateFile) ? (JSON.parse(readFileSync(stateFile, "utf8")) as State) : { batch: emptyBatchState(), groq: {} };
-  const save = () => writeFileSync(stateFile, `${JSON.stringify(state)}\n`, "utf8");
+  // Written beside and then moved into place, so that a computer switched off mid-write does not lose the batches' ids.
+  const save = () => {
+    writeFileSync(`${stateFile}.tmp`, `${JSON.stringify(state)}\n`, "utf8");
+    renameSync(`${stateFile}.tmp`, stateFile);
+  };
   const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
   const batches = createBatchSender({ api: claudeBatches(claudeKey), state: state.batch, save, capDollars: CLAUDE1.capDollars, quietMs: 3_000, pollMs: 30_000, sleep, log });
-  await batches.resume();
+  // One tiny question for each answer shape, sent the ordinary way before anything goes into a batch: a refused setting shows now and not tomorrow.
+  if (!state.checked) {
+    const direct = anthropicClient(claudeKey);
+    const tries = [...Object.entries(SHAPES).map(([name, shape]) => ({ model: ARM_MODELS.haiku, name, shape })), { model: ARM_MODELS.sonnet, name: "card", shape: SHAPES.card }];
+    for (const { model, name, shape } of tries) {
+      const params = claudeParams({ choice: claudeChoice("battlecards", model), system: "Reply in the JSON form asked for, with empty lists and empty strings.", user: "There is nothing to report.", maxCompletionTokens: 200, shape });
+      try {
+        const { usage } = await direct.messages.create(params, { timeout: 60_000 });
+        state.batch.spentDollars += dollarsOf(model, usage.input_tokens, usage.output_tokens);
+        const used = (state.batch.tokens[model] ??= { input: 0, output: 0, calls: 0 });
+        used.input += usage.input_tokens;
+        used.output += usage.output_tokens;
+        used.calls++;
+        save();
+      } catch (error) {
+        console.log(`The check of the shape "${name}" on ${model} was refused: ${error instanceof Error ? error.message : "unknown"}`);
+        console.log(`Spent: $${state.batch.spentDollars.toFixed(4)}`);
+        return 2;
+      }
+    }
+    state.checked = true;
+    save();
+    log(`The ${tries.length} checks passed. Spent so far: $${state.batch.spentDollars.toFixed(4)}`);
+  }
 
   const groqLedger = new Ledger();
   const groq = createGroqClient({ apiKey: groqKey, ledger: groqLedger, timeoutMs: 120_000, maxWaitMs: MAX_WAIT_MS, onWait: log });
@@ -522,18 +553,35 @@ async function runClaude1(dry: boolean): Promise<number> {
   const claude = createGroqClient({ apiKey: "not used", claude: batches.send, claudeSlot: async () => () => {}, ledger: new Ledger(), maxWaitMs: 0 });
   const claudeAi = (model: (typeof ARM_MODELS)[keyof typeof ARM_MODELS]): Ai => ({ chat: (request) => claude.chat({ ...request, model, deadlineAt: undefined }) });
 
-  const [fromGroq, haiku, sonnet] = await Promise.all([
-    runArm(groqAi, inputs, { together: false, now, log }),
-    runArm(claudeAi(ARM_MODELS.haiku), inputs, { together: true, now, log }),
-    runArm(claudeAi(ARM_MODELS.sonnet), inputs, { together: true, now, log }),
-  ]);
+  const work = (async () => {
+    await batches.resume();
+    return Promise.all([
+      runArm(groqAi, inputs, { together: false, now, log }),
+      runArm(claudeAi(ARM_MODELS.haiku), inputs, { together: true, now, log }),
+      runArm(claudeAi(ARM_MODELS.sonnet), inputs, { together: true, now, log }),
+    ]);
+  })();
+  const waitMinutes = Number(process.env.RR_CLAUDE_WAIT_MINUTES) || CLAUDE1.waitMinutes;
+  const done = await Promise.race([work, new Promise<null>((resolve) => setTimeout(() => resolve(null), waitMinutes * 60_000))]);
+  const used = () => [...Object.entries(state.batch.tokens).map(([model, t]) => `${model}: ${t!.calls} answers, ${t!.input} tokens in, ${t!.output} out`), ...groqLedger.lines()];
+  if (!done) {
+    save();
+    console.log(`Stopped waiting after ${waitMinutes} minutes. Everything sent and answered so far is kept, and the same command carries on.`);
+    for (const [id, questions] of Object.entries(state.batch.pending)) console.log(`  Still out: ${id} (${Object.keys(questions).length} questions)`);
+    console.log(`  Claude answers kept: ${Object.keys(state.batch.answers).length}. Groq answers kept: ${Object.keys(state.groq).length}.`);
+    console.log("Tokens used:");
+    for (const line of used()) console.log(`  ${line}`);
+    console.log(`Spent so far: $${state.batch.spentDollars.toFixed(4)} of $${CLAUDE1.capDollars.toFixed(2)} (batches still out are not in this number)`);
+    return 3;
+  }
+  const [fromGroq, haiku, sonnet] = done;
   const results = { groq: fromGroq, haiku, sonnet };
   writeFileSync(`${CLAUDE1.dir}/answers.json`, `${JSON.stringify(results, null, 2)}\n`, "utf8");
   const { sheets, key } = ratingSheets(results, inputs, Math.random);
   for (const [name, text] of Object.entries(sheets)) writeFileSync(freeName(`${CLAUDE1.dir}/rate-${name}.md`, (n) => `${CLAUDE1.dir}/rate-${name}-${n}.md`), text, "utf8");
   writeFileSync(freeName(`${CLAUDE1.dir}/rating-key.json`, (n) => `${CLAUDE1.dir}/rating-key-${n}.json`), `${JSON.stringify(key, null, 2)}\n`, "utf8");
 
-  const tokenLines = [...Object.entries(state.batch.tokens).map(([model, t]) => `${model}: ${t!.calls} answers, ${t!.input} tokens in, ${t!.output} out`), ...groqLedger.lines()];
+  const tokenLines = used();
   const out = freeName(CLAUDE1.results, (n) => CLAUDE1.results.replace(".md", `-${n}.md`));
   writeFileSync(out, renderClaudeResults(results, inputs.samples, { claudeDollars: state.batch.spentDollars, tokenLines, stopped: batches.stopped(), at: new Date().toISOString().slice(0, 10) }), "utf8");
   console.log("Tokens used:");

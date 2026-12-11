@@ -60,8 +60,10 @@ export function createBatchSender(options: BatchOptions): { send: ClaudeSender; 
     for (let failures = 0; ; ) {
       try {
         if (await api.ended(id)) {
-          for (const { key, reply } of await api.results(id)) {
+          const problems = new Map<string, number>();
+          for (const { key, reply, problem } of await api.results(id)) {
             const model = models[key];
+            if (problem) problems.set(problem, (problems.get(problem) ?? 0) + 1);
             if (!reply.ok || !model) continue;
             state.answers[key] = reply;
             state.spentDollars += dollarsOf(model, reply.tokensIn, reply.tokensOut) * BATCH_PRICE;
@@ -72,7 +74,8 @@ export function createBatchSender(options: BatchOptions): { send: ClaudeSender; 
           }
           delete state.pending[id];
           save(state);
-          log(`Batch read. Spent so far: $${state.spentDollars.toFixed(4)}`);
+          for (const [problem, n] of problems) log(`Batch ${id}: ${n} with no answer (${problem})`);
+          log(`Batch ${id} read. Spent so far: $${state.spentDollars.toFixed(4)}`);
           return true;
         }
         failures = 0;
@@ -113,7 +116,7 @@ export function createBatchSender(options: BatchOptions): { send: ClaudeSender; 
       const id = await api.create(sending.map(([key, { params }]) => ({ custom_id: key, params })));
       state.pending[id] = Object.fromEntries(sending.map(([key, { params }]) => [key, params.model]));
       save(state);
-      log(`Batch of ${sending.length} sent (at most $${worst.toFixed(4)}).`);
+      log(`Batch ${id} sent: ${sending.length} questions, at most $${worst.toFixed(4)}.`);
       await read(id);
     } catch (error) {
       stopped = `A batch could not be sent: ${error instanceof Error ? error.message : "unknown"}`;
@@ -145,7 +148,7 @@ export function createBatchSender(options: BatchOptions): { send: ClaudeSender; 
     send,
     resume: async () => {
       for (const id of Object.keys(state.pending)) {
-        log("Reading a batch that an earlier run sent.");
+        log(`Reading batch ${id}, which an earlier run sent.`);
         await read(id);
       }
     },

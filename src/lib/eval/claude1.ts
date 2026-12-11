@@ -3,8 +3,8 @@ import { estimateTokens, type GroqClient } from "../ai/groq";
 import { claudeChoice, MODELS, type ClaudeModelId, type Job } from "../ai/models";
 import { dollarsOf } from "../ai/providers";
 import { askCard, askOpenings } from "../battlecards/ask";
-import { cardLines, COMPLAINTS_NEEDED, isFound, savedSources } from "../battlecards/lines";
-import { makeBattlecards } from "../battlecards/make";
+import { cardLines, complaintTotals, COMPLAINTS_NEEDED, isFound, savedSources, type Sources } from "../battlecards/lines";
+import { companiesSay, hasEnough, makeBattlecards, type Asker } from "../battlecards/make";
 import type { BattlecardSet } from "../battlecards/types";
 import type { SupportAnswer } from "../facts/answer";
 import { askSupport, findFacts } from "../facts/find";
@@ -27,6 +27,8 @@ export const CLAUDE1 = {
   results: "docs/evals/CLAUDE-1-results.md",
   dir: ".cache/claude1",
   capDollars: 4,
+  /** A run stops waiting after this long. What was sent stays with Anthropic, and the next run collects it. */
+  waitMinutes: 10,
   /** Set to "yes" only after the owner has typed "go RR-39-B". */
   goVariable: "RR_CLAUDE_GO",
   samples: [
@@ -63,6 +65,17 @@ async function each<T, R>(items: readonly T[], together: boolean, ask: (item: T)
   const out: R[] = [];
   for (const item of items) out.push(await ask(item));
   return out;
+}
+
+/** Every question of one set asked straight away, so that they all go into the first batch: none of them depends on another's answer. */
+function askedAtOnce(report: Report, sources: Sources, asker: Asker): Asker {
+  // A failure waits for whoever reads the answer.
+  const held = <T>(promise: Promise<T>) => (promise.catch(() => {}), promise);
+  const withLines = cardLines(report, sources).cards.filter((card) => card.lines.length > 0);
+  const cards = new Map(withLines.filter((card) => hasEnough(card.lines)).map((card) => [card.competitor, held(asker.card(card))]));
+  const totals = complaintTotals(withLines);
+  const openings = totals.length > 0 ? held(asker.openings({ totals, companies: companiesSay(withLines) })) : null;
+  return { card: ({ competitor }) => cards.get(competitor)!, openings: () => openings! };
 }
 
 export async function runArm(ai: Ai, inputs: Inputs, options: { together: boolean; now: () => number; log: (line: string) => void }): Promise<ArmResults> {
@@ -130,12 +143,9 @@ export async function runArm(ai: Ai, inputs: Inputs, options: { together: boolea
     each(inputs.samples, together, async ({ id, run }) => {
       try {
         const report = assembleReport(run);
-        const set = await makeBattlecards(
-          report,
-          savedSources(run),
-          { card: (input) => askCard(ai, { idea: report.idea, ...input }), openings: (input) => askOpenings(ai, { idea: report.idea, ...input }) },
-          { now: options.now },
-        );
+        const sources = savedSources(run);
+        const asker: Asker = { card: (input) => askCard(ai, { idea: report.idea, ...input }), openings: (input) => askOpenings(ai, { idea: report.idea, ...input }) };
+        const set = await makeBattlecards(report, sources, together ? askedAtOnce(report, sources, asker) : asker, { now: options.now });
         return { market: id, set, problem: null };
       } catch (error) {
         log(`Battlecards for ${id}: ${said(error)}`);

@@ -35,9 +35,13 @@ export function claudeBatches(apiKey: string, fetcher?: Fetcher): ClaudeBatches 
     create: async (requests) => (await client.messages.batches.create({ requests })).id,
     ended: async (id) => (await client.messages.batches.retrieve(id)).processing_status === "ended",
     results: async (id) => {
-      const out: { key: string; reply: ClaudeReply }[] = [];
+      const out: { key: string; reply: ClaudeReply; problem?: string }[] = [];
       // A request that errored, expired or was cancelled is not billed and has no answer.
-      for await (const entry of await client.messages.batches.results(id)) out.push({ key: entry.custom_id, reply: entry.result.type === "succeeded" ? replyOf(entry.result.message) : { ok: false, status: null, retryAfterMs: null, billing: false } });
+      for await (const entry of await client.messages.batches.results(id)) {
+        const { result } = entry;
+        if (result.type === "succeeded") out.push({ key: entry.custom_id, reply: replyOf(result.message) });
+        else out.push({ key: entry.custom_id, reply: { ok: false, status: null, retryAfterMs: null, billing: false }, problem: result.type === "errored" ? `${result.error.error.type}: ${result.error.error.message}` : result.type });
+      }
       return out;
     },
   };

@@ -31,7 +31,7 @@ export type ClaudeBatches = {
   create: (requests: { custom_id: string; params: ClaudeParams }[]) => Promise<string>;
   ended: (id: string) => Promise<boolean>;
   /** The answers of an ended batch, in any order. */
-  results: (id: string) => Promise<{ key: string; reply: ClaudeReply }[]>;
+  results: (id: string) => Promise<{ key: string; reply: ClaudeReply; /** Why there is no answer, in Anthropic's words. */ problem?: string }[]>;
 };
 
 /** Room for the model's thinking, added to the answer's own limit. A ceiling: what is not used is not billed. */

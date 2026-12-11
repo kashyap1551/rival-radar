@@ -1,12 +1,47 @@
-# RR-39: Claude + battlecards (Phase A)
+# RR-39: Claude + battlecards
 
 ## Status
 
-Phase A is built. **No paid AI call has been made and no live call of any kind: 0 tokens, $0.** Phase B waits for "go RR-39-B".
+Phase A is built. **Phase B is partly run and not yet scored:** the owner typed "go RR-39-B" on 2026-12-11, and the run was stopped at 11:45 because the laptop was being shut down. **No batch is still running.** Nothing is merged.
 
 The AI stays Groq until `AI_PROVIDER` is set to `anthropic`.
 
-**Before merging:** merging puts a "Write battlecards" button on full reports on the live site. It needs the access code and asks Groq. **No real model has answered its questions yet**, only stand-ins. To hold it back until Phase B has been read, set `BATTLECARDS_DAILY_CAP` to `0` (the button then says the day's number is used up).
+**Before merging:** merging puts a "Write battlecards" button on full reports on the live site. It needs the access code and asks Groq. **No answer from a real model to its questions has been read or rated yet.** To hold it back until Phase B has been read, set `BATTLECARDS_DAILY_CAP` to `0` (the button then says the day's number is used up).
+
+## Phase B: stopped at 11:45 on 2026-12-11, not yet scored
+
+**Batches running: none.** Both batches sent were answered and read before the stop.
+
+| Batch id | Questions | State |
+|---|---|---|
+| `msgbatch_01FPZJoY1rTHNJyGMGkAh6Kb` | 82 | Read |
+| `msgbatch_01VqzUfYP9zXeGuHMeeHaPiz` | 22 follow-ups | Read |
+
+### Done
+
+- 14 setup checks, all accepted.
+- Both batches: 104 Claude answers, saved in `.cache/claude1/`.
+- 34 Groq answers, saved in the same place.
+- Spent $0.1847 of the $4 cap.
+
+### Not done
+
+- The run did not reach its end. Groq's part, which is paced by the free plan's limits, is not finished; Claude may have a few follow-up questions left.
+- No results file and no rating sheets yet. Nothing is counted or rated, and no model is recommended.
+- Battlecards for the public samples wait for the results.
+- The Anthropic wording waits for the owner's approval.
+
+### The exact next step
+
+On the same computer, in this folder, on branch `rr-39-claude-battlecards`:
+
+`RR_CLAUDE_GO=yes npm run eval -- claude1`
+
+It uses every saved answer, asks only what is missing, and then writes `docs/evals/CLAUDE-1-results.md` and the four rating sheets in `.cache/claude1/`. It waits 10 minutes at most; if it stops there, run it again. The $4 cap counts across runs.
+
+**Do not delete `.cache/claude1/`.** It holds every answer already paid for, and git does not hold it.
+
+What changed in the run itself before it was sent: all battlecard questions now go in the first batch (they were asked one after another, which would have meant a dozen batches in a row), batch ids are logged, the wait ends after 10 minutes, and each answer shape is first tried once with a tiny question (14 questions, $0.0017, all accepted).
 
 ## Parts
 
@@ -27,11 +62,21 @@ Files: `src/lib/battlecards/`, `src/app/api/run/battlecards/route.ts`, `src/app/
 - `npm run verify`: pass. Types, lint (0 warnings), 1638 unit tests in 92 files, build, bundle scan (180 files).
 - `npm run e2e`: 346 passed, 43 skipped (tests that run on one screen size only, or in one theme), 1 failed. The failure was the desktop click sweep (`rr25`), where one click on a sample report ran past its 5 seconds while other checks were running on the same computer. Run again on its own, it passed (146 clicks).
 - New: `e2e/rr39.e2e.ts` writes battlecards on desktop and phone with the AI's route stood in for, `tests/battlecards.test.ts`, `tests/battlecardsServe.test.ts`, `tests/claude.test.ts`, `tests/shapes.test.ts`, `tests/claude1.test.ts`.
-- The full browser run was made before the Phase B script was added. That script is no part of the site's pages; `npm run verify` was run after it.
+- The full browser run was made before the Phase B script was added and changed. That script is no part of the site's pages; `npm run verify` was run again after the last change (1638 tests, pass).
 
 ## Live runs
 
-None. 0 tokens.
+Phase A: none. Phase B, `npm run eval -- claude1`, stopped partway:
+
+| Model | Answers | Tokens in | Tokens out |
+|---|---|---|---|
+| claude-haiku-5-5 | 65 | 111,106 | 15,234 |
+| claude-sonnet-5-5 | 53 | 106,103 | 13,667 |
+| openai/gpt-oss-120b (Groq) | 8 calls | 4,495 | 1,929 |
+| qwen/qwen3.8-27b (Groq) | 11 calls | 25,323 | 3,673 |
+| openai/gpt-oss-20b (Groq) | 16 calls | 7,804 | 4,265 |
+
+Claude cost $0.1847. Groq's free plan cost $0.
 
 ## Screenshots
 
@@ -72,10 +117,10 @@ Claude is asked through Message Batches at half price, which usually takes under
 
 **What you get:** `docs/evals/CLAUDE-1-results.md` with what code counted and the exact cost, and four rating sheets in `.cache/claude1/` that show answers as A, B and C. The key is a separate file, to open after rating. After your ratings, a model is recommended for each role. Neither the live model nor the default of `AI_PROVIDER` changes without your ok.
 
-## Questions
+## Questions, answered by the owner on 2026-12-11
 
-1. Should the three public samples get battlecards after Phase B?
-2. "This is wrong" notes stay in the reader's browser, so you never see them. Do you want them sent to you? That needs somewhere to keep them and a line telling visitors.
-3. If you switch to Claude, saved pages and review texts go to Anthropic. The README and any text that names Groq would need to say so. Should the next round do that before the switch?
+1. Public samples get battlecards only if Phase B passes its bars; decided after the results.
+2. "This is wrong" notes stay in the reader's browser. Nothing is sent.
+3. The README and the site must say that pages and reviews go to Anthropic before any switch. **Drafted for the owner** in `private/RR-39-anthropic-wording.md`; nothing of it is in the repository or on the site.
 
 GitHub: left to the reviewer.

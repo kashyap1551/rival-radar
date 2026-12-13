@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { AiError, type GroqClient } from "../ai/groq";
 import { chooseLines, cutAtWord, onlyIn } from "../day0/text";
 import { numberPages, type NumberedPage } from "../facts/lines";
@@ -241,6 +242,7 @@ async function askPlanned(planned: Planned, key: string, ctx: { competitor: stri
       system: CHANGES.system,
       user: CHANGES.user(ctx.competitor, showPair(pair)),
       schema: changesAnswerSchema,
+      shape: SHAPES.changes,
       maxCompletionTokens: CHANGES.maxCompletionTokens,
       requireComplete: true,
       timeoutMs: ctx.limits?.timeoutMs,

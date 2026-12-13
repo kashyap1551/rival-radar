@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { AiError, type GroqClient } from "../ai/groq";
 import { verifyClaims } from "../evidence/verify";
 import type { Mode } from "../intake/types";
@@ -49,6 +50,7 @@ export async function askSupport(ai: Pick<GroqClient, "chat">, input: { competit
     system: SUPPORT.system,
     user: SUPPORT.user([...items]),
     schema: supportAnswerSchema,
+    shape: SHAPES.support,
     maxCompletionTokens: SUPPORT.maxCompletionTokens(items.length),
     // A list that was cut off after its first entries must not be taken for the whole answer (RR-04, part C).
     requireComplete: true,
@@ -74,6 +76,7 @@ export async function findFacts(input: FindInput, deps: { ai: Pick<GroqClient, "
     system: FACTS.system,
     user: FACTS.user(competitor, showPages(numbered)),
     schema: factsAnswerSchema,
+    shape: SHAPES.facts,
     maxCompletionTokens: FACTS.maxCompletionTokens,
     requireComplete: true,
     timeoutMs: limits.factsTimeoutMs,

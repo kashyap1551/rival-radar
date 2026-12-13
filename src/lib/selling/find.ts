@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import type { GroqClient } from "../ai/groq";
 import { containsQuote, isLongEnough, normalize } from "../evidence/verify";
 import { cutAtWord, excerptAround } from "../day0/text";
@@ -125,6 +126,7 @@ export async function findRoles(input: { competitor: string; domain: string; pag
     system: ROLES.system,
     user: ROLES.user(competitor, showCareers(page.text)),
     schema: rolesAnswerSchema,
+    shape: SHAPES.roles,
     maxCompletionTokens: ROLES.maxCompletionTokens,
     requireComplete: true,
     timeoutMs: deps.limits?.timeoutMs,

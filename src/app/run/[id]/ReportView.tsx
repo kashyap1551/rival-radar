@@ -22,6 +22,7 @@ import { Answer } from "./Answer";
 import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { EvidencePanel } from "./EvidencePanel";
+import { Playcards } from "./Playcards";
 import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
@@ -141,8 +142,8 @@ function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
   );
 }
 
-/** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. */
-export function ReportView({ report, startup, meta }: { report: Report; startup?: string; meta?: React.ReactNode }) {
+/** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. `writing`: how battlecards are written for it (RR-39), at the top of that view. */
+export function ReportView({ report, startup, meta, writing }: { report: Report; startup?: string; meta?: React.ReactNode; writing?: React.ReactNode }) {
   const claims = useMemo(() => new Map(report.claims.map((c) => [c.id, c])), [report]);
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
@@ -351,7 +352,9 @@ export function ReportView({ report, startup, meta }: { report: Report; startup?
           <Brief report={report} />
         </div>
         <div className={pane(view === "battlecards")} data-claim-list>
+          {writing}
           <Battlecards report={report} />
+          <Playcards report={report} />
         </div>
         {report.recheck ? (
           <div className="hidden print:block">

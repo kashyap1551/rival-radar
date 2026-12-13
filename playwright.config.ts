@@ -26,7 +26,8 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 300_000,
-    // Set to empty so that a local settings file cannot hand a real key to the test server.
-    env: { GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: E2E_ACCESS_CODE, OPENROUTER_API_KEY: "", THINKING_PROVIDER: "", NEXT_TELEMETRY_DISABLED: "1" },
+    // Set to empty so that a local settings file cannot hand a real key to the test server. Claude's is an invented word, so that the pages offer what a site with a key offers
+    // (RR-40); no step can use it, because every AI route stops first when Groq's key is empty.
+    env: { GROQ_API_KEY: "", TAVILY_API_KEY: "", ACCESS_CODE: E2E_ACCESS_CODE, OPENROUTER_API_KEY: "", ANTHROPIC_API_KEY: "invented-e2e-anthropic-key", THINKING_PROVIDER: "", AI_PROVIDER: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });

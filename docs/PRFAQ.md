@@ -26,6 +26,8 @@ Every claim links to the exact quote and page it rests on. A claim whose quote c
 
 **How to start.** Open the site and read a sample report, no sign-up needed.
 
+**Added in RR-39 (2026-12-11; not on the live site yet): battlecards.** A report says what the market looks like; a founder still has to work out what to say against each competitor. Rival Radar now turns the evidence it has already collected into one page for each of them: what they promise, what they charge, what their unhappy reviewers complain about, with the number counted, where your idea can win, and how you might answer the objections a buyer is likely to raise. It also sets the complaints against what every competitor promises and names the ones nobody answers, each with at least 3 reviews behind it. AI writes the suggestions; code counts, and a line whose quote cannot be found on the saved page is dropped.
+
 ## FAQ
 
 **How is this different from asking ChatGPT, Claude or Gemini to research my market?**

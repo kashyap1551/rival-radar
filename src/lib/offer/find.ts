@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { AiError, type GroqClient } from "../ai/groq";
 import { verifyClaims } from "../evidence/verify";
 import { askSupport, SUPPORT_UNUSABLE_NOTE, type FindLimits } from "../facts/find";
@@ -48,6 +49,7 @@ export async function findOffer(input: OfferInput, deps: { ai: Pick<GroqClient, 
     system: OFFER.system,
     user: OFFER.user(competitor, showPages(numbered, OFFER_SHOWN)),
     schema: offerAnswerSchema,
+    shape: SHAPES.offer,
     maxCompletionTokens: OFFER.maxCompletionTokens,
     requireComplete: true,
     timeoutMs: limits.factsTimeoutMs,

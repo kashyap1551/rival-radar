@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { z } from "zod";
 import { BRIEF_VIEW as WORDS, REPORT_VIEW } from "../../app/wording";
 import { AiError, type GroqClient } from "../ai/groq";
@@ -164,7 +165,7 @@ export async function writeVerdict(input: { ai: Pick<GroqClient, "chat">; mode: 
     const again = ask === 1 ? "" : `\n\nYour last sentence was refused: ${refused[refused.length - 1].join("; ")}. Write another that passes.`;
     let sentence: string;
     try {
-      const answer = await input.ai.chat({ job: verdictJob(input.mode), label: "verdict", system: VERDICT_PROMPT, user: asked + again, schema: answerSchema, maxCompletionTokens: VERDICT_STEP.maxCompletionTokens, requireComplete: true, timeoutMs: input.timeoutMs, deadlineAt: input.deadlineAt });
+      const answer = await input.ai.chat({ job: verdictJob(input.mode), label: "verdict", system: VERDICT_PROMPT, user: asked + again, schema: answerSchema, shape: SHAPES.verdict, maxCompletionTokens: VERDICT_STEP.maxCompletionTokens, requireComplete: true, timeoutMs: input.timeoutMs, deadlineAt: input.deadlineAt });
       sentence = answer.data.verdict;
     } catch (error) {
       // An answer that could not be used has had its second ask inside the client already.

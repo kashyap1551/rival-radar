@@ -518,7 +518,55 @@
   "list": "approved",
   "lists": "approved",
   "{} {} of reviews or comments": "approved",
-  "{} other": "approved"
+  "{} other": "approved",
+  "Write battlecards": 304,
+  "Write them again": 305,
+  "Writing battlecards: {} of {} competitors done.": "approved",
+  "Looking for complaints nobody answers.": "approved",
+  "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.": "approved",
+  "Battlecards written on {}.": "approved",
+  "See the battlecards": "approved",
+  "Battlecard: {}": "approved",
+  "Code checks every quote and counts every complaint. The suggestions are written by AI, so judge them yourself.": "approved",
+  "What they say": "approved",
+  "What they charge": "approved",
+  "No price was found on the pages read.": "approved",
+  "What unhappy reviewers complain about": "approved",
+  "{} of {} tagged App Store reviews gave 1 or 2 stars and mention {}.": "approved",
+  "No complaint was counted for them.": "approved",
+  "Where your idea can win": "approved",
+  "No suggestion passed the checks.": "approved",
+  "Likely objections, and answers you could give": "approved",
+  "You could say:": "approved",
+  "Source, read on {}": "approved",
+  "Complaints nobody answers": "approved",
+  "{} reviews with 1 or 2 stars mention {}.": "approved",
+  "No topic has 3 or more reviews with 1 or 2 stars, so there is no gap to name.": "approved",
+  "No gap is named: no topic with 3 or more complaints was left unanswered by every competitor.": "approved",
+  "{} {} failed a check and {} left out.": "approved",
+  "line or suggestion": "approved",
+  "lines or suggestions": "approved",
+  "was": "approved",
+  "were": "approved",
+  "This is wrong": "approved",
+  "What is wrong?": "approved",
+  "Save note": "approved",
+  "Your note, saved in this browser only:": "approved",
+  "The note could not be saved in this browser.": "approved",
+  "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This sends your idea and that evidence to Anthropic’s AI.": "approved",
+  "Where your words go": "approved",
+  "A free brief uses Groq’s AI.": "approved",
+  "In a full report, Anthropic’s Claude finds facts on competitors’ public pages, checks that each quote states its claim, writes the lessons and, when you ask, writes the battlecards and names complaints nobody answers. These steps send Anthropic your idea, text from those pages, and public reviews and comments.": "approved",
+  "Groq runs the other AI steps, tagging reviews among them. If Claude is switched off, Groq runs every step.": "approved",
+  "Anthropic’s documentation says of data sent to its API:": "approved",
+  "“Conversation content (your prompts and Claude’s outputs) is not retained by default”": "approved",
+  "Anthropic’s page on API data retention": "approved",
+  "Its help centre says:": "approved",
+  "“For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation”": "approved",
+  "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.": "approved",
+  "Anthropic’s help page on how long it keeps data": "approved",
+  "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention": "not shown: the address a link goes to",
+  "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data": "not shown: the address a link goes to"
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -549,7 +597,15 @@
   "the JSON had the wrong shape ({})": "approved",
   "The AI step \"{}\" failed: {} answered {}. {}": "approved",
   "The AI step \"{}\" failed: {}, also on the second try.": "approved",
-  "{}\n\nYour previous answer could not be used: {}. Reply again with only one JSON object in the described shape. Keep it short.": "not shown: to the AI"
+  "{}\n\nYour previous answer could not be used: {}. Reply again with only one JSON object in the described shape. Keep it short.": "not shown: to the AI",
+  "The AI step \"{}\" ran out of time before Claude answered.": 298,
+  "The AI step \"{}\" failed: Claude declined to answer.": 299,
+  "Claude is busy for {} (it asks to wait {}). Stopped at \"{}\". Try again later.": 300,
+  "The AI step \"{}\" failed: Claude answered {}.": 301,
+  "Claude could not be reached": 301,
+  "Claude answered {}": 301,
+  "Claude is busy for {}: waiting {}.": 302,
+  "The AI step \"{}\" has too much text to send, so nothing was sent.": 303
  },
  "src/lib/ai/ledger.ts": {
   "guessed (Groq gave no count)": "not shown: printed by the scripts only",
@@ -762,7 +818,8 @@
  "src/lib/intake/dailyCap.ts": {
   "Today's free reports are used up. Try again tomorrow, or open a sample report.": "approved",
   "Today's free briefs are used up. Try again tomorrow, or open a sample report.": "approved",
-  "Today's re-checks are used up. Try again tomorrow, or open a sample report.": "approved"
+  "Today's re-checks are used up. Try again tomorrow, or open a sample report.": "approved",
+  "Today's battlecards are used up. Try again tomorrow, or open a sample report.": "approved"
  },
  "src/lib/intake/propose.ts": {
   "The AI gave no search words for the App Store, so it was not searched.": "approved",
@@ -1169,7 +1226,10 @@
   "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log",
   "Groq refused the key. Check GROQ_API_KEY.": "not shown: the server's log",
   "The search service refused the key. Check TAVILY_API_KEY.": "not shown: the server's log",
-  "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.": "not shown: the server's log"
+  "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.": "not shown: the server's log",
+  "Anthropic refused the key. Check ANTHROPIC_API_KEY.": "not shown: the server's log",
+  "The model is no longer available from Anthropic. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log",
+  "This step runs on Claude and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER to groq.": "not shown: the server's log"
  },
  "src/app/address.ts": {
   "[data-report] .view:not(.view-off) :is(h1, h2)": "not shown: code"
@@ -1180,5 +1240,19 @@
  },
  "src/app/run/[id]/PrintShort.tsx": {
   "noopener noreferrer": "not shown: code"
+ },
+ "src/lib/battlecards/serve.ts": {
+  "Battlecards need the access code.": "approved",
+  "these battlecards": "not shown: the name of a token limit that is not shown"
+ },
+ "src/app/run/[id]/Playcards.tsx": {
+  "noopener noreferrer": "not shown: code"
+ },
+ "src/lib/battlecards/ask.ts": {
+  "battlecard for {}": "not shown: the name of an AI request",
+  "open ground": "not shown: the name of an AI request"
+ },
+ "src/app/start/AiSent.tsx": {
+  "noopener noreferrer": "not shown: an HTML attribute"
  }
 }

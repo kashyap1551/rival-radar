@@ -8,6 +8,10 @@ import type { LedgerData } from "../ai/ledger";
 import type { EvidenceItem } from "../report/evidence";
 import type { LessonsResult } from "../report/lessons";
 import type { VerdictResult } from "../brief/verdict";
+import type { Openings, Suggestions } from "../battlecards/ask";
+import type { TopicTotal } from "../battlecards/lines";
+import type { CompanySays } from "../battlecards/prompts";
+import type { Line } from "../battlecards/types";
 import type { VoiceRead, VoiceText } from "../voice/types";
 import type { OfferOutcome } from "../offer/types";
 import type { SellingOutcome } from "../selling/types";
@@ -66,6 +70,9 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
     propose: (body: { idea: string; countries: Country[]; usedTokens: number }) => call<ProposeAnswer & { ok: true }>("/api/run/propose", body),
     check: (body: { domain: string; product?: string }) => call<{ ok: true; mode: Mode; proposal: Proposal }>("/api/run/check", body),
     pages: (body: { reportId: string; domain: string; productPage: string; country?: Country }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body),
+    // Battlecards (RR-39): one request for each competitor, and one for the openings.
+    battlecard: (body: { runId: string; idea: string; kind: "card"; competitor: string; lines: Line[] }) => call<{ ok: true; result: Suggestions; tokens: number }>("/api/run/battlecards", body, ""),
+    openings: (body: { runId: string; idea: string; kind: "openings"; totals: TopicTotal[]; companies: CompanySays[] }) => call<{ ok: true; result: Openings; tokens: number }>("/api/run/battlecards", body, ""),
     // The same route, asked again about a finished report (RR-20): the server counts the re-check and, for a full report, wants the code.
     recheckPages: (body: { reportId: string; domain: string; productPage: string; country?: Country; recheck: { id: string; mode: Mode } }) => call<PagesAnswer & { ok: true }>("/api/run/pages", body, ""),
     facts: (body: { reportId: string; competitor: string; domain: string; pages: PageRecord[]; usedTokens: number }) => call<FactsAnswer & { ok: true }>("/api/run/facts", body),
@@ -81,6 +88,7 @@ export function createApi(options: { code: () => string; fetcher?: typeof fetch;
   };
 }
 
-/** What the steps of a report call. A re-check of a finished report is not a step, so it is apart (RR-20). */
-export type Api = Omit<ReturnType<typeof createApi>, "recheckPages">;
+/** What the steps of a report call. A re-check and the battlecards of a finished report are not steps, so they are apart (RR-20, RR-39). */
+export type Api = Omit<ReturnType<typeof createApi>, "recheckPages" | "battlecard" | "openings">;
 export type RecheckApi = Pick<ReturnType<typeof createApi>, "recheckPages">;
+export type BattlecardsApi = Pick<ReturnType<typeof createApi>, "battlecard" | "openings">;

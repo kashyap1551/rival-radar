@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { TokenCapError } from "../ai/budget";
 import { AiError, type GroqClient } from "../ai/groq";
 import { TAGGING } from "../day0/prompts";
@@ -71,6 +72,7 @@ export async function tagBatch(
         system: TAGGING.system,
         user: TAGGING.user(input.competitor, input.source, missing),
         schema: taggingAnswerSchema,
+        shape: SHAPES.tagging,
         maxCompletionTokens: TAGGING.maxCompletionTokens,
         requireComplete: true,
         ...(input.deadlineAt === undefined ? {} : { deadlineAt: input.deadlineAt }),

@@ -42,6 +42,9 @@ describe("the models", () => {
       // RR-08, part B1: the tags are written by the larger model; the small one keeps the support checks.
       tagging: "openai/gpt-oss-120b",
       fact_support: "openai/gpt-oss-20b",
+      // RR-39: the two battlecard steps.
+      battlecards: "qwen/qwen3.8-27b",
+      white_space: "qwen/qwen3.8-27b",
     });
     for (const model of Object.values(MODEL_FOR_JOB)) {
       expect(MODEL_LIMITS[model]).toEqual({ requestsPerMinute: 30, tokensPerMinute: 8000, requestsPerDay: 1000, tokensPerDay: 200000 });

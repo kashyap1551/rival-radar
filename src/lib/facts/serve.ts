@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import { bodyOf, fail, guard, NOT_USABLE, send, stopped, tooMany, NOT_SET_UP, type ServeDeps } from "../intake/serve";
+import { bodyOf, claudeFor, fail, guard, NOT_USABLE, send, stopped, tooMany, NOT_SET_UP, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { COUNTRIES } from "../report/types";
 import { within } from "../intake/within";
@@ -118,6 +118,7 @@ export async function handleFacts(request: Request, deps: ServeDeps): Promise<Re
   const used = () => body.usedTokens + tokensOf(ledger.total());
   const ai = createGroqClient({
     apiKey: deps.groqKey,
+    ...claudeFor(mode, deps),
     fetcher: deps.fetcher,
     clock: deps.clock ?? realClock,
     ledger,

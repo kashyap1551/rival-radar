@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { battlecardsSchema } from "../battlecards/types";
 import { PAGE_KINDS } from "../facts/types";
 import { emptySteps } from "../run/steps";
 import type { RunRecord } from "../run/types";
@@ -86,6 +87,7 @@ export const reportSchema = z.object({
   offerRead: z.boolean().optional(),
   verdict: text.nullable().optional(),
   recheck: recheck.optional(),
+  battlecards: battlecardsSchema.optional(),
   selling: z.array(
     z.object({
       competitor: text,

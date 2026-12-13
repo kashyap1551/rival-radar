@@ -555,3 +555,60 @@ export const RECHECK_VIEW = {
   noPages: "No page of theirs was read for this report, so there is nothing to compare.",
   cut: "This page is long, so only its first part was compared.",
 } as const;
+
+// RR-39: the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button. `write` and `again` are DRAFT; the rest was
+// approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-40).
+export const PLAYCARD_VIEW = {
+  write: "Write battlecards",
+  again: "Write them again",
+  help: "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This sends your idea and that evidence to Anthropic’s AI.",
+  working: (done: number, total: number) => `Writing battlecards: ${done} of ${total} competitors done.`,
+  looking: "Looking for complaints nobody answers.",
+  codeLabel: "Access code",
+  fromFile: "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.",
+  written: (date: string) => `Battlecards written on ${date}.`,
+  see: "See the battlecards",
+  title: (name: string) => `Battlecard: ${name}`,
+  note: "Code checks every quote and counts every complaint. The suggestions are written by AI, so judge them yourself.",
+  says: "What they say",
+  charges: "What they charge",
+  noPrice: "No price was found on the pages read.",
+  complains: "What unhappy reviewers complain about",
+  complaint: (count: number, of: number, topic: string) => `${count} of ${of} tagged App Store reviews gave 1 or 2 stars and mention ${topic}.`,
+  noComplaints: "No complaint was counted for them.",
+  win: "Where your idea can win",
+  noWin: "No suggestion passed the checks.",
+  objections: "Likely objections, and answers you could give",
+  youCouldSay: "You could say:",
+  basedOn: "Based on",
+  source: (date: string) => `Source, read on ${date}`,
+  openTitle: "Complaints nobody answers",
+  openCount: (count: number, topic: string) => `${count} reviews with 1 or 2 stars mention ${topic}.`,
+  openBy: (name: string, count: number) => `${name}: ${count}`,
+  tooFew: "No topic has 3 or more reviews with 1 or 2 stars, so there is no gap to name.",
+  allAnswered: "No gap is named: no topic with 3 or more complaints was left unanswered by every competitor.",
+  dropped: (n: number) => `${n} ${n === 1 ? "line or suggestion" : "lines or suggestions"} failed a check and ${n === 1 ? "was" : "were"} left out.`,
+  wrong: "This is wrong",
+  wrongLabel: "What is wrong?",
+  wrongSave: "Save note",
+  wrongSaved: "Your note, saved in this browser only:",
+  wrongFailed: "The note could not be saved in this browser.",
+} as const;
+
+// Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-40, part 3): which AI company reads what, under the form where a report is started. The two quotes are Anthropic's own words, read on 2026-12-13 at the two addresses
+// below: they are copied exactly, curly apostrophe and all, and are changed only when those pages change.
+export const AI_SENT = {
+  title: "Where your words go",
+  brief: "A free brief uses Groq’s AI.",
+  full: "In a full report, Anthropic’s Claude finds facts on competitors’ public pages, checks that each quote states its claim, writes the lessons and, when you ask, writes the battlecards and names complaints nobody answers. These steps send Anthropic your idea, text from those pages, and public reviews and comments.",
+  rest: "Groq runs the other AI steps, tagging reviews among them. If Claude is switched off, Groq runs every step.",
+  docsSays: "Anthropic’s documentation says of data sent to its API:",
+  docsQuote: "“Conversation content (your prompts and Claude’s outputs) is not retained by default”",
+  docsLink: "Anthropic’s page on API data retention",
+  docsUrl: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+  helpSays: "Its help centre says:",
+  helpQuote: "“For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation”",
+  helpRest: "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.",
+  helpLink: "Anthropic’s help page on how long it keeps data",
+  helpUrl: "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+} as const;

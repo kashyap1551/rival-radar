@@ -2230,3 +2230,90 @@
     text-wrap: balance;
   }
 }
+
+/*
+ * The battlecards written from a report (RR-39): one block for the complaints nobody answers, then one for each competitor. On paper each block starts a page, with the margins and
+ * the footer of the appendix, and flows over as many pages as it needs: a card is never cut off.
+ */
+.p-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: 1.5rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.p-sheet > * {
+  min-width: 0;
+}
+.p-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.p-title:focus {
+  outline: none;
+}
+.p-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.p-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: 0.375rem;
+}
+.p-proof {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+}
+.p-quote {
+  padding-left: 0.625rem;
+  border-left: 2px solid var(--border);
+  color: var(--ink-secondary);
+}
+.p-gaps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.p-gap-text {
+  font-weight: 600;
+}
+.p-gaps > .b-card {
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.p-wrong {
+  margin-top: var(--space-2);
+}
+@media print {
+  .p-set {
+    page: evidence;
+  }
+  .p-sheet {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    break-before: page;
+    font-size: 9.5pt;
+  }
+  .p-sheet > * + * {
+    margin-top: 4mm;
+  }
+  .p-list li,
+  .p-gap {
+    break-inside: avoid;
+  }
+  .p-label {
+    break-after: avoid;
+  }
+}

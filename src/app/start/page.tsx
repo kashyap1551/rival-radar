@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AiSent } from "./AiSent";
 import { ContinueList } from "./ContinueList";
 import { OpenSaved } from "./OpenSaved";
 import { StartForm } from "./StartForm";
@@ -16,6 +17,7 @@ export default function StartPage() {
       <div className={`${card} mt-6`}>
         <StartForm />
       </div>
+      <AiSent />
       <ContinueList />
       <OpenSaved />
     </main>

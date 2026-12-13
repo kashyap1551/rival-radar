@@ -9,10 +9,11 @@ import { hitText, KEY_SHAPES, scanFiles, scanText, SERVER_SETTINGS } from "@/lib
 const groq = `gsk_${"a1B2".repeat(8)}`;
 const tavily = `tvly-${"x9Y8".repeat(6)}`;
 const openrouter = `sk-or-v1-${"c3D4".repeat(8)}`;
+const anthropic = `sk-ant-api03-${"e5F6".repeat(8)}`;
 
 describe("the scan of the served files", () => {
-  it("looks for every setting name the server reads, and REPORTS_DAILY_CAP, BRIEFS_DAILY_CAP, RECHECKS_DAILY_CAP and THINKING_PROVIDER", () => {
-    expect([...SERVER_SETTINGS].sort()).toEqual([...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP", "RECHECKS_DAILY_CAP", "THINKING_PROVIDER"].sort());
+  it("looks for every setting name the server reads, secret or not", () => {
+    expect([...SERVER_SETTINGS].sort()).toEqual([...SETTING_NAMES, "REPORTS_DAILY_CAP", "BRIEFS_DAILY_CAP", "RECHECKS_DAILY_CAP", "BATTLECARDS_DAILY_CAP", "THINKING_PROVIDER", "AI_PROVIDER"].sort());
     for (const name of SETTING_NAMES) expect(scanText("a.js", `var x = process.env.${name};`)).toEqual([{ file: "a.js", what: `the setting name ${name}`, count: 1 }]);
   });
 
@@ -28,10 +29,14 @@ describe("the scan of the served files", () => {
     expect(scanText("chunks/app.js", `const t="${openrouter}";`)).toEqual([{ file: "chunks/app.js", what: "the shape of an OpenRouter key", count: 1 }]);
   });
 
+  it("finds the shape of an Anthropic key (RR-39)", () => {
+    expect(scanText("chunks/app.js", `const t="${anthropic}";`)).toEqual([{ file: "chunks/app.js", what: "the shape of an Anthropic key", count: 1 }]);
+  });
+
   it("does not take a word that only starts like a key for one, and finds nothing in ordinary code", () => {
     expect(scanText("a.js", "const gsk_short = 1; const tvly-short = 2; // the access code and the Groq key are kept on the server")).toEqual([]);
     expect(scanText("a.js", 'headers["x-rival-radar-access-code"] = code;')).toEqual([]);
-    expect(KEY_SHAPES.length).toBe(3);
+    expect(KEY_SHAPES.length).toBe(4);
   });
 
   it("names the file and what was found and never the value", () => {

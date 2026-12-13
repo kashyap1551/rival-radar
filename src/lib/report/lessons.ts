@@ -1,3 +1,4 @@
+import { SHAPES } from "../ai/shapes";
 import { z } from "zod";
 import { TokenCapError } from "../ai/budget";
 import type { GroqClient } from "../ai/groq";
@@ -315,6 +316,7 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
     system: LESSONS_PROMPT.system,
     user: LESSONS_PROMPT.user(input.idea, input.countryNames, evidence),
     schema: lessonsStepAnswerSchema,
+    shape: SHAPES.lessons,
     maxCompletionTokens: LESSONS_STEP.maxCompletionTokens,
     reasoningEffort: LESSONS_STEP.reasoningEffort,
     requireComplete: true,
@@ -340,6 +342,7 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
         system: LESSONS_PROMPT.system,
         user,
         schema: lessonsAnswerSchema,
+        shape: SHAPES.lessonsAgain,
         maxCompletionTokens: LESSONS_STEP.rewriteMaxCompletionTokens,
         reasoningEffort: LESSONS_STEP.reasoningEffort,
         requireComplete: true,

@@ -1,6 +1,7 @@
 import { MODELS, PROVIDER_OF_MODEL, reasoningSettings, type GroqModelId, type ModelId, type Provider, type ReasoningEffort } from "./models";
 
-// The two providers of the one client (RR-15, part B): each has its address and its own settings. Both take the same kind of chat request. Pure: no network, no key.
+// The providers of the one client, and what each model costs. Groq and OpenRouter (RR-15, part B) take the same kind of chat request, written here. Claude (RR-39) is asked
+// in its own way (anthropic.ts). Pure: no network, no key.
 //
 // OpenRouter's parameters were checked against its own pages on 2026-12-08 (docs/DECISIONS.md, RR-15): https://openrouter.ai/docs/guides/routing/provider-selection,
 // /docs/guides/features/zdr, /docs/api-reference/errors, /docs/guides/best-practices/reasoning-tokens, and its public lists of the model's endpoints. The two endpoints of
@@ -10,8 +11,9 @@ import { MODELS, PROVIDER_OF_MODEL, reasoningSettings, type GroqModelId, type Mo
 export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-export const PROVIDER_NAME: Record<Provider, string> = { groq: "Groq", openrouter: "OpenRouter" };
-export const PROVIDER_URL: Record<Provider, string> = { groq: GROQ_URL, openrouter: OPENROUTER_URL };
+export const PROVIDER_NAME: Record<Provider, string> = { groq: "Groq", openrouter: "OpenRouter", anthropic: "Claude" };
+/** Where a chat request goes. Claude is not here: its SDK knows its own address. */
+export const PROVIDER_URL: Record<Exclude<Provider, "anthropic">, string> = { groq: GROQ_URL, openrouter: OPENROUTER_URL };
 
 /** Every request to OpenRouter carries these three (RR-15, part B4): only Zero Data Retention endpoints, no provider that collects data, only providers that support every parameter sent. */
 export const OPENROUTER_PRIVACY = { data_collection: "deny", zdr: true, require_parameters: true } as const;
@@ -25,8 +27,16 @@ export const OPENROUTER_BODY_KEYS = ["model", "messages", "max_tokens", "respons
  */
 export const OPENROUTER_THINKING_ROOM = 2_000;
 
-/** Dollars per million tokens (RR-15, part A4: https://openrouter.ai/anthropic/claude-sonnet-5.5, read on 2026-12-08). Groq's free plan costs nothing. */
-export const PRICES: Partial<Record<ModelId, { input: number; output: number }>> = { [MODELS.sonnet]: { input: 2, output: 10 } };
+/**
+ * US dollars per million tokens. OpenRouter's was read on 2026-12-08 at https://openrouter.ai/anthropic/claude-sonnet-5.5 (RR-15, part A4); Claude's on 2026-12-11 at
+ * https://platform.claude.com/docs/en/about-claude/pricing. Haiku's price is the one for a prompt of up to 100,000 tokens, and the client sends no longer one. Groq's free plan
+ * costs nothing.
+ */
+export const PRICES: Partial<Record<ModelId, { input: number; output: number }>> = {
+  [MODELS.sonnet]: { input: 2, output: 10 },
+  [MODELS.claudeHaiku]: { input: 0.1, output: 0.5 },
+  [MODELS.claudeSonnet]: { input: 2, output: 10 },
+};
 
 /** What the tokens cost, in dollars: an estimate from the prices above, not a bill. 0 for a model with no price. */
 export function dollarsOf(model: ModelId, promptTokens: number, completionTokens: number): number {

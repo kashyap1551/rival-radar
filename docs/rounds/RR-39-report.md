@@ -2,44 +2,30 @@
 
 ## Status
 
-Phase A is built. **Phase B is partly run and not yet scored:** the owner typed "go RR-39-B" on 2026-12-11, and the run was stopped at 11:45 because the laptop was being shut down. **No batch is still running.** Nothing is merged.
+Phase A and Phase B are done. The run was finished on 2026-12-13 and scored with the reviewer's blind ratings. Claude cost $0.1847 of the $4 cap. Nothing is merged, and no model or setting has been changed.
 
 The AI stays Groq until `AI_PROVIDER` is set to `anthropic`.
 
-**Before merging:** merging puts a "Write battlecards" button on full reports on the live site. It needs the access code and asks Groq. **No answer from a real model to its questions has been read or rated yet.** To hold it back until Phase B has been read, set `BATTLECARDS_DAILY_CAP` to `0` (the button then says the day's number is used up).
+**Before merging:** merging puts a "Write battlecards" button on full reports on the live site. It needs the access code and asks Groq, **whose cards were rated useful only 6 times of 12**. To hold it back, set `BATTLECARDS_DAILY_CAP` to `0` (the button then says the day's number is used up).
 
-## Phase B: stopped at 11:45 on 2026-12-11, not yet scored
+## Phase B: results
 
-**Batches running: none.** Both batches sent were answered and read before the stop.
+Full table and reasons: [docs/evals/CLAUDE-1-results.md](../evals/CLAUDE-1-results.md). **The ratings are the reviewer's, not the owner's.**
 
-| Batch id | Questions | State |
-|---|---|---|
-| `msgbatch_01FPZJoY1rTHNJyGMGkAh6Kb` | 82 | Read |
-| `msgbatch_01VqzUfYP9zXeGuHMeeHaPiz` | 22 follow-ups | Read |
+| Bar | Groq now | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|---|
+| Tags right, of 30 (24) | 26, pass | 23, miss | 27, pass |
+| Dropped claims (at most 10%) | 17.9%, miss | 15.9%, miss | 6.5%, pass |
+| Lessons specific, of 10 (7) | 5, miss | 9, pass | 10, pass |
+| Cards without a verified quote (0) | 0, pass | 0, pass | 0, pass |
+| Openings on fewer than 3 complaints (0) | 0, pass | 0, pass | 0, pass |
+| Useful battlecards and openings, of 12 (no bar) | 6 | 12 | 11 |
 
-### Done
+**Recommended:** Sonnet 5.5 for page facts and the quote check; Haiku 5.5 for lessons, battlecards and openings; tagging stays on Groq; every step not measured stays as it is. The model table today would send page facts and tagging to Haiku, which missed both, so **do not switch `AI_PROVIDER` before the table is changed**.
 
-- 14 setup checks, all accepted.
-- Both batches: 104 Claude answers, saved in `.cache/claude1/`.
-- 34 Groq answers, saved in the same place.
-- Spent $0.1847 of the $4 cap.
+These are small samples. The tag rating here is not the one behind the published "22 of 30", and that line is unchanged.
 
-### Not done
-
-- The run did not reach its end. Groq's part, which is paced by the free plan's limits, is not finished; Claude may have a few follow-up questions left.
-- No results file and no rating sheets yet. Nothing is counted or rated, and no model is recommended.
-- Battlecards for the public samples wait for the results.
-- The Anthropic wording waits for the owner's approval.
-
-### The exact next step
-
-On the same computer, in this folder, on branch `rr-39-claude-battlecards`:
-
-`RR_CLAUDE_GO=yes npm run eval -- claude1`
-
-It uses every saved answer, asks only what is missing, and then writes `docs/evals/CLAUDE-1-results.md` and the four rating sheets in `.cache/claude1/`. It waits 10 minutes at most; if it stops there, run it again. The $4 cap counts across runs.
-
-**Do not delete `.cache/claude1/`.** It holds every answer already paid for, and git does not hold it.
+Batches `msgbatch_01FPZJoY1rTHNJyGMGkAh6Kb` and `msgbatch_01VqzUfYP9zXeGuHMeeHaPiz` were read on 2026-12-11; none is running.
 
 What changed in the run itself before it was sent: all battlecard questions now go in the first batch (they were asked one after another, which would have meant a dozen batches in a row), batch ids are logged, the wait ends after 10 minutes, and each answer shape is first tried once with a tiny question (14 questions, $0.0017, all accepted).
 
@@ -66,7 +52,7 @@ Files: `src/lib/battlecards/`, `src/app/api/run/battlecards/route.ts`, `src/app/
 
 ## Live runs
 
-Phase A: none. Phase B, `npm run eval -- claude1`, stopped partway:
+Phase A: none. Phase B, `npm run eval -- claude1`, on 2026-12-11:
 
 | Model | Answers | Tokens in | Tokens out |
 |---|---|---|---|
@@ -75,6 +61,8 @@ Phase A: none. Phase B, `npm run eval -- claude1`, stopped partway:
 | openai/gpt-oss-120b (Groq) | 8 calls | 4,495 | 1,929 |
 | qwen/qwen3.8-27b (Groq) | 11 calls | 25,323 | 3,673 |
 | openai/gpt-oss-20b (Groq) | 16 calls | 7,804 | 4,265 |
+
+The last run, on 2026-12-13, used on Groq: qwen/qwen3.8-27b 15 calls, 23,241 in, 6,591 out; openai/gpt-oss-20b 2 calls, 4,323 in, 1,055 out. It asked Claude nothing new.
 
 Claude cost $0.1847. Groq's free plan cost $0.
 
@@ -86,7 +74,7 @@ Claude cost $0.1847. Groq's free plan cost $0.
 
 Rows 298 to 336 of `docs/WORDS-TO-APPROVE.md`: 298 to 303 are what a visitor reads when a Claude step stops, 304 to 336 are the battlecards.
 
-## Phase B plan
+## Phase B plan (as written before the run)
 
 **Before you type "go":** add `ANTHROPIC_API_KEY` to `.env.local` yourself, and set a spend limit for it in Anthropic's console.
 
@@ -122,5 +110,11 @@ Claude is asked through Message Batches at half price, which usually takes under
 1. Public samples get battlecards only if Phase B passes its bars; decided after the results.
 2. "This is wrong" notes stay in the reader's browser. Nothing is sent.
 3. The README and the site must say that pages and reviews go to Anthropic before any switch. **Drafted for the owner** in `private/RR-39-anthropic-wording.md`; nothing of it is in the repository or on the site.
+
+## Waiting for the owner
+
+1. Change the model table as recommended?
+2. The bars are passed by the recommended models: should the public samples get battlecards?
+3. Approve the Anthropic wording in `private/RR-39-anthropic-wording.md`, before any switch.
 
 GitHub: left to the reviewer.

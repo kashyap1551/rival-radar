@@ -230,3 +230,4 @@ One dated line for each round.
 - 2026-12-11 (RR-39, the owner, with "go RR-39-B"): the public samples get battlecards **only if Phase B passes its bars**; decided after the results are in.
 - 2026-12-11 (RR-39, the owner): "This is wrong" notes **stay in the reader's browser** and are not sent, the same privacy promise as in the owner's other products. This closes the question left open above.
 - 2026-12-11 (RR-39, the owner): before any switch to Claude, **the README and the site must say that pages and reviews go to Anthropic**. The wording is drafted for the owner to approve and is not in the repository yet.
+- 2026-12-13 (RR-39, the owner): the blind ratings of CLAUDE-1 were given by **the reviewer** at the owner's request and are recorded as the reviewer's. Model recommendations are in docs/evals/CLAUDE-1-results.md; no model or setting is changed.

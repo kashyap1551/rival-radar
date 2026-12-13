@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase A is done. No paid AI call was made. Phase B waits for "go RR-40-B". Nothing is merged; no pull request was opened.
+Phase A and Phase B are done. The smoke test passed on 2026-12-13: 10 AI requests, $0.0426 on Claude. Nothing is merged; no pull request was opened.
 
 **Before merging: put `ANTHROPIC_API_KEY` in Vercel first.** From this merge on, the site uses Claude with no other setting. Without the key, every full report stops at the facts step with "The AI for this step is not set up."
 
@@ -52,7 +52,7 @@ Also in force: the access code on every Claude step; 150,000 tokens for one repo
 
 **These are guards, not a money limit.** Each server counts in its own memory. Someone who holds the access code could call the facts or lessons step directly, without starting a report, and the daily number would not count it. The only hard limit is the spend limit in Anthropic's console.
 
-**Likely cost of one full report:** roughly $0.20 to $0.35 for 5 to 8 competitors. This is an estimate from the saved pages' sizes, not a measurement.
+**Likely cost of one full report:** roughly $0.10 to $0.20 for 5 to 8 competitors. This is worked out from the smoke test's 2 competitors, not measured on a whole report, and the offer's quote check was not in that test.
 
 ## Words to approve
 
@@ -63,7 +63,7 @@ README, also DRAFT: the new section "Which AI reads what"; "Built with" names Cl
 ## Not measured or not checked
 
 - Lessons written by Haiku and checked by Sonnet were not measured as a pair.
-- Sonnet on the facts steps was measured on 10 competitors through batches. Its speed inside the live routes, and a whole report against the 150,000-token cap, are not measured.
+- Sonnet on the facts steps was measured on 10 competitors through batches. The smoke test ran it inside the live routes on this computer; its speed on Vercel, and a whole report against the 150,000-token cap, are not measured.
 - The site says nothing about how long Groq keeps what it is sent.
 - `.env.local.example` was not opened (no `.env*` file is read). If it describes `AI_PROVIDER`, the description is from RR-39 and out of date.
 - The public samples have no battlecards; that is still your decision from RR-39.
@@ -75,7 +75,26 @@ README, also DRAFT: the new section "Which AI reads what"; "Built with" names Cl
 
 The browser tests run with an invented word in place of Claude's key, so that the button is on the page. No step can use it: each stops first at the empty Groq key.
 
-## Phase B plan
+## Phase B: result
+
+Run once on 2026-12-13, after "go RR-40-B". All seven checks passed: every step answered on the model in the table, tags went to Groq, no battlecard line was without a verified quote, and both limits held.
+
+| Step | Model | Requests | Tokens in | Tokens out | Cost |
+|---|---|---|---|---|---|
+| Facts and quote check, 2 competitors | Claude Sonnet 5.5 | 4 | 11,418 | 890 | $0.031736 |
+| Lessons | Claude Haiku 5.5 | 1 | 4,977 | 1,260 | $0.001128 |
+| Lesson check | Claude Sonnet 5.5 | 1 | 3,562 | 145 | $0.008574 |
+| Battlecards (2) and openings (1) | Claude Haiku 5.5 | 3 | 5,383 | 1,174 | $0.001125 |
+| Tags, 1 batch | Groq `openai/gpt-oss-120b` | 1 | 1,383 | 1,050 | $0 |
+| **In all** | | **10 of 15** | **26,723** | **4,519** | **$0.042563 of $0.25** |
+
+The dollars are worked out in code from the tokens and the price table, not read from a bill.
+
+It gave: 10 claims kept and 1 dropped; 25 texts tagged; 9 lessons; 2 battlecards with 24 lines, none unverified; 3 openings. Claude answered each request in 1 to 8 seconds, from this computer.
+
+This shows that the wiring works. It is too small to say anything about quality, and nobody rated what it wrote. Not in it: proposals, price history, offer features and their quote check, open roles, the verdict, and a run on Vercel.
+
+## Phase B plan (as written before the run)
 
 **The command:** `RR_SMOKE_GO=yes npm run eval -- smoke40`
 

@@ -43,5 +43,5 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 | 361 | Found on the pages read | The grid: the legend and each filled cell, read aloud | RR-41 |
 | 362 | No feature could be kept from its pages | The grid: a competitor with no list to compare | RR-41 |
 | 363 | No page was read | The grid and the pages list: a competitor whose pages were not read | RR-41 |
-| 364 | Not found does not mean that the product lacks the feature. | Above the grid | RR-41 |
+| 364 | Not found does not mean that the product lacks the feature. The same feature may be named differently on another site, and then has a row of its own. | Above the grid | RR-41 |
 | 365 | The pages read for each competitor | The market map: the heading of the list of pages | RR-41 |

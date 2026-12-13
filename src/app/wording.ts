@@ -459,7 +459,7 @@ export const MAP_VIEW = {
   notFound: "Not found on the pages read",
   noList: "No feature could be kept from its pages",
   notRead: "No page was read",
-  absent: "Not found does not mean that the product lacks the feature.",
+  absent: "Not found does not mean that the product lacks the feature. The same feature may be named differently on another site, and then has a row of its own.",
   pagesTitle: "The pages read for each competitor",
 } as const;
 

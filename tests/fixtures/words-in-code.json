@@ -582,7 +582,7 @@
   "Found on the pages read": 361,
   "No feature could be kept from its pages": 362,
   "No page was read": 363,
-  "Not found does not mean that the product lacks the feature.": 364,
+  "Not found does not mean that the product lacks the feature. The same feature may be named differently on another site, and then has a row of its own.": 364,
   "The pages read for each competitor": 365
  },
  "src/lib/access/codeRule.ts": {

@@ -30,9 +30,9 @@ The public samples have no Claude-written battlecards. The picture shows a card 
 
 None. No AI call, no cost.
 
-## New wording (DRAFT)
+## New wording: approved
 
-The new README sections "What is new" and "How the models were chosen", the two changed bullets under "Status and limits", and the two pictures' descriptions. They are not pages of the site, so they have no rows in `docs/WORDS-TO-APPROVE.md`.
+The new README sections "What is new" and "How the models were chosen", the two changed bullets under "Status and limits", and the two pictures' descriptions. They are not pages of the site, so they have no rows in `docs/WORDS-TO-APPROVE.md`. The reviewer (an AI model) approved them on 2026-12-14. This is the reviewer's approval, not the owner's own reading.
 
 ## Questions, answered by Chinmay on 2026-12-13
 

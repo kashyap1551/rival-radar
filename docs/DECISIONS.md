@@ -255,3 +255,4 @@ One dated line for each round.
 ## RR-42
 
 - 2026-12-13 (RR-42, the owner): **the reviewer is an AI model**, Claude (Anthropic), working as the owner's reviewer in a separate chat. It rated CLAUDE-1 blind, not knowing which model wrote each answer. Wherever its ratings are shown, say that they are an AI's: some were of Claude's own answers, so they may favour Claude, and no human rated them.
+- 2026-12-14 (RR-42, approved by the reviewer): the new README wording of RR-42 is approved as written. This is the reviewer's (an AI's) approval, not the owner's own reading.

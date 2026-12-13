@@ -35,7 +35,7 @@ The charts are thin because the samples' saved pages gave few prices. The sample
 2. **Links to quotes.** A claim opens in the same proof panel as everywhere else.
 3. **Samples.** They use the same view, so no sample file changed.
 4. **Phone, light and dark, tests.** `tests/map.test.ts` (the drawing rules, and every link of the drawn map on all three samples) and `e2e/rr41.e2e.ts` (each sample on both sizes and both themes, and 8 competitors on a phone).
-5. **Words.** Rows 349 to 365.
+5. **Words.** Rows 349 to 365, approved since.
 
 Also changed:
 
@@ -57,15 +57,15 @@ None. No AI call, no tokens, no cost. There is no Phase B.
 
 In `screenshots/rr-41/` on this computer (not committed): each sample on a computer and a phone, in light and dark, and `eight-competitors-phone.png`, which uses three invented names.
 
-## New wording (DRAFT)
+## New wording: approved
 
-Rows 349 to 365 of `docs/WORDS-TO-APPROVE.md`. The rest of the view uses sentences already approved.
+On 2026-12-13 the reviewer approved rows 349 to 365 for the owner, at the owner's request (with rows 298 to 305 of RR-39), and they are taken out of `docs/WORDS-TO-APPROVE.md`. Row 351 was reworded first; the table shows the approved words. This is the reviewer's approval, not the owner's own reading. The rest of the view uses sentences already approved.
 
 | No. | Words |
 |---|---|
 | 349 | Market map |
 | 350 | Price and who it is for |
-| 351 | Grouped by the words about size in what each one says about who it is for. Code reads those words, so this is not a measurement. |
+| 351 | Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything. |
 | 352 | Both sizes, or no size named |
 | 353 | Who it is for was not found |
 | 354 | No competitor here. |

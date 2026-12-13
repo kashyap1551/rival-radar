@@ -441,11 +441,11 @@ export const PROOF_VIEW = {
   next: "Next",
 } as const;
 
-// DRAFT (RR-41): the market map of a full report. Its other words are the ones the brief and the report already use.
+// Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-41): the market map of a full report. Its other words are the ones the brief and the report already use.
 export const MAP_VIEW = {
   title: "Market map",
   positionTitle: "Price and who it is for",
-  groupNote: "Grouped by the words about size in what each one says about who it is for. Code reads those words, so this is not a measurement.",
+  groupNote: "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything.",
   middle: "Both sizes, or no size named",
   unknownAudience: "Who it is for was not found",
   groupEmpty: "No competitor here.",
@@ -578,8 +578,8 @@ export const RECHECK_VIEW = {
   cut: "This page is long, so only its first part was compared.",
 } as const;
 
-// RR-39: the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button. `write` and `again` are DRAFT; the rest was
-// approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-40).
+// RR-39: the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button. approved by the reviewer for the owner, at the
+// owner's request, 2026-12-13 (RR-40; `write` and `again` in RR-41).
 export const PLAYCARD_VIEW = {
   write: "Write battlecards",
   again: "Write them again",

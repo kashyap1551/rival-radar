@@ -250,4 +250,8 @@ One dated line for each round.
 - 2026-12-13 (RR-41): a point or a cell with nothing found has no quote to open, so it leads to **the list of pages that were read** for that competitor, with what could not be read.
 - 2026-12-13 (RR-41): a competitor whose pages gave no feature at all is not marked "not found" down its column: the column says that no feature could be kept, or that no page was read.
 - 2026-12-13 (RR-41): the map is on the screen only. Print and the PDF already carry the brief and the evidence, so their page counts do not move. A free brief has no map.
+- 2026-12-13 (RR-41, approved by the reviewer for the owner, at the owner's request): rows 298 to 305 and 349 to 365 of `docs/WORDS-TO-APPROVE.md` as written, except row 351, which was changed first to "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything." **These are the reviewer's approval (an AI's, see RR-42 below), not the owner's own reading.** The README's new wording has no rows and is not part of this.
+
+## RR-42
+
 - 2026-12-13 (RR-42, the owner): **the reviewer is an AI model**, Claude (Anthropic), working as the owner's reviewer in a separate chat. It rated CLAUDE-1 blind, not knowing which model wrote each answer. Wherever its ratings are shown, say that they are an AI's: some were of Claude's own answers, so they may favour Claude, and no human rated them.

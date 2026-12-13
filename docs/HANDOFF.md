@@ -1,5 +1,11 @@
 # Handoff: the owner's open steps
 
+## Next session
+
+- Branch: `rr-41-market-map`. Last commit before this note: `0411fb1`.
+- Done: RR-41 (market map), RR-42 (README), and the reviewer's approval of their words.
+- Waiting: the merge of pull request #35. SHOWCASE-1 is next; it is not started.
+
 ## Start here
 
 - Where it stands: the site is deployed on Vercel at https://rival-radar-olive.vercel.app. RR-00 to RR-29, RR-31 and RR-33 to RR-37 are merged. Not merged: RR-38 (the launch-day check of the live site, `rr-38-final-check`; no page changed). **RR-30 (faster on a slow phone) is not done:** the owner stopped it on 2026-12-09 after its measuring step, and nothing of it is committed or pushed. What it found is kept in a git stash on this computer (`git stash list`, "RR-30 unfinished"): the measuring script and one experiment. The main numbers are in [docs/rounds/RR-31-report.md](rounds/RR-31-report.md), under "RR-30".

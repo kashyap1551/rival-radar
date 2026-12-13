@@ -39,7 +39,7 @@ export function logAiCall(fields: Record<string, unknown>): void {
 const FAULTS = {
   model_gone: "The model is no longer available on Groq. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.",
   key_refused: "Groq refused the key. Check GROQ_API_KEY.",
-  claude_not_set_up: "AI_PROVIDER says anthropic and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER back to groq.",
+  claude_not_set_up: "This step runs on Claude and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER to groq.",
   claude_key_refused: "Anthropic refused the key. Check ANTHROPIC_API_KEY.",
   claude_model_gone: "The model is no longer available from Anthropic. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.",
   search_key_refused: "The search service refused the key. Check TAVILY_API_KEY.",

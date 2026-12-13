@@ -521,7 +521,6 @@
   "{} other": "approved",
   "Write battlecards": 304,
   "Write them again": 305,
-  "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This uses AI.": 306,
   "Writing battlecards: {} of {} competitors done.": 307,
   "Looking for complaints nobody answers.": 308,
   "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.": 309,
@@ -553,7 +552,21 @@
   "What is wrong?": 333,
   "Save note": 334,
   "Your note, saved in this browser only:": 335,
-  "The note could not be saved in this browser.": 336
+  "The note could not be saved in this browser.": 336,
+  "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This sends your idea and that evidence to Anthropic’s AI.": 337,
+  "Where your words go": 338,
+  "A free brief uses Groq’s AI.": 339,
+  "In a full report, Anthropic’s Claude finds facts on competitors’ public pages, checks that each quote states its claim, writes the lessons and, when you ask, writes the battlecards and names complaints nobody answers. These steps send Anthropic your idea, text from those pages, and public reviews and comments.": 340,
+  "Groq runs the other AI steps, tagging reviews among them. If Claude is switched off, Groq runs every step.": 341,
+  "Anthropic’s documentation says of data sent to its API:": 342,
+  "“Conversation content (your prompts and Claude’s outputs) is not retained by default”": 343,
+  "Anthropic’s page on API data retention": 344,
+  "Its help centre says:": 345,
+  "“For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation”": 346,
+  "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.": 347,
+  "Anthropic’s help page on how long it keeps data": 348,
+  "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention": "not shown: the address a link goes to",
+  "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data": "not shown: the address a link goes to"
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1214,9 +1227,9 @@
   "Groq refused the key. Check GROQ_API_KEY.": "not shown: the server's log",
   "The search service refused the key. Check TAVILY_API_KEY.": "not shown: the server's log",
   "A step stopped on an error the code did not expect, and the visitor was told to try again. Its kind is in this line: look for it in the code of the step.": "not shown: the server's log",
-  "AI_PROVIDER says anthropic and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER back to groq.": "not shown: the server's log",
   "Anthropic refused the key. Check ANTHROPIC_API_KEY.": "not shown: the server's log",
-  "The model is no longer available from Anthropic. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log"
+  "The model is no longer available from Anthropic. Nothing was switched to another model. Change its name in src/lib/ai/models.ts.": "not shown: the server's log",
+  "This step runs on Claude and there is no key for it, so the step stopped. Set ANTHROPIC_API_KEY, or set AI_PROVIDER to groq.": "not shown: the server's log"
  },
  "src/app/address.ts": {
   "[data-report] .view:not(.view-off) :is(h1, h2)": "not shown: code"
@@ -1238,5 +1251,8 @@
  "src/lib/battlecards/ask.ts": {
   "battlecard for {}": "not shown: the name of an AI request",
   "open ground": "not shown: the name of an AI request"
+ },
+ "src/app/start/AiSent.tsx": {
+  "noopener noreferrer": "not shown: an HTML attribute"
  }
 }

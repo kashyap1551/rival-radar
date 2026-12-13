@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createBudget } from "../ai/budget";
-import { AiError, createGroqClient } from "../ai/groq";
+import { AI_NOT_SET_UP, AiError, createGroqClient } from "../ai/groq";
+import { providerFor } from "../ai/models";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { BATTLECARDS_USED_UP } from "../intake/dailyCap";
 import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, tooMany, type ServeDeps } from "../intake/serve";
@@ -53,6 +54,9 @@ export async function handleBattlecards(request: Request, deps: ServeDeps): Prom
   if (!body) return fail("invalid", NOT_USABLE);
   // Only a full report has battlecards: they ask the AI more than a free brief may.
   if (mode !== "full") return fail("access", BATTLECARDS_NEED_CODE);
+  // Only Claude writes battlecards (RR-40). The page does not offer them otherwise; a page opened before a setting changed is told so here, and nothing is asked of Groq.
+  const claude = claudeFor(mode, deps);
+  if (providerFor("battlecards", "groq", claude.provider) !== "anthropic" || !claude.claude) return fail("not_set_up", AI_NOT_SET_UP);
   // The input gate: nothing is asked, and nothing is spent, about a card with too little to rest a suggestion on.
   if (body.kind === "card" && !hasEnough(body.lines)) return send(200, { ok: true, mode, result: NOTHING, tokens: 0, usage: {} });
   if (!deps.groqKey) return fail("not_set_up", NOT_SET_UP);
@@ -63,7 +67,7 @@ export async function handleBattlecards(request: Request, deps: ServeDeps): Prom
   const ledger = new Ledger();
   const ai = createGroqClient({
     apiKey: deps.groqKey,
-    ...claudeFor(mode, deps),
+    ...claude,
     fetcher: deps.fetcher,
     clock,
     ledger,

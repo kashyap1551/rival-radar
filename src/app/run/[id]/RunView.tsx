@@ -51,7 +51,8 @@ function Fold({ folded, id, title, children }: { folded: boolean; id: string; ti
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
 
-export function RunView({ id }: { id: string }) {
+/** `battlecards`: may the visitor be offered "Write battlecards" (RR-40)? */
+export function RunView({ id, battlecards }: { id: string; battlecards: boolean }) {
   const [view, setView] = useState<View>({ kind: "loading" });
   const [saved, setSaved] = useState(true);
   const [now, setNow] = useState(() => Date.now());
@@ -251,7 +252,7 @@ export function RunView({ id }: { id: string }) {
         <ReportView
           report={run.report}
           meta={<RecheckControl run={run} api={api} code={code} onCode={keepCode} onFound={keepRecheck} />}
-          writing={<BattlecardsControl run={run} api={api} code={code} onCode={keepCode} onWritten={keepBattlecards} />}
+          writing={<BattlecardsControl offered={battlecards} run={run} api={api} code={code} onCode={keepCode} onWritten={keepBattlecards} />}
         />
       ) : null}
 

@@ -7,7 +7,7 @@ import { AiError, createGroqClient, type AnswerRecord } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { logFault } from "../ai/log";
 import type { ClaudeSender } from "../ai/anthropic";
-import type { AiProvider, Provider } from "../ai/models";
+import { providerFor, type AiProvider, type Provider } from "../ai/models";
 import { normalizeDomain } from "../sources/address";
 import type { AppStoreClient } from "../sources/appstore";
 import type { HnClient } from "../sources/hn";
@@ -104,7 +104,7 @@ export type ServeDeps = {
   /** The web archive as the history route asks it: more time for each request (src/lib/history/serve.ts). Left out: `wayback` is used. */
   historyWayback?: Pick<WaybackClient, "history"> | null;
   /** The most the pages route may spend reading. Left out: 48 seconds. */
-  /** AI_PROVIDER (RR-39). Left out: Groq. */
+  /** AI_PROVIDER (RR-40). "anthropic": each step runs where models.ts says. Left out: every step on Groq. */
   aiProvider?: AiProvider;
   /** Made from ANTHROPIC_API_KEY (src/lib/ai/anthropicSdk.ts). Left out: there is no key. */
   claude?: ClaudeSender;
@@ -124,7 +124,7 @@ export const ROUTE_AI_LIMITS = { timeoutMs: 30_000, maxWaitMs: 20_000 } as const
 export const PROPOSE_ROUTE_SECONDS = 120;
 export const PROPOSE_PAID_LIMITS = { timeoutMs: 60_000, totalBudgetMs: 105_000 } as const;
 
-/** What a client needs to ask Claude (RR-39): only a full report, and only when AI_PROVIDER says so. With no key the sender is missing, and the step says it is not set up. */
+/** What a client needs to ask Claude (RR-39): only a full report, and only while AI_PROVIDER has not switched Claude off. With no key the sender is missing, and a step that runs on Claude says it is not set up. */
 export function claudeFor(mode: Mode, deps: Pick<ServeDeps, "aiProvider" | "claude">): { provider?: "anthropic"; claude?: ClaudeSender } {
   return mode === "full" && deps.aiProvider === "anthropic" ? { provider: "anthropic", claude: deps.claude } : {};
 }
@@ -235,7 +235,7 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   // A route lives a limited time: no waiting for long, and the report's own cap counts what earlier steps used.
   const thinking = thinkingFor(mode, deps);
   const claude = claudeFor(mode, deps);
-  const paid = thinking.thinking === "openrouter" || claude.provider === "anthropic";
+  const paid = providerFor("competitor_proposals", thinking.thinking, claude.provider) !== "groq";
   const ai = createGroqClient({
     apiKey: deps.groqKey,
     ...thinking,

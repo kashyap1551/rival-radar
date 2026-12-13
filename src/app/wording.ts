@@ -560,7 +560,7 @@ export const RECHECK_VIEW = {
 export const PLAYCARD_VIEW = {
   write: "Write battlecards",
   again: "Write them again",
-  help: "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This uses AI.",
+  help: "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This sends your idea and that evidence to Anthropic’s AI.",
   working: (done: number, total: number) => `Writing battlecards: ${done} of ${total} competitors done.`,
   looking: "Looking for complaints nobody answers.",
   codeLabel: "Access code",
@@ -592,4 +592,22 @@ export const PLAYCARD_VIEW = {
   wrongSave: "Save note",
   wrongSaved: "Your note, saved in this browser only:",
   wrongFailed: "The note could not be saved in this browser.",
+} as const;
+
+// DRAFT (RR-40, part 3): which AI company reads what, under the form where a report is started. The two quotes are Anthropic's own words, read on 2026-12-13 at the two addresses
+// below: they are copied exactly, curly apostrophe and all, and are changed only when those pages change.
+export const AI_SENT = {
+  title: "Where your words go",
+  brief: "A free brief uses Groq’s AI.",
+  full: "In a full report, Anthropic’s Claude finds facts on competitors’ public pages, checks that each quote states its claim, writes the lessons and, when you ask, writes the battlecards and names complaints nobody answers. These steps send Anthropic your idea, text from those pages, and public reviews and comments.",
+  rest: "Groq runs the other AI steps, tagging reviews among them. If Claude is switched off, Groq runs every step.",
+  docsSays: "Anthropic’s documentation says of data sent to its API:",
+  docsQuote: "“Conversation content (your prompts and Claude’s outputs) is not retained by default”",
+  docsLink: "Anthropic’s page on API data retention",
+  docsUrl: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+  helpSays: "Its help centre says:",
+  helpQuote: "“For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation”",
+  helpRest: "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.",
+  helpLink: "Anthropic’s help page on how long it keeps data",
+  helpUrl: "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
 } as const;

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
+import { providerFor } from "../ai/models";
 import { Ledger, tokensOf } from "../ai/ledger";
 import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, ROUTE_AI_LIMITS, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
@@ -42,7 +43,7 @@ export async function handleVerdict(request: Request, deps: ServeDeps): Promise<
     budget: createBudget([{ label: "this report", limit: TOKEN_CAP[mode], used: () => body.usedTokens + tokensOf(ledger.total()) }]),
     onAnswer: deps.onAnswer,
     ...ROUTE_AI_LIMITS,
-    ...(thinking.thinking === "openrouter" || claude.provider === "anthropic" ? { timeoutMs: VERDICT_PAID_TIMEOUT_MS } : {}),
+    ...(providerFor("brief_verdict", thinking.thinking, claude.provider) !== "groq" ? { timeoutMs: VERDICT_PAID_TIMEOUT_MS } : {}),
   });
   try {
     const result = await writeVerdict({ ai, mode, lines: body.lines, deadlineAt: started + VERDICT_DEADLINE_MS });

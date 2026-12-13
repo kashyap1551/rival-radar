@@ -231,3 +231,12 @@ One dated line for each round.
 - 2026-12-11 (RR-39, the owner): "This is wrong" notes **stay in the reader's browser** and are not sent, the same privacy promise as in the owner's other products. This closes the question left open above.
 - 2026-12-11 (RR-39, the owner): before any switch to Claude, **the README and the site must say that pages and reviews go to Anthropic**. The wording is drafted for the owner to approve and is not in the repository yet.
 - 2026-12-13 (RR-39, the owner): the blind ratings of CLAUDE-1 were given by **the reviewer** at the owner's request and are recorded as the reviewer's. Model recommendations are in docs/evals/CLAUDE-1-results.md; no model or setting is changed.
+
+## RR-40
+
+- 2026-12-13 (RR-40, the owner's round, applying CLAUDE-1): page facts and the quote check run on Claude Sonnet 5.5; lessons, battlecards and the openings on Claude Haiku 5.5; tagging stays on Groq; steps that were not measured stay on Groq; a free brief stays on Groq. The one table is `src/lib/ai/models.ts`. Each Claude step is asked with the settings it was measured with (Sonnet thinks at medium effort, Haiku does not think).
+- 2026-12-13 (RR-40): `AI_PROVIDER` is now a switch that takes Claude out, not one that puts it in. This replaces the RR-39 default of Groq: **after the merge the live site uses Claude without any setting**, so the key must be in Vercel before the merge.
+- 2026-12-13 (RR-40, where the brief left room): any value of `AI_PROVIDER` other than `anthropic` or nothing switches Claude off, so that a mistyped word stops spending rather than starts it. The same switch takes the thinking steps off OpenRouter, because the brief says "every step".
+- 2026-12-13 (RR-40): with no key, a Claude step stops and says so; it does not go back to Groq by itself (as in RR-39). Battlecards are hidden, and their route refuses, when their step is not on Claude or there is no key.
+- 2026-12-13 (RR-40, left open): the combination of lessons written by Haiku and checked by Sonnet was not measured as a pair. CLAUDE-1 measured each on its own.
+- 2026-12-13 (RR-40): the site quotes both of Anthropic's published statements on API data, because they differ: the API documentation says conversation content is not retained by default, and the help centre says inputs and outputs are deleted within 30 days. The reviewer may cut one.

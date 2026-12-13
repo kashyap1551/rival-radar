@@ -7,7 +7,7 @@ import { Ledger } from "@/lib/ai/ledger";
 import { aiCallLine } from "@/lib/ai/log";
 import { claudeChoice, modelFor, MODELS, STEPS, type Job } from "@/lib/ai/models";
 import { dollarsOf } from "@/lib/ai/providers";
-import { aiProvider } from "@/lib/ai/setting";
+import { aiProvider, thinkingProvider } from "@/lib/ai/setting";
 import { realServeDeps } from "@/lib/intake/deps";
 import { claudeFor } from "@/lib/intake/serve";
 import { fakeClock, fakeFetch, jsonResponse, timeoutError } from "./helpers/fakeNet";
@@ -17,7 +17,7 @@ import { fakeClock, fakeFetch, jsonResponse, timeoutError } from "./helpers/fake
 const JOBS = Object.keys(STEPS) as Job[];
 const schema = z.object({ colour: z.string() });
 const SHAPE = { type: "object", properties: { colour: { type: "string" } }, required: ["colour"], additionalProperties: false };
-const ask = { job: "tagging", label: "tags", system: "Reply in JSON.", user: "What colour?", schema, shape: SHAPE, maxCompletionTokens: 200 } as const;
+const ask = { job: "battlecards", label: "tags", system: "Reply in JSON.", user: "What colour?", schema, shape: SHAPE, maxCompletionTokens: 200 } as const;
 
 const message = (text = '{"colour":"blue"}', stop = "end_turn") =>
   jsonResponse({ id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text }], stop_reason: stop, stop_sequence: null, usage: { input_tokens: 1_000, output_tokens: 100 } });
@@ -44,23 +44,45 @@ function setUp(answers: (() => Response | Promise<Response>)[]) {
 
 afterEach(() => vi.restoreAllMocks());
 
+/** The table of RR-40: these go to Claude, and every other step stays on Groq. */
+const ON_CLAUDE: Partial<Record<Job, string>> = {
+  page_facts: "claude-sonnet-5-5",
+  fact_support: "claude-sonnet-5-5",
+  lessons: "claude-haiku-5-5",
+  battlecards: "claude-haiku-5-5",
+  white_space: "claude-haiku-5-5",
+};
+
 describe("which model does which step", () => {
-  it("gives reading, tagging and checks to Haiku and reasoning and drafting to Sonnet", () => {
-    const claude = Object.fromEntries(JOBS.map((job) => [job, modelFor(job, "groq", "anthropic")]));
-    for (const job of ["page_facts", "history_changes", "tagging", "fact_support", "offer_features", "open_roles"]) expect(claude[job], job).toBe("claude-haiku-5-5");
-    for (const job of ["lessons", "market_summary", "competitor_proposals", "brief_verdict", "battlecards", "white_space"]) expect(claude[job], job).toBe("claude-sonnet-5-5");
+  it("runs each step where CLAUDE-1 says, with the settings it was measured with", () => {
+    for (const job of JOBS) expect(modelFor(job, "groq", "anthropic"), job).toBe(ON_CLAUDE[job] ?? STEPS[job].groq);
+    expect(claudeChoice("page_facts", MODELS.claudeSonnet)).toEqual({ model: MODELS.claudeSonnet, effort: "medium", thinks: true });
+    expect(claudeChoice("fact_support", MODELS.claudeSonnet)).toEqual({ model: MODELS.claudeSonnet, effort: "medium", thinks: true });
+    for (const job of ["lessons", "battlecards", "white_space"] as const) expect(claudeChoice(job, MODELS.claudeHaiku), job).toEqual({ model: MODELS.claudeHaiku, effort: "low", thinks: false });
   });
 
-  it("never sends a free brief to Claude, and leaves every step where it was unless AI_PROVIDER says anthropic", () => {
+  it("keeps tagging on Groq", () => {
+    expect(modelFor("tagging", "groq", "anthropic")).toBe(MODELS.gptOss120b);
+    expect(modelFor("tagging", "openrouter", "anthropic")).toBe(MODELS.gptOss120b);
+  });
+
+  it("puts every step on Groq, the thinking jobs too, when AI_PROVIDER is anything but anthropic", () => {
+    for (const value of ["groq", " Groq ", "off", "Claude"]) {
+      const env = { AI_PROVIDER: value, THINKING_PROVIDER: "openrouter" };
+      expect(aiProvider(env), value).toBe("groq");
+      for (const job of JOBS) expect(modelFor(job, thinkingProvider(env), aiProvider(env)), `${value} ${job}`).toBe(STEPS[job].groq);
+    }
+    for (const env of [{}, { AI_PROVIDER: "" }, { AI_PROVIDER: " anthropic " }]) expect(aiProvider(env)).toBe("anthropic");
+    expect(thinkingProvider({ THINKING_PROVIDER: "openrouter" })).toBe("openrouter");
+  });
+
+  it("never sends a free brief to Claude, and a client that is told nothing asks Groq", () => {
     expect(modelFor("free_brief", "groq", "anthropic")).toBe(STEPS.free_brief.groq);
     for (const job of JOBS) expect(modelFor(job), job).toBe(STEPS[job].groq);
-    expect(aiProvider({})).toBe("groq");
-    expect(aiProvider({ AI_PROVIDER: "Claude" })).toBe("groq");
-    expect(aiProvider({ AI_PROVIDER: " anthropic " })).toBe("anthropic");
   });
 
   it("comes before THINKING_PROVIDER", () => {
-    expect(modelFor("lessons", "openrouter", "anthropic")).toBe(MODELS.claudeSonnet);
+    expect(modelFor("lessons", "openrouter", "anthropic")).toBe(MODELS.claudeHaiku);
   });
 
   it("is asked by a full report only", () => {
@@ -71,7 +93,8 @@ describe("which model does which step", () => {
   });
 
   it("reads the two settings on the server, and has no sender without a key", () => {
-    expect(realServeDeps({}).aiProvider).toBe("groq");
+    expect(realServeDeps({}).aiProvider).toBe("anthropic");
+    expect(realServeDeps({ AI_PROVIDER: "groq" }).aiProvider).toBe("groq");
     expect(realServeDeps({ AI_PROVIDER: "anthropic" }).claude).toBeUndefined();
     expect(realServeDeps({ AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "invented" }).claude).toBeTypeOf("function");
   });
@@ -111,7 +134,7 @@ describe("a step on Claude", () => {
   it("writes one log line with the step, the prompt version, the model, the tokens, the dollars and the time", async () => {
     const w = setUp([() => message()]);
     await w.client.chat(ask);
-    expect(w.lines).toEqual([expect.objectContaining({ job: "tagging", promptVersion: "1", provider: "anthropic", model: "claude-haiku-5-5", tokensIn: 1_000, tokensOut: 100, costUsd: 0.00015, ms: 0, ok: true })]);
+    expect(w.lines).toEqual([expect.objectContaining({ job: "battlecards", promptVersion: "1", provider: "anthropic", model: "claude-haiku-5-5", tokensIn: 1_000, tokensOut: 100, costUsd: 0.00015, ms: 0, ok: true })]);
   });
 
   it("prices Haiku at $0.10 and $0.50 and Sonnet at $2 and $10 a million tokens", () => {

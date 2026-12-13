@@ -7,6 +7,8 @@ import { dollarsOf } from "../src/lib/ai/providers";
 import { SHAPES } from "../src/lib/ai/shapes";
 import { ARM_MODELS, ARM_NAMES, CLAUDE1, estimate, lineCounts, ratingSheets, recorder, renderResults as renderClaudeResults, runArm, type Ai, type Frozen, type Inputs } from "../src/lib/eval/claude1";
 import { createBatchSender, emptyBatchState, type BatchState } from "../src/lib/eval/claudeBatch";
+import { runSmoke, SMOKE40, smokeEstimate, smokeLines } from "../src/lib/eval/smoke40";
+import { realServeDeps } from "../src/lib/intake/deps";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient, type AnswerRecord, type CallRecord } from "../src/lib/ai/groq";
 import { Ledger, tokensOf } from "../src/lib/ai/ledger";
@@ -53,11 +55,12 @@ import type { RunRecord } from "../src/lib/run/types";
 // npm run eval -- voice2    (docs/evals/VOICE-2.md: the UK, the newest texts only, cap 22,000 tokens, all on gpt-oss-20b; lists 30 tagged texts for the reviewer)
 // npm run eval -- lessons1 [us|in]  (docs/evals/LESSONS-1.md: US and India, the saved claims, changes and counts of FACTS-2, HISTORY-2 and VOICE-1, cap 40,000 tokens, all on qwen/qwen3.8-27b)
 // npm run eval -- thinking1 [--dry]  (docs/evals/THINKING-1.md: lessons, proposals and verdicts on Sonnet 5.5 through OpenRouter. PAID, at most $1.00, and only with RR_OPENROUTER_GO=yes; --dry sends nothing)
+// npm run eval -- smoke40 [--dry]  (RR-40: one small full report with battlecards on the step table. PAID, at most 15 requests and $0.25, and only with RR_SMOKE_GO=yes; --dry sends nothing)
 // npm run eval -- claude1 [--dry]  (docs/evals/CLAUDE-1.md: Groq's models against Claude Haiku 5.5 and Sonnet 5.5, and the battlecards. PAID, at most $4.00, and only with RR_CLAUDE_GO=yes; --dry sends nothing)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry] | claude1 [--dry]";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry] | claude1 [--dry] | smoke40 [--dry]";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -593,9 +596,52 @@ async function runClaude1(dry: boolean): Promise<number> {
   return batches.stopped() ? 2 : 0;
 }
 
+/** SMOKE-40 (RR-40, Phase B). What it asked and what it cost is printed and kept in .cache, which git ignores. */
+async function runSmoke40(dry: boolean): Promise<number> {
+  if (!existsSync(SMOKE40.sample)) {
+    console.log(`Saved data is missing: ${SMOKE40.sample}`);
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const saved = (JSON.parse(readFileSync(SMOKE40.sample, "utf8")) as { run: RunRecord }).run;
+  if (dry) {
+    const plan = smokeEstimate(saved);
+    console.log(`Dry run: nothing is sent. Competitors: ${plan.competitors.join(", ")}`);
+    console.log(`About ${plan.requests} AI requests (at most ${SMOKE40.maxCalls}); Claude likely about $${plan.dollars.toFixed(2)}, at most $${SMOKE40.capDollars.toFixed(2)}.`);
+    console.log("Tokens used: 0");
+    return 0;
+  }
+  if (process.env[SMOKE40.goVariable] !== "yes") {
+    console.log(`This run costs money. It runs only with ${SMOKE40.goVariable}=yes, after the owner has typed "go RR-40-B".`);
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const groqKey = requireSetting("GROQ_API_KEY");
+  requireSetting("ANTHROPIC_API_KEY");
+  const deps = realServeDeps();
+  if (deps.aiProvider !== "anthropic") {
+    console.log("AI_PROVIDER has switched Claude off, so there is nothing to try. Remove it for this run.");
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const result = await runSmoke({ ...deps, claude: deps.claude!, groqKey }, saved, { now: () => Date.now(), fetcher: (input, init) => fetch(input, init) });
+  mkdirSync(".cache", { recursive: true });
+  writeFileSync(SMOKE40.out, JSON.stringify(result, null, 2), "utf8");
+  for (const line of smokeLines(result)) console.log(line);
+  console.log(`Kept in ${SMOKE40.out}`);
+  return result.checks.every((c) => c.pass) ? 0 : 2;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
+  if (which === "smoke40") {
+    if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
+      console.log(USAGE);
+      return 1;
+    }
+    return runSmoke40(args[1] === "--dry");
+  }
   if (which === "claude1") {
     if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
       console.log(USAGE);

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { accessHeaders } from "@/lib/access/header";
+import type { ClaudeSender } from "@/lib/ai/anthropic";
+import { AI_NOT_SET_UP } from "@/lib/ai/groq";
 import { cardLines, savedSources } from "@/lib/battlecards/lines";
 import { canMakeBattlecards, LONGEST_WAIT_MS, writeBattlecards } from "@/lib/battlecards/run";
 import { BATTLECARDS_NEED_CODE, BATTLECARDS_ROUTE_SECONDS, handleBattlecards } from "@/lib/battlecards/serve";
@@ -19,17 +21,23 @@ const CODE = "invented-access-code-for-tests-0000";
 const lines = cardLines(REPORT, SOURCES).cards[0].lines;
 const card = { runId: "run-1", idea: REPORT.idea, kind: "card", competitor: "Acme", lines };
 const said = { win: [{ text: "Keep working when the connection drops.", evidence: "e3" }], objections: [] };
-const groqAnswer = (content: unknown = said) => jsonResponse({ choices: [{ message: { content: JSON.stringify(content) }, finish_reason: "stop" }], usage: { prompt_tokens: 500, completion_tokens: 60 } });
 
-function setUp(extra: Partial<ServeDeps> = {}, answer: () => Response = () => groqAnswer()) {
+/** Claude, which alone writes battlecards (RR-40): it answers what `answer` holds, and every request is noted. */
+function setUp(extra: Partial<ServeDeps> = {}, text: string = JSON.stringify(said), tokens: readonly [number, number] = [500, 60]) {
   const time = fakeClock();
-  const net = fakeFetch(() => answer(), time.clock.now);
-  const deps = { accessCode: CODE, groqKey: "invented-groq-key", tavilyKey: undefined, web: {} as ServeDeps["web"], clock: time.clock, fetcher: net.fetcher, ...extra } satisfies ServeDeps;
+  const net = fakeFetch(() => jsonResponse({}), time.clock.now);
+  const calls: Parameters<ClaudeSender>[0][] = [];
+  const claude: ClaudeSender = async (params) => {
+    calls.push(params);
+    return { ok: true, text, stopReason: "end_turn", tokensIn: tokens[0], tokensOut: tokens[1] };
+  };
+  const deps = { accessCode: CODE, groqKey: "invented-groq-key", tavilyKey: undefined, web: {} as ServeDeps["web"], clock: time.clock, fetcher: net.fetcher, aiProvider: "anthropic", claude, ...extra } satisfies ServeDeps;
   const ask = async (body: unknown, code: string | null = CODE) => {
     const response = await handleBattlecards(new Request("http://site.example/api/run/battlecards", { method: "POST", headers: { "Content-Type": "application/json", ...(code ? accessHeaders(code) : {}) }, body: JSON.stringify(body) }), deps);
     return { status: response.status, body: (await response.json()) as Record<string, unknown> };
   };
-  return { ask, calls: net.calls };
+  /** `net`: requests to anyone but Claude. */
+  return { ask, calls, net: net.calls };
 }
 
 describe("the battlecards route", () => {
@@ -40,6 +48,15 @@ describe("the battlecards route", () => {
     expect(out.status).toBe(200);
     expect(out.body).toMatchObject({ ok: true, result: { win: [{ text: "Keep working when the connection drops.", lineId: "complaint:bugs" }], objections: [], dropped: 0 }, tokens: 560 });
     expect(w.calls).toHaveLength(1);
+  });
+
+  it("asks no one when its step does not run on Claude or Claude has no key: Groq writes no battlecards", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    for (const off of [{ aiProvider: "groq" }, { aiProvider: undefined }, { claude: undefined }] as const) {
+      const w = setUp(off);
+      expect(await w.ask(card), JSON.stringify(off)).toMatchObject({ status: 503, body: { kind: "not_set_up", message: AI_NOT_SET_UP } });
+      expect([w.calls.length, w.net.length]).toEqual([0, 0]);
+    }
   });
 
   it("asks nothing without the access code", async () => {
@@ -64,7 +81,7 @@ describe("the battlecards route", () => {
 
   it("keeps the other cards when one answer cannot be used", async () => {
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const w = setUp({}, () => jsonResponse({ choices: [{ message: { content: "not json" }, finish_reason: "stop" }], usage: { prompt_tokens: 5, completion_tokens: 1 } }));
+    const w = setUp({}, "not json", [5, 1]);
     expect(await w.ask(card)).toMatchObject({ status: 200, body: { result: { win: [], objections: [] } } });
   });
 

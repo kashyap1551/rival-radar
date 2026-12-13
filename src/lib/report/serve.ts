@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createBudget } from "../ai/budget";
 import { createGroqClient } from "../ai/groq";
 import { Ledger, tokensOf } from "../ai/ledger";
-import type { Provider } from "../ai/models";
+import { providerFor, type Provider } from "../ai/models";
 import { bodyOf, claudeFor, fail, guard, NOT_SET_UP, NOT_USABLE, send, stopped, thinkingFor, tooMany, type ServeDeps } from "../intake/serve";
 import { TOKEN_CAP } from "../intake/types";
 import { realClock } from "../sources/http";
@@ -87,7 +87,7 @@ export async function handleLessons(request: Request, deps: ServeDeps): Promise<
       countryNames: body.countryNames,
       names: body.names,
       items: body.items,
-      limits: lessonsTimes(claude.provider ?? thinking.thinking, started),
+      limits: lessonsTimes(providerFor("lessons", thinking.thinking, claude.provider), started),
     });
     return send(200, { ok: true, mode, result, tokens: tokensOf(ledger.total()), usage: ledger.toJSON() });
   } catch (error) {

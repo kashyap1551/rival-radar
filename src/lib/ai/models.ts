@@ -10,7 +10,7 @@ export const MODELS = {
   gptOss20b: "openai/gpt-oss-20b",
   /** On OpenRouter, paid (RR-15): only the thinking jobs of a full report, and only when THINKING_PROVIDER says so. */
   sonnet: "anthropic/claude-sonnet-5.5",
-  /** On Anthropic's own API, paid (RR-39): only a full report, and only when AI_PROVIDER says so. */
+  /** On Anthropic's own API, paid (RR-39): only a full report, only the steps below that have a Claude entry (RR-40). */
   claudeHaiku: "claude-haiku-5-5",
   claudeSonnet: "claude-sonnet-5-5",
 } as const;
@@ -19,7 +19,7 @@ export type ModelId = (typeof MODELS)[keyof typeof MODELS];
 
 export type Provider = "groq" | "openrouter" | "anthropic";
 
-/** What AI_PROVIDER may say: which company runs the steps of a full report. */
+/** "anthropic": each step runs where STEPS says (RR-40). "groq": every step runs on Groq, which is what AI_PROVIDER does when it is set to switch Claude off. */
 export type AiProvider = "groq" | "anthropic";
 
 export const PROVIDER_OF_MODEL: Record<ModelId, Provider> = {
@@ -49,39 +49,39 @@ type Step = {
   /** Goes into the log line. Raise it when the step's instructions change. */
   promptVersion: string;
   groq: GroqModelId;
-  /** Null: the step never goes to Claude. */
+  /** Which company runs this step of a full report (RR-40): an entry here means Claude, asked this way; null means Groq. */
   claude: ClaudeChoice | null;
 };
 
-/** Reading, tagging and checking: the small model, without thinking. */
+/** The small model, without thinking. */
 const HAIKU: ClaudeChoice = { model: MODELS.claudeHaiku, effort: "low", thinks: false };
-/** Reasoning and drafting: the larger model. */
+/** The larger model, which thinks before it answers. */
 const SONNET: ClaudeChoice = { model: MODELS.claudeSonnet, effort: "medium", thinks: true };
-/** Short drafting. */
-const SONNET_SHORT: ClaudeChoice = { model: MODELS.claudeSonnet, effort: "low", thinks: true };
 
+// The provider of each step (RR-40) applies the results of CLAUDE-1 (docs/evals/CLAUDE-1-results.md). A step that was measured there and did better on Claude has a Claude
+// entry, with the settings it was measured with. Tagging was measured and stays on Groq; a step that was not measured stays on Groq.
 export const STEPS = {
-  page_facts: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: HAIKU },
-  lessons: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: SONNET },
-  market_summary: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: SONNET_SHORT },
-  competitor_proposals: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: SONNET },
+  page_facts: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: SONNET },
+  lessons: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: HAIKU },
+  market_summary: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: null },
+  competitor_proposals: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: null },
   /** The brief's one-line verdict in a full report, while the thinking jobs are on Groq (RR-15, part C). A free brief's verdict is the job `free_brief`. */
-  brief_verdict: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: SONNET_SHORT },
-  history_changes: { role: "facts_lessons", promptVersion: "1", groq: MODELS.gptOss120b, claude: HAIKU },
+  brief_verdict: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: null },
+  history_changes: { role: "facts_lessons", promptVersion: "1", groq: MODELS.gptOss120b, claude: null },
   /** Every question of a free brief. Anyone can start one without the access code, so it must cost nothing: it never goes to a paid model. */
   free_brief: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: null },
   /** Review and comment tagging: `openai/gpt-oss-120b` since RR-08, part B1 (it was `openai/gpt-oss-20b`, whose VOICE-3 re-tag missed the bar: 19 right, 9 weak, 2 wrong of 30). Whether it fits the 150,000-token cap is measured in docs/evals/SAMPLES-3.md; one line here puts the small model back. */
-  tagging: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: HAIKU },
-  /** "Does this quote state this claim?" (RR-02, part C4): a small, cheap check. */
-  fact_support: { role: "quote_checks", promptVersion: "1", groq: MODELS.gptOss20b, claude: HAIKU },
+  tagging: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: null },
+  /** "Does this quote state this claim?" (RR-02, part C4): the check of the facts, of the offer's features and of the lessons. */
+  fact_support: { role: "quote_checks", promptVersion: "1", groq: MODELS.gptOss20b, claude: SONNET },
   /** The features a competitor's pages list (RR-06, part C1). */
-  offer_features: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: HAIKU },
+  offer_features: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: null },
   /** The open roles on a competitor's careers page, grouped by team (RR-06, part C2). */
-  open_roles: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: HAIKU },
+  open_roles: { role: "proposals_tagging", promptVersion: "1", groq: MODELS.gptOss120b, claude: null },
   /** Where the founder can win against one competitor, and answers to likely objections (RR-39). */
-  battlecards: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: SONNET },
+  battlecards: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: HAIKU },
   /** Which counted complaints no competitor's promise answers (RR-39). */
-  white_space: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: SONNET },
+  white_space: { role: "facts_lessons", promptVersion: "1", groq: MODELS.qwen, claude: HAIKU },
 } as const satisfies Record<string, Step>;
 
 export type Job = keyof typeof STEPS;
@@ -95,14 +95,17 @@ export const MODEL_FOR_JOB = Object.fromEntries(Object.entries(STEPS).map(([job,
  */
 export const THINKING_JOBS: readonly Job[] = ["competitor_proposals", "lessons", "market_summary", "brief_verdict"];
 
-/** The model of a job, given where the thinking jobs run and which company runs the rest. AI_PROVIDER=anthropic comes first: it takes every step that has a Claude entry. */
+/** The model of a job, given where the thinking jobs run and whether Claude is switched on. A step with a Claude entry goes there first. Left out: Groq, which is what a free brief and the scripts get. */
 export function modelFor(job: Job, thinking: Provider = "groq", ai: AiProvider = "groq"): ModelId {
   const claude = STEPS[job].claude;
   if (ai === "anthropic" && claude) return claude.model;
   return thinking === "openrouter" && THINKING_JOBS.includes(job) ? MODELS.sonnet : STEPS[job].groq;
 }
 
-/** How a step is asked of a Claude model. A step with no Claude entry, asked of one all the same (a comparison run), is asked the plain way. */
+/** Which company a job goes to: what a route looks at to decide how long to give it. */
+export const providerFor = (job: Job, thinking: Provider = "groq", ai: AiProvider = "groq"): Provider => PROVIDER_OF_MODEL[modelFor(job, thinking, ai)];
+
+/** How a step is asked of a Claude model. A step asked of a model that is not its own (a comparison run) is asked the plain way. */
 export function claudeChoice(job: Job, model: ClaudeModelId): ClaudeChoice {
   const own = STEPS[job].claude;
   return own?.model === model ? own : { ...(model === MODELS.claudeHaiku ? HAIKU : SONNET), model };

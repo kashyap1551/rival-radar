@@ -566,7 +566,24 @@
   "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.": "approved",
   "Anthropic’s help page on how long it keeps data": "approved",
   "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention": "not shown: the address a link goes to",
-  "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data": "not shown: the address a link goes to"
+  "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data": "not shown: the address a link goes to",
+  "Market map": 349,
+  "Price and who it is for": 350,
+  "Grouped by the words about size in what each one says about who it is for. Code reads those words, so this is not a measurement.": 351,
+  "Both sizes, or no size named": 352,
+  "Who it is for was not found": 353,
+  "No competitor here.": 354,
+  "Not on the scale": 355,
+  "No price for a month or a year was found, so there is no scale.": 356,
+  "Price not found": 357,
+  "{}, in another currency": 358,
+  "Feature grid": 359,
+  "A filled mark opens the quote. Any other mark opens the list of pages read. Features are looked for on the product and pricing pages, and on the home page where no product page was read.": 360,
+  "Found on the pages read": 361,
+  "No feature could be kept from its pages": 362,
+  "No page was read": 363,
+  "Not found does not mean that the product lacks the feature.": 364,
+  "The pages read for each competitor": 365
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1254,5 +1271,15 @@
  },
  "src/app/start/AiSent.tsx": {
   "noopener noreferrer": "not shown: an HTML attribute"
+ },
+ "src/app/run/[id]/MarketMap.tsx": {
+  "map-mark map-mark-reading": "not shown: code",
+  "map-mark map-mark-found": "not shown: code",
+  "map-mark map-mark-not": "not shown: code",
+  "map-mark map-mark-none": "not shown: code"
+ },
+ "src/lib/map/map.ts": {
+  "Pages of {}": "not shown: code",
+  "Offer of {}": "not shown: code"
  }
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { ANSWER_VIEW, BRIEF_VIEW, FRAME, REPORT_VIEW, VOICE_VIEW } from "../src/app/wording";
+import { ANSWER_VIEW, BRIEF_VIEW, FRAME, REPORT_VIEW, VOICE_VIEW, MAP_VIEW } from "../src/app/wording";
 import { SECTION_VIEWS } from "../src/lib/report/views";
 import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
@@ -65,6 +65,7 @@ for (const { id } of SAMPLES) {
       BRIEF_VIEW.brief,
       `${BRIEF_VIEW.battlecards}${report.competitors.length}`,
       ...(expected.changes > 0 ? [ANSWER_VIEW.changes] : []),
+      MAP_VIEW.title,
       ...SECTION_VIEWS.map((view, i) => `${i + 1}. ${REPORT_VIEW.sections[view]}`),
     ]);
     expect(await parts.locator(".count").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");

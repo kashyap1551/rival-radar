@@ -38,6 +38,9 @@ export const FIND = `(() => {
       const list = e.closest('[data-claim-list]') || document.body;
       if (seen.has(list)) skip = 'a claim link: the first of its list is clicked here, every one is opened in rr24.e2e.ts';
       seen.add(list);
+    } else if (href && href.startsWith('#map-pages-')) {
+      if (seen.has('p:' + href)) skip = 'a market map link to a list of pages already clicked on this page';
+      seen.add('p:' + href);
     } else if (seen.has('k:' + key)) skip = 'the same control (name and target) as one already clicked on this page';
     seen.add('k:' + key);
     out.push({ i: out.length, key, cls: (typeof e.className === 'string' ? e.className : '').split(/\\s+/).filter(Boolean).slice(0, 2).join('.') || tag, label, href, w: Math.round(box.width), h: Math.round(box.height), inline: Boolean(sentence), clipped: tag === 'a' && (e.classList.contains('b-link') || e.classList.contains('b-claim')) && e.parentElement.tagName === 'SPAN', skip });

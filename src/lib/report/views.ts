@@ -5,7 +5,7 @@
 
 /** The eight numbered sections, each a view of its own. */
 export const SECTION_VIEWS = ["market", "positioning", "pricing", "offer", "selling", "voice", "lessons", "sources"] as const;
-export const VIEWS = ["brief", "battlecards", "changes", ...SECTION_VIEWS] as const;
+export const VIEWS = ["brief", "battlecards", "changes", "map", ...SECTION_VIEWS] as const;
 
 export type SectionView = (typeof SECTION_VIEWS)[number];
 export type View = (typeof VIEWS)[number];
@@ -26,13 +26,13 @@ export function viewOfAnchor(anchor: string): View | null {
   return Object.hasOwn(PARTS, anchor) ? PARTS[anchor] : null;
 }
 
-/** `address` is the part after the path: "?view=pricing#claim-c001". A report without changes has no view of them. */
-export function placeOf(address: string, hasChanges: boolean): Place {
+/** `address` is the part after the path: "?view=pricing#claim-c001". A report without changes has no view of them, and a free brief has no market map (RR-41). */
+export function placeOf(address: string, hasChanges: boolean, hasMap = true): Place {
   const [query, ...rest] = address.split("#");
   const anchor = rest.join("#");
   const named = viewOfAnchor(anchor) ?? asView(new URLSearchParams(query).get("view")) ?? "brief";
   return {
-    view: named === "changes" && !hasChanges ? "brief" : named,
+    view: (named === "changes" && !hasChanges) || (named === "map" && !hasMap) ? "brief" : named,
     claim: anchor.startsWith("claim-") ? anchor.slice("claim-".length) || null : null,
     target: anchor.startsWith("lesson-") || anchor === "recheck" ? anchor : null,
   };

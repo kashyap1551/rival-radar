@@ -168,8 +168,8 @@ for (const theme of ["light", "dark"] as const) {
         await expect(page.locator("#changes .change-row")).toHaveCount(changesOf(report).length);
         // The parts of the report are in its one list (RR-33), and the side menu holds the pages of the app only.
         const parts = page.getByRole("navigation", { name: REPORT_VIEW.contents });
-        await expect(parts.getByRole("link")).toHaveCount(changesOf(report).length > 0 ? 11 : 10);
-        for (const link of await parts.getByRole("link").all()) expect(await link.getAttribute("href")).toMatch(/^\?view=(brief|battlecards|changes|market|positioning|pricing|offer|selling|voice|lessons|sources)$/);
+        await expect(parts.getByRole("link")).toHaveCount(changesOf(report).length > 0 ? 12 : 11);
+        for (const link of await parts.getByRole("link").all()) expect(await link.getAttribute("href")).toMatch(/^\?view=(brief|battlecards|changes|map|market|positioning|pricing|offer|selling|voice|lessons|sources)$/);
         await expect(page.getByRole("navigation", { name: ANSWER_VIEW.jump })).toHaveCount(0);
         await expect(primaries(page)).toHaveText(REPORT_VIEW.print);
         await accessible(page);

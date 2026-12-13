@@ -441,6 +441,28 @@ export const PROOF_VIEW = {
   next: "Next",
 } as const;
 
+// DRAFT (RR-41): the market map of a full report. Its other words are the ones the brief and the report already use.
+export const MAP_VIEW = {
+  title: "Market map",
+  positionTitle: "Price and who it is for",
+  groupNote: "Grouped by the words about size in what each one says about who it is for. Code reads those words, so this is not a measurement.",
+  middle: "Both sizes, or no size named",
+  unknownAudience: "Who it is for was not found",
+  groupEmpty: "No competitor here.",
+  offScale: "Not on the scale",
+  noScale: "No price for a month or a year was found, so there is no scale.",
+  priceUnknown: "Price not found",
+  otherCurrency: (price: string) => `${price}, in another currency`,
+  gridTitle: "Feature grid",
+  gridNote: "A filled mark opens the quote. Any other mark opens the list of pages read. Features are looked for on the product and pricing pages, and on the home page where no product page was read.",
+  found: "Found on the pages read",
+  notFound: "Not found on the pages read",
+  noList: "No feature could be kept from its pages",
+  notRead: "No page was read",
+  absent: "Not found does not mean that the product lacks the feature.",
+  pagesTitle: "The pages read for each competitor",
+} as const;
+
 export const BRIEF_VIEW = {
   brief: "The brief",
   // The one-line verdict (RR-15, part C). Approved by the owner, 2026-12-09 (RR-23).

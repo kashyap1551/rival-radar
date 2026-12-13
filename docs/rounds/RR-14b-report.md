@@ -1,5 +1,7 @@
 # RR-14b report: Inter loaded, the reviewer's answers, and a shorter printed appendix
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Every sheet keeps at least 24 px above its footer, both checks are green here and on GitHub, and the decisions are recorded. **The 20-page goal is not met:** the samples print in 33, 31 and 28 pages. Why is under Checks.
 
 **Live runs: none.** No AI call, 0 tokens. No new package.

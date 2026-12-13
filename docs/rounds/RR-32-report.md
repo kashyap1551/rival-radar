@@ -1,5 +1,7 @@
 # RR-32 report: the case study, short enough for the site
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 ## Status
 
 Done. `private/CASE-STUDY-SITE.md` exists and follows the round's rules. It is **not committed and not quoted here**: it is a document for the owner to approve, so it stays in `private/` (git ignores it) until he approves it in chat. This commit holds only the round file and this report. No code, no network, no AI call, no package installed. I did not read any `.env*` file.

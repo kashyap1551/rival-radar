@@ -1,5 +1,7 @@
 # RR-28 report: only `main` deploys on Vercel
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** `vercel.json` now turns deployments off for every branch and on for `main`. One test guards it. Branch `rr-28-deploy-main-only`, built on `main` at the merge of RR-27, not merged. No network except `git pull`; no package installed; `.env*` never read. No AI call, no live run.
 
 ## Decide before merging

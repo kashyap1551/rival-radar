@@ -1,5 +1,7 @@
 # RR-39: Claude + battlecards
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 ## Status
 
 Phase A and Phase B are done. The run was finished on 2026-12-13 and scored with the reviewer's blind ratings. Claude cost $0.1847 of the $4 cap. Nothing is merged, and no model or setting has been changed.

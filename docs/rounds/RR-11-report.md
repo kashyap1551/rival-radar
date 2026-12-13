@@ -1,5 +1,7 @@
 # RR-11 report: why the UK drops claims, and the site made ready to deploy
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Parts A, B, C, D and E are done and pushed on `rr-11-deploy-ready`; nothing is merged. **No live AI call was made: 0 tokens, no network.** No stop condition of `docs/AUTOPILOT.md` was met. One thing for you to decide, and it is not a blocker: **no rule was changed for the UK's 15.7% and India's 10.2%** (question 1), because the one change that would help also shows wrong-plan prices again.
 
 - **DROPS-1.** Every drop of the new UK (11 of 70) and India (10 of 98) reports has an id and a cause, from the saved runs. **No rule changed**; each cause is a known limit. Bar 2 is the same before and after, for all six saved full reports.

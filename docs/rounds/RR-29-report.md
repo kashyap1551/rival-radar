@@ -1,5 +1,7 @@
 # RR-29 report: launch check on the live site
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** The live site is up, shows this week's work, and a cold visitor reaches a finished report in 2 clicks. The walk found two problems that a visitor could meet and one that only a script meets, and all three are fixed and tested here. Two smaller things are listed, not fixed. Branch `rr-29-live-check`, built on `main` at the merge of RR-28, not merged. No AI call, no paid call, no access code typed, no package installed. `.env*` never read.
 
 ## Decide before merging

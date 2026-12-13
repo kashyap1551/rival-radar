@@ -1,6 +1,8 @@
 # CLAUDE-1: results
 
-Run on 2026-12-13. The pass bars are in [CLAUDE-1.md](CLAUDE-1.md). **The blind ratings are the reviewer's**, given at the owner's request on 2026-12-13, without the key being opened. The bars named the owner as the rater of the battlecards; this is the change from that.
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
+Run on 2026-12-13. The pass bars are in [CLAUDE-1.md](CLAUDE-1.md). **The answers were rated blind by an AI reviewer (Claude, in a separate chat), not by the owner**, at the owner's request on 2026-12-13, without the key being opened: it did not know which model wrote each answer. Some of those answers were Claude's own, so the ratings may favour Claude, and no human rated them. The bars named the owner as the rater of the battlecards; this is the change from that.
 
 ## Counted by code
 
@@ -12,7 +14,7 @@ Run on 2026-12-13. The pass bars are in [CLAUDE-1.md](CLAUDE-1.md). **The blind 
 | Battlecard lines without a verified quote (bar: 0) | 0 of 94 | 0 of 94 | 0 of 94 |
 | Openings on fewer than 3 counted complaints (bar: 0) | 0 of 4 | 0 of 6 | 0 of 6 |
 
-## Rated by hand, blind
+## Rated blind by an AI reviewer
 
 | Measure | Groq now | Claude Haiku 5.5 | Claude Sonnet 5.5 |
 |---|---|---|---|

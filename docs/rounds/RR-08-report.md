@@ -1,5 +1,7 @@
 # RR-08 report: tags on the larger model, the plan rule in the facts step, one lesson for each complaint, the India and UK samples again, and the deploy checklist
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: STOPPED, in part C only.** Parts A, B1, B2, B3, D and the finish are built, tested and pushed on `rr-08-tags`; nothing is merged. The two sample runs of part C did not make their reports, and each stopped for a reason that is not a bug in this round's three changes:
 
 - **India** went through every step up to "Check the evidence" and then **"Write the lessons" failed** (`qwen/qwen3.8-27b`: the answer was not valid JSON, or was cut off, 6 asks in 3 runs of the command). It stands at 132,003 of 150,000 tokens, so a fourth run of the command (about 16,000 tokens) would have come to about 148,000 and was not made.

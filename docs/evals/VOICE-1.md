@@ -1,5 +1,7 @@
 # Customer voice check 1 (RR-04, part D6)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call. The bars and the token cap below are fixed now and are not changed after the run.
 
 ## What is checked

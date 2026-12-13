@@ -1,5 +1,7 @@
 # RR-07 report: the plan rule in history, lessons that say what to do, sharper tags, and the US sample again
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE for parts A, B1 to B5, C and D. Everything is built, tested and pushed on `rr-07-fixes`; it is not merged. **One live bar was missed again, and the bars were not changed after the runs:** bar 2 of SAMPLES-1 (at most 10% of claims dropped) for the US sample, 8 of 67 (11.9%; SAMPLES-1 was 15.0%). Every other bar of the US sample and of the free brief was met. Two things are for the reviewer to rate and are blank on purpose: VOICE-3's 30 tagged texts and the new US lessons. The OWNER step (the Vercel project and keys, HANDOFF item 4) is still open and is not part of this round.
 
 - **The free brief now makes its 5 minutes:** 3 min 59 s (SAMPLES-1: 5 min 26 s), 27,583 tokens of 30,000, bars 1 and 2 pass (1 of 11 dropped, 9.1%), and only `openai/gpt-oss-120b` was used. Reading the history took 95 seconds (it was 187), from one archive copy for each half-year.

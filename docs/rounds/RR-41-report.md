@@ -1,5 +1,7 @@
 # RR-41: Market map
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 ## Status
 
 DONE. A full report and the three public samples have a "Market map" view. It is drawn by code from claims already in the report: no AI, no network. Nothing is merged and no pull request was opened.

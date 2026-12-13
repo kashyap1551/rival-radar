@@ -1,5 +1,7 @@
 # Support check 1 (RR-04, part C)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call. In [FACTS-2](FACTS-2-results.md) the support check (`openai/gpt-oss-20b`, "does the quote state the claim?") gave no answer for 7 of the 21 claims that India's three competitors sent to it (Busy 6 of 8, ClearTax 1 of 7, Tally 0 of 6; 19 of the 21 were kept), and none in the US. Those 7 claims were shown as readings. The reviewer asked why (RR-03 question 8, answered yes in RR-04).
 
 ## What is known before the run

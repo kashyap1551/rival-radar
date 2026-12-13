@@ -1,5 +1,7 @@
 # Lessons check 2: why the India lessons step fails (RR-09, part B)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call of RR-09. The inputs, the cap, the rule and the bar below are fixed now and are not changed after the runs.
 
 **Name.** The round file calls this file `LESSONS-1.md`, but `docs/evals/LESSONS-1.md` already exists: it is RR-05's check of the lessons step, with its results and its ratings, and writing over it would erase them. This check is therefore `LESSONS-2` (this file, `LESSONS-2-results.md`, `npm run sample -- lessons2`). Everything else in part B is as the round file says.

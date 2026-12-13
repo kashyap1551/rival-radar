@@ -1,5 +1,7 @@
 # RR-42: README for the new version
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 ## Status
 
 DONE. The top of `README.md` now says what is new: the market map, battlecards, complaints nobody answers and Claude per step, with the numbers from CLAUDE-1 and the RR-40 smoke test and their limits. Nothing is merged and no pull request was opened.
@@ -32,9 +34,17 @@ None. No AI call, no cost.
 
 The new README sections "What is new" and "How the models were chosen", the two changed bullets under "Status and limits", and the two pictures' descriptions. They are not pages of the site, so they have no rows in `docs/WORDS-TO-APPROVE.md`.
 
-## Questions
+## Questions, answered by Chinmay on 2026-12-13
 
-1. **Who is "the reviewer" to a reader?** The README says the blind ratings were given by "the project's reviewer, not by me", as CLAUDE-1's results record it. If the reviewer is an AI model, the README should say so, since it rated Claude's own answers.
-2. **The top picture** (the pricing view with a proof open) was taken before the market map, so its row of tabs has no "Market map". Take it again?
+1. **The reviewer is an AI model**, Claude, working in a separate chat; it rated blind. The README now says so where it gives the ratings, with a line under "Status and limits" that they may favour Claude and that no human rated them.
+2. **The top picture was taken again**: same sample, theme and view, in a taller window, so that the row of tabs with "Market map" and the opened claim are both in it.
+
+For the first answer, also changed:
+
+- `docs/evals/CLAUDE-1-results.md`: its first lines and the heading "Rated by hand, blind", which was wrong.
+- `docs/QUALITY.md`: it said that "a person" rates the lessons and the tags. An AI does, except the owner's rating of the US lessons of Day 0.
+- `docs/LIMITS.md`: the tag score says who rated it.
+- Every round report, eval file and the Day 0 report that mentions the reviewer says at its top what the reviewer is (64 files). Their old sentences are as they were, except "rated by you" in RR-09 and "your ratings" in RR-12, which meant the AI reviewer.
+- `docs/AUTOPILOT.md` and `docs/DECISIONS.md`. The round files (the instructions) are unchanged.
 
 GitHub: left to the reviewer.

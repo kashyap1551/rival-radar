@@ -1,5 +1,7 @@
 # Busy's prices: where the plan's name stands (RR-09, part C)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Read from the saved India run of RR-08 (`.cache/samples/in-gst-billing.json`) only. **No AI call, no network, 0 tokens.** Counts and layout only: no page text beyond what an earlier results file already quotes (the one quote in this file, "Billing, Accounting & Complete GST ₹16,500", is in `docs/rounds/RR-08-report.md`). The counts come from `npm run sample -- plan-layout` (`src/lib/samples/layout.ts`, with tests on an invented page), which can be run again at any time.
 
 ## The question

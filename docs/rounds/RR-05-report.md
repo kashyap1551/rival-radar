@@ -1,5 +1,7 @@
 # RR-05 report: lessons with numbers you can trace, the report page, the exports, and the fixes from RR-04
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE for parts A to E and G. **Parts F1, F2 and F3 are not built** (they were optional and the cut order says to cut them first); the reason and a proposal are in question 2. Everything else is built, tested and pushed on `rr-05-report`. The reviewer opens the pull request (`gh` is not installed) and merges. I did not merge and did not push to `main`.
 
 - **The report page exists.** When the last step finishes, the page shows a contents list and the eight sections of the PRD. Every claim opens to the words it rests on and its address, a reading carries the reading mark, and a lesson opens to the claims and counted numbers it rests on. Sections 4 (offer) and 5 (how they sell) say "Not in this report yet."

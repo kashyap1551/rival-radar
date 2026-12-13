@@ -11,7 +11,7 @@ const PORT = 3303;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SAMPLE = "us-meeting-notes";
 const SHOTS = [
-  { name: "report-proof-computer-light", size: { width: 1280, height: 800 }, scheme: "light", scale: 1, view: "pricing", open: true },
+  { name: "report-proof-computer-light", size: { width: 1280, height: 1100 }, scheme: "light", scale: 1, view: "pricing", open: true, tabsFrom: "map" },
   { name: "report-proof-computer-dark", size: { width: 1280, height: 800 }, scheme: "dark", scale: 1, view: "pricing", open: true },
   { name: "report-proof-phone-light", size: { width: 390, height: 500 }, scheme: "light", scale: 2, view: "pricing", open: true },
   { name: "report-brief-phone-dark", size: { width: 390, height: 844 }, scheme: "dark", scale: 2, view: "brief", open: false },
@@ -53,6 +53,14 @@ async function main() {
         await claim.scrollIntoViewIfNeeded();
         await claim.click();
         await page.locator(".proof-panel").waitFor();
+      }
+      if ("tabsFrom" in shot) {
+        // Back to the top, where the report's parts are, and their one line moved so that this part is the first one in full.
+        await page.evaluate((view) => {
+          window.scrollTo(0, 0);
+          const nav = document.querySelector(".view-tabs")!;
+          nav.scrollLeft += nav.querySelector(`a[href="?view=${view}"]`)!.getBoundingClientRect().left - nav.getBoundingClientRect().left - 40;
+        }, shot.tabsFrom);
       }
       const out = `docs/pictures/${shot.name}.jpg`;
       await page.screenshot({ path: out, type: "jpeg", quality: 80 });

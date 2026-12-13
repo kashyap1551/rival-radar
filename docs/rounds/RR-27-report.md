@@ -1,5 +1,7 @@
 # RR-27 report: a README that reads like a person wrote it
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** The README is 45 lines, in the style the owner asked for: the name and one plain sentence, one line of links, one picture, how it works, what I am proud of, what it is built with, how to run it, status and limits, and a footer line. Everything removed from it lives in `docs/` and is linked. Branch `rr-27-readme`, built on `rr-26-readme`, not merged. No AI call, no paid call, no package installed. `.env*` never read. **No network at all**: the picture is one of RR-26's, taken from the local build.
 
 ## Decide before merging

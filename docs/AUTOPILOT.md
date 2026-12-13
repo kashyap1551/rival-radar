@@ -1,5 +1,7 @@
 # Autopilot: how rounds run with the least owner time
 
+The reviewer is an AI model: Claude (Anthropic), working as the owner's reviewer in a separate chat.
+
 Written by the reviewer, 2026-12-06, on the owner's request: build fast, few interruptions, no cut in quality or testing.
 
 ## The loop

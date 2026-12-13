@@ -1,5 +1,7 @@
 # RR-03 report: facts fixed and re-tested, server-signed pages, then the history of prices and promises
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE, with two live results the reviewer has to decide on. Everything is built, tested and pushed on `rr-03-history`; the reviewer opens the pull request (`gh` is not installed) and merges.
 
 - **FACTS-2 (part B5) missed bar 1 in both markets, by one claim each** (US 11.1%, India 12.5%; the bar is 10%). Bar 2 passed. In India all 3 refusals were wrong-plan prices, so the bar, as written, counts the code doing its job. Question 1.

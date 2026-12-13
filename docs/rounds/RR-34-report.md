@@ -1,5 +1,7 @@
 # RR-34 report: an approval sheet for the new words
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Branch `rr-34-approve-sheet`, started from `rr-33-calm-look` because RR-33 is not merged yet. Merge RR-33 first; this branch then shows only its own files.
 
 ## Status

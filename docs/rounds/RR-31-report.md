@@ -1,5 +1,7 @@
 # RR-31 report: what the reviewer found walking the live site
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** All five findings are fixed, each with a browser test that failed before the change (the exception is noted under finding 5), and the unit test that was asked for. Branch `rr-31-reviewer-walk`, built on `main` at the merge of RR-29 (`f1c7cb5`), not merged. No AI call, no paid call, no network (only git), no package installed. `.env*` never read.
 
 **RR-30 was not done.** The round file asks for it first, but the owner stopped it by hand on 2026-12-09, in the middle of its measuring step, and told me to go on to `NEXT.md`. So this round starts from `main`, not from RR-30's branch, and nothing of RR-30 is in this branch. What I had found is under "RR-30" at the end of this report.

@@ -1,5 +1,7 @@
 # Lessons check 1: results
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run eval -- lessons1`. The inputs, the bars and the token cap are in `docs/evals/LESSONS-1.md`, written before the run. This file holds the lessons, each with the statements of the entries it cites, and a column for the reviewer. No keys.
 
 ## The bars

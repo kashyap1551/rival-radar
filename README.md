@@ -34,7 +34,7 @@ One run on 13 December 2026 ([results](docs/evals/CLAUDE-1-results.md), [bars wr
 | Review tags rated right (24 of 30) | 26 | 23 | 27 |
 | Battlecard lines without a verified quote (0) | 0 of 94 | 0 of 94 | 0 of 94 |
 
-Read it with care. It is one run on small samples, where a difference of one or two is not a difference. The ratings were blind, and were given by the project's reviewer, not by me. The quote check on its own did not tell the three apart, and lessons written by Haiku and checked by Sonnet were not measured as a pair.
+Read it with care. It is one run on small samples, where a difference of one or two is not a difference. The answers were rated blind by an AI reviewer (Claude, in a separate chat), not by me: it did not know which model wrote each answer. The quote check on its own did not tell the three apart, and lessons written by Haiku and checked by Sonnet were not measured as a pair.
 
 A second run sent 10 requests through the site's own routes, for 2 competitors of the US sample, on my computer: 10 claims kept and 1 dropped, 9 lessons, 2 battlecards with 24 lines and none without a verified quote, 3 openings, and $0.043 of Claude, worked out from tokens. It shows that the wiring works, and is too small to say anything about quality ([report](docs/rounds/RR-40-report.md)).
 
@@ -93,6 +93,7 @@ The three sample reports need no key. To make a report of your own, copy `.env.l
 - It is live, for about 4 full reports and 10 free briefs a day. Free briefs run on Groq's free allowance; parts of a full report run on Claude, which is paid. A full report on Claude has not been timed or measured on the live host.
 - On 13 December 2026, 1,675 unit tests and 363 browser tests passed. On 9 December, a sample report's headline was two clicks from the home page (0.3 seconds on a local build, with no network).
 - Review tags are not perfect: on the same 30 test texts Groq was rated 22 of 30 right at first and 26 of 30 in the later run above (the bar was 24). The counts are exact; the tagging behind them is not.
+- The ratings in this README are an AI model's (Claude, working as my reviewer in a separate chat), including its ratings of Claude's own answers, so they may favour Claude; no human rated them.
 - It sees public pages only: no traffic, ad spend or revenue. A report is a reading of those pages on one day, and says so.
 
 More: [how it works](docs/HOW-IT-WORKS.md) · [how quality is kept](docs/QUALITY.md) · [all the limits](docs/LIMITS.md) · [what and why](docs/PRFAQ.md) · [the plan](docs/PRD.md) · [the handoff](docs/HANDOFF.md). The click-path, silent-failure and polish checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC), used under its MIT licence.

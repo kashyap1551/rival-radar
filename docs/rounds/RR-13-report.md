@@ -1,5 +1,7 @@
 # RR-13 report: close for the day
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Parts A, B, C and D are done. The branch `rr-13-close-day` is pushed; nothing is merged. No stop condition of `docs/AUTOPILOT.md` was met. **Live runs: none.** No AI call, 0 tokens, and no network except `git` (fetch, pull and push). No page changed and no code was written. No chain. Commits carry no `Co-Authored-By` trailer.
 
 ## Parts

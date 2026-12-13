@@ -1,5 +1,7 @@
 # DROPS-1: why the UK and India samples drop claims (RR-11, part B)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run sample -- drops1` on 2026-12-07, from the saved runs only (`.cache/samples/`, git-ignored): **no AI call, no network, 0 tokens.** Counts and layout only: no page text and no claim sentence is copied here. A drop's id is the report, the step (F facts, H changes over time, O features, R open roles) and its number in the order of the competitors confirmed. Bar 2 of [SAMPLES-1](SAMPLES-1.md) is that at most 10% of the claims the AI wrote are dropped by our checks; a dropped claim is never shown.
 
 ## The rule for changing a rule, written before any change

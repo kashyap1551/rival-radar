@@ -1,5 +1,7 @@
 # RR-38 report: launch-day check of the live site
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Branch `rr-38-final-check`, from `main` at `d8aebf0`. Live site: https://rival-radar-olive.vercel.app. 10 Dec.
 
 ## Status

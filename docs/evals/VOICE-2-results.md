@@ -1,5 +1,7 @@
 # Customer voice check 2: results
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run eval -- voice2`. The markets, the bars and the token cap are in `docs/evals/VOICE-2.md`, written before the run. This file holds counts, app names and addresses, and at the end 30 tagged texts (each cut at 300 characters, with the links and numbers taken out when it was read) for the reviewer to judge. No keys.
 
 ## The bars

@@ -1,5 +1,7 @@
 # RR-12 report: the new India and UK samples published, a daily cap for free briefs, and a "Try again later" that waits
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Parts A, B, C, D, E and F are done and pushed on `rr-12-publish`; nothing is merged. **No live AI call was made: 0 tokens, no network.** No stop condition of `docs/AUTOPILOT.md` was met. Four things are for you to decide, and none blocks the deploy (questions 1 to 4).
 
 - **Published.** The new India report (76 claims, 8 lessons) and the new UK report (59 claims, 8 lessons) are now `public/samples/in-gst-billing.json` and `public/samples/uk-mtd-bookkeeping.json`. Bar 2 is still missed (India 10.2%, UK 15.7%); it is recorded, as you decided.
@@ -12,7 +14,7 @@
 
 | Part | Done | Commits | Files |
 |---|---|---|---|
-| A. Records | Yes. The merge hash of #12 (`667d71ca73c39b0c53d5827fdbb61121dd3377fc`); your ratings of the SAMPLES-4 lessons in the reviewer column (India 7 of 8, UK 8 of 8, both PASS, and the two flags); the decision to publish; your answers to the 11 questions of RR-11. Item 10 of DEPLOY.md's section 8 is marked confirmed, with the quote. One dated line each in DECISIONS | f568de2 | `docs/DECISIONS.md`, `docs/evals/SAMPLES-4-results.md`, `docs/rounds/RR-12.md` |
+| A. Records | Yes. The merge hash of #12 (`667d71ca73c39b0c53d5827fdbb61121dd3377fc`); the AI reviewer's ratings of the SAMPLES-4 lessons in the reviewer column (India 7 of 8, UK 8 of 8, both PASS, and the two flags); the decision to publish; your answers to the 11 questions of RR-11. Item 10 of DEPLOY.md's section 8 is marked confirmed, with the quote. One dated line each in DECISIONS | f568de2 | `docs/DECISIONS.md`, `docs/evals/SAMPLES-4-results.md`, `docs/rounds/RR-12.md` |
 | A. Bar 2 as two numbers (answer 2) | Yes, for all six saved full reports | d1d1673 | `src/lib/samples/stats.ts`, `src/lib/samples/results.ts`, `src/lib/samples/drops.ts`, `docs/evals/DROPS-1.md`, `tests/drops.test.ts` |
 | B. A daily cap for free briefs | Yes | 9dd8897 | `src/lib/intake/dailyCap.ts`, `src/lib/intake/serve.ts`, `src/lib/intake/deps.ts`, `src/lib/build/scan.ts`, `src/app/run/[id]/RunView.tsx`, `.env.local.example` (one line appended, never opened), `docs/DEPLOY.md`, `tests/intake.test.ts`, `tests/bundleScan.test.ts`, `tests/deploy.test.ts`, `e2e/intake.e2e.ts` |
 | C. "Try again later" that waits | Yes | d7aa936 | `src/lib/run/runner.ts`, `src/lib/run/steps.ts`, `src/lib/run/types.ts`, `src/app/run/[id]/RunView.tsx`, `src/app/wording.ts`, `tests/waits.test.ts` (new), `e2e/intake.e2e.ts` |

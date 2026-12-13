@@ -1,5 +1,7 @@
 # RR-35 report: three small polish items after the calm look
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Branch `rr-35-polish`, from `main` after RR-33 was merged (PR #29, `cc8d45a`). RR-34 (PR #30) was merged while this round ran; its merge was brought into this branch (one conflict, in `docs/HANDOFF.md`, settled by hand).
 
 ## Status

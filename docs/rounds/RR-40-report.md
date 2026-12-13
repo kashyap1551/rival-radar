@@ -1,5 +1,7 @@
 # RR-40: one model per step, ready to go live
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 ## Status
 
 Phase A and Phase B are done. The smoke test passed on 2026-12-13: 10 AI requests, $0.0426 on Claude. Nothing is merged; no pull request was opened.

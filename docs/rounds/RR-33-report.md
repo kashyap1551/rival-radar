@@ -1,5 +1,7 @@
 # RR-33 report: a calm, professional look
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 ## Status
 
 Done. Every page has the new look, in light and in dark: the home page, the sample list, a sample report and each of its eleven views, new report, plans, the access code, the 404 page, and print. The product, the data and the words are the same. Branch `rr-33-calm-look`, pushed, not merged.

@@ -1,5 +1,7 @@
 # RR-04 report: history that finds real changes, the support check fixed, then the customer voice
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE, with live results the reviewer has to decide on. Everything is built, tested and pushed on `rr-04-voice`; the reviewer opens the pull request (`gh` is not installed) and merges. I did not merge and did not push to `main`.
 
 - **HISTORY-2 (part B4): India met all four bars; the US met bars 1, 3 and 4 and missed bar 2 by one refusal** (1 of 7 changes refused by code, 14.3%; the bar is 10%). One real price change was counted (Otter) and two were held back by Rule 5 (Tally), so Rule 5 now has live data. Question 4.

@@ -20,7 +20,7 @@ export const BATTLECARDS_AI_LIMITS = { timeoutMs: 80_000, maxWaitMs: 20_000 } as
 export const BATTLECARDS_DEADLINE_MS = 110_000;
 /** The most tokens one request may use: a question of a few thousand, a short answer and, if it will not do, one more try. */
 export const BATTLECARDS_REQUEST_CAP = 30_000;
-/** DRAFT (RR-39). */
+/** Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-39, approved in RR-40). */
 export const BATTLECARDS_NEED_CODE = "Battlecards need the access code.";
 
 const name = z.string().trim().min(1).max(120);

@@ -556,7 +556,8 @@ export const RECHECK_VIEW = {
   cut: "This page is long, so only its first part was compared.",
 } as const;
 
-// DRAFT (RR-39): the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button.
+// RR-39: the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button. `write` and `again` are DRAFT; the rest was
+// approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-40).
 export const PLAYCARD_VIEW = {
   write: "Write battlecards",
   again: "Write them again",
@@ -594,7 +595,7 @@ export const PLAYCARD_VIEW = {
   wrongFailed: "The note could not be saved in this browser.",
 } as const;
 
-// DRAFT (RR-40, part 3): which AI company reads what, under the form where a report is started. The two quotes are Anthropic's own words, read on 2026-12-13 at the two addresses
+// Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-40, part 3): which AI company reads what, under the form where a report is started. The two quotes are Anthropic's own words, read on 2026-12-13 at the two addresses
 // below: they are copied exactly, curly apostrophe and all, and are changed only when those pages change.
 export const AI_SENT = {
   title: "Where your words go",

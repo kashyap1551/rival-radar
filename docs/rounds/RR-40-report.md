@@ -56,6 +56,8 @@ Also in force: the access code on every Claude step; 150,000 tokens for one repo
 
 ## Words to approve
 
+**Since this was written:** on 2026-12-13 the reviewer approved rows 307 to 348 for the owner, at the owner's request. Rows 298 to 305 and the README wording are still DRAFT.
+
 Rows 337 to 348 of `docs/WORDS-TO-APPROVE.md` (DRAFT): 337 is the battlecards help line, which now names Anthropic and replaces row 306; 338 to 348 are "Where your words go". Rows 341 and 344 are Anthropic's own words.
 
 README, also DRAFT: the new section "Which AI reads what"; "Built with" names Claude; the two "Status and limits" lines on the daily numbers and on dropped claims. `docs/LIMITS.md`, `docs/HOW-IT-WORKS.md` and `docs/DEPLOY.md` were brought up to date.

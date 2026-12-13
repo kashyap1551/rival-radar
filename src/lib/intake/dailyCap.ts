@@ -105,7 +105,7 @@ export const DEFAULT_BATTLECARDS_DAILY_CAP = 4;
 /** The most requests that count as one run: a question for each of 8 competitors and one for the openings, and as many again for waits that are sat out. */
 export const BATTLECARDS_REQUESTS_A_RUN = (RECHECK_COMPETITORS + 1) * 2;
 
-/** DRAFT (RR-39): what the page says when the day's number of battlecard runs is reached. */
+/** Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-39, approved in RR-40): what the page says when the day's number of battlecard runs is reached. */
 export const BATTLECARDS_USED_UP = "Today's battlecards are used up. Try again tomorrow, or open a sample report.";
 
 /** The cap from the setting BATTLECARDS_DAILY_CAP, read the same way as the others: the default is 4, and 0 stops battlecards altogether. */

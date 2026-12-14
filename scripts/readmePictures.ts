@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
@@ -27,12 +28,13 @@ const PARTS = [
 const PART_SAMPLE = "in-gst-billing";
 
 // The showcase pictures (SHOWCASE-1): the India sample in light, as PNG, one window each. The page is scrolled so that `part` meets that edge of the window, `gap` pixels inside it,
-// so that no line is cut in half: the last change of the brief that fits, the fourth of the map's five competitors (all five and the price scale do not fit), and on the phone the
-// tabs at the top, with the three counts below them.
+// so that no line is cut in half: the last change of the brief that fits, the whole chart of the market map in a taller window, and on the phone the tabs at the top, with the three
+// counts below them. The proof is myBillBook's yearly price, the one the map places, opened by a click as a visitor opens it.
 const SHOWCASE = [
-  { name: "showcase/desktop-hero", size: { width: 1440, height: 900 }, scale: 2, view: "brief", part: 'li:has-text("TallyPrime: The free trial")', edge: "bottom", gap: 0 },
-  { name: "showcase/desktop-new", size: { width: 1440, height: 900 }, scale: 2, view: "map", part: ".map-point >> nth=3", edge: "bottom", gap: 0 },
-  { name: "showcase/phone", size: { width: 390, height: 844 }, scale: 3, view: "brief", part: ".view-tabs", edge: "top", gap: 22 },
+  { name: "showcase/desktop-hero", size: { width: 1440, height: 900 }, scale: 2, view: "brief", open: "", part: 'li:has-text("TallyPrime: The free trial")', edge: "bottom", gap: 0 },
+  { name: "showcase/desktop-new", size: { width: 1440, height: 1100 }, scale: 2, view: "map", open: "", part: 'section[aria-labelledby="h-map-position"]', edge: "bottom", gap: 6 },
+  { name: "showcase/phone", size: { width: 390, height: 844 }, scale: 3, view: "brief", open: "", part: ".view-tabs", edge: "top", gap: 22 },
+  { name: "showcase/proof", size: { width: 1440, height: 900 }, scale: 2, view: "pricing", open: "c058", part: 'li:has(> h3:text-is("myBillBook GST")):visible >> nth=0', edge: "top", gap: 24 },
 ] as const;
 
 const ONLY = process.argv[2] ?? "";
@@ -114,6 +116,12 @@ async function main() {
       }
       await page.locator("[data-report]").waitFor();
       await page.evaluate(() => document.fonts.ready);
+      if (shot.open) {
+        const claim = page.locator(`[data-claim-list] a[href="#claim-${shot.open}"]:visible`).first();
+        await claim.scrollIntoViewIfNeeded();
+        await claim.click();
+        await page.locator(".proof-panel").waitFor();
+      }
       await page.locator(shot.part).first().evaluate(
         (element, { edge, gap }) => {
           const box = element.getBoundingClientRect();
@@ -122,8 +130,11 @@ async function main() {
         { edge: shot.edge, gap: shot.gap },
       );
       const out = `docs/pictures/${shot.name}.png`;
-      // Packed again with no pixel changed: the browser's own PNG of the brief is over the README's 300 KB. `sharp` comes with Next.
-      await sharp(await page.screenshot({ type: "png" })).png({ compressionLevel: 9 }).toFile(out);
+      // Packed again with no pixel changed. A picture still over the README's 300 KB is written with 256 colours, which moves some shades a little. `sharp` is a dev dependency.
+      const taken = await page.screenshot({ type: "png" });
+      let packed = await sharp(taken).png({ compressionLevel: 9 }).toBuffer();
+      if (packed.length > 300 * 1024) packed = await sharp(taken).png({ compressionLevel: 9, palette: true, quality: 100, dither: 0 }).toBuffer();
+      writeFileSync(out, packed);
       console.log(`wrote ${out}`);
       await context.close();
     }

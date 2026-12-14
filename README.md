@@ -10,7 +10,7 @@ Rival Radar turns a startup idea into a market report on its competitors, for fo
 
 **Market map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 2 (US), 2 (India) and 1 (UK) have one that can stand on the scale.
 
-![The market map of the India sample: four of its five competitors grouped by who they are for, two prices on the scale and two beside it](docs/pictures/showcase/desktop-new.png)
+![The market map of the India sample: five competitors grouped by who they are for, two prices on the scale and three beside it](docs/pictures/showcase/desktop-new.png)
 
 **Battlecards.** Every report has one card for each competitor, put together by code, with each line linked to its quote. The samples show these:
 
@@ -70,6 +70,9 @@ The site never sends a visitor's request through Anthropic's Batch API, which ke
 ## What I'm proud of
 
 - **The AI has to show its proof.** A claim whose quote cannot be found on the saved page is dropped, never shown. The report says "not found on the pages read", never "has no".
+
+  ![A claim's proof opened beside the pricing view of the sample report, on a computer](docs/pictures/showcase/proof.png)
+
 - **Code counts, the AI does not.** Every number in the customer section is counted by code. The AI only tags each review with a topic and a tone.
 - **I cut a feature on purpose.** A weekly re-check would have published other companies' page lines into a public repository every week, unreviewed. It was built, then cut, and the reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 

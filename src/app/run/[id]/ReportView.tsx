@@ -6,6 +6,7 @@ import { printPageCss } from "@/lib/brief/print";
 import { motionShown } from "@/lib/brief/profile";
 import { changesOf } from "@/lib/brief/screen";
 import { dateInWords } from "@/lib/facts/words";
+import { hasMap } from "@/lib/map/map";
 import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import { playerLabel } from "@/lib/report/players";
@@ -15,13 +16,14 @@ import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type 
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
 import { card, link, pill, quietButton } from "../../styles";
 import { ScrollingTabs } from "./ScrollingTabs";
-import { ANSWER_VIEW, BRIEF_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
+import { ANSWER_VIEW, BRIEF_VIEW, MAP_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
 import { useReportInFrame } from "../../reportNav";
 import { Answer } from "./Answer";
 import { Battlecards } from "./Battlecards";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { EvidencePanel } from "./EvidencePanel";
+import { MarketMap } from "./MarketMap";
 import { Playcards } from "./Playcards";
 import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
@@ -150,7 +152,8 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
   const known: Known = { claims, counted, changes };
   const proofs = useMemo(() => proofsOf(report), [report]);
   const hasChanges = changesOf(report).length > 0;
-  const { view, claim: claimId, target } = placeOf(useAddress(), hasChanges);
+  const mapped = hasMap(report);
+  const { view, claim: claimId, target } = placeOf(useAddress(), hasChanges, mapped);
   const open = claimId ? (proofs.get(claimId) ?? null) : null;
 
   // The brief and the battlecards link to a claim in the evidence. Each claim carries its name in the first place it stands, and only there, so that no name is on the page twice.
@@ -190,7 +193,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
     }
     if (!href.startsWith("?view=") && !(href.startsWith("#") && viewOfAnchor(href.slice(1)))) return;
     event.preventDefault();
-    const { view: next, target: to } = placeOf(href, hasChanges);
+    const { view: next, target: to } = placeOf(href, hasChanges, mapped);
     if (!to) return goToView(next);
     if (next === view) return showTarget(to);
     wanted.current = to;
@@ -313,6 +316,13 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               </a>
             </li>
           ) : null}
+          {mapped ? (
+            <li>
+              <a href={viewHref("map")} aria-current={view === "map" ? "page" : undefined}>
+                {MAP_VIEW.title}
+              </a>
+            </li>
+          ) : null}
           {SECTION_VIEWS.map((id, i) => (
             <li key={id}>
               <a href={viewHref(id)} aria-current={view === id ? "page" : undefined}>
@@ -356,6 +366,12 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
           <Battlecards report={report} />
           <Playcards report={report} />
         </div>
+        {/* The market map (RR-41) is a picture of claims that the brief and the evidence already print, so it is on the screen only. */}
+        {mapped ? (
+          <div className={pane(view === "map", "no-print")}>
+            <MarketMap report={report} />
+          </div>
+        ) : null}
         {report.recheck ? (
           <div className="hidden print:block">
             <RecheckResults recheck={report.recheck} />

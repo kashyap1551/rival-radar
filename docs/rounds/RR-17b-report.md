@@ -1,5 +1,7 @@
 # RR-17b report: billing changes, five more offers, honest "Challenger" and "Newcomer"
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** A change of billing near the price is left out, the five offer wordings are caught, the two labels say what they rest on, and the UK sample says what it left out. Branch `rr-17-offers`, not merged; it holds RR-17 and RR-17b. No AI call, 0 tokens, $0. No package installed.
 
 ## Decide before merging

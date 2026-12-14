@@ -1,5 +1,7 @@
 # RR-10 report: thinking off for the lessons step, the India and UK samples finished, and the README, the deploy steps and the case study draft
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Parts A, B, C, D and E are done; everything is pushed on `rr-10-lessons-fix`; nothing is merged. Two things are for you to decide and are not blockers: **neither new sample report replaced its public file, because both missed bar 2** (question 1), and **my commits carry a trailer that the project rule leaves out** (question 6).
 
 - **The lessons step is fixed on the measured case.** With thinking off, LESSONS-2 run 2 finished on India's saved evidence on its first ask: 8 lessons kept, the lessons check ran, **7,896 of 20,000 tokens**. Run 2 met its bar, so (b), splitting the step, was not built and run 3 was not made. It is one run; question 3 says what it does not show.

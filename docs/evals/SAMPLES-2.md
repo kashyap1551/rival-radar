@@ -1,5 +1,7 @@
 # Sample reports and the free brief, check 2 (RR-07, part C)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call of RR-07. The checks, the bars and the token caps below are fixed now and are not changed after the runs. This check re-tests, on the same ideas, what RR-07 changed after the reviewer read the results of [SAMPLES-1](SAMPLES-1-results.md): the plan rule in history (B1), the evidence the lessons get (B2), the tagging instructions (B3), the free brief's archive copies (B4) and the home-page check's second try (B5). The ideas, the five bars and the way every number is counted are those of [SAMPLES-1](SAMPLES-1.md); only what is different is written here.
 
 ## What changed since SAMPLES-1

@@ -1,5 +1,7 @@
 # RR-16 report: the new look, and the tighter printed brief
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Every page uses the Product Family look, in light and dark, on a computer and a phone. The three samples print in 24, 23 and 22 pages. Branch `rr-16-new-look`, not merged. No AI call, 0 tokens, $0. No package installed.
 
 ## Decide before merging

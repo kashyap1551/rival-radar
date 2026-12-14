@@ -1,5 +1,7 @@
 # RR-24 report: views instead of one long page, and the proof beside the claim
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** A report shows one view at a time, a click on a claim opens its proof beside the report, print still holds everything, and each radar dot opens a claim. Branch `rr-24-views`, built on `rr-23-approved`, not merged. No AI call, 0 tokens, $0. No package installed.
 
 ## Decide before merging

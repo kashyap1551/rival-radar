@@ -1,5 +1,7 @@
 # Day 0 test
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run day0`. Competitor names, pages, reviews and comments are real and public; quotes are short pieces of them. Each claim shown was looked up by code in the saved text of its source. The code checks that the quote is there, not that the sentence reads it correctly, and it does not check the numbers inside lessons. This report is generated from public pages and may be wrong.
 
 ## For the owner

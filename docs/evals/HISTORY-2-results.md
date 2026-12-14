@@ -1,5 +1,7 @@
 # History check 2: results
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run eval -- history2`. The markets, the bars and the token cap are in `docs/evals/HISTORY-2.md`, written before the run. Quotes are copied by code from the saved copies (at most 300 characters each); no page texts and no keys are kept here.
 
 ## Pass bars

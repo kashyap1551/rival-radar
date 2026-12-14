@@ -441,6 +441,28 @@ export const PROOF_VIEW = {
   next: "Next",
 } as const;
 
+// Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-41): the market map of a full report. Its other words are the ones the brief and the report already use.
+export const MAP_VIEW = {
+  title: "Market map",
+  positionTitle: "Price and who it is for",
+  groupNote: "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything.",
+  middle: "Both sizes, or no size named",
+  unknownAudience: "Who it is for was not found",
+  groupEmpty: "No competitor here.",
+  offScale: "Not on the scale",
+  noScale: "No price for a month or a year was found, so there is no scale.",
+  priceUnknown: "Price not found",
+  otherCurrency: (price: string) => `${price}, in another currency`,
+  gridTitle: "Feature grid",
+  gridNote: "A filled mark opens the quote. Any other mark opens the list of pages read. Features are looked for on the product and pricing pages, and on the home page where no product page was read.",
+  found: "Found on the pages read",
+  notFound: "Not found on the pages read",
+  noList: "No feature could be kept from its pages",
+  notRead: "No page was read",
+  absent: "Not found does not mean that the product lacks the feature. The same feature may be named differently on another site, and then has a row of its own.",
+  pagesTitle: "The pages read for each competitor",
+} as const;
+
 export const BRIEF_VIEW = {
   brief: "The brief",
   // The one-line verdict (RR-15, part C). Approved by the owner, 2026-12-09 (RR-23).
@@ -556,8 +578,8 @@ export const RECHECK_VIEW = {
   cut: "This page is long, so only its first part was compared.",
 } as const;
 
-// RR-39: the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button. `write` and `again` are DRAFT; the rest was
-// approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-40).
+// RR-39: the battlecards a visitor can have written from a full report, the complaints nobody answers, and the "This is wrong" button. approved by the reviewer for the owner, at the
+// owner's request, 2026-12-13 (RR-40; `write` and `again` in RR-41).
 export const PLAYCARD_VIEW = {
   write: "Write battlecards",
   again: "Write them again",

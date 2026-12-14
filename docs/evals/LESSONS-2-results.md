@@ -1,5 +1,7 @@
 # Lessons check 2: why the India lessons fail (RR-09, part B; run 2 in RR-10, part B): results
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run sample -- lessons2-results` on 2026-12-07. The evidence, the cap, the rule and the bar are in `docs/evals/LESSONS-2.md`, written before any call. This file holds counts, finish reasons and tokens, never the words of an answer. The raw answers of a failed ask are kept in `.cache/samples/` on the builder's computer (git-ignored, never published). No keys.
 
 Counted before any call (no AI): the lessons ask for the saved India evidence is made of 96 entries, of which 92 fit in the evidence given (11,933 characters). The instructions are about 842 tokens and the request's words 3,528; with the answer limit of 3,500 the ask is about 7,870 tokens, against the 8,000 a minute of the free plan.

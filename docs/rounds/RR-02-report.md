@@ -1,5 +1,7 @@
 # RR-02 report: real competitors from evidence, then facts that hold up
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE, with one result the reviewer has to decide on: the live facts check (part D) missed its pre-registered bar 1 for the US and India markets (it met it for the UK, and met bar 2 everywhere). Everything is built, tested and pushed on `rr-02-facts`. The reviewer opens the pull request (`gh` is not installed) and merges.
 
 ## Summary

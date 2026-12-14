@@ -1,5 +1,7 @@
 # Customer voice check 2 (RR-05, part B9)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call. The market, the bars and the token cap below are fixed now and are not changed after the run. It follows [check 1](VOICE-1.md), where the US and India met all four bars and the UK met bars 1 to 3 and failed bar 4 (71.3% untagged) because the token cap of 50,000 was reached after 4 of its 13 groups. The reviewer decided (RR-05, answer 8) not to run the UK of check 1 again, and to run this check instead.
 
 ## What changed since check 1

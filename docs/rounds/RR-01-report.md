@@ -1,5 +1,7 @@
 # RR-01 report: idea intake, competitor proposals and confirmation, the pipeline runner
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE, with one result the owner has to decide on: the live propose check (part G) missed its pre-registered bar for 2 of the 3 ideas. Everything is built, tested and pushed on `rr-01-intake`. The reviewer opens the pull request (`gh` is not installed) and merges.
 
 ## Summary

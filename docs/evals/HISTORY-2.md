@@ -1,5 +1,7 @@
 # History check 2 (RR-04, part B4)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call. The bars below are fixed now and are not changed after the run. It follows [check 1](HISTORY-1-results.md), where India met all four bars (one change kept) and the US met bar 4 only: all 5 of the AI's changes were refused by code and none was kept. The same competitors, the same four bars and the same cap are used.
 
 ## What changed since check 1

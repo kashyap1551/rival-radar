@@ -1,5 +1,7 @@
 # RR-36 report: the owner's approvals and answers
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Branch `rr-36-approvals`, from `main` (after RR-34 was merged; RR-35 is not merged and is not in this branch).
 
 ## Status

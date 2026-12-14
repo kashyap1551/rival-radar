@@ -1,5 +1,7 @@
 # RR-00 report: foundation and the Day 0 test
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** STOPPED, for one owner step only: the pull request has to be opened in the browser, because `gh` is not installed. Everything else in the round is built, run and pushed on `rr-00-foundation`. The Day 0 test missed one of its pass bars (bar 2, in both markets).
 
 ## Summary

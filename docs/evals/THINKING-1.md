@@ -1,5 +1,7 @@
 # Thinking check 1 (RR-15, part D): may the thinking steps move to Sonnet 5.5?
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written on 2026-12-08, before any call to the model and before the command was built. The cases, the bars, the cost cap and the rule below are fixed now and are not changed after a call.
 
 ## What is run

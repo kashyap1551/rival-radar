@@ -519,8 +519,8 @@
   "lists": "approved",
   "{} {} of reviews or comments": "approved",
   "{} other": "approved",
-  "Write battlecards": 304,
-  "Write them again": 305,
+  "Write battlecards": "approved",
+  "Write them again": "approved",
   "Writing battlecards: {} of {} competitors done.": "approved",
   "Looking for complaints nobody answers.": "approved",
   "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.": "approved",
@@ -566,7 +566,24 @@
   "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.": "approved",
   "Anthropic’s help page on how long it keeps data": "approved",
   "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention": "not shown: the address a link goes to",
-  "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data": "not shown: the address a link goes to"
+  "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data": "not shown: the address a link goes to",
+  "Market map": "approved",
+  "Price and who it is for": "approved",
+  "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything.": "approved",
+  "Both sizes, or no size named": "approved",
+  "Who it is for was not found": "approved",
+  "No competitor here.": "approved",
+  "Not on the scale": "approved",
+  "No price for a month or a year was found, so there is no scale.": "approved",
+  "Price not found": "approved",
+  "{}, in another currency": "approved",
+  "Feature grid": "approved",
+  "A filled mark opens the quote. Any other mark opens the list of pages read. Features are looked for on the product and pricing pages, and on the home page where no product page was read.": "approved",
+  "Found on the pages read": "approved",
+  "No feature could be kept from its pages": "approved",
+  "No page was read": "approved",
+  "Not found does not mean that the product lacks the feature. The same feature may be named differently on another site, and then has a row of its own.": "approved",
+  "The pages read for each competitor": "approved"
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -598,14 +615,14 @@
   "The AI step \"{}\" failed: {} answered {}. {}": "approved",
   "The AI step \"{}\" failed: {}, also on the second try.": "approved",
   "{}\n\nYour previous answer could not be used: {}. Reply again with only one JSON object in the described shape. Keep it short.": "not shown: to the AI",
-  "The AI step \"{}\" ran out of time before Claude answered.": 298,
-  "The AI step \"{}\" failed: Claude declined to answer.": 299,
-  "Claude is busy for {} (it asks to wait {}). Stopped at \"{}\". Try again later.": 300,
-  "The AI step \"{}\" failed: Claude answered {}.": 301,
-  "Claude could not be reached": 301,
-  "Claude answered {}": 301,
-  "Claude is busy for {}: waiting {}.": 302,
-  "The AI step \"{}\" has too much text to send, so nothing was sent.": 303
+  "The AI step \"{}\" ran out of time before Claude answered.": "approved",
+  "The AI step \"{}\" failed: Claude declined to answer.": "approved",
+  "Claude is busy for {} (it asks to wait {}). Stopped at \"{}\". Try again later.": "approved",
+  "The AI step \"{}\" failed: Claude answered {}.": "approved",
+  "Claude could not be reached": "approved",
+  "Claude answered {}": "approved",
+  "Claude is busy for {}: waiting {}.": "approved",
+  "The AI step \"{}\" has too much text to send, so nothing was sent.": "approved"
  },
  "src/lib/ai/ledger.ts": {
   "guessed (Groq gave no count)": "not shown: printed by the scripts only",
@@ -1254,5 +1271,15 @@
  },
  "src/app/start/AiSent.tsx": {
   "noopener noreferrer": "not shown: an HTML attribute"
+ },
+ "src/app/run/[id]/MarketMap.tsx": {
+  "map-mark map-mark-reading": "not shown: code",
+  "map-mark map-mark-found": "not shown: code",
+  "map-mark map-mark-not": "not shown: code",
+  "map-mark map-mark-none": "not shown: code"
+ },
+ "src/lib/map/map.ts": {
+  "Pages of {}": "not shown: code",
+  "Offer of {}": "not shown: code"
  }
 }

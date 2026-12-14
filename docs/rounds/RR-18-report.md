@@ -1,5 +1,7 @@
 # RR-18 report: the new look, and RR-17b's two label points
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** The home page and a report follow the approved mockups, in light and dark, on a computer and a phone. Both label points are built in the owner's words. Branch `rr-18-look`, not merged. No AI call, 0 tokens, $0. No package installed.
 
 ## Decide before merging

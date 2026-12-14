@@ -8,6 +8,7 @@ import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { changesOf } from "@/lib/brief/screen";
 import type { BattlecardSet } from "@/lib/battlecards/types";
 import type { Recheck } from "@/lib/report/types";
+import { hasMap } from "@/lib/map/map";
 import { placeOf } from "@/lib/report/views";
 import { useAddress } from "../../address";
 import { createApi } from "@/lib/run/api";
@@ -257,7 +258,7 @@ export function RunView({ id, battlecards }: { id: string; battlecards: boolean 
       ) : null}
 
       {/* Under a finished report these keep the width of its evidence, and stand under its first view only (RR-24). */}
-      <div className={run.report ? `report-body${placeOf(address, changesOf(run.report).length > 0).view === "brief" ? "" : " view-off"}` : undefined}>
+      <div className={run.report ? `report-body${placeOf(address, changesOf(run.report).length > 0, hasMap(run.report)).view === "brief" ? "" : " view-off"}` : undefined}>
         {/* While the report is made the steps are shown; once it is done they fold away, and a reader can still open them. */}
         <Fold folded={Boolean(run.report)} id="progress" title={run.report ? RUN.progressNote : RUN.progress}>
           <ol className="mt-4 space-y-3">

@@ -241,3 +241,18 @@ One dated line for each round.
 - 2026-12-13 (RR-40, left open): the combination of lessons written by Haiku and checked by Sonnet was not measured as a pair. CLAUDE-1 measured each on its own.
 - 2026-12-13 (RR-40): the site quotes both of Anthropic's published statements on API data, because they differ: the API documentation says conversation content is not retained by default, and the help centre says inputs and outputs are deleted within 30 days. The reviewer may cut one.
 - 2026-12-13 (RR-40, approved by the reviewer for the owner, at the owner's request): rows 307 to 348 of `docs/WORDS-TO-APPROVE.md`, as they stood in commit 04f99c7. **These are the reviewer's approval, not the owner's own reading.** Rows 298 to 305 are still DRAFT, and so is the README's new wording, which has no rows.
+
+## RR-41
+
+- 2026-12-13 (RR-41, the owner's round): a full report and the public samples have a "Market map" view, drawn by code from claims the report already holds. No AI and no network.
+- 2026-12-13 (RR-41, where the brief left room): the positioning chart is **one price scale across, with the competitors grouped down the page by who they say they are for**, one line each. A scatter with names beside the dots could not be read on a phone with 8 competitors. The size group is decided by the word lists the brief already uses (`levelOf`).
+- 2026-12-13 (RR-41): only a price stated for a month or a year, in the scale's currency, stands on the scale. A price that was not found, one with no period and one in another currency stand in a column beside it, each said in words. Nothing is converted or guessed.
+- 2026-12-13 (RR-41): a point or a cell with nothing found has no quote to open, so it leads to **the list of pages that were read** for that competitor, with what could not be read.
+- 2026-12-13 (RR-41): a competitor whose pages gave no feature at all is not marked "not found" down its column: the column says that no feature could be kept, or that no page was read.
+- 2026-12-13 (RR-41): the map is on the screen only. Print and the PDF already carry the brief and the evidence, so their page counts do not move. A free brief has no map.
+- 2026-12-13 (RR-41, approved by the reviewer for the owner, at the owner's request): rows 298 to 305 and 349 to 365 of `docs/WORDS-TO-APPROVE.md` as written, except row 351, which was changed first to "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything." **These are the reviewer's approval (an AI's, see RR-42 below), not the owner's own reading.** The README's new wording has no rows and is not part of this.
+
+## RR-42
+
+- 2026-12-13 (RR-42, the owner): **the reviewer is an AI model**, Claude (Anthropic), working as the owner's reviewer in a separate chat. It rated CLAUDE-1 blind, not knowing which model wrote each answer. Wherever its ratings are shown, say that they are an AI's: some were of Claude's own answers, so they may favour Claude, and no human rated them.
+- 2026-12-14 (RR-42, approved by the reviewer): the new README wording of RR-42 is approved as written. This is the reviewer's (an AI's) approval, not the owner's own reading.

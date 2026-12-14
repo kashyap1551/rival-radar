@@ -1,5 +1,7 @@
 # RR-26 report: the README and the case study draft catch up with today's product
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Every sentence of the README is checked against the code, the records and the live site; the false ones are fixed. The top of the README now holds the live link, the demo link, a picture and the time to first value. Four pictures were taken from the local build with invented data. The case study draft in `private/` has today's changes of mind and the measured numbers. Branch `rr-26-readme`, built on `rr-25-qa-kit`, not merged. No AI call, no paid call, no package installed. `.env*` never read.
 
 ## Decide before merging

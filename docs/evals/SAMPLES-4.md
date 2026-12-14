@@ -1,5 +1,7 @@
 # The India and UK samples, finished: check 4 (RR-09, part D)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call of part D. The checks, the bars, the caps and the rules below are fixed now and are not changed after the runs. This is [SAMPLES-3](SAMPLES-3.md) carried on: its two runs did not finish (India stopped at the lessons, UK at the history), and RR-09 part B found what it could about the lessons ([LESSONS-2](LESSONS-2.md), [its results](LESSONS-2-results.md)). The ideas, the five bars and the way every number is counted are those of [SAMPLES-1](SAMPLES-1.md); only what is different is written here.
 
 ## What changed since SAMPLES-3

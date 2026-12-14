@@ -1,5 +1,7 @@
 # RR-06 report: the offer and how they sell, a lessons check, the free brief, the access code, the home and plans pages, and 3 sample reports
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status:** DONE for parts A to F. Everything is built, tested and pushed on `rr-06-public`; it is not merged. **Three live bars were missed, and the bars were not changed after the runs** (see "Live runs" and questions 1 and 2): bar 2 of SAMPLES-1 (at most 10% of claims dropped) for the US sample (15.0%) and the UK sample (19.8%), and the free brief's 5 minutes (5 min 26 s). The rest of the bars were met. Two things need the reviewer before the samples are shown to anyone: the US sample has no Gong in it (question 3), and the lessons and tags in the results file wait for the reviewer's rating (question 6).
 
 - **The first full live runs of the whole pipeline were made, start to end.** Three full reports and one free brief ran the same steps as the report page, in one process on this computer. All four finished with a report. Tokens: 78,383 (US), 82,158 (India), 108,911 (UK) against the cap of 150,000; the free brief 25,702 against 30,000. Time: 10 min 21 s, 10 min 14 s and 13 min 22 s against 25 minutes; the free brief 5 min 26 s against 5 minutes.

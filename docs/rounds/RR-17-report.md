@@ -1,5 +1,7 @@
 # RR-17 report: introductory offers, annual-billing savings, and an honest "leader" label
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** The seven wordings are caught, a saving for annual billing no longer hides a change of the monthly price, and "Leader" now says what it rests on. No sample file changed; three labels did. Branch `rr-17-offers`, not merged. No AI call, 0 tokens, $0. No package installed.
 
 ## Decide before merging

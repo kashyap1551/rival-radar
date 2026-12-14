@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-// The report's list of parts (RR-35): eleven names that do not fit one line, so the list is one line that scrolls sideways. It shows a fade at an edge only while there is more
+// The report's list of parts (RR-35): twelve names that do not fit one line, so the list is one line that scrolls sideways. It shows a fade at an edge only while there is more
 // beyond that edge, and it puts the part shown in view when the part changes, so that "8. Sources and limits" is never off-screen when it is the page.
 export function ScrollingTabs({ label, current, children }: { label: string; current: string; children: React.ReactNode }) {
   const nav = useRef<HTMLElement>(null);

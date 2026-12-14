@@ -2045,6 +2045,8 @@
   .view-tabs ol {
     display: flex;
     width: max-content;
+    /* A scroll width is a whole number of pixels: the spare one takes the rounding, so that the last part can be scrolled wholly into view. */
+    padding-right: 1px;
     min-width: 100%;
     gap: 0 var(--space-5);
     margin-bottom: var(--space-4);
@@ -2315,5 +2317,223 @@
   }
   .p-label {
     break-after: avoid;
+  }
+}
+
+/*
+ * The market map (RR-41): the positioning chart and the feature grid. Screen only. The marks are drawn in the ink of the page, so that they read in light and in dark; orange stays
+ * where it was (RR-33).
+ */
+@media screen {
+  .map-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    align-items: stretch;
+  }
+  .map-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  /* One price is one dot in the middle of the line, so its amount stands in the middle too. */
+  .map-ends > span:only-child {
+    margin-inline: auto;
+  }
+  .map-off-name {
+    border-left: 1px dashed var(--border);
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--ink-secondary);
+  }
+  .map-group {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+  .map-point {
+    padding-block: var(--space-3) 0;
+  }
+  .map-point + .map-point {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .map-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    font-size: 0.875rem;
+  }
+  .map-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    min-width: 0;
+  }
+  .map-facts dt {
+    color: var(--ink-secondary);
+  }
+  .map-link {
+    display: inline-flex;
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+    align-items: center;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The scale keeps half a dot's hit area free at each end, so that the first and the last dot stay inside the card. */
+  .map-scale {
+    position: relative;
+    min-height: 2.5rem;
+    margin-inline: 1.25rem;
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+  }
+  .map-off {
+    display: flex;
+    justify-content: center;
+    border-left: 1px dashed var(--border);
+  }
+  .map-dot {
+    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-scale .map-dot {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+  }
+  .map-dot::before {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .map-dot-hollow::before {
+    border-style: dashed;
+    background: transparent;
+  }
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-3);
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+  }
+  .map-legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .map-mark {
+    display: inline-block;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+  }
+  .map-mark-found {
+    background: var(--ink);
+  }
+  .map-mark-reading {
+    border: 2px solid var(--ink);
+    background: linear-gradient(to right, var(--ink) 50%, transparent 50%);
+  }
+  .map-mark-not {
+    border: 1px solid var(--ink-tertiary);
+  }
+  .map-mark-none {
+    height: 0;
+    border-top: 2px dashed var(--ink-tertiary);
+    border-radius: 0;
+  }
+  .map-grid .ui-table th,
+  .map-grid .ui-table td {
+    padding: 0.25rem;
+    vertical-align: middle;
+  }
+  /* The box has no padding at its sides, so that nothing shows beside the column that stays: the first and last columns hold it. */
+  .map-grid tr > :first-child {
+    padding-left: 0.75rem;
+  }
+  .map-grid tr > :last-child {
+    padding-right: 0.5rem;
+  }
+  .map-grid thead th {
+    text-align: center;
+  }
+  .map-grid thead th:first-child {
+    text-align: left;
+  }
+  /* The feature's name stays in place when the grid is wider than the screen and is moved sideways. */
+  .map-grid tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 7rem;
+    background: var(--surface);
+  }
+  .map-grid tbody th {
+    font-weight: 500;
+    text-align: left;
+  }
+  .map-cell {
+    display: flex;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-cell[data-proof-shown] {
+    background: var(--surface-selected);
+  }
+  .map-pages:target {
+    border-color: var(--ink);
+  }
+}
+/* On a wide screen a competitor's words stand beside its line, so that the dots read as one picture, one under another. */
+@media screen and (min-width: 72rem) {
+  .map-point {
+    display: grid;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-4);
+    padding-bottom: var(--space-2);
+  }
+  .map-point > p,
+  .map-point > .map-facts {
+    grid-column: 1;
+  }
+  .map-point > .map-track {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .map-point > .map-track > .map-scale {
+    align-self: center;
+  }
+  .map-point > .map-track > .map-off {
+    align-items: center;
+  }
+  .map-axis {
+    margin-left: calc(20rem + var(--space-4));
+  }
+}
+/* On a phone the competitors' names stand on end, so that the grid's columns are narrow. */
+@media screen and (max-width: 48rem) {
+  .map-grid thead th span {
+    display: inline-block;
+    max-height: 10rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
   }
 }

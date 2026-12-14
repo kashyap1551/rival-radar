@@ -1,5 +1,7 @@
 # RR-14 report: the brief, a designed PDF, and the fixes from the first live runs
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: CLOSED by the reviewer in RR-14b** (stand-ins accepted; see docs/DECISIONS.md). It was STOPPED for two checks that needed saved live runs.
 
 - **C5** asks for the print checks on a fixture of the live full report of record A3. That report is not in this folder. The checks run on an invented report that is as full as one can be (`e2e/briefFixture.ts`, 8 competitors) and on the three samples.

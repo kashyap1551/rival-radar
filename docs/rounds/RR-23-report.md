@@ -1,5 +1,7 @@
 # RR-23 report: the owner's word approvals
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** The 282 approved rows are marked and off the list, and row 282 has its new sentence, with the detail in the server's log. One shortened sentence is DRAFT (row 283). Branch `rr-23-approved`, not merged. No AI call, 0 tokens, $0. No package installed.
 
 ## Decide before merging

@@ -1,5 +1,7 @@
 # Sample reports and the free brief, again: results (RR-07, part C)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written by `npm run sample -- results2` on 2026-12-07. The checks, the bars and the caps are in `docs/evals/SAMPLES-2.md`, written before any live call. The bars are those of [SAMPLES-1](SAMPLES-1.md); the results of that check are in [SAMPLES-1-results.md](SAMPLES-1-results.md). This file holds counts, names and the report's own words (each claim's quote is at most 300 characters and is in the report file). No page text, no keys, no raw run data.
 
 ## Summary

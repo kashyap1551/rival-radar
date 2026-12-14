@@ -1,5 +1,7 @@
 # Sample reports and the free brief, check 1 (RR-06, part E)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call. The ideas, the bars and the token caps below are fixed now and are not changed after the runs. This is the first time the whole pipeline of a full report runs live from start to end (the steps were checked one at a time in FACTS-2, HISTORY-2, VOICE-2 and LESSONS-1; the offer and how they sell, built in this round, have no eval of their own).
 
 ## What runs

@@ -1,5 +1,7 @@
 # VOICE-4, and the India and UK samples again, check 3 (RR-08, part C)
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 Written before any live call of RR-08. The checks, the bars, the rule and the token caps below are fixed now and are not changed after the runs. This check re-tests what RR-08 changed after the reviewer read the results of [SAMPLES-2](SAMPLES-2-results.md): the tags written by `openai/gpt-oss-120b` with one more sentence (B1), the plan rule of the facts step (B2) and one lesson for each complaint (B3). The ideas, the five bars and the way every number is counted are those of [SAMPLES-1](SAMPLES-1.md); only what is different is written here.
 
 ## What changed since SAMPLES-2

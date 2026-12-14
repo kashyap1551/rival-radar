@@ -1,5 +1,7 @@
 # RR-15 report: Sonnet 5.5 on OpenRouter behind a switch and a test, the brief's one-line verdict, and one log line per AI call
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** Parts A to F are built and both checks are green. The switch is off: the site stays on Groq until the owner runs the test and its bars pass. **Nothing here has been tried against OpenRouter.**
 
 **Live runs: none.** No AI call, 0 tokens, $0. No key and no `.env*` file was read. No new package.

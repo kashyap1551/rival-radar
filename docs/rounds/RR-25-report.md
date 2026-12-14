@@ -1,5 +1,7 @@
 # RR-25 report: the QA kit, the dead-click sweep and the last polish
 
+> In this file, "the reviewer" is an AI model: Claude (Anthropic), working as Chinmay's reviewer in a separate chat. Its ratings are an AI's, not a person's.
+
 **Status: DONE.** The three ideas of the QA kit are in the repository, a browser test clicks every control a visitor can reach on both sizes and found no dead click, every standalone control is at least 40 by 40 px on a screen, and the audit, the hunt and the polish check are run and their findings fixed or listed. Branch `rr-25-qa-kit`, built on `rr-24-views`, not merged. No AI call, no paid call, no package installed. `.env*` never read.
 
 ## Decide before merging

@@ -1,0 +1,5 @@
+Round SHOWCASE-1: README and showcase pictures. Chinmay's instruction, given by pasting this. git pull on main first (PR #35 is merged), make branch rr-43-showcase, save this message as docs/rounds/SHOWCASE-1.md, then work.
+Rules unchanged (CLAUDE.md, never read .env*, no paid AI call, no access code typed, push, no merge, no attribution lines).
+1. Showcase pictures of the new version, from a local build with the India sample (no AI call, light theme), saved in docs/pictures/showcase/ with exactly these names: desktop-hero.png (the report's main view, 1440x900, deviceScaleFactor 2), desktop-new.png (the market map, 1440x900, deviceScaleFactor 2), phone.png (the main view at 390x844, deviceScaleFactor 3). No keys or access code visible. Look at each picture once and retake it if anything is cut off or empty.
+2. README: use desktop-hero.png as the top picture and desktop-new.png beside "What is new". Keep the wording the reviewer approved.
+3. Run verify, commit and push. Tell me the three picture paths and the commit.

@@ -4,13 +4,13 @@ Rival Radar turns a startup idea into a market report on its competitors, for fo
 
 [Live site](https://rival-radar-olive.vercel.app) · [Demo, no sign-up](https://rival-radar-olive.vercel.app/samples)
 
-![A claim's proof opened beside the pricing view of the sample report, on a computer](docs/pictures/report-proof-computer-light.jpg)
+![The brief of the India sample report on a computer: its headline, its counts of competitors, sources and reviews, and what changed](docs/pictures/showcase/desktop-hero.png)
 
 ## What is new
 
 **Market map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 2 (US), 2 (India) and 1 (UK) have one that can stand on the scale.
 
-![The market map of the India sample: five competitors grouped by who they are for, two prices on the scale and three beside it](docs/pictures/rr-42/market-map-light.jpg)
+![The market map of the India sample: four of its five competitors grouped by who they are for, two prices on the scale and two beside it](docs/pictures/showcase/desktop-new.png)
 
 **Battlecards.** Every report has one card for each competitor, put together by code, with each line linked to its quote. The samples show these:
 

@@ -2,9 +2,9 @@
 
 ## Next session
 
-- Branch: `rr-41-market-map`. Last commit before this note: `0411fb1`.
-- Done: RR-41 (market map), RR-42 (README), and the reviewer's approval of their words.
-- Waiting: the merge of pull request #35. SHOWCASE-1 is next; it is not started.
+- Branch: `rr-44-live-check`. Last commit before this note: `a47d401`. PR #36 (SHOWCASE-1) is merged.
+- Waiting: finish RR-44 (open the live links, check the README pictures on GitHub), see [its report](rounds/RR-44-report.md); then the reviewer merges it.
+- Open: the India sample shows ClearTax's income tax filing prices as GST billing prices.
 
 ## Start here
 

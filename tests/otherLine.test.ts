@@ -152,3 +152,24 @@ describe("a price's currency and period", () => {
     expect(periodProblems(report("The Starter plan costs £97 for one month.", "Starter 1 Month £ 97"))).toEqual([]);
   });
 });
+
+describe("the published samples (RR-46)", () => {
+  const all = ["in-gst-billing", "uk-mtd-bookkeeping", "us-meeting-notes"];
+
+  it("show no fact or change from another of the company's product lines", () => {
+    expect(sample("in-gst-billing").claims.some((c) => c.competitor === "ClearTax GST")).toBe(false);
+    expect(sample("uk-mtd-bookkeeping").claims.some((c) => c.sourceUrl === "https://www.intuit.com/")).toBe(false);
+  });
+
+  it("show every price in the country's own currency, and none for another period than its words give", () => {
+    for (const id of all) {
+      expect(otherCurrencies(sample(id)), id).toEqual([]);
+      expect(periodProblems(sample(id)).filter((p) => p.problem === "contradicted"), id).toEqual([]);
+    }
+  });
+
+  it("rest two periods on the page around the quote, both checked against the saved page", () => {
+    // KashFlow's pricing page puts "Monthly" above the two plans; the quotes do not take it in.
+    expect(all.flatMap((id) => periodProblems(sample(id)).map((p) => [id, p.id]))).toEqual([["uk-mtd-bookkeeping", "c049"], ["uk-mtd-bookkeeping", "c050"]]);
+  });
+});

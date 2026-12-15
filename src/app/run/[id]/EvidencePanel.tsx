@@ -24,11 +24,12 @@ function useWide() {
   );
 }
 
-function Side({ label, quote, url, capturedAt }: { label: string | null; quote: string; url: string; capturedAt: string }) {
+function Side({ label, quote, url, capturedAt, language }: { label: string | null; quote: string; url: string; capturedAt: string; language?: string }) {
   return (
     <div className="mt-4">
       {label ? <p className="font-medium">{label}</p> : null}
       <blockquote className="mt-1 border-l-2 border-edge pl-3 text-muted wrap-anywhere">{quote}</blockquote>
+      {language ? <p className="mt-1 text-muted">{REPORT_VIEW.quoteLanguage(language)}</p> : null}
       <Source url={url} capturedAt={capturedAt} fromArchive={url.includes("web.archive.org")} />
       <p className="mt-2">
         <a href={url} target="_blank" rel="noopener noreferrer" className={quietButton}>
@@ -95,7 +96,7 @@ export function EvidencePanel({ proof, previous, next, onStep, onClose }: { proo
         </p>
         <div className="text-sm">
           {change ? <Side label={REPORT_VIEW.quoteBefore} quote={change.before.quote} url={change.before.sourceUrl} capturedAt={change.before.capturedAt} /> : null}
-          <Side label={change ? REPORT_VIEW.quoteAfter : null} quote={claim.quote} url={claim.sourceUrl} capturedAt={claim.capturedAt} />
+          <Side label={change ? REPORT_VIEW.quoteAfter : null} quote={claim.quote} url={claim.sourceUrl} capturedAt={claim.capturedAt} language={claim.quoteLanguage} />
         </div>
       </div>
       <div className="mt-6 border-t border-edge pt-4">

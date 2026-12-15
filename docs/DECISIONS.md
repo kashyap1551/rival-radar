@@ -278,3 +278,21 @@ One dated line for each round.
 - 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): Busy GST's "Basic ₹11,000" plan stays. Its quote says it is "for Non-GST Business": it is an edition of the same software, and a rule for that wording would be made for this one case.
 - 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): KashFlow's two monthly prices stay. Their quotes give no period; the saved page puts "Monthly" above both.
 - 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): the UK sample still lists accountants.intuit.com among the pages read, with its note that its prices are in dollars. It is a true record of what was read.
+
+## RR-47
+
+- 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): every view of a report that is not the brief gets a level-one heading by turning the existing startup or idea line from a paragraph into an `h1` with the same look, not by adding a new visible title.
+- 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): on the brief, the outer section is no longer named; the inner scrolling region keeps its name "brief-field", so no two landmarks share one name.
+- 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): the shared `accessible()` check now also fails on moderate findings and scans both themes. This can make a later round's browser test fail on a moderate finding it would have passed before; that is intended.
+
+## RR-48
+
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): one chart of the full report, not one chart per step; the free brief (Groq only) is left out of it to keep it readable.
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart names the provider (Claude or Groq) at each AI step, not the model's version, so it does not go out of date when a model is swapped.
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart was checked by reading its text with a script, not drawn by Mermaid, because the one attempt to load Mermaid in a browser was refused.
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart is written in 9 long lines so that the README stays within the 120 lines that tests/readmeLinks.test.ts asks for; the test was left as it is.
+
+## RR-49
+
+- 2026-12-15 (RR-49, the owner's round): the five things RR-46 saw and left are put right in code, with the saved samples counted again by code from their saved runs and no AI (`scripts/leftovers.ts`).
+- 2026-12-15 (RR-49, builder's overnight choice, for Chinmay to confirm): a claim may carry `quoteLanguage` ("German") when its page says it is not in English. docs/PRD.md section 5 lists seven fields for a claim; this is an eighth that may be left out, so every older saved report still opens. It is shown under the quote, in the proof window and in the Markdown copy. The brief said "as quotes already do", but no quote said its language before; only a note under "Sources and limits" said that a page was served in another language.

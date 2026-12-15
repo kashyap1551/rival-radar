@@ -25,7 +25,9 @@ describe("the claim", () => {
 
   it("has the shape of docs/PRD.md section 5", () => {
     expect(claimSchema.parse(claim)).toEqual(claim);
-    expect(Object.keys(claimSchema.shape)).toEqual(["id", "text", "competitor", "sourceUrl", "quote", "capturedAt", "kind"]);
+    // The seven of the PRD, and from RR-49 one that may be left out: the language of a quote from a page that is not in English.
+    expect(Object.keys(claimSchema.shape)).toEqual(["id", "text", "competitor", "sourceUrl", "quote", "capturedAt", "kind", "quoteLanguage"]);
+    expect(claimSchema.parse({ ...claim, quoteLanguage: "German" }).quoteLanguage).toBe("German");
   });
 
   it("is refused without a quote, a real address or a known kind", () => {

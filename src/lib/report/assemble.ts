@@ -1,5 +1,5 @@
 import { mergeUsage, type LedgerData } from "../ai/ledger";
-import { otherLineCount, otherProductCount } from "../facts/fit";
+import { namedLine, otherLineCount, otherProductCount } from "../facts/fit";
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
@@ -18,7 +18,7 @@ export function competitorsOf(run: RunRecord): CompetitorInput[] {
   return (run.confirmed ?? []).map((c) => ({
     name: c.product,
     domain: c.domain,
-    pages: found?.pages[c.domain]?.pages.map((page) => ({ url: page.url, text: page.text })),
+    pages: found?.pages[c.domain]?.pages.map((page) => ({ url: page.url, text: page.text, lang: page.lang })),
     facts: found?.facts[c.domain],
     history: found?.history?.[c.domain],
     voice: found?.voice?.[c.domain]?.counts,
@@ -76,6 +76,9 @@ export const leftOutAsOtherProduct = (n: number) =>
 
 /** DRAFT (RR-45): what a competitor's pricing says was not found, when every price read for it was left out as another product's. */
 export const PRICE_FOR_PRODUCT = "a price for this product";
+
+/** DRAFT (RR-49): said under the open roles of a product that is one line of a bigger company, whose careers page is the company's. */
+export const rolesAreCompanys = (product: string, company: string) => `These open roles are the whole company's: the careers page belongs to ${company}, not to ${product}.`;
 
 /** DRAFT (RR-46): facts, changes and features left out because neither their page nor their words name the product (src/lib/facts/fit.ts). */
 export const leftOutAsOtherLine = (n: number) => `${n} ${n === 1 ? "was left out: neither its page nor its words name" : "were left out: neither their page nor their words name"} this product.`;
@@ -239,7 +242,7 @@ export function assembleReport(run: RunRecord): Report {
         rolesCountId: found?.countId ?? null,
         careers: outcome.page ? { url: outcome.page.url, capturedAt: outcome.page.capturedAt } : null,
         roles: found?.roles ?? [],
-        notes: outcome.notes,
+        notes: [...outcome.notes, ...(found && namedLine({ product: c.product, company: c.company, domain: c.domain, idea: run.idea }) ? [rolesAreCompanys(c.product, c.company)] : [])],
       },
     ];
   });

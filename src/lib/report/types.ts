@@ -38,6 +38,8 @@ export const claimSchema = z.object({
   capturedAt: z.string().min(1),
   /** "fact": the source says it. "reading": our interpretation of sources, and labelled so. */
   kind: z.enum(["fact", "reading"]),
+  /** The language of the quote, in words ("German"), when its page is not in English (RR-49). Left out for an English page, and for a page that does not say. */
+  quoteLanguage: z.string().min(1).optional(),
 });
 
 export type Claim = z.infer<typeof claimSchema>;

@@ -44,7 +44,8 @@
         "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
         "quote": "Books Leistungsstarke Finanzplattform für wachsende Unternehmen.",
         "capturedAt": "2026-12-07T01:12:32.104Z",
-        "kind": "fact"
+        "kind": "fact",
+        "quoteLanguage": "German"
       },
       {
         "id": "c007",
@@ -696,7 +697,7 @@
       {
         "id": "n004",
         "competitor": "Zoho Books",
-        "text": "Zoho Books: 7 Hacker News comments about the product were tagged (only 7 texts). By topic: 3 about integrations, 2 about other, 1 about price. By tone: 2 negative, 3 mixed and 2 positive."
+        "text": "Zoho Books: 6 Hacker News comments about the product were tagged (only 6 texts). By topic: 3 about integrations, 1 about price, 1 about missing features. By tone: 2 negative, 3 mixed and 1 positive."
       },
       {
         "id": "n005",
@@ -876,7 +877,8 @@
           "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
           "quote": "Books Leistungsstarke Finanzplattform für wachsende Unternehmen.",
           "capturedAt": "2026-12-07T01:12:32.104Z",
-          "kind": "fact"
+          "kind": "fact",
+          "quoteLanguage": "German"
         },
         "promise": {
           "id": "c007",
@@ -1473,7 +1475,9 @@
             "quote": "Software Engineer"
           }
         ],
-        "notes": []
+        "notes": [
+          "These open roles are the whole company's: the careers page belongs to ClearTax, not to ClearTax GST."
+        ]
       },
       {
         "competitor": "Zoho Books",
@@ -1610,7 +1614,9 @@
             "quote": "SM / DGM - Inside Sales (opens in new tab)"
           }
         ],
-        "notes": []
+        "notes": [
+          "These open roles are the whole company's: the careers page belongs to Busy Accounting Software, not to Busy GST."
+        ]
       },
       {
         "competitor": "myBillBook GST",
@@ -1879,11 +1885,12 @@
           {
             "source": "hn",
             "read": 24,
-            "tagged": 7,
-            "notAbout": 17,
+            "tagged": 6,
+            "notAbout": 18,
             "untagged": 0,
+            "byCode": 10,
             "sentiments": {
-              "positive": 2,
+              "positive": 1,
               "mixed": 3,
               "negative": 2
             },
@@ -1908,31 +1915,6 @@
                     "competitor": "Zoho Books",
                     "sourceUrl": "https://news.ycombinator.com/item?id=50750879",
                     "quote": "GitHub Actions. Integrations: Stripe, Shopify, WooCommerce, Zoho Books, Minimax, ISO 20022 (pain.001, camt.053/054), EBICS, webhooks. AI: OpenAI API, Claude Code workflows. Résumé/CV: [link removed]",
-                    "capturedAt": "2026-12-07T01:17:55.390Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "other",
-                "count": 2,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-43663355/other",
-                    "text": "A Hacker News comment that mentions other.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=43663355",
-                    "quote": "Wave is only available for U.S and Canadian businesses. We are addressing the European market. Zoho Books is an alternative to Wave in Europe, but we are trying to create a more streamlined and",
-                    "capturedAt": "2026-12-07T01:17:55.390Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-42609386/other",
-                    "text": "A Hacker News comment that mentions other.",
-                    "competitor": "Zoho Books",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=42609386",
-                    "quote": "Zoho invoice is a good one: [link removed]",
                     "capturedAt": "2026-12-07T01:17:55.390Z",
                     "kind": "fact"
                   }
@@ -1965,6 +1947,22 @@
                     "competitor": "Zoho Books",
                     "sourceUrl": "https://news.ycombinator.com/item?id=42548093",
                     "quote": "For example, I wanted to clone the data from Zoho projects and Zoho Books into another Zoho Projects and Books in a totally new paid account and I got to know that they don't support importing of Zoho",
+                    "capturedAt": "2026-12-07T01:17:55.390Z",
+                    "kind": "fact"
+                  }
+                ]
+              },
+              {
+                "topic": "other",
+                "count": 1,
+                "lowStar": null,
+                "examples": [
+                  {
+                    "id": "hn-43663355/other",
+                    "text": "A Hacker News comment that mentions other.",
+                    "competitor": "Zoho Books",
+                    "sourceUrl": "https://news.ycombinator.com/item?id=43663355",
+                    "quote": "Wave is only available for U.S and Canadian businesses. We are addressing the European market. Zoho Books is an alternative to Wave in Europe, but we are trying to create a more streamlined and",
                     "capturedAt": "2026-12-07T01:17:55.390Z",
                     "kind": "fact"
                   }

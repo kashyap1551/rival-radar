@@ -78,7 +78,7 @@ export async function readTexts(input: VoiceReadInput, deps: VoiceReadDeps): Pro
   const mentions = await deps.hn.findMentions({ name: input.product, domain: input.domain }, { from, to: input.now, max: MAX_COMMENTS, kind: "comment" });
   out.notes.push(...mentions.problems.map((reason) => `Hacker News: ${reason}.`));
   // Told from the words as they were written, before links and names are taken out of what is saved.
-  const product = { name: input.product, domain: input.domain };
+  const product = { name: input.product, domain: input.domain, company: input.company };
   const words = categoryWords(input.idea ?? "", input.audience ?? "", product);
   // The route that reads for a report always gives the idea. The earlier checks of the voice step (src/lib/eval/voice.ts) give none, and read as they did.
   const offTopic = new Set(input.idea === undefined ? [] : mentions.items.filter((item) => !isAboutProduct(item, product, words)).map((item) => `hn-${item.id}`));

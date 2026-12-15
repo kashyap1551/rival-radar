@@ -2,11 +2,13 @@
 
 ## Next session
 
-- Branch: `rr-45-price-fit`. PR #36 (SHOWCASE-1) is merged.
-- Done: RR-45 (a price is kept only when its page or plan name names the product; India sample rebuilt) and the rest of RR-44's live check, see [its report](rounds/RR-45-report.md).
-- Waiting: the reviewer's review and merge of `rr-45-price-fit`. Until then the live site shows ClearTax's income tax filing prices. `rr-44-live-check` need not be merged: its report is on this branch.
-- Words waiting: rows 366 to 370 of [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md).
-- Open: ClearTax's one sales motion claim from the same home page is still shown (the report's question 1).
+- Branches, each made from the one before it, all pushed: `rr-45-price-fit` (f3f98aa) then `rr-46-same-mistake` (ab1d0ca) then `rr-47-axe` (9c53fac) then `rr-48-diagram` (cebe7d2) then `rr-49-leftovers`. Merge in that order. PR #36 (SHOWCASE-1) is merged. `rr-44-live-check` need not be merged.
+- Done overnight (15 December 2026): RR-45 (a price is kept only when its page or plan name names the product, and the rest of RR-44's live check), RR-46 (the same kind of error looked for in every saved sample; other-line facts left out), RR-47 (an axe scan of every page and sample view, light and dark, computer and phone: no serious finding; two moderate ones fixed), RR-48 (a chart of how a report is made, in the README). See [the overnight report](OVERNIGHT-REPORT.md).
+- Waiting: the reviewer's (an AI's) review and merge of the four branches. Until then the live site shows the old data.
+- RR-49 (the five things RR-46 left, fixed by code rules; see [its report](rounds/RR-49-report.md)) is done and pushed on `rr-49-leftovers`, after the overnight report.
+- Words waiting: rows 366 to 377 of [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). The next row number is 378.
+- Open: look at the README chart on GitHub (it was checked by a script, not drawn); the README is at its 120-line limit; the full e2e was not repeated after RR-46's last re-record of printed words, but was run in full for RR-47, which is built on it and passed.
+- Seen in RR-46 and put right in RR-49: Chorus comments, Busy's "Non-GST" Basic price, Zoho's German page, company-wide open roles, a Zoho Invoice comment. Still left: KashFlow's period.
 
 ## Start here
 

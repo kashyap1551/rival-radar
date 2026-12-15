@@ -1,3 +1,4 @@
+import { languageName, languageOf } from "../sources/language";
 import { containsQuote } from "../evidence/verify";
 import { cutAtWord } from "../day0/text";
 import { dateInWords } from "../facts/words";
@@ -16,7 +17,7 @@ export type CompetitorInput = {
   name: string;
   domain: string;
   /** The pages as they were read. Given: each fact's quote is found in its page once more here, and a fact whose quote is not found is set aside. */
-  pages?: readonly { url: string; text: string }[];
+  pages?: readonly { url: string; text: string; /** The language the page says it is in ("de"), or "". */ lang?: string }[];
   facts?: FactsOutcome;
   history?: HistoryOutcome;
   voice?: readonly VoiceCounts[];
@@ -108,6 +109,20 @@ const topicsLine = (counts: VoiceCounts) =>
     .map((t) => `${t.count} about ${t.topic}`)
     .join(", ");
 
+/** The counted sentence about the texts of one source that were tagged (also used to count a saved report again, src/lib/samples/commentFit.ts). */
+export function voiceCountText(name: string, counts: VoiceCounts): string {
+  const what = SOURCE_WORDS[counts.source];
+  const newest = counts.notTagged ? ` (the newest ${counts.read - counts.notTagged} of ${counts.read} read)` : "";
+  const tone = `${counts.sentiments.negative} negative, ${counts.sentiments.mixed} mixed and ${counts.sentiments.positive} positive`;
+  return `${name}: ${counts.tagged} ${what} about the product were tagged${newest}${onlyTexts(counts.tagged)}.${counts.topics.length > 0 ? ` By topic: ${topicsLine(counts)}.` : ""} By tone: ${tone}.`;
+}
+
+/** `{ quoteLanguage }` for a quote from a page that says it is in a language other than English, else nothing. */
+export function languageOfQuote(pages: CompetitorInput["pages"], url: string): { quoteLanguage?: string } {
+  const code = languageOf(pages?.find((p) => p.url === url)?.lang);
+  return code && code !== "en" ? { quoteLanguage: languageName(code) } : {};
+}
+
 export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvidence {
   const out: BuiltEvidence = { facts: [], changes: [], features: [], roles: [], counts: [], setAside: [] };
   let claimNumber = 0;
@@ -132,7 +147,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
     if (kept.some((claim) => claim.field === "trial")) withTrial.push(c.name);
     for (const claim of kept) {
       out.facts.push({
-        claim: { id: nextClaim(), text: claim.text, competitor: c.name, sourceUrl: claim.sourceUrl, quote: claim.quote, capturedAt: claim.capturedAt, kind: claim.kind },
+        claim: { id: nextClaim(), text: claim.text, competitor: c.name, sourceUrl: claim.sourceUrl, quote: claim.quote, capturedAt: claim.capturedAt, kind: claim.kind, ...languageOfQuote(c.pages, claim.sourceUrl) },
         field: claim.field,
         plan: claim.plan,
         domain: c.domain,
@@ -164,7 +179,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
         continue;
       }
       out.features.push({
-        claim: { id: nextClaim(), text: `Lists ${feature.name}: ${feature.text}`, competitor: c.name, sourceUrl: feature.sourceUrl, quote: feature.quote, capturedAt: feature.capturedAt, kind: feature.kind },
+        claim: { id: nextClaim(), text: `Lists ${feature.name}: ${feature.text}`, competitor: c.name, sourceUrl: feature.sourceUrl, quote: feature.quote, capturedAt: feature.capturedAt, kind: feature.kind, ...languageOfQuote(c.pages, feature.sourceUrl) },
         name: feature.name,
         key: featureKey(feature.name),
         domain: c.domain,
@@ -189,9 +204,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
     for (const counts of c.voice ?? []) {
       if (counts.tagged === 0) continue;
       const what = SOURCE_WORDS[counts.source];
-      const newest = counts.notTagged ? ` (the newest ${counts.read - counts.notTagged} of ${counts.read} read)` : "";
-      const tone = `${counts.sentiments.negative} negative, ${counts.sentiments.mixed} mixed and ${counts.sentiments.positive} positive`;
-      addCount(c.name, `${c.name}: ${counts.tagged} ${what} about the product were tagged${newest}${onlyTexts(counts.tagged)}. By topic: ${topicsLine(counts)}. By tone: ${tone}.`);
+      addCount(c.name, voiceCountText(c.name, counts));
       const stars = counts.topics.filter((t) => t.lowStar !== null && t.lowStar > 0).sort((a, b) => (b.lowStar ?? 0) - (a.lowStar ?? 0))[0];
       if (stars) addCount(c.name, `${c.name}: ${stars.lowStar} of the ${stars.count} ${what} about ${stars.topic} gave 1 or 2 stars${onlyTexts(stars.count)}.`);
     }
@@ -255,7 +268,7 @@ export function evidenceItems(built: BuiltEvidence): EvidenceItem[] {
 /** The claims of the report, in id order (the ids run competitor by competitor: its facts, then its changes), as plain claims: a change keeps its two quotes in positioning and pricing. */
 export const claimsOf = (built: BuiltEvidence): Claim[] =>
   [...built.facts.map((f) => f.claim), ...built.changes.map((c) => c.claim), ...built.features.map((f) => f.claim)]
-    .map(({ id, text, competitor, sourceUrl, quote, capturedAt, kind }): Claim => ({ id, text, competitor, sourceUrl, quote, capturedAt, kind }))
+    .map(({ id, text, competitor, sourceUrl, quote, capturedAt, kind, quoteLanguage }): Claim => ({ id, text, competitor, sourceUrl, quote, capturedAt, kind, ...(quoteLanguage ? { quoteLanguage } : {}) }))
     .sort((a, b) => a.id.localeCompare(b.id));
 
 const LINE_MAX = 260;

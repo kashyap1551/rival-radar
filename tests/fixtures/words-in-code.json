@@ -48,6 +48,7 @@
  },
  "src/app/wording.ts": {
   "Rival Radar": "approved",
+  "The quote is in {}.": 376,
   "Describe your startup idea. Get a market report built on evidence: who your competitors are, how they price, what they promise, how they sell, and what their customers love and hate. Every line shows the quote it comes from.": "approved",
   "Start a report": "approved",
   "Know who you are up against before you build.": "approved",
@@ -900,6 +901,7 @@
   "It was not read for the report, so there is nothing to compare.": "approved"
  },
  "src/lib/report/assemble.ts": {
+  "These open roles are the whole company's: the careers page belongs to {}, not to {}.": 377,
   "{} {} words show a discount or an offer, so it cannot be told whether the usual price changed.": "approved",
   "was left out: its": "approved",
   "were left out: their": "approved",
@@ -938,7 +940,8 @@
   "its line was not found again in the saved careers page": "approved",
   " (the newest {} of {} read)": "approved",
   "{} negative, {} mixed and {} positive": "approved",
-  "{}: {} {} about the product were tagged{}{}. By topic: {}. By tone: {}.": "approved",
+  "{}: {} {} about the product were tagged{}{}.{} By tone: {}.": 375,
+  " By topic: {}.": "approved",
   "{}: {} of the {} {} about {} gave 1 or 2 stars{}.": "approved",
   "{} of {} competitors show a free plan on the pages read{}.": "approved",
   "{} of {} competitors show a free trial on the pages read{}.": "approved",

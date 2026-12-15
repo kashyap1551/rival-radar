@@ -265,3 +265,16 @@ One dated line for each round.
 - 2026-12-15 (RR-45, where the brief left room): for a product named only by its company ("Avoma", "Gong", an invented "Splitly"), the site's own pricing page counts as the product's. Without this, every price of such a product was left out unless the page's title repeated the founder's words; the browser tests showed it. A company that sells several lines under one bare name, with another line on its pricing page, would still slip through.
 - 2026-12-15 (RR-45, where the brief left room): a price is a plan, a free plan or trial that states an amount, or a price that moved. Other facts from the same page are not judged by this rule.
 - 2026-12-15 (RR-45): the India sample lost ClearTax's four prices by the rule, from its saved pages, with no AI (`scripts/priceFit.ts`). The US and UK samples lost none.
+
+## Overnight run, 15 December 2026
+
+- 2026-12-15 (builder's overnight choice, for Chinmay to confirm): each round of the night has its own branch, made from the round before it (`rr-45-price-fit`, then `rr-46-same-mistake`, and so on), so that each can be read by itself and nothing has to be merged first. Merge them in order.
+
+## RR-46
+
+- 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): **a fact, a change or a feature is left out when the product is one named line of its company and neither the page nor the claim's own words name it.** "Named line": the product's name has a word of its own that is not the company's and not a kind of software ("GST", "Books", "QuickBooks Self-Employed"). Nothing is asked of a product named only by its company ("Gong", "Xero Accounting"): its pages do not repeat its name's words, and asking would have removed true facts. It is wider than the prices of RR-45 and narrower than asking it of everything.
+- 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): for such a product, a pricing page on another host than the home page that does not name the product is not used (intuit.com's "pricing" link is its page for accountants).
+- 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): the saved samples' Hacker News comments were not recounted. Two of the three counted for Chorus are about another product named Chorus; a new report refuses them (the rule of RR-14, made after the samples), and the screen hides topics and quotes for fewer than 5 comments, so neither shows. Recounting with today's rule would also remove true comments from other competitors.
+- 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): Busy GST's "Basic ₹11,000" plan stays. Its quote says it is "for Non-GST Business": it is an edition of the same software, and a rule for that wording would be made for this one case.
+- 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): KashFlow's two monthly prices stay. Their quotes give no period; the saved page puts "Monthly" above both.
+- 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): the UK sample still lists accountants.intuit.com among the pages read, with its note that its prices are in dollars. It is a true record of what was read.

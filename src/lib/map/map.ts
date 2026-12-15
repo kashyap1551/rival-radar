@@ -34,7 +34,7 @@ export type Positioning = {
   groups: { group: Group; points: Point[] }[];
 };
 
-const OWN_CURRENCY: Record<string, string> = { US: "$", IN: "₹", GB: "£" };
+export const OWN_CURRENCY: Record<string, string> = { US: "$", IN: "₹", GB: "£" };
 
 /** The report's country's currency when a price is in it; else the one most prices are in, the first of them on a tie. */
 function scaleCurrency(report: Report, rows: readonly Profile[]): string | null {

@@ -1,6 +1,6 @@
 # Words to approve
 
-Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Nothing is waiting.** Rows 378 to 380 were approved by the reviewer (an AI, not the owner) on 15 December 2026 (RR-51). A new sentence goes in a table below, with the next number, 381. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
+Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. Rows 378 to 380 were approved by the reviewer (an AI, not the owner) on 15 December 2026 (RR-51). A new sentence goes in the table below, with the next number, 382 (RR-53 has used 381). Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
 
 How to approve: say which numbers, or what to change. An approved row is taken out. A number is never used twice: rows 1 to 282 were approved by the owner on 2026-12-09 (docs/DECISIONS.md, RR-23), and rows 283 to 297 by the reviewer for the owner, at his request, on 2026-12-09 (docs/DECISIONS.md, RR-36), and rows 307 to 348 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-40; row 306 had been replaced by row 337), and rows 298 to 305 and 349 to 365 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-41), and rows 366 to 377 by the reviewer (an AI, not the owner), on 2026-12-15 (docs/DECISIONS.md, RR-50). The owner will read them later and change what he wants.
 
@@ -10,3 +10,4 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 
 | No. | The words | Where | Round |
 |---|---|---|---|
+| 381 | Between 20 and 600 characters. For example: an app that turns sales calls into meeting notes and follow-up emails. | Start a report, under "Your idea". It replaces "Between 20 and 600 characters." | RR-53 |

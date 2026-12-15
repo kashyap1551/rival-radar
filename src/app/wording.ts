@@ -121,7 +121,8 @@ export const START = {
   title: "Start a report",
   intro: "Describe your idea and pick the countries you want to sell in. We propose competitors, and you confirm them before anything else is read.",
   ideaLabel: "Your idea",
-  ideaHelp: "Between 20 and 600 characters.",
+  // RR-53, DRAFT (row 381): an example, so that a first-time visitor sees what a good idea looks like (RR-51 walk, entry 7).
+  ideaHelp: "Between 20 and 600 characters. For example: an app that turns sales calls into meeting notes and follow-up emails.",
   ideaCount: (n: number) => `${n} of 600 characters`,
   countriesLegend: "Countries",
   countriesHelp: "Pick at least one.",

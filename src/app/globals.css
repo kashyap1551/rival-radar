@@ -2181,6 +2181,20 @@
     display: flex;
     align-items: center;
   }
+  /* A flex summary has no triangle of its own, so a closed "Based on" looked like a label with nothing under it (RR-51). The chevron shows that it opens, and turns when it is open. */
+  summary.min-h-6::before {
+    content: "";
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-inline: 0.25rem 0.625rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  details[open] > summary.min-h-6::before {
+    transform: rotate(45deg);
+  }
   .home-links a,
   .home-status-link {
     display: inline-flex;

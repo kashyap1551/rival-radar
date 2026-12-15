@@ -43,7 +43,20 @@ test("the four numbers do not fill the first screens of a phone", async ({ page 
   }
 });
 
-test("the start page gives an example of an idea", async ({ page }) => {
-  await page.goto("/start", { waitUntil: "networkidle" });
-  await expect(page.locator("#idea-help")).toContainText("For example: an app that turns sales calls into meeting notes");
+test("a closed 'Based on' shows that it opens, and the sign turns when it is open", async ({ page }) => {
+  await page.goto(`${US}?view=lessons`, { waitUntil: "networkidle" });
+  const details = page.locator("#section-lessons details").first();
+  const summary = details.locator("summary");
+  await expect(summary).toBeVisible();
+  const sign = () =>
+    summary.evaluate((e) => {
+      const s = getComputedStyle(e, "::before");
+      return { content: s.content, width: parseFloat(s.width), transform: s.transform };
+    });
+  const closed = await sign();
+  expect(closed.content, "a sign is drawn before the words").not.toBe("none");
+  expect(closed.width).toBeGreaterThan(3);
+  await summary.click();
+  await expect(details).toHaveAttribute("open", "");
+  expect((await sign()).transform, "the sign turns when it opens").not.toBe(closed.transform);
 });

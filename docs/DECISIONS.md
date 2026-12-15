@@ -278,3 +278,9 @@ One dated line for each round.
 - 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): Busy GST's "Basic ₹11,000" plan stays. Its quote says it is "for Non-GST Business": it is an edition of the same software, and a rule for that wording would be made for this one case.
 - 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): KashFlow's two monthly prices stay. Their quotes give no period; the saved page puts "Monthly" above both.
 - 2026-12-15 (RR-46, builder's overnight choice, for Chinmay to confirm): the UK sample still lists accountants.intuit.com among the pages read, with its note that its prices are in dollars. It is a true record of what was read.
+
+## RR-47
+
+- 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): every view of a report that is not the brief gets a level-one heading by turning the existing startup or idea line from a paragraph into an `h1` with the same look, not by adding a new visible title.
+- 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): on the brief, the outer section is no longer named; the inner scrolling region keeps its name "brief-field", so no two landmarks share one name.
+- 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): the shared `accessible()` check now also fails on moderate findings and scans both themes. This can make a later round's browser test fail on a moderate finding it would have passed before; that is intended.

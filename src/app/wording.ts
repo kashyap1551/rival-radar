@@ -68,7 +68,8 @@ export const HOME_LOOK = {
 // RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, was approved by the owner, 2026-12-09 (RR-23). The two sentences of the card beside a report were approved by the owner,
 // 2026-12-08 (RR-18, approved in RR-19).
 export const FRAME = {
-  newBrief: "New brief",
+  // RR-53, DRAFT (row 382): "report" is the word for what is made, as the page's title says ("Start a report"). "Brief" is kept for the free one ("Start a free brief") and for the first part of a report.
+  newReport: "New report",
   samples: "Sample reports",
   plans: "Plans",
   nav: "Main",

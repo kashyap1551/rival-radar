@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { START } from "../src/app/wording";
+import { FRAME, HOME, SAMPLES_VIEW, START } from "../src/app/wording";
 
 // RR-53: the words of the fixes of the second half of the walk. What the screens show is in e2e/rr53.e2e.ts.
 
@@ -9,5 +9,16 @@ describe("the start page", () => {
     expect(example, "the help gives an example").toBeTruthy();
     expect(example.length).toBeGreaterThanOrEqual(20);
     expect(example.length).toBeLessThanOrEqual(600);
+  });
+});
+
+describe("the names for starting", () => {
+  it("call what is made a report, and keep the word brief for the free one", () => {
+    // The side menu and the start page say the same word: "New report" leads to "Start a report".
+    expect(FRAME.newReport).toBe("New report");
+    expect(START.title).toBe("Start a report");
+    // "Brief" is in a name for starting only as "free brief": the free product (plans), not the thing made.
+    for (const name of [HOME.freeBrief, SAMPLES_VIEW.start]) expect(name).toMatch(/free brief$/);
+    for (const name of [FRAME.newReport, START.title, HOME.fullSubmit]) expect(name.toLowerCase()).not.toContain("brief");
   });
 });

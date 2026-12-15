@@ -112,7 +112,7 @@ for (const theme of ["light", "dark"] as const) {
       } else {
         await expect(menu).toBeHidden();
       }
-      await expect(nav.getByRole("link")).toHaveText([FRAME.newBrief, FRAME.samples, FRAME.plans]);
+      await expect(nav.getByRole("link")).toHaveText([FRAME.newReport, FRAME.samples, FRAME.plans]);
       await expect(nav.getByRole("link", { name: FRAME.plans })).toHaveAttribute("aria-current", "page");
       await expect(nav.locator("[aria-current]")).toHaveCount(1);
 

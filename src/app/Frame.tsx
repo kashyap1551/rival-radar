@@ -11,9 +11,9 @@ import { FRAME, UI } from "./wording";
 // The frame of every page but the home page (RR-16, part B.2; RR-18, part C): a side menu with the places the site has and the Light, Dark and System switch. The parts of a report are not in it:
 // a report has one list of its own parts, at the top of the report (RR-33). On a narrow screen the side menu folds into a menu button. Print has no frame (globals.css).
 
-/** A report being made or read (/run/...) belongs to "New brief". */
+/** A report being made or read (/run/...) belongs to "New report". */
 const PLACES = [
-  { href: "/start", also: "/run", label: FRAME.newBrief, Icon: PlusIcon },
+  { href: "/start", also: "/run", label: FRAME.newReport, Icon: PlusIcon },
   { href: "/samples", also: null, label: FRAME.samples, Icon: FileIcon },
   { href: "/plans", also: null, label: FRAME.plans, Icon: TagIcon },
 ] as const;

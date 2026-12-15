@@ -56,10 +56,7 @@ export function withoutOtherNameComments(report: Report, saved: Readonly<Record<
     const capturedAt = old.topics[0]?.examples[0]?.capturedAt ?? report.createdAt;
     const other = new Set(otherNameComments(row.competitor, own, report.idea));
     if (other.size === 0) return row;
-    const without = (counts: VoiceCounts) => {
-      const { topics: _topics, ...rest } = counts;
-      return JSON.stringify(rest);
-    };
+    const without = (counts: VoiceCounts) => JSON.stringify({ ...counts, topics: [] });
     const asTagged = own.tags.map((t) => (other.has(t.textId) ? { ...t, about: false } : t));
     const recounted = countVoice("hn", row.competitor, texts, asTagged, capturedAt, new Set(), other);
     // Counted this way already: nothing to do (so that the pass can be run again).

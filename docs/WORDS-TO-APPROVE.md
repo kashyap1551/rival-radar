@@ -1,13 +1,12 @@
 # Words to approve
 
-Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Row 378 is waiting** (RR-50): a new sentence goes in a table below, with the next number, 379. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
+Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Nothing is waiting.** Rows 378 to 380 were approved by the reviewer (an AI, not the owner) on 15 December 2026 (RR-51). A new sentence goes in a table below, with the next number, 381. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
 
 How to approve: say which numbers, or what to change. An approved row is taken out. A number is never used twice: rows 1 to 282 were approved by the owner on 2026-12-09 (docs/DECISIONS.md, RR-23), and rows 283 to 297 by the reviewer for the owner, at his request, on 2026-12-09 (docs/DECISIONS.md, RR-36), and rows 307 to 348 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-40; row 306 had been replaced by row 337), and rows 298 to 305 and 349 to 365 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-41), and rows 366 to 377 by the reviewer (an AI, not the owner), on 2026-12-15 (docs/DECISIONS.md, RR-50). The owner will read them later and change what he wants.
 
 Not here: what is written for the AI, the output of the scripts, the server's log, the competitors' own words, and the AI's own sentences inside a report (a lesson, a role, a one-line answer). README.md and the documents are not pages of the site.
 
-## RR-50: counts read right in the singular
+## Waiting
 
 | No. | The words | Where | Round |
 |---|---|---|---|
-| 378 | The same sentences as before, now written right for one: The newest {n} of {m} {review or comment, with s} {was or were} tagged. / {n} of {m} {competitor, with s} {sells or sell} through a sales call or a demo. / {n} of {m} {competitor, with s} {offers or offer} a free trial. / {n} of {m} {competitor, with s} {offers or offer} a free plan. / Reading the pages again: {done} of {total} {competitor, with s} done. / Writing battlecards: {done} of {total} {competitor, with s} done. / {n} {review, with s} with 1 or 2 stars {mentions or mention} {topic}. / The AI named {n} {competitor, with s}, not {wanted}. / {name}: {low} of the {n} {App Store review, with s} about {topic} gave 1 or 2 stars. / {n} of {m} {competitor, with s} {shows or show} a free plan on the pages read. / {n} of {m} {competitor, with s} {shows or show} a free trial on the pages read. / Read the pages of {done} of {total} {competitor, with s}. | Run page, the report's brief, Customer voice, battlecards, Re-check, the counted numbers and the notes under "Sources and limits". The count and its noun and verb agree: 1 comment was, 2 comments were, 0 comments were. | RR-50 |

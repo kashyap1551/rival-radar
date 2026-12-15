@@ -526,7 +526,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(reopened.getByText(RUN.tokens(2480 + 1000 + 5 * 3100 + 3000 + 5 * 1500 + 2 * 800 + 4000 + 900, 150000))).toBeVisible();
       // One request for the one-line verdict, after the lessons, and the brief shows the sentence (RR-15).
       expect(calls.verdict).toBe(1);
-      await expect(reopened.locator("[data-verdict]").getByText(VERDICT_LINE)).toBeVisible();
+      await expect(reopened.getByRole("heading", { level: 1 }).getByText(VERDICT_LINE)).toBeVisible();
       await expect(reopened.getByRole("checkbox")).toHaveCount(0);
 
       // What changed over time: a dated list with both quotes, a price held back, a change set aside, "no change", and a reason when none could be read.

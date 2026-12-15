@@ -477,6 +477,20 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             <ul className="mt-4 space-y-4">
               {report.pricing.map((row) => {
                 const shown = (id: string | null) => (id ? claims.get(id) : undefined);
+                // A competitor with nothing at all is one line and the pages that were looked at, not four headings that each say it (RR-51).
+                if (row.plans.length === 0 && row.freeTier !== "yes" && row.trial !== "yes" && row.priceMoves.length === 0 && !row.olderFreeTier && !row.olderTrial) {
+                  return (
+                    <li key={row.competitor} className={card}>
+                      <h3 className="font-medium">{row.competitor}</h3>
+                      <p className="mt-2 text-sm">{REPORT_VIEW.nothingPriced}</p>
+                      {row.notFound.map((text) => (
+                        <p key={text} className="mt-1 text-sm text-muted">
+                          {text}
+                        </p>
+                      ))}
+                    </li>
+                  );
+                }
                 return (
                   <li key={row.competitor} className={card}>
                     <h3 className="font-medium">{row.competitor}</h3>

@@ -36,7 +36,7 @@ describe("a fact that is not a price", () => {
   });
 
   const side = (quote: string) => ({ quote, sourceUrl: FILING.url, capturedAt: "2026-12-07T00:00:00Z", fromArchive: false, lines: [1, 1] as [number, number] });
-  const change: HistoryChange = { kind: "headline", text: "The headline changed.", page: "home", before: side("File taxes fast"), after: side("File taxes faster") };
+  const change: HistoryChange = { kind: "promise", text: "The headline changed.", page: "home", before: side("File taxes fast"), after: side("File taxes faster") };
   const results: PairResult[] = [{ key: "k", note: null, tooSlow: false, items: [{ text: change.text, judged: { kind: "kept", change } }] }];
 
   it("refuses a change of another line's page", () => {

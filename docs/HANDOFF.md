@@ -6,7 +6,7 @@
 - Done overnight (15 December 2026): RR-45 (a price is kept only when its page or plan name names the product, and the rest of RR-44's live check), RR-46 (the same kind of error looked for in every saved sample; other-line facts left out), RR-47 (an axe scan of every page and sample view, light and dark, computer and phone: no serious finding; two moderate ones fixed), RR-48 (a chart of how a report is made, in the README). See [the overnight report](OVERNIGHT-REPORT.md).
 - Waiting: the reviewer's (an AI's) review and merge of the four branches. Until then the live site shows the old data.
 - RR-49 (the five things RR-46 left, fixed by code rules; see [its report](rounds/RR-49-report.md)) is done and pushed on `rr-49-leftovers`, after the overnight report.
-- Words waiting: rows 366 to 377 of [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). The next row number is 378.
+- Words waiting: row 378 of [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md) (rows 366 to 377 were approved by the reviewer, an AI, not the owner, on 15 December: DECISIONS, RR-50). The next row number is 379.
 - Open: look at the README chart on GitHub (it was checked by a script, not drawn); the README is at its 120-line limit; the full e2e was not repeated after RR-46's last re-record of printed words, but was run in full for RR-47, which is built on it and passed.
 - Seen in RR-46 and put right in RR-49: Chorus comments, Busy's "Non-GST" Basic price, Zoho's German page, company-wide open roles, a Zoho Invoice comment. Still left: KashFlow's period.
 

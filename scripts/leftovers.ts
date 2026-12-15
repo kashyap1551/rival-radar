@@ -3,6 +3,7 @@ import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
 import type { RunRecord } from "../src/lib/run/types";
 import { withoutOtherNameComments, type SavedVoice } from "../src/lib/samples/commentFit";
+import { withCompanyRolesSaid } from "../src/lib/samples/careersFit";
 import { withQuoteLanguages } from "../src/lib/samples/languageFit";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
 import type { SavedCompetitor } from "../src/lib/samples/priceFit";
@@ -43,6 +44,13 @@ for (const sample of SAMPLES) {
   const noted = withQuoteLanguages(report, pages);
   for (const n of noted.noted) console.log(`  language  ${n.competitor} | ${n.id} | the quote is in ${n.language}`);
   report = noted.report;
+
+  // 4. Open roles that are the whole company's say so.
+  const companies: Record<string, { company: string }> = {};
+  for (const c of run.confirmed ?? []) companies[c.product] = { company: c.company };
+  const careers = withCompanyRolesSaid(report, companies);
+  for (const name of careers.noted) console.log(`  roles     ${name} | the open roles are the company's`);
+  report = careers.report;
 
   const changed = JSON.stringify(report) !== JSON.stringify(file.report);
   console.log(changed ? "  changes" : "  nothing changes");

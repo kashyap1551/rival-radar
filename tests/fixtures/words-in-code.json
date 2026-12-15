@@ -901,6 +901,7 @@
   "It was not read for the report, so there is nothing to compare.": "approved"
  },
  "src/lib/report/assemble.ts": {
+  "These open roles are the whole company's: the careers page belongs to {}, not to {}.": 377,
   "{} {} words show a discount or an offer, so it cannot be told whether the usual price changed.": "approved",
   "was left out: its": "approved",
   "were left out: their": "approved",

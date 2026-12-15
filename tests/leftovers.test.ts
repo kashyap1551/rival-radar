@@ -8,6 +8,8 @@ import { parseReportFile } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import { sampleFile } from "@/lib/samples/list";
 import type { Report } from "@/lib/report/types";
+import { rolesAreCompanys } from "@/lib/report/assemble";
+import { withCompanyRolesSaid } from "@/lib/samples/careersFit";
 import { withQuoteLanguages } from "@/lib/samples/languageFit";
 import { otherNameComments, withoutOtherNameComments, type SavedVoice } from "@/lib/samples/commentFit";
 import { categoryWords, isAboutProduct } from "@/lib/voice/about";
@@ -144,5 +146,30 @@ describe("3. a quote from a page in another language", () => {
     const german = opened.report.claims.filter((c) => c.quoteLanguage);
     expect(german.map((c) => [c.id, c.competitor, c.quoteLanguage])).toEqual([["c006", "Zoho Books", "German"]]);
     expect(reportToMarkdown(opened.report)).toContain("the quote is in German");
+  });
+});
+
+describe("4. open roles that are the whole company's", () => {
+  const role = { title: "Engineer", team: "Engineering", quote: "Engineer - Remote" };
+  const row = (competitor: string, roles = [role]) => ({ competitor, motion: "unknown", freeTrial: "unknown", demoCall: "unknown", openRoles: [], roles, notes: ["Read the careers page."] });
+  const report = {
+    idea: "A GST billing app for shops in India.",
+    competitors: [{ name: "ClearTax GST", domain: "cleartax.in", reason: "" }, { name: "Avoma", domain: "avoma.com", reason: "" }, { name: "Zoho Books", domain: "zoho.com", reason: "" }],
+    selling: [row("ClearTax GST"), row("Avoma"), row("Zoho Books", [])],
+  } as unknown as Report;
+  const saved = { "ClearTax GST": { company: "ClearTax" }, Avoma: { company: "Avoma" }, "Zoho Books": { company: "Zoho" } };
+
+  it("is said plainly for a product that is one line of its company, when roles were counted", () => {
+    const out = withCompanyRolesSaid(report, saved);
+    expect(out.noted).toEqual(["ClearTax GST"]);
+    expect(out.report.selling[0].notes).toEqual(["Read the careers page.", "These open roles are the whole company's: the careers page belongs to ClearTax, not to ClearTax GST."]);
+    expect(rolesAreCompanys("ClearTax GST", "ClearTax")).toBe(out.report.selling[0].notes?.[1]);
+  });
+
+  it("is not said for a product that is its company, or when no role was counted, and only once", () => {
+    const out = withCompanyRolesSaid(report, saved);
+    expect(out.report.selling[1].notes).toEqual(["Read the careers page."]);
+    expect(out.report.selling[2].notes).toEqual(["Read the careers page."]);
+    expect(withCompanyRolesSaid(out.report, saved).noted).toEqual([]);
   });
 });

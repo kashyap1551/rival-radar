@@ -15,7 +15,7 @@ export function withQuoteLanguages(report: Report, saved: Readonly<Record<string
   for (const claim of report.claims) {
     const pages: readonly PageRecord[] = saved[claim.competitor]?.pages ?? [];
     const code = languageOf(pages.find((p) => p.url === claim.sourceUrl)?.lang);
-    if (code && code !== "en") found.set(claim.id, { competitor: claim.competitor, language: languageName(code) });
+    if (code && code !== "en" && !claim.quoteLanguage) found.set(claim.id, { competitor: claim.competitor, language: languageName(code) });
   }
   if (found.size === 0) return { report, noted: [] };
   const walk = (value: unknown): unknown => {

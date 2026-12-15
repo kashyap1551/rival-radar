@@ -31,3 +31,4 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 |---|---|---|---|
 | 375 | {name}: {n} Hacker News comments about the product were tagged. By tone: {tones}. (the sentence of rows already approved, without its "By topic" part when no topic is counted) | The counted numbers of Customer voice, when fewer than 5 Hacker News comments are about the product | RR-49 |
 | 376 | The quote is in {language}. | Under a quote, on the page of a report and in its proof window, when the page it was read from is not in English. (Markdown copy: "the quote is in {language}", inside the line of the claim.) | RR-49 |
+| 377 | These open roles are the whole company's: the careers page belongs to {company}, not to {product}. | A note under the open roles of a product that is one named line of its company, when roles were counted (How they sell, the print and the Markdown copy) | RR-49 |

@@ -1,6 +1,6 @@
 # Words to approve
 
-Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Rows 366 to 370 are waiting** (RR-45): a new sentence goes in a table below, with the next number, 371. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
+Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Rows 366 to 374 are waiting** (RR-45 and RR-46): a new sentence goes in a table below, with the next number, 375. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
 
 How to approve: say which numbers, or what to change. An approved row is taken out. A number is never used twice: rows 1 to 282 were approved by the owner on 2026-12-09 (docs/DECISIONS.md, RR-23), and rows 283 to 297 by the reviewer for the owner, at his request, on 2026-12-09 (docs/DECISIONS.md, RR-36), and rows 307 to 348 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-40; row 306 had been replaced by row 337), and rows 298 to 305 and 349 to 365 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-41). The owner will read them later and change what he wants.
 
@@ -15,3 +15,12 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 | 368 | Prices of {competitor} | Sources and limits, the name of that line | RR-45 |
 | 369 | a price for this product | Pricing, in "Not found on the pages read: ..." when every price read was left out | RR-45 |
 | 370 | {count} {words} for this product. | The same sentence as row 367, put together from its two parts | RR-45 |
+
+## RR-46: facts for another of a company's products
+
+| No. | The words | Where | Round |
+|---|---|---|---|
+| 371 | neither its page nor its words name this product | The reason beside a fact, a change or a feature that was set aside, on the run page while a report is made | RR-46 |
+| 372 | {n} was left out: neither its page nor its words name this product. / {n} were left out: neither their page nor their words name this product. | Sources and limits, under what could not be read | RR-46 |
+| 373 | {count} {words} this product. | The same sentence as row 372, put together from its two parts | RR-46 |
+| 374 | pricing page: the one the site links to does not name this product, so it is not used. | Sources and limits, a note on a competitor's pages | RR-46 |

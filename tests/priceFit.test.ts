@@ -83,28 +83,31 @@ describe("whether a price is for the product", () => {
 
 const claim = (over: Partial<FactClaim>): FactClaim => ({ field: "plan", text: "The Basic plan is priced at ₹2,499.", plan: "Basic", quote: "Basic ₹5,000 ₹2,499", sourceUrl: filing.url, capturedAt: "2026-12-07T01:12:26.470Z", page: "home", fromArchive: false, lines: [5, 6], kind: "fact", ...over });
 const SELF_SERVE = claim({ field: "sales_motion", text: "It offers self-serve filing.", plan: undefined, quote: "Self ITR Filing" });
+/** A fact from the same page whose own words name the product. */
+const FOR_SHOPS = claim({ field: "audience", text: "It is for shops that file GST.", plan: undefined, quote: "GST returns for shops" });
 const outcome: FactsOutcome = {
   competitor: "ClearTax GST",
   domain: "cleartax.in",
-  claims: [claim({}), claim({ text: "The Premium plan is priced at ₹3,799.", plan: "Premium", quote: "Premium ₹7,598 ₹3,799" }), SELF_SERVE],
+  claims: [claim({}), claim({ text: "The Premium plan is priced at ₹3,799.", plan: "Premium", quote: "Premium ₹7,598 ₹3,799" }), SELF_SERVE, FOR_SHOPS],
   notFound: [],
   dropped: [],
-  counts: { aiClaims: 3, refusedByCode: 0, movedToNotFound: 0, support: { yes: 3, partly: 0, no: 0, unanswered: 0 }, kept: 3 },
+  counts: { aiClaims: 4, refusedByCode: 0, movedToNotFound: 0, support: { yes: 4, partly: 0, no: 0, unanswered: 0 }, kept: 4 },
   notes: [],
 };
 
 describe("a competitor's facts", () => {
-  it("leaves the filing prices out and counts them, with the reason; other facts stay", () => {
+  it("leaves the filing prices and the filing fact out and counts them, with the reason; a fact that names the product stays", () => {
     const fitted = fitFacts(outcome, [filing], CLEARTAX);
-    expect(fitted.claims).toEqual([SELF_SERVE]);
+    expect(fitted.claims).toEqual([FOR_SHOPS]);
     expect(fitted.dropped.map((d) => [d.text, d.reason])).toEqual([
       ["The Basic plan is priced at ₹2,499.", "other_product"],
       ["The Premium plan is priced at ₹3,799.", "other_product"],
+      ["It offers self-serve filing.", "other_line"],
     ]);
-    expect(fitted.counts).toMatchObject({ refusedByCode: 2, kept: 1 });
+    expect(fitted.counts).toMatchObject({ refusedByCode: 3, kept: 1 });
   });
 
-  it("is left as it is when every price is for the product", () => {
+  it("is left as it is when everything is for the product", () => {
     expect(fitFacts(outcome, [{ kind: "home", url: filing.url, text: "GST billing software | ClearTax" }], CLEARTAX)).toBe(outcome);
   });
 });
@@ -124,7 +127,7 @@ describe("the report made from such a run", () => {
   it("shows no filing price, counts the two and says why", async () => {
     const run = readRun();
     const domain = "cleartax.in";
-    const home: PageRecord = { kind: "home", url: filing.url, capturedAt: "2026-12-07T01:12:26.470Z", text: `${FILING_PAGE}\nPremium\n₹7,598 ₹3,799\nBasic ₹5,000 ₹2,499\nPremium ₹7,598 ₹3,799\nSelf ITR Filing`, fromArchive: false, lang: "en" };
+    const home: PageRecord = { kind: "home", url: filing.url, capturedAt: "2026-12-07T01:12:26.470Z", text: `${FILING_PAGE}\nPremium\n₹7,598 ₹3,799\nBasic ₹5,000 ₹2,499\nPremium ₹7,598 ₹3,799\nSelf ITR Filing\nGST returns for shops`, fromArchive: false, lang: "en" };
     const before = {
       ...run,
       idea: IDEA,
@@ -136,10 +139,11 @@ describe("the report made from such a run", () => {
     const facts = createExecutors(api).facts!;
     const runner = createRunner({ store: createMemoryStore(), executors: { facts } });
     const report = assembleReport(await runner.advance(before));
-    expect(report.claims.map((c) => c.text)).toEqual(["It offers self-serve filing."]);
+    expect(report.claims.map((c) => c.text)).toEqual(["It is for shops that file GST."]);
     expect(report.pricing[0].plans).toEqual([]);
     expect(report.pricing[0].notFound).toContain("Not found on the pages read: a price for this product (home page, read on 7 December 2026).");
-    expect(report.sources.claimsDropped).toBe(2);
+    expect(report.sources.claimsDropped).toBe(3);
+    expect(report.sources.couldNotRead).toContainEqual({ what: "Facts of ClearTax GST", reason: "1 was left out: neither its page nor its words name this product." });
     expect(report.sources.couldNotRead).toContainEqual({ what: "Prices of ClearTax GST", reason: "2 were left out: neither their page nor their plan's name says they are for this product." });
   });
 });

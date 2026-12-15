@@ -1,5 +1,5 @@
 import { mergeUsage, type LedgerData } from "../ai/ledger";
-import { otherProductCount } from "../facts/fit";
+import { otherLineCount, otherProductCount } from "../facts/fit";
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
@@ -77,6 +77,9 @@ export const leftOutAsOtherProduct = (n: number) =>
 /** DRAFT (RR-45): what a competitor's pricing says was not found, when every price read for it was left out as another product's. */
 export const PRICE_FOR_PRODUCT = "a price for this product";
 
+/** DRAFT (RR-46): facts, changes and features left out because neither their page nor their words name the product (src/lib/facts/fit.ts). */
+export const leftOutAsOtherLine = (n: number) => `${n} ${n === 1 ? "was left out: neither its page nor its words name" : "were left out: neither their page nor their words name"} this product.`;
+
 /** Approved by the owner, 2026-12-08 (RR-18, record 2; RR-17, record 2): price changes that were left out because a quote shows a discount or an offer. */
 export const leftOutAsDiscount = (n: number) =>
   `${n} ${n === 1 ? "was left out: its" : "were left out: their"} words show a discount or an offer, so it cannot be told whether the usual price changed.`;
@@ -99,6 +102,8 @@ function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Repor
     if (billed > 0) out.push({ what: `Price changes of ${c.product}`, reason: leftOutAsBilling(billed) });
     const otherProduct = otherProductCount(run.evidence?.facts[c.domain], history);
     if (otherProduct > 0) out.push({ what: `Prices of ${c.product}`, reason: leftOutAsOtherProduct(otherProduct) });
+    const otherLine = otherLineCount(run.evidence?.facts[c.domain], history, run.evidence?.offer?.[c.domain]);
+    if (otherLine > 0) out.push({ what: `Facts of ${c.product}`, reason: leftOutAsOtherLine(otherLine) });
     const read = run.evidence?.reviews?.[c.domain];
     for (const none of read?.noApp ?? []) out.push({ what: `${c.product}: App Store reviews in ${none.country}`, reason: none.reason });
     for (const note of read?.notes ?? []) out.push({ what: `Reviews and comments of ${c.product}`, reason: note });

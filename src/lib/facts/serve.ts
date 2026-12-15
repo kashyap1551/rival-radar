@@ -44,6 +44,9 @@ const pagesBody = z.object({
   productPage: z.string().max(2_000).default(""),
   /** The report's country: the page meant for it is looked for first. */
   country: z.enum(COUNTRIES).optional(),
+  /** The competitor's product and company: a pricing page of another of the company's products is not read (RR-46). */
+  product: z.string().max(200).optional(),
+  company: z.string().max(200).optional(),
   /** The report's id: each page's signature covers it, so a page read for one report cannot be used in another. */
   reportId: z.string().trim().min(1).max(100),
   /** Set when a finished report's pages are read again (RR-20): the re-check's own id, and whether the report is a full one. */
@@ -70,7 +73,7 @@ export async function handlePages(request: Request, deps: ServeDeps): Promise<Re
 
   const clock = deps.clock ?? realClock;
   const out: PagesOutput = { pages: [], notes: [], sources: [] };
-  const finished = await within(deps.pagesBudgetMs ?? PAGES_BUDGET_MS, readCompetitorPages({ domain, productPage: body.productPage, now: new Date(clock.now()), country: body.country }, { web: deps.web, wayback: deps.wayback }, out).then(() => true), false);
+  const finished = await within(deps.pagesBudgetMs ?? PAGES_BUDGET_MS, readCompetitorPages({ domain, productPage: body.productPage, now: new Date(clock.now()), country: body.country, product: body.product, company: body.company }, { web: deps.web, wayback: deps.wayback }, out).then(() => true), false);
   // Whatever the slow work finds after this point is not part of the answer.
   const answer: PagesOutput = { pages: out.pages.map((page) => ({ ...page, signature: signPage(key, { reportId: body.reportId, url: page.url, text: page.text, capturedAt: page.capturedAt }) })), notes: [...out.notes, ...(finished ? [] : [PAGES_TOO_SLOW_NOTE])], sources: [...out.sources] };
   return send(200, { ok: true, mode, domain, ...answer });

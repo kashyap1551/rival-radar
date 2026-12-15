@@ -1,11 +1,14 @@
 import type { PairResult } from "../history/find";
 import type { HistoryOutcome } from "../history/types";
+import type { OfferOutcome } from "../offer/types";
 import { hasAmount } from "./rules";
 import { originalOf, type Dropped, type FactsOutcome } from "./types";
 
 // Is a price for the product the report is about? (RR-45.) A company can sell several product lines on one domain, and the page read for a competitor can belong to another of them: ClearTax GST was
 // read from cleartax.in, whose home page sells income tax filing, and those prices were shown as GST billing prices. A price is now kept only when its page or its plan's name names the product.
 // A product named only by its company's brand ("Avoma") has no word that marks one line of a company's from another: for it the site's own pricing page is the product's.
+// The same is asked of every other fact, change and feature (RR-46), but only of a product that is one named line of its company ("ClearTax GST", "QuickBooks Self-Employed"), and there the fact's own
+// words count too. A product named only by its company has no such word, and its pages do not repeat what it does, so nothing is asked of it.
 // Code, not AI. Pure.
 
 /** The competitor the price is shown under, and the founder's idea. */
@@ -45,12 +48,17 @@ const brandOf = (subject: ProductSubject) => new Set([...split(subject.company),
 /** The words of the product's name that are not the company's. */
 const ownWords = (subject: ProductSubject) => meaningful(subject.product).filter((word) => !brandOf(subject).has(word));
 
+/** The words of the product's name that mark it as one line of its company's: its own words that do not name a whole kind of software. */
+const lineWords = (subject: ProductSubject) => ownWords(subject).filter((word) => !KINDS.has(word));
+
+/** Is the product one named line of its company? */
+export const namedLine = (subject: ProductSubject): boolean => lineWords(subject).length > 0;
+
 /** The words that a page or a plan's name must hold one of. */
 export function productTerms(subject: ProductSubject): Set<string> {
   const brand = brandOf(subject);
-  const own = ownWords(subject);
-  const named = own.filter((word) => !KINDS.has(word));
-  const words = named.length > 0 ? named : [...own, ...meaningful(subject.idea).filter((word) => !brand.has(word))];
+  const named = lineWords(subject);
+  const words = named.length > 0 ? named : [...ownWords(subject), ...meaningful(subject.idea).filter((word) => !brand.has(word))];
   return new Set(words.map(stem));
 }
 
@@ -91,12 +99,23 @@ export function namesProduct(subject: ProductSubject, page: SubjectPage | undefi
 /** Is a fact a price: a plan, or a free plan or trial that states an amount? */
 export const isPrice = (field: string, text: string): boolean => field === "plan" || ((field === "free_tier" || field === "trial") && hasAmount(text));
 
-/** A competitor's facts without the prices whose page and plan name do not name the product: each is set aside and counted, with the reason. */
+/**
+ * The rule for a fact, a change or a feature that is not a price (RR-46): asked only of a named line, and met by its page, its plan's name or its own words.
+ */
+export function factNamesProduct(subject: ProductSubject, page: SubjectPage | undefined, words: readonly string[]): boolean {
+  if (!namedLine(subject) || namesProduct(subject, page)) return true;
+  const terms = productTerms(subject);
+  return words.flatMap(meaningful).some((word) => terms.has(stem(word)));
+}
+
+/** A competitor's facts without those that may be for another of the company's products: each is set aside and counted, with the reason. */
 export function fitFacts(outcome: FactsOutcome, pages: readonly SubjectPage[], subject: ProductSubject): FactsOutcome {
   const out: Dropped[] = [];
   const claims = outcome.claims.filter((claim) => {
-    if (!isPrice(claim.field, claim.text) || namesProduct(subject, pages.find((page) => page.url === claim.sourceUrl), claim.plan)) return true;
-    out.push({ text: claim.text, reason: "other_product", quote: claim.quote });
+    const page = pages.find((p) => p.url === claim.sourceUrl);
+    const price = isPrice(claim.field, claim.text);
+    if (price ? namesProduct(subject, page, claim.plan) : factNamesProduct(subject, page, [claim.quote, claim.plan ?? ""])) return true;
+    out.push({ text: claim.text, reason: price ? "other_product" : "other_line", quote: claim.quote });
     return false;
   });
   if (out.length === 0) return outcome;
@@ -105,22 +124,43 @@ export function fitFacts(outcome: FactsOutcome, pages: readonly SubjectPage[], s
 }
 
 /**
- * The same rule for a price that moved, applied to the answers about each pair of copies before they are put together, so that the counts and the summary follow from what is left.
- * `pages`: the pages as they are today. A price change is judged by today's page of its kind.
+ * The same rule for what changed, applied to the answers about each pair of copies before they are put together, so that the counts and the summary follow from what is left.
+ * `pages`: the pages as they are today. A change is judged by today's page of its kind.
  */
 export function fitHistory(results: readonly PairResult[], pages: readonly SubjectPage[], subject: ProductSubject): PairResult[] {
   return results.map((result) => ({
     ...result,
     items: result.items.map((item) => {
       const judged = item.judged;
-      if (judged.kind === "refused" || judged.change.kind !== "price") return item;
+      if (judged.kind === "refused") return item;
       const change = judged.change;
-      if (namesProduct(subject, pages.find((page) => page.kind === change.page), change.plan)) return item;
-      return { text: item.text, judged: { kind: "refused" as const, reason: "other_product" as const, before: change.before.quote, after: change.after.quote } };
+      const page = pages.find((p) => p.kind === change.page);
+      const price = change.kind === "price";
+      if (price ? namesProduct(subject, page, change.plan) : factNamesProduct(subject, page, [change.before.quote, change.after.quote, change.plan ?? ""])) return item;
+      return { text: item.text, judged: { kind: "refused" as const, reason: price ? ("other_product" as const) : ("other_line" as const), before: change.before.quote, after: change.after.quote } };
     }),
   }));
 }
 
+/** The same rule for the features a competitor's pages list. */
+export function fitOffer(outcome: OfferOutcome, pages: readonly SubjectPage[], subject: ProductSubject): OfferOutcome {
+  const out: Dropped[] = [];
+  const claims = outcome.claims.filter((claim) => {
+    if (factNamesProduct(subject, pages.find((p) => p.url === claim.sourceUrl), [claim.quote, claim.name])) return true;
+    out.push({ text: claim.text, reason: "other_line", quote: claim.quote });
+    return false;
+  });
+  if (out.length === 0) return outcome;
+  const counts = { ...outcome.counts, refusedByCode: outcome.counts.refusedByCode + out.length, kept: claims.length };
+  return { ...outcome, claims, dropped: [...outcome.dropped, ...out], counts };
+}
+
+type Left = { dropped: readonly { reason: string }[] } | undefined;
+
+const leftOut = (reason: "other_product" | "other_line", outcomes: readonly Left[]): number => outcomes.flatMap((o) => o?.dropped ?? []).filter((d) => d.reason === reason).length;
+
 /** How many prices of a competitor were left out because neither their page nor their plan's name names the product. */
-export const otherProductCount = (facts: FactsOutcome | undefined, history: HistoryOutcome | undefined): number =>
-  [...(facts?.dropped ?? []), ...(history?.dropped ?? [])].filter((d) => d.reason === "other_product").length;
+export const otherProductCount = (facts: FactsOutcome | undefined, history: HistoryOutcome | undefined): number => leftOut("other_product", [facts, history]);
+
+/** How many facts, changes and features were left out because neither their page nor their words name the product. */
+export const otherLineCount = (facts: FactsOutcome | undefined, history: HistoryOutcome | undefined, offer: OfferOutcome | undefined): number => leftOut("other_line", [facts, history, offer]);

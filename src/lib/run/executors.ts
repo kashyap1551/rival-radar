@@ -1,5 +1,5 @@
 import { emptyOutcome } from "../facts/find";
-import { fitFacts, fitHistory } from "../facts/fit";
+import { fitFacts, fitHistory, fitOffer } from "../facts/fit";
 import type { FactsOutcome } from "../facts/types";
 import { finishHistory, PLAN_CHANGED, unreadable } from "../history/find";
 import type { HistoryOutcome } from "../history/types";
@@ -130,7 +130,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
       const todo = confirmed.filter((c) => !tools.current().evidence?.pages[c.domain]);
       await pool(todo, PAGES_AT_ONCE, async (c) => {
         // The first country of the report is the one whose page is looked for (RR-03, answer 3).
-        const answer = await api.pages({ reportId: run.id, domain: c.domain, productPage: c.productPage, country: run.countries[0] });
+        const answer = await api.pages({ reportId: run.id, domain: c.domain, productPage: c.productPage, country: run.countries[0], product: c.product, company: c.company });
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: 0 });
         const done = Object.keys(tools.current().evidence?.pages ?? {}).length + 1;
         await tools.commit({
@@ -187,7 +187,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
           if (planned >= 1) throw new StepError(SUMMARY.planChanged, { refused: false, tokens: 0 });
           work = undefined;
         }
-        // RR-45: a price that moved is kept only when its page or its plan's name names the product.
+        // RR-45 and RR-46: a change is kept only when it is for this product (src/lib/facts/fit.ts).
         const results = fitHistory(work.results, pages, { product: c.product, company: c.company, domain: c.domain, idea: run.idea });
         await tools.commit({ evidence: { history: { [c.domain]: finishHistory(work.plan, results) } } });
       }
@@ -264,7 +264,8 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
           SUMMARY.offerWaiting,
         );
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
-        await tools.commit({ evidence: { offer: { [c.domain]: answer.outcome } }, tokens: answer.tokens, usage: answer.usage });
+        const outcome = fitOffer(answer.outcome, pages, { product: c.product, company: c.company, domain: c.domain, idea: run.idea });
+        await tools.commit({ evidence: { offer: { [c.domain]: outcome } }, tokens: answer.tokens, usage: answer.usage });
       }
       return { message: offerSummary(confirmed.flatMap((c) => tools.current().evidence?.offer?.[c.domain] ?? [])) };
     },
@@ -296,7 +297,7 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
         await tools.commit({ message: SUMMARY.factsWorking(c.product, i + 1, confirmed.length) });
         const answer = await withWaits(() => api.facts({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
-        // RR-45: a price is kept only when its page or its plan's name names the product.
+        // RR-45 and RR-46: a price or fact is kept only when it is for this product (src/lib/facts/fit.ts).
         const outcome = fitFacts(answer.outcome, pages, { product: c.product, company: c.company, domain: c.domain, idea: run.idea });
         await tools.commit({ evidence: { facts: { [c.domain]: outcome } }, tokens: answer.tokens, usage: answer.usage });
       }

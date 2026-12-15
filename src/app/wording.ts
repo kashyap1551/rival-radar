@@ -272,7 +272,7 @@ export const VOICE_VIEW = {
   noTopics: "No text could be counted by topic.",
   // RR-14, part E1. The first is the round file's sentence; the second was approved by the owner, 2026-12-09 (RR-23).
   tooFewTalk: "Too little talk on Hacker News to count.",
-  // RR-51, DRAFT (row 380): the sentence now tells all of the rules code applies, not only the first three.
+  // Approved by the reviewer (an AI, not the owner), 2026-12-15 (RR-51, row 380): the sentence now tells all of the rules code applies, not only the first three.
   setAside: (count: number) => `Code set aside ${count} of those without asking the AI. A text is set aside when neither it nor the title of its thread speaks of the product, or when it speaks of another product of the same company. It speaks of the product when it gives the product's web address, links to its site, names it beside a word for what it does, or names it in full when the name has two words or more.`,
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${noun(read, source === "appstore" ? "review" : "comment")} ${agree(tagged, "was", "were")} tagged.`,
@@ -333,7 +333,7 @@ export const REPORT_VIEW = {
   // 3. Pricing
   plansTitle: "Plans and prices, as published",
   noPlans: "No plan with a price was found on the pages read.",
-  // RR-51, DRAFT (row 379): one line for a competitor with no plan, no free plan, no free trial and no change.
+  // Approved by the reviewer (an AI, not the owner), 2026-12-15 (RR-51, row 379): one line for a competitor with no plan, no free plan, no free trial and no change.
   nothingPriced: "No plan, price, free plan, free trial or change was found on the pages read.",
   ownCurrency: "Prices are shown in the currency the page uses. Nothing is converted.",
   freeTier: "Free plan",

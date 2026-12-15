@@ -451,7 +451,8 @@ export const PROOF_VIEW = {
 
 // Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-41): the market map of a full report. Its other words are the ones the brief and the report already use.
 export const MAP_VIEW = {
-  title: "Market map",
+  // RR-53, DRAFT (row 383): was "Market map", which read as the same thing as "Market on one page". The view draws each price against who it is for.
+  title: "Price map",
   positionTitle: "Price and who it is for",
   groupNote: "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything.",
   middle: "Both sizes, or no size named",

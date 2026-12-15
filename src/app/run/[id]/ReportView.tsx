@@ -326,7 +326,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             </li>
           ) : null}
           {SECTION_VIEWS.map((id, i) => (
-            <li key={id}>
+            <li key={id} className={i === 0 ? "tab-sections" : undefined}>
               <a href={viewHref(id)} aria-current={view === id ? "page" : undefined}>
                 {i + 1}. {REPORT_VIEW.sections[id]}
               </a>

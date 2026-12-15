@@ -12,3 +12,4 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 |---|---|---|---|
 | 381 | Between 20 and 600 characters. For example: an app that turns sales calls into meeting notes and follow-up emails. | Start a report, under "Your idea". It replaces "Between 20 and 600 characters." | RR-53 |
 | 382 | New report | The side menu's first place, and the header's button on the home page. It replaces "New brief", so that the menu, the start page's title ("Start a report") and the report itself use one word. "Brief" stays for the free one ("Start a free brief") and for the first part of a report. | RR-53 |
+| 383 | Price map | The name of the report's map view: its tab and its heading. It replaces "Market map", which read as the same thing as "1. Market on one page". | RR-53 |

@@ -10,7 +10,7 @@ Branch `rr-51-walk`, from `rr-50-live`. No AI call was made, no paid service was
 | 2. The walk | Done. 21 entries below, with the heuristic and how bad (two of them record that nothing was wrong). |
 | 2. Fix the top 5 that need no new feature | Done, each with a test. |
 | Verify | Green: tsc, lint (0 warnings), 1,737 unit tests, build, bundle. |
-| Browser tests (`npm run e2e`) | RESULT_E2E |
+| Browser tests (`npm run e2e`) | Green: 374 passed, 44 skipped (one size only), 0 failed, in 23.8 minutes, run alone. |
 
 ## 1. Live check: SHIP
 
@@ -99,7 +99,7 @@ Not found, in what I read: nothing that stops a founder getting from the home pa
 ## Checks
 
 - `npm run verify`: tsc OK, lint 0 errors 0 warnings, 101 files 1,737 tests passed, build OK, bundle OK (180 files).
-- `npm run e2e`, alone and not beside any other job (RR-50's three timeouts came from running it beside the live walk): RESULT_E2E_DETAIL
+- `npm run e2e`, alone and not beside any other job (RR-50's three timeouts came from running it beside the live walk): 374 passed, 44 skipped, 0 failed (23.8 minutes). The count was 367 passed at RR-49; the 7 more are the new `e2e/rr51.e2e.ts` tests (3 on the computer, where the phone-only one skips, and 4 on the phone).
 - The new browser tests: `e2e/rr51.e2e.ts`, 4 tests on the computer and the phone (the phone-only one skips on the computer).
 - Words: `tests/wordsToApprove.test.ts` passes with rows 379 and 380.
 - No test calls the network or the AI.

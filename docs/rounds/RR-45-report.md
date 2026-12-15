@@ -60,7 +60,10 @@ What else changed in the India sample: claims set aside 10 to 14; things that co
 
 Read only: every `/api/` address was blocked. Live site: https://rival-radar-olive.vercel.app, still on `main`.
 
-**Links.** 96 different addresses. 43 answered 200 on the first pass. The other 53 were web archive copies refused with 429 (too many requests), which says nothing about the link; they are being opened again slowly, and every one reopened so far (30 of 53) answered 200. This line is updated when that ends.
+**Links.** All 96 different addresses answered 200. None is broken.
+
+- 43 answered on the first pass. The other 53 were web archive copies refused with 429 (too many requests). The refusals came from how the checking script asked: the same addresses asked with `curl`, one every few seconds, all answered 200.
+- Three lead on to another address: two App Store pages add the app's name, and the archive's copy of tallysolutions.com of 7 December 2024 now leads to its copy of 12 December 2024.
 
 **In-page links.** 264 targets on three pages of the India sample, all present.
 

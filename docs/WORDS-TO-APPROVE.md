@@ -1,6 +1,6 @@
 # Words to approve
 
-Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Rows 366 to 374 are waiting** (RR-45 and RR-46): a new sentence goes in a table below, with the next number, 375. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
+Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Rows 366 to 377 are waiting** (RR-45, RR-46 and RR-49): a new sentence goes in a table below, with the next number, 378. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
 
 How to approve: say which numbers, or what to change. An approved row is taken out. A number is never used twice: rows 1 to 282 were approved by the owner on 2026-12-09 (docs/DECISIONS.md, RR-23), and rows 283 to 297 by the reviewer for the owner, at his request, on 2026-12-09 (docs/DECISIONS.md, RR-36), and rows 307 to 348 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-40; row 306 had been replaced by row 337), and rows 298 to 305 and 349 to 365 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-41). The owner will read them later and change what he wants.
 

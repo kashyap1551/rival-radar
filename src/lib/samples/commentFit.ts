@@ -1,4 +1,5 @@
 import { countVoice } from "../day0/voice";
+import { namesAnotherLine } from "../facts/fit";
 import type { SavedText, Tag } from "../day0/types";
 import { exampleTexts, voiceCountText, type TaggedText } from "../report/evidence";
 import type { Report, VoiceCounts } from "../report/types";
@@ -9,9 +10,11 @@ import { categoryWords, isAboutProduct } from "../voice/about";
 // storage tool). Counted again here from the saved texts and the AI's own tags, with no new tag and no AI. Pure.
 //
 // What the saved texts cannot say: the links of a comment were never saved (a link in a person's words may carry their name), and nor was the title of its thread. A comment that holds the
-// words "[link removed]" had a link, and may have been found by it, so it is kept. A thread's title is unknown, so nothing is rescued by it: a comment that only a title would have saved is left out here.
+// words "[link removed]" had a link, and may have been found by it, so it is kept, unless it names another product of the same company (RR-49). A thread's title is unknown, so nothing is rescued by it: a comment that only a title would have saved is left out here.
 
 export type SavedVoice = {
+  /** The competitor's company, as the sample's saved run has it. */
+  company: string;
   /** The competitor's address, as the sample's saved run has it. */
   domain: string;
   /** What the competitor's pages say it is for (its audience fact), which with the idea gives the words for what it does. */
@@ -26,11 +29,13 @@ const LINK_WAS_HERE = "[link removed]";
 
 /** The ids of the Hacker News comments that are about something else than the product. */
 export function otherNameComments(name: string, saved: SavedVoice, idea: string): string[] {
-  const target = { name, domain: saved.domain };
+  const target = { name, domain: saved.domain, company: saved.company };
   const words = categoryWords(idea, saved.audience, target);
+  const another = (text: string) => namesAnotherLine(text, { product: name, company: saved.company, domain: saved.domain, idea });
   return saved.texts
     .filter((t) => t.id.startsWith("hn-"))
-    .filter((t) => !t.text.includes(LINK_WAS_HERE) && !isAboutProduct({ text: t.text }, target, words))
+    // A comment that names another product of the company is set aside even if it had a link: the link was to that product's page, or it would have been named.
+    .filter((t) => another(t.text) || (!t.text.includes(LINK_WAS_HERE) && !isAboutProduct({ text: t.text }, target, words)))
     .map((t) => t.id);
 }
 

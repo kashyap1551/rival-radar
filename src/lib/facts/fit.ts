@@ -54,6 +54,22 @@ const lineWords = (subject: ProductSubject) => ownWords(subject).filter((word) =
 /** Is the product one named line of its company? */
 export const namedLine = (subject: ProductSubject): boolean => lineWords(subject).length > 0;
 
+/**
+ * Does a text name another product of the company, and not this one (RR-49)? "Zoho invoice is a good one" is about Zoho Invoice, not about Zoho Books. Asked only of a named line: its company's
+ * name followed by a word that is not a common one names a product; it is another line unless the word is one of this product's own ("Zoho Books"), and a text that names this product
+ * is about it, whatever else it names. Code, not AI. Pure.
+ */
+export function namesAnotherLine(text: string, subject: ProductSubject): boolean {
+  if (!namedLine(subject)) return false;
+  const brand = split(subject.company)[0];
+  if (!brand) return false;
+  const own = new Set(lineWords(subject).map(stem));
+  const next = [...text.toLowerCase().matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+([\\p{L}][\\p{L}-]*)`, "gu"))].map((m) => m[1]);
+  const products = next.filter((word) => !COMMON.has(word));
+  if (products.length === 0) return false;
+  return !products.some((word) => own.has(stem(word)));
+}
+
 /** The words that a page or a plan's name must hold one of. */
 export function productTerms(subject: ProductSubject): Set<string> {
   const brand = brandOf(subject);

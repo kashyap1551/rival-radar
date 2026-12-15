@@ -12,6 +12,7 @@ import { rolesAreCompanys } from "@/lib/report/assemble";
 import { withCompanyRolesSaid } from "@/lib/samples/careersFit";
 import { withQuoteLanguages } from "@/lib/samples/languageFit";
 import { otherNameComments, withoutOtherNameComments, type SavedVoice } from "@/lib/samples/commentFit";
+import { namesAnotherLine } from "@/lib/facts/fit";
 import { categoryWords, isAboutProduct } from "@/lib/voice/about";
 
 // RR-49: the five things RR-46 saw and left as they were. Every text here is invented, in the shape of what the saved samples held.
@@ -50,7 +51,7 @@ describe("1. a comment about another product with the same name", () => {
   const text = (n: number, body: string): SavedText => ({ id: `hn-${n}`, url: `https://news.ycombinator.com/item?id=${n}`, text: body, body, rating: null, date: `2026-10-0${n}T00:00:00Z` });
   const tags = (ids: number[]): Tag[] => ids.map((n) => ({ textId: `hn-${n}`, topics: ["integrations"], sentiment: "positive", about: true }));
   const texts = [text(1, "We moved our sales calls to Chorus and the notes are good."), text(2, "Combining Chorus and SlateDB for NFS is a neat idea."), text(3, "Look at the [link removed] for Chorus."), text(4, "The Chorus fibre network reached our street.")];
-  const saved: SavedVoice = { domain: "chorus.ai", audience: "Chorus records sales calls.", texts, tags: tags([1, 2, 3, 4]) };
+  const saved: SavedVoice = { company: "Chorus.ai", domain: "chorus.ai", audience: "Chorus records sales calls.", texts, tags: tags([1, 2, 3, 4]) };
   const counts = countVoice("hn", "Chorus", texts, saved.tags, "2026-12-06T00:00:00Z");
   const report = {
     idea: IDEA,
@@ -171,5 +172,38 @@ describe("4. open roles that are the whole company's", () => {
     expect(out.report.selling[1].notes).toEqual(["Read the careers page."]);
     expect(out.report.selling[2].notes).toEqual(["Read the careers page."]);
     expect(withCompanyRolesSaid(out.report, saved).noted).toEqual([]);
+  });
+});
+
+describe("5. a comment that praises another product of the same company", () => {
+  const BOOKS = { product: "Zoho Books", company: "Zoho", domain: "zoho.com", idea: "GST billing and invoicing for shops in India." };
+  const target = { name: "Zoho Books", domain: "zoho.com", company: "Zoho" };
+  const words = categoryWords(BOOKS.idea, "", target);
+
+  it("is told by the company's name followed by a word that is not this product's", () => {
+    expect(namesAnotherLine("Zoho invoice is a good one: [link removed]", BOOKS)).toBe(true);
+    expect(namesAnotherLine("We moved to Zoho CRM last year.", BOOKS)).toBe(true);
+    expect(namesAnotherLine("Zoho Books is an alternative to Wave in Europe.", BOOKS)).toBe(false);
+    expect(namesAnotherLine("Zoho Books is cheaper than Zoho Invoice.", BOOKS)).toBe(false);
+    expect(namesAnotherLine("Zoho is dirt cheap, and good for small shops.", BOOKS)).toBe(false);
+    expect(namesAnotherLine("Nothing here.", BOOKS)).toBe(false);
+  });
+
+  it("is asked only of a product that is one named line of its company", () => {
+    expect(namesAnotherLine("Avoma notes are good, and Avoma is not Otter.", { product: "Avoma", company: "Avoma", domain: "avoma.com", idea: "x" })).toBe(false);
+    expect(namesAnotherLine("Xero payroll is slow.", { product: "Xero Accounting", company: "Xero", domain: "xero.com", idea: "x" })).toBe(false);
+  });
+
+  it("is not about this product, even when it links to the company's site", () => {
+    expect(isAboutProduct({ text: "Zoho invoice is a good one", links: ["https://www.zoho.com/invoice/"] }, target, words)).toBe(false);
+    expect(isAboutProduct({ text: "Zoho Books and Zoho invoice are both fine", links: [] }, target, words)).toBe(true);
+    // Without the company given, as in the checks that have none, the comment is judged as before.
+    expect(isAboutProduct({ text: "Zoho invoice is a good one", links: ["https://www.zoho.com/invoice/"] }, { name: "Zoho Books", domain: "zoho.com" }, words)).toBe(true);
+  });
+
+  it("is found among saved comments even when it had a link, and a comment that names the product is kept", () => {
+    const text = (n: number, body: string): SavedText => ({ id: `hn-${n}`, url: `https://news.ycombinator.com/item?id=${n}`, text: body, body, rating: null, date: `2026-10-0${n}T00:00:00Z` });
+    const saved: SavedVoice = { company: "Zoho", domain: "zoho.com", audience: "", tags: [], texts: [text(1, "Zoho invoice is a good one: [link removed]"), text(2, "Zoho Books worked for our GST returns: [link removed]")] };
+    expect(otherNameComments("Zoho Books", saved, BOOKS.idea)).toEqual(["hn-1"]);
   });
 });

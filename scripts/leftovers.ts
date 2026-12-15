@@ -32,7 +32,7 @@ for (const sample of SAMPLES) {
   const voice: Record<string, SavedVoice> = {};
   for (const c of run.confirmed ?? []) {
     const audience = run.evidence?.facts[c.domain]?.claims.find((claim) => claim.field === "audience")?.text ?? "";
-    voice[c.product] = { domain: c.domain, audience, texts: run.evidence?.reviews?.[c.domain]?.texts ?? [], tags: run.evidence?.voice?.[c.domain]?.tags ?? [] };
+    voice[c.product] = { company: c.company, domain: c.domain, audience, texts: run.evidence?.reviews?.[c.domain]?.texts ?? [], tags: run.evidence?.voice?.[c.domain]?.tags ?? [] };
   }
   const comments = withoutOtherNameComments(report, voice);
   for (const c of comments.setAside) console.log(`  comment   ${c.competitor} | ${c.id} | ${c.text.slice(0, 90).replace(/\s+/g, " ")}`);

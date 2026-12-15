@@ -1,7 +1,8 @@
 import { stemOf, tellingWords, wordsOf } from "../text/words";
 
 // Is a Hacker News comment about the competitor, or only about a word that is also its name (RR-14, part E1)? Decided by code, before anything is sent to the AI. It is about the
-// product when it names the competitor's web address, or links to its site, or names the product beside a word for what it does. Pure.
+// product when it names the competitor's web address, or links to its site, or names the product beside a word for what it does, or names it in full when the name is more than one
+// word ("Zoho Books"), or stands in a thread whose title is about the product by the same tests (RR-49). Pure.
 
 /** How near a word for what the product does has to stand to its name: this many words before or after. */
 export const NEAR_WORDS = 8;
@@ -24,7 +25,8 @@ const hostOf = (url: string): string => {
   }
 };
 
-export function isAboutProduct(comment: { text: string; links?: readonly string[] }, target: Target, words: ReadonlySet<string>): boolean {
+/** Does this text speak of the product, by its own words alone? */
+function speaksOf(comment: { text: string; links?: readonly string[] }, target: Target, words: ReadonlySet<string>): boolean {
   const domain = target.domain.toLowerCase();
   if ((comment.links ?? []).some((link) => hostOf(link) === domain || hostOf(link).endsWith(`.${domain}`))) return true;
   // "uncanny.io" is not "canny.io".
@@ -33,10 +35,19 @@ export function isAboutProduct(comment: { text: string; links?: readonly string[
   const name = target.name.trim();
   if (name.length < 3) return false;
   // The name as a word of its own: "un-Canny" is another word. A one-word name is written with its own capitals.
-  const named = new RegExp(`(?<![\\p{L}\\p{N}-])${escapeRegExp(name)}(?![\\p{L}\\p{N}]|-[\\p{L}\\p{N}])`, /\s/.test(name) ? "giu" : "gu");
+  const many = /\s/.test(name);
+  const named = new RegExp(`(?<![\\p{L}\\p{N}-])${escapeRegExp(name)}(?![\\p{L}\\p{N}]|-[\\p{L}\\p{N}])`, many ? "giu" : "gu");
   for (const match of comment.text.matchAll(named)) {
+    // A name of two words or more, written in full, is not another product's by chance ("Zoho Books"); a single word may be ("Chorus", a storage tool).
+    if (many) return true;
     const around = [...wordsOf(comment.text.slice(0, match.index)).slice(-NEAR_WORDS), ...wordsOf(comment.text.slice(match.index + match[0].length)).slice(0, NEAR_WORDS)];
     if (around.some((word) => words.has(stemOf(word)))) return true;
   }
   return false;
+}
+
+/** `storyTitle`: the title of the thread the comment stands in. A comment in a thread that is about the product is about it too. */
+export function isAboutProduct(comment: { text: string; links?: readonly string[]; storyTitle?: string }, target: Target, words: ReadonlySet<string>): boolean {
+  if (speaksOf(comment, target, words)) return true;
+  return Boolean(comment.storyTitle) && speaksOf({ text: comment.storyTitle! }, target, words);
 }

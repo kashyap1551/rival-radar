@@ -24,3 +24,9 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 | 372 | {n} was left out: neither its page nor its words name this product. / {n} were left out: neither their page nor their words name this product. | Sources and limits, under what could not be read | RR-46 |
 | 373 | {count} {words} this product. | The same sentence as row 372, put together from its two parts | RR-46 |
 | 374 | pricing page: the one the site links to does not name this product, so it is not used. | Sources and limits, a note on a competitor's pages | RR-46 |
+
+## RR-49: the five things left as they were
+
+| No. | The words | Where | Round |
+|---|---|---|---|
+| 375 | {name}: {n} Hacker News comments about the product were tagged. By tone: {tones}. (the sentence of rows already approved, without its "By topic" part when no topic is counted) | The counted numbers of Customer voice, when fewer than 5 Hacker News comments are about the product | RR-49 |

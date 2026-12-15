@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import type { SavedText, Tag } from "@/lib/day0/types";
+import { countVoice } from "@/lib/day0/voice";
+import type { Report } from "@/lib/report/types";
+import { otherNameComments, withoutOtherNameComments, type SavedVoice } from "@/lib/samples/commentFit";
+import { categoryWords, isAboutProduct } from "@/lib/voice/about";
+
+// RR-49: the five things RR-46 saw and left as they were. Every text here is invented, in the shape of what the saved samples held.
+
+describe("1. a comment about another product with the same name", () => {
+  const IDEA = "An app that records sales calls and meetings, writes the notes and lists the action items.";
+  const CHORUS = { name: "Chorus", domain: "chorus.ai" };
+  const words = categoryWords(IDEA, "Chorus records sales calls for revenue teams.", CHORUS);
+  const about = (text: string, storyTitle?: string) => isAboutProduct({ text, storyTitle }, CHORUS, words);
+
+  it("is not counted when it only uses the name", () => {
+    expect(about("Motivation for combining Chorus and SlateDB for NFS: durable storage that is cheap and fast.")).toBe(false);
+    expect(about("The largest fibre provider here is Chorus, with a few that are very localised.")).toBe(false);
+  });
+
+  it("is counted when it names the product's address, or the name beside a word of the idea", () => {
+    expect(about("We moved our sales calls to Chorus and the notes are good.")).toBe(true);
+    expect(about("Skills: Salesforce, Zoominfo, Chorus.ai Analytics")).toBe(true);
+  });
+
+  it("is counted when its thread's title is about the product", () => {
+    const title = "Chorus.ai, the call recorder, is acquired";
+    expect(about("They never fixed the login.")).toBe(false);
+    expect(about("They never fixed the login.", title)).toBe(true);
+    expect(about("They never fixed the login.", "Combining Chorus and SlateDB for NFS")).toBe(false);
+  });
+
+  it("is counted when a name of two words or more is written in full", () => {
+    const books = { name: "Zoho Books", domain: "zoho.com" };
+    const w = categoryWords("GST billing and invoicing for shops", "", books);
+    expect(isAboutProduct({ text: "Zoho Books is an alternative to Wave in Europe." }, books, w)).toBe(true);
+    expect(isAboutProduct({ text: "My zoho books are in a pile on the shelf" }, books, w)).toBe(true);
+    expect(isAboutProduct({ text: "I use Zoho for mail." }, books, w)).toBe(false);
+  });
+
+  const text = (n: number, body: string): SavedText => ({ id: `hn-${n}`, url: `https://news.ycombinator.com/item?id=${n}`, text: body, body, rating: null, date: `2026-10-0${n}T00:00:00Z` });
+  const tags = (ids: number[]): Tag[] => ids.map((n) => ({ textId: `hn-${n}`, topics: ["integrations"], sentiment: "positive", about: true }));
+  const texts = [text(1, "We moved our sales calls to Chorus and the notes are good."), text(2, "Combining Chorus and SlateDB for NFS is a neat idea."), text(3, "Look at the [link removed] for Chorus."), text(4, "The Chorus fibre network reached our street.")];
+  const saved: SavedVoice = { domain: "chorus.ai", audience: "Chorus records sales calls.", texts, tags: tags([1, 2, 3, 4]) };
+  const counts = countVoice("hn", "Chorus", texts, saved.tags, "2026-12-06T00:00:00Z");
+  const report = {
+    idea: IDEA,
+    createdAt: "2026-12-07T00:00:00Z",
+    lessons: [],
+    market: { players: [], summary: [] },
+    voice: [{ competitor: "Chorus", counts: [counts], whyPay: [], whyLeave: [], apps: [], noApp: [], notes: [] }],
+    counted: [{ id: "n001", competitor: "Chorus", text: "Chorus: 4 Hacker News comments about the product were tagged (only 4 texts). By topic: 4 about integrations. By tone: 0 negative, 0 mixed and 4 positive." }],
+  } as unknown as Report;
+
+  it("is found among saved texts, and a text that had a link is kept, since the link was not saved", () => {
+    expect(otherNameComments("Chorus", saved, IDEA)).toEqual(["hn-2", "hn-4"]);
+  });
+
+  it("is counted again from the saved tags, as set aside by code, with its sentence", () => {
+    const out = withoutOtherNameComments(report, { Chorus: saved });
+    expect(out.setAside.map((c) => c.id)).toEqual(["hn-2", "hn-4"]);
+    expect(out.report.voice[0].counts[0]).toMatchObject({ read: 4, tagged: 2, notAbout: 2, byCode: 2 });
+    expect(out.report.counted[0].text).toBe("Chorus: 2 Hacker News comments about the product were tagged (only 2 texts). By tone: 0 negative, 0 mixed and 2 positive.");
+    // Fewer than 5 comments are counted by no topic (RR-14), so the sentence has none.
+  });
+
+  it("stops for a person when a lesson cites the sentence that changes", () => {
+    const cited = { ...report, lessons: [{ id: "l1", kind: "price", text: "x", claimIds: ["n001"] }] } as unknown as Report;
+    expect(() => withoutOtherNameComments(cited, { Chorus: saved })).toThrow(/stop and look/);
+  });
+
+  it("stops when the saved counts cannot be made again from the saved tags", () => {
+    expect(() => withoutOtherNameComments(report, { Chorus: { ...saved, tags: tags([1, 2]) } })).toThrow(/cannot be made again/);
+  });
+
+  it("changes nothing when every comment is about the product", () => {
+    const fine = { ...saved, texts: texts.slice(0, 1), tags: tags([1]) };
+    const one = { ...report, voice: [{ ...report.voice[0], counts: [countVoice("hn", "Chorus", fine.texts, fine.tags, "2026-12-06T00:00:00Z")] }] } as Report;
+    expect(withoutOtherNameComments(one, { Chorus: fine }).report).toBe(one);
+  });
+});

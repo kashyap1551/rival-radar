@@ -589,7 +589,7 @@
       {
         "id": "n006",
         "competitor": "Chorus",
-        "text": "Chorus: 3 Hacker News comments about the product were tagged (only 3 texts). By topic: 2 about integrations, 1 about price, 1 about speed. By tone: 0 negative, 1 mixed and 2 positive."
+        "text": "Chorus: 1 Hacker News comments about the product were tagged (only 1 text). By tone: 0 negative, 1 mixed and 0 positive."
       },
       {
         "id": "n007",
@@ -614,7 +614,7 @@
       {
         "id": "n011",
         "competitor": "Otter Business",
-        "text": "Otter Business: 13 Hacker News comments about the product were tagged. By topic: 7 about other, 3 about support, 2 about bugs. By tone: 10 negative, 2 mixed and 1 positive."
+        "text": "Otter Business: 12 Hacker News comments about the product were tagged. By topic: 7 about other, 3 about support, 2 about bugs. By tone: 10 negative, 2 mixed and 0 positive."
       },
       {
         "id": "n012",
@@ -1852,89 +1852,16 @@
           {
             "source": "hn",
             "read": 10,
-            "tagged": 3,
-            "notAbout": 7,
+            "tagged": 1,
+            "notAbout": 9,
             "untagged": 0,
+            "byCode": 7,
             "sentiments": {
-              "positive": 2,
+              "positive": 0,
               "mixed": 1,
               "negative": 0
             },
-            "topics": [
-              {
-                "topic": "integrations",
-                "count": 2,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-48827254/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "Chorus",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48827254",
-                    "quote": "author here! Glad you liked the post :) > Motivation for combining Chorus and SlateDB for NFS I work on an AI agent (tasklet) and we give every agent a linux machine. Having durable storage that is",
-                    "capturedAt": "2026-12-06T23:59:58.430Z",
-                    "kind": "fact"
-                  },
-                  {
-                    "id": "hn-48825429/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "Chorus",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48825429",
-                    "quote": "to build a Network File System (an NFS server) using SlateDB and Chorus, and I’m excited to see what other people build as well. Can you please elaborate more about what the benefits of combining",
-                    "capturedAt": "2026-12-06T23:59:58.430Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "price",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-48827254/price",
-                    "text": "A Hacker News comment that mentions price.",
-                    "competitor": "Chorus",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48827254",
-                    "quote": "author here! Glad you liked the post :) > Motivation for combining Chorus and SlateDB for NFS I work on an AI agent (tasklet) and we give every agent a linux machine. Having durable storage that is",
-                    "capturedAt": "2026-12-06T23:59:58.430Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "speed",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-48827254/speed",
-                    "text": "A Hacker News comment that mentions speed.",
-                    "competitor": "Chorus",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=48827254",
-                    "quote": "author here! Glad you liked the post :) > Motivation for combining Chorus and SlateDB for NFS I work on an AI agent (tasklet) and we give every agent a linux machine. Having durable storage that is",
-                    "capturedAt": "2026-12-06T23:59:58.430Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "other",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-42697918/other",
-                    "text": "A Hacker News comment that mentions other.",
-                    "competitor": "Chorus",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=42697918",
-                    "quote": "Workspace, Google Looker Studio, Freshdesk, Zendesk, Apollo.io, Chorus.ai Analytics & Ads - Google Analytics 4, Google Ads, Facebook Ads, Supermetrics, Dataslayer Resume/CV: [link removed]... Email:",
-                    "capturedAt": "2026-12-06T23:59:58.430Z",
-                    "kind": "fact"
-                  }
-                ]
-              }
-            ]
+            "topics": []
           }
         ],
         "whyPay": [],
@@ -2274,11 +2201,12 @@
           {
             "source": "hn",
             "read": 21,
-            "tagged": 13,
-            "notAbout": 8,
+            "tagged": 12,
+            "notAbout": 9,
             "untagged": 0,
+            "byCode": 3,
             "sentiments": {
-              "positive": 1,
+              "positive": 0,
               "mixed": 2,
               "negative": 10
             },
@@ -2378,22 +2306,6 @@
                     "competitor": "Otter Business",
                     "sourceUrl": "https://news.ycombinator.com/item?id=43025518",
                     "quote": "There's still a surprising lack of good video call recording services that can be controlled programmatically, unlike the end-to-end SaaS apps like Read.ai or Otter.ai. The only open-source one I",
-                    "capturedAt": "2026-12-07T00:00:52.785Z",
-                    "kind": "fact"
-                  }
-                ]
-              },
-              {
-                "topic": "integrations",
-                "count": 1,
-                "lowStar": null,
-                "examples": [
-                  {
-                    "id": "hn-50317105/integrations",
-                    "text": "A Hacker News comment that mentions integrations.",
-                    "competitor": "Otter Business",
-                    "sourceUrl": "https://news.ycombinator.com/item?id=50317105",
-                    "quote": "Connected Apps Find connected apps and plugins to get more done To unlock your connection with Google Workspace, turn on ‘Smart features in other Google products’. To unlock your connection with",
                     "capturedAt": "2026-12-07T00:00:52.785Z",
                     "kind": "fact"
                   }

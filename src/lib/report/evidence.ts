@@ -108,6 +108,14 @@ const topicsLine = (counts: VoiceCounts) =>
     .map((t) => `${t.count} about ${t.topic}`)
     .join(", ");
 
+/** The counted sentence about the texts of one source that were tagged (also used to count a saved report again, src/lib/samples/commentFit.ts). */
+export function voiceCountText(name: string, counts: VoiceCounts): string {
+  const what = SOURCE_WORDS[counts.source];
+  const newest = counts.notTagged ? ` (the newest ${counts.read - counts.notTagged} of ${counts.read} read)` : "";
+  const tone = `${counts.sentiments.negative} negative, ${counts.sentiments.mixed} mixed and ${counts.sentiments.positive} positive`;
+  return `${name}: ${counts.tagged} ${what} about the product were tagged${newest}${onlyTexts(counts.tagged)}.${counts.topics.length > 0 ? ` By topic: ${topicsLine(counts)}.` : ""} By tone: ${tone}.`;
+}
+
 export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvidence {
   const out: BuiltEvidence = { facts: [], changes: [], features: [], roles: [], counts: [], setAside: [] };
   let claimNumber = 0;
@@ -189,9 +197,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
     for (const counts of c.voice ?? []) {
       if (counts.tagged === 0) continue;
       const what = SOURCE_WORDS[counts.source];
-      const newest = counts.notTagged ? ` (the newest ${counts.read - counts.notTagged} of ${counts.read} read)` : "";
-      const tone = `${counts.sentiments.negative} negative, ${counts.sentiments.mixed} mixed and ${counts.sentiments.positive} positive`;
-      addCount(c.name, `${c.name}: ${counts.tagged} ${what} about the product were tagged${newest}${onlyTexts(counts.tagged)}. By topic: ${topicsLine(counts)}. By tone: ${tone}.`);
+      addCount(c.name, voiceCountText(c.name, counts));
       const stars = counts.topics.filter((t) => t.lowStar !== null && t.lowStar > 0).sort((a, b) => (b.lowStar ?? 0) - (a.lowStar ?? 0))[0];
       if (stars) addCount(c.name, `${c.name}: ${stars.lowStar} of the ${stars.count} ${what} about ${stars.topic} gave 1 or 2 stars${onlyTexts(stars.count)}.`);
     }

@@ -1,3 +1,4 @@
+import { count } from "../text/count";
 import { SHAPES } from "../ai/shapes";
 import { z } from "zod";
 import { AiError, type GroqClient } from "../ai/groq";
@@ -119,7 +120,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
 
   const tried = new Set<string>();
   const raws = rawsFrom(first.data.competitors, tried, wanted);
-  if (raws.length < wanted) notes.push(`The AI named ${raws.length} competitors, not ${wanted}.`);
+  if (raws.length < wanted) notes.push(`The AI named ${count(raws.length, "competitor")}, not ${wanted}.`);
 
   const late = (raw: RawCompetitor): { proposal: Proposal; homeTitle: string } => ({
     proposal: {

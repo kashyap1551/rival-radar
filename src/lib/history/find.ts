@@ -1,3 +1,4 @@
+import { count as plural } from "../text/count";
 import { SHAPES } from "../ai/shapes";
 import { AiError, type GroqClient } from "../ai/groq";
 import { chooseLines, cutAtWord, onlyIn } from "../day0/text";
@@ -39,7 +40,6 @@ const ONE_COPY = "Only one copy of each page could be read, so there is nothing 
 
 const emptyCounts = (): HistoryCounts => ({ aiChanges: 0, refusedByCode: 0, held: 0, kept: 0, pairs: 0, pairsChanged: 0, pairsAsked: 0 });
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const day = (iso: string) => dateInWords(iso);
 
 /** The copies of each page, oldest first, home page before pricing page: numbered across all of them. Only pages with two copies or more are compared. */

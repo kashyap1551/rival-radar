@@ -1,3 +1,4 @@
+import { agree, count, noun } from "../text/count";
 import { languageName, languageOf } from "../sources/language";
 import { containsQuote } from "../evidence/verify";
 import { cutAtWord } from "../day0/text";
@@ -62,7 +63,7 @@ const FIELD_OF_CHANGE: Record<ChangeKind, ChangeField> = { price: "price", plan:
 
 const pad = (n: number, letter: string) => `${letter}${String(n).padStart(3, "0")}`;
 
-const SOURCE_WORDS = { appstore: "App Store reviews", hn: "Hacker News comments" } as const;
+const SOURCE_WORDS = { appstore: "App Store review", hn: "Hacker News comment" } as const;
 
 /** A count built on fewer texts than this carries a note, and the lessons are told never to draw a conclusion about a market from it (RR-06, part B4). Wording approved by the reviewer, 2026-12-07. */
 export const SMALL_SAMPLE = 10;
@@ -114,7 +115,7 @@ export function voiceCountText(name: string, counts: VoiceCounts): string {
   const what = SOURCE_WORDS[counts.source];
   const newest = counts.notTagged ? ` (the newest ${counts.read - counts.notTagged} of ${counts.read} read)` : "";
   const tone = `${counts.sentiments.negative} negative, ${counts.sentiments.mixed} mixed and ${counts.sentiments.positive} positive`;
-  return `${name}: ${counts.tagged} ${what} about the product were tagged${newest}${onlyTexts(counts.tagged)}.${counts.topics.length > 0 ? ` By topic: ${topicsLine(counts)}.` : ""} By tone: ${tone}.`;
+  return `${name}: ${count(counts.tagged, what)} about the product ${agree(counts.tagged, "was", "were")} tagged${newest}${onlyTexts(counts.tagged)}.${counts.topics.length > 0 ? ` By topic: ${topicsLine(counts)}.` : ""} By tone: ${tone}.`;
 }
 
 /** `{ quoteLanguage }` for a quote from a page that says it is in a language other than English, else nothing. */
@@ -206,7 +207,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
       const what = SOURCE_WORDS[counts.source];
       addCount(c.name, voiceCountText(c.name, counts));
       const stars = counts.topics.filter((t) => t.lowStar !== null && t.lowStar > 0).sort((a, b) => (b.lowStar ?? 0) - (a.lowStar ?? 0))[0];
-      if (stars) addCount(c.name, `${c.name}: ${stars.lowStar} of the ${stars.count} ${what} about ${stars.topic} gave 1 or 2 stars${onlyTexts(stars.count)}.`);
+      if (stars) addCount(c.name, `${c.name}: ${stars.lowStar} of the ${count(stars.count, what)} about ${stars.topic} gave 1 or 2 stars${onlyTexts(stars.count)}.`);
     }
   }
 
@@ -217,8 +218,8 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
   // 4. The tally of free plans and trials. A page cannot prove that something is missing, so these say "show", not "have no".
   if (withPagesRead.length > 0) {
     const names = (list: string[]) => (list.length > 0 ? `: ${list.join(", ")}` : "");
-    addCount(null, `${withFreePlan.length} of ${withPagesRead.length} competitors show a free plan on the pages read${names(withFreePlan)}.`);
-    addCount(null, `${withTrial.length} of ${withPagesRead.length} competitors show a free trial on the pages read${names(withTrial)}.`);
+    addCount(null, `${withFreePlan.length} of ${withPagesRead.length} ${noun(withPagesRead.length, "competitor")} ${agree(withFreePlan.length, "shows", "show")} a free plan on the pages read${names(withFreePlan)}.`);
+    addCount(null, `${withTrial.length} of ${withPagesRead.length} ${noun(withPagesRead.length, "competitor")} ${agree(withTrial.length, "shows", "show")} a free trial on the pages read${names(withTrial)}.`);
   }
 
   // 5. What the complaint or the praise is (RR-07, part B2): the most recent texts of each counted topic. They come last, so that the ids of the counts above do not move.

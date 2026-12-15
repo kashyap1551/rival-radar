@@ -1,3 +1,4 @@
+import { agree, noun } from "../lib/text/count";
 import type { SourceKind } from "../lib/report/sourceKinds";
 
 // Every sentence a user sees on a page. A sentence is DRAFT until it is approved, and is listed in docs/WORDS-TO-APPROVE.md until then; the comment above a block says who approved it and when.
@@ -273,7 +274,7 @@ export const VOICE_VIEW = {
   tooFewTalk: "Too little talk on Hacker News to count.",
   setAside: (count: number) => `Code set aside ${count} of those without asking the AI: ${count === 1 ? "it does" : "they do"} not name the product's web address, link to its site, or name the product beside a word for what it does.`,
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
-  newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${source === "appstore" ? "reviews" : "comments"} were tagged.`,
+  newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${noun(read, source === "appstore" ? "review" : "comment")} ${agree(tagged, "was", "were")} tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
   topicLine: (topic: string, count: number, tagged: number) => `${topic[0].toUpperCase()}${topic.slice(1)}: ${count} of ${tagged}`,
   notesTitle: "Notes",
@@ -491,9 +492,9 @@ export const BRIEF_VIEW = {
   theWords: "the words",
   of: (n: number, m: number) => `${n} of ${m}`,
   // The headline and the grey line under it
-  headlineSales: (n: number, m: number) => `${n} of ${m} competitors ${n === 1 ? "sells" : "sell"} through a sales call or a demo.`,
-  headlineTrial: (n: number, m: number) => `${n} of ${m} competitors ${n === 1 ? "offers" : "offer"} a free trial.`,
-  headlineFreePlan: (n: number, m: number) => `${n} of ${m} competitors ${n === 1 ? "offers" : "offer"} a free plan.`,
+  headlineSales: (n: number, m: number) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "sells", "sell")} through a sales call or a demo.`,
+  headlineTrial: (n: number, m: number) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "offers", "offer")} a free trial.`,
+  headlineFreePlan: (n: number, m: number) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "offers", "offer")} a free plan.`,
   headlinePrices: (low: string, high: string) => `Published entry prices run from ${low} to ${high} a year.`,
   headlineOnePrice: (name: string, price: string) => `${name} publishes an entry price of ${price} a year.`,
   headlineChange: (name: string, what: string, from: string, to: string) => `${name} changed its ${what} between ${from} and ${to}.`,
@@ -561,7 +562,7 @@ export const OPEN_SAVED = {
 export const RECHECK_VIEW = {
   button: "Re-check now",
   help: "Reads the same pages again and shows which lines changed since the report. No AI is used.",
-  working: (done: number, total: number) => `Reading the pages again: ${done} of ${total} competitors done.`,
+  working: (done: number, total: number) => `Reading the pages again: ${done} of ${total} ${noun(total, "competitor")} done.`,
   codeLabel: "Access code",
   fromFile: "A report opened from a file cannot be checked again: the file does not hold the pages as they were read.",
   last: (date: string) => `Last checked on ${date}.`,
@@ -586,7 +587,7 @@ export const PLAYCARD_VIEW = {
   write: "Write battlecards",
   again: "Write them again",
   help: "Writes one card for each competitor from the evidence in this report, and looks for complaints that none of them answers. This sends your idea and that evidence to Anthropic’s AI.",
-  working: (done: number, total: number) => `Writing battlecards: ${done} of ${total} competitors done.`,
+  working: (done: number, total: number) => `Writing battlecards: ${done} of ${total} ${noun(total, "competitor")} done.`,
   looking: "Looking for complaints nobody answers.",
   codeLabel: "Access code",
   fromFile: "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.",
@@ -607,7 +608,7 @@ export const PLAYCARD_VIEW = {
   basedOn: "Based on",
   source: (date: string) => `Source, read on ${date}`,
   openTitle: "Complaints nobody answers",
-  openCount: (count: number, topic: string) => `${count} reviews with 1 or 2 stars mention ${topic}.`,
+  openCount: (count: number, topic: string) => `${count} ${noun(count, "review")} with 1 or 2 stars ${agree(count, "mentions", "mention")} ${topic}.`,
   openBy: (name: string, count: number) => `${name}: ${count}`,
   tooFew: "No topic has 3 or more reviews with 1 or 2 stars, so there is no gap to name.",
   allAnswered: "No gap is named: no topic with 3 or more complaints was left unanswered by every competitor.",

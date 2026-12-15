@@ -1,3 +1,4 @@
+import { count as plural, noun } from "../text/count";
 import { emptyOutcome } from "../facts/find";
 import { fitFacts, fitHistory, fitOffer } from "../facts/fit";
 import type { FactsOutcome } from "../facts/types";
@@ -34,7 +35,7 @@ export const MAX_WAITS = 5;
 
 export const SUMMARY = {
   noCompetitors: "No competitors were confirmed, so there is nothing to read.",
-  pagesWorking: (done: number, total: number) => `Read the pages of ${done} of ${total} competitors.`,
+  pagesWorking: (done: number, total: number) => `Read the pages of ${done} of ${total} ${noun(total, "competitor")}.`,
   pagesDone: (pages: number, competitors: number) => `Read ${pages} ${pages === 1 ? "page" : "pages"} of ${competitors} ${competitors === 1 ? "competitor" : "competitors"}.`,
   noPages: (names: string[]) => `No page could be read for: ${names.join(", ")}.`,
   factsWorking: (name: string, at: number, total: number) => `Finding the facts: ${name} (${at} of ${total}).`,
@@ -364,7 +365,6 @@ export function historySummary(outcomes: readonly HistoryOutcome[]): string {
   const count = (result: HistoryOutcome["result"]) => outcomes.filter((o) => o.result === result).length;
   const changes = outcomes.reduce((total, o) => total + o.changes.length, 0);
   const held = outcomes.reduce((total, o) => total + o.held.length, 0);
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const parts = [
     `Read the history of ${plural(outcomes.length, "competitor", "competitors")}.`,
     `${plural(changes, "change", "changes")} found for ${plural(count("changes"), "competitor", "competitors")}.`,
@@ -407,8 +407,6 @@ export function countsOf(competitor: string, read: VoiceRead, voice: Pick<VoiceT
   const setAside = new Set(offTopic.map((text) => text.id));
   return (["appstore", "hn"] as const).flatMap((source) => (saved(source).length > 0 ? [countVoice(source, competitor, saved(source), voice.tags, capturedAt, notSent, setAside)] : []));
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The line under the step when the reviews and comments are read. Approved by the owner, 2026-12-09 (RR-23). */
 export function reviewsSummary(reads: readonly VoiceRead[]): string {

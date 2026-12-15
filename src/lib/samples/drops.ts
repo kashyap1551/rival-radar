@@ -1,3 +1,4 @@
+import { count as plural } from "../text/count";
 import { containsQuote } from "../evidence/verify";
 import { HEADING_CHARS } from "../facts/rules";
 import { DROP_TEXT as FACTS_TEXT } from "../facts/types";
@@ -172,7 +173,6 @@ export type DropsInput = { key: string; title: string; /** "SAMPLES-1" or "now".
 
 const cell = (value: string) => value.replace(/\s+/g, " ").replace(/\|/g, "/").trim();
 const pct = (value: number | null) => (value === null ? "not tested" : `${(value * 100).toFixed(1)}%`);
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** The group a drop belongs to in the reading. The titles are the words of DROPS-1. */
 export function groupOf(record: DropRecord): string {

@@ -3,6 +3,7 @@ import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
 import type { RunRecord } from "../src/lib/run/types";
 import { withoutOtherNameComments, type SavedVoice } from "../src/lib/samples/commentFit";
+import { withCountWordsRight } from "../src/lib/samples/countWords";
 import { withCompanyRolesSaid } from "../src/lib/samples/careersFit";
 import { withQuoteLanguages } from "../src/lib/samples/languageFit";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
@@ -51,6 +52,11 @@ for (const sample of SAMPLES) {
   const careers = withCompanyRolesSaid(report, companies);
   for (const name of careers.noted) console.log(`  roles     ${name} | the open roles are the company's`);
   report = careers.report;
+
+  // 5. Counted sentences read right in the singular (RR-50).
+  const words = withCountWordsRight(report);
+  for (const w of words.changed) console.log(`  count     ${w.id} | ${w.before.slice(0, 70)} -> ${w.after.slice(0, 70)}`);
+  report = words.report;
 
   const changed = JSON.stringify(report) !== JSON.stringify(file.report);
   console.log(changed ? "  changes" : "  nothing changes");

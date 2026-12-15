@@ -127,7 +127,7 @@ describe("the evidence", () => {
 
   it("counts the competitors that show a free plan and a free trial, and says 'show', never 'have no'", () => {
     const texts = buildEvidence([acme(), other()]).counts.filter((n) => n.competitor === null).map((n) => n.text);
-    expect(texts).toEqual(["1 of 2 competitors show a free plan on the pages read: Acme.", "1 of 2 competitors show a free trial on the pages read: Acme."]);
+    expect(texts).toEqual(["1 of 2 competitors shows a free plan on the pages read: Acme.", "1 of 2 competitors shows a free trial on the pages read: Acme."]);
   });
 
   it("sets aside a fact whose quote is not found again in the saved page", () => {

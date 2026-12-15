@@ -65,15 +65,6 @@
         "kind": "fact"
       },
       {
-        "id": "c004",
-        "text": "The main headline changed from \"Everything you need to power your business\" to \"Your AI and expert team for financial confidence\" Seen on 1 September 2026, then on 7 December 2026.",
-        "competitor": "QuickBooks Self-Employed",
-        "sourceUrl": "https://www.intuit.com/",
-        "quote": "Your AI and expert team for financial confidence",
-        "capturedAt": "2026-12-07T01:22:33.250Z",
-        "kind": "fact"
-      },
-      {
         "id": "c005",
         "text": "Lists receipt scanning: The software extracts data from receipt photos and uploads the details to your account.",
         "competitor": "QuickBooks Self-Employed",
@@ -662,13 +653,6 @@
             "n005",
             "n006"
           ]
-        },
-        {
-          "text": "Competitors are shifting their marketing focus towards AI and confidence, with QuickBooks changing its headline to emphasize an 'AI and expert team' and FreeAgent adopting a supportive 'we're with you' tone.",
-          "claimIds": [
-            "c004",
-            "c023"
-          ]
         }
       ]
     },
@@ -693,23 +677,7 @@
           "capturedAt": "2026-12-07T01:22:37.886Z",
           "kind": "fact"
         },
-        "changes": [
-          {
-            "id": "c004",
-            "text": "The main headline changed from \"Everything you need to power your business\" to \"Your AI and expert team for financial confidence\" Seen on 1 September 2026, then on 7 December 2026.",
-            "competitor": "QuickBooks Self-Employed",
-            "sourceUrl": "https://www.intuit.com/",
-            "quote": "Your AI and expert team for financial confidence",
-            "capturedAt": "2026-12-07T01:22:33.250Z",
-            "kind": "fact",
-            "field": "headline",
-            "before": {
-              "sourceUrl": "https://web.archive.org/web/20260901190316/https://www.intuit.com/",
-              "quote": "Everything you need to power your business",
-              "capturedAt": "2026-09-01T19:03:16Z"
-            }
-          }
-        ],
+        "changes": [],
         "notFound": []
       },
       {
@@ -2170,6 +2138,10 @@
           "reason": "QuickBooks Self-Employed: pricing page: its prices are in dollars, not pounds (the currency of United Kingdom)."
         },
         {
+          "what": "Facts of QuickBooks Self-Employed",
+          "reason": "1 was left out: neither its page nor its words name this product."
+        },
+        {
           "what": "QuickBooks Self-Employed: App Store reviews in GB",
           "reason": "no app that is clearly theirs was found"
         },
@@ -2246,7 +2218,7 @@
           "reason": "The careers page was read, and the AI found no open role on it."
         }
       ],
-      "claimsDropped": 15,
+      "claimsDropped": 16,
       "lessonsDropped": [
         {
           "text": "Suggested pitch: 'The only bookkeeping tool that automatically handles your quarterly HMRC MTD updates so you can focus on your property, not your paperwork.'",

@@ -2,9 +2,11 @@
 
 ## Next session
 
-- Branch: `rr-41-market-map`. Last commit before this note: `0411fb1`.
-- Done: RR-41 (market map), RR-42 (README), and the reviewer's approval of their words.
-- Waiting: the merge of pull request #35. SHOWCASE-1 is next; it is not started.
+- Branch: `rr-45-price-fit`. PR #36 (SHOWCASE-1) is merged.
+- Done: RR-45 (a price is kept only when its page or plan name names the product; India sample rebuilt) and the rest of RR-44's live check, see [its report](rounds/RR-45-report.md).
+- Waiting: the reviewer's review and merge of `rr-45-price-fit`. Until then the live site shows ClearTax's income tax filing prices. `rr-44-live-check` need not be merged: its report is on this branch.
+- Words waiting: rows 366 to 370 of [docs/WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md).
+- Open: ClearTax's one sales motion claim from the same home page is still shown (the report's question 1).
 
 ## Start here
 

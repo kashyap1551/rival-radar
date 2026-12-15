@@ -6,6 +6,7 @@ import type { ArchivedPage, WaybackClient } from "../sources/wayback";
 import { looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
 import type { SourceNote } from "../intake/types";
 import { countryAddresses, countryPagesOn, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
+import { namedLine, namesProduct } from "./fit";
 import { CUT_NOTE, MAX_PAGE_CHARS, PAGE_NAME, type PageKind, type PageRecord } from "./types";
 
 // Reading a competitor's pages (RR-02, part C1): the home page, the product page and the pricing page, with the Day 0 adapters.
@@ -21,7 +22,13 @@ export type PagesInput = {
   now?: Date;
   /** The report's country: the page meant for it is looked for first (RR-03). Left out: the default pages. */
   country?: Country;
+  /** The competitor's product and company, when known (RR-46): see OTHER_PRODUCT_PAGE. */
+  product?: string;
+  company?: string;
 };
+
+/** DRAFT (RR-46). */
+export const OTHER_PRODUCT_PAGE = "pricing page: the one the site links to does not name this product, so it is not used.";
 
 export type PagesDeps = { web: WebsiteReader; wayback?: Pick<WaybackClient, "latest"> | null };
 
@@ -116,6 +123,7 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
   } else await fromArchive("home", `https://${domain}/`, homeResult.reason);
 
   // 2. The product page, when it is not the home page.
+  let productRead: Page | null = null;
   const wanted = input.productPage.trim();
   const sameAsHome = !wanted || wanted === `https://${domain}/` || wanted === home?.finalUrl;
   if (!sameAsHome) {
@@ -123,14 +131,31 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
     if (result.ok) {
       const { page } = result;
       if (page.finalUrl === home?.finalUrl || page.text === home?.text || looksMissing(page)) into.notes.push("product page: the same as the home page, so it is not read twice.");
-      else add(live("product", (await forCountry(page)).page));
+      else {
+        productRead = (await forCountry(page)).page;
+        add(live("product", productRead));
+      }
     } else await fromArchive("product", wanted, result.reason);
   }
 
+  // A company's home page can link to the pricing of another of its products (RR-46: intuit.com's "pricing" is its page for accountants). For a product that is one named line of its company, a
+  // pricing page on another host than the home page that does not name the product is not it.
+  const subject = input.product && input.company ? { product: input.product, company: input.company, domain, idea: "" } : null;
+  const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+  const otherProducts = (page: Page, homePage: Page) =>
+    subject !== null && namedLine(subject) && hostOf(page.finalUrl) !== hostOf(homePage.finalUrl) && !namesProduct(subject, { kind: "pricing", url: page.finalUrl, text: page.text });
+
   // 3. The pricing page: from the links of the home page, then the usual addresses.
   if (home) {
-    const found = await web.find("pricing", home);
-    if (found.page) {
+    let found = await web.find("pricing", home);
+    let other = false;
+    if (found.page && otherProducts(found.page, home)) {
+      const own = productRead ? await web.find("pricing", productRead) : null;
+      if (own?.page && !otherProducts(own.page, home)) found = own;
+      else other = true;
+    }
+    if (other) into.notes.push(OTHER_PRODUCT_PAGE);
+    else if (found.page) {
       const chosen = await forCountry(found.page);
       countryFound.pricing = chosen.found;
       add(live("pricing", chosen.page));

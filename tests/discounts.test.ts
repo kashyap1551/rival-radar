@@ -96,7 +96,8 @@ describe("a saved report put through today's discount rule", () => {
 
   it("says in the UK sample that four price changes of Xero were left out (RR-17b, part D)", () => {
     const { couldNotRead } = sample("uk-mtd-bookkeeping").sources;
-    expect(couldNotRead).toHaveLength(22);
+    // 23 since RR-46: one line says that a fact of QuickBooks Self-Employed was left out as another product's.
+    expect(couldNotRead).toHaveLength(23);
     expect(couldNotRead.filter((n) => n.what.startsWith("Price changes"))).toEqual([
       { what: "Price changes of Xero Accounting", reason: "4 were left out: their words show a discount or an offer, so it cannot be told whether the usual price changed." },
     ]);

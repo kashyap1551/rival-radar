@@ -31,7 +31,7 @@ export async function recheckReport(run: RunRecord, api: RecheckApi, options: Re
   const check = async (c: (typeof todo)[number]) => {
     const kept = run.evidence!.pages[c.domain];
     try {
-      const answer = await api.recheckPages({ reportId: run.id, domain: c.domain, productPage: c.productPage, country: run.countries[0], recheck: { id: options.id, mode: run.mode } });
+      const answer = await api.recheckPages({ reportId: run.id, domain: c.domain, productPage: c.productPage, country: run.countries[0], product: c.product, company: c.company, recheck: { id: options.id, mode: run.mode } });
       found.set(c.domain, comparePages({ saved: kept.pages, savedNotes: kept.notes, read: answer.pages, notes: answer.notes }));
     } catch (error) {
       if (!(error instanceof StepError)) throw error;

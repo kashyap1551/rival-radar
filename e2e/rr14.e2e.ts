@@ -219,18 +219,20 @@ for (const theme of ["light", "dark"] as const) {
       test(`the one-line verdict of ${found.name} stands above the headline, and every page keeps its room in print`, async ({ page }, info) => {
         await open(page, found);
         const block = page.locator('[data-sheet="brief-1"] [data-verdict]');
-        await expect(block.getByRole("heading", { level: 3, name: BRIEF_VIEW.verdictTitle })).toBeVisible();
-        await expect(block.getByText(LINE)).toBeVisible();
-        await expect(block.getByText(BRIEF_VIEW.verdictNote)).toBeVisible();
-        const [line, headline] = await Promise.all([block.boundingBox(), page.locator(".b-headline").boundingBox()]);
-        expect(line!.y + line!.height, "the line is above the brief's first line").toBeLessThanOrEqual(headline!.y);
+        // On the screen the page's own headline says the line, so the brief does not say it again (RR-51); the paper has no such headline and keeps it, above the brief's first line.
+        await expect(page.getByRole("heading", { level: 1 }).getByText(LINE)).toBeVisible();
+        await expect(block).toBeHidden();
         await accessible(page);
         await page.locator('[data-sheet="brief-1"]').screenshot({ path: `screenshots/rr-15/${found.name}-brief-1-${info.project.name}-${theme}.png` });
         if (info.project.name !== "desktop") return;
         await page.setViewportSize(A4);
         await page.emulateMedia({ media: "print", colorScheme: theme });
         await interLoaded(page);
-        await expect(block).toBeVisible();
+        await expect(block.getByRole("heading", { level: 3, name: BRIEF_VIEW.verdictTitle })).toBeVisible();
+        await expect(block.getByText(LINE)).toBeVisible();
+        await expect(block.getByText(BRIEF_VIEW.verdictNote)).toBeVisible();
+        const [line, headline] = await Promise.all([block.boundingBox(), page.locator(".b-headline").boundingBox()]);
+        expect(line!.y + line!.height, "the line is above the brief's first line").toBeLessThanOrEqual(headline!.y);
         const all = await rooms(page);
         console.log(`room with a verdict, ${found.name}, ${theme}: ${all.map((s) => `${s.name} ${s.room}`).slice(0, 2).join(", ")}`);
         expect(await misfits(page)).toEqual([]);

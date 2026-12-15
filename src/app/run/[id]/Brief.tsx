@@ -57,13 +57,14 @@ function Head({ report, brief }: { report: Report; brief: BriefData }) {
       </ul>
       <p className="b-idea">{report.idea}</p>
       {verdict ? (
-        <div className="b-verdict" data-verdict="">
+        <div className="b-verdict not-print:hidden" data-verdict="">
           <h3 className="b-label">{WORDS.verdictTitle}</h3>
           <p className="b-verdict-line">{verdict}</p>
           <p className="b-note">{WORDS.verdictNote}</p>
         </div>
       ) : null}
-      <p className="b-headline">{brief.headline}</p>
+      {/* On the screen the page's own headline, above the tabs, already says the verdict, or else this line; saying it twice one scroll apart was RR-51's first finding. The paper has no such headline. */}
+      <p className={verdict ? "b-headline" : "b-headline not-print:hidden"}>{brief.headline}</p>
       {brief.second ? <p className="b-second">{brief.second}</p> : null}
     </header>
   );

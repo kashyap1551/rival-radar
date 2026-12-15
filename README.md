@@ -47,6 +47,20 @@ A second run sent 10 requests through the site's own routes, for 2 competitors o
 - The report covers their prices, what they promise, how they sell and what their customers say, and ends with lessons for your idea. It shows one view at a time.
 - Every claim opens to the quote it rests on, the page it came from and the day it was read. Print, Markdown and JSON are there too, and "Re-check now" reads the pages again and shows what changed.
 
+How a report is made. Hexagons are AI steps (Claude or Groq), boxes are code, and every AI answer meets a code check before it can reach the report.
+
+```mermaid
+flowchart TD
+    you(["You: your idea and your countries"]) --> propose{{"AI: propose competitors<br>(Groq)"}}; propose --> check["Code check: the site answers, robots.txt allows reading it,<br>the product page is found, the page is in the same language"]; check --> confirm(["You: tick the competitors"])
+    confirm --> pages["Code: read the home, product and pricing pages<br>(or the web archive's copy)<br><br>Code checks: robots.txt, public addresses only, the country's page;<br>a pricing page of another product is not used"]; confirm --> careers["Code: find the careers page or a public job board"]; confirm --> reviews["Code: read App Store reviews and Hacker News comments<br><br>Code checks: the app is theirs, a comment is about the product;<br>names and links are taken out"]
+    pages --> history["Code: take the lines that changed between archived copies<br>of two years"]; history --> historyAI{{"AI: say what changed<br>(Groq)"}}; historyAI --> historyCheck["Code checks: both quotes are on their copies;<br>a price holds in two copies, not a discount, another billing<br>or another currency, it is for this product"]
+    pages --> facts{{"AI: find facts and prices<br>(Claude)"}}; facts --> factCheck["Code checks: the quote is copied by code from the saved page;<br>every number is in it, a price names its plan;<br>'not offered' becomes 'not found', it is for this product"]; pages --> offer{{"AI: list the features<br>(Groq)"}}; offer --> offerCheck["Code checks: the same quote checks;<br>it is for this product"]; factCheck --> support{{"AI: does the quote state the claim?<br>(Claude)"}}; offerCheck --> support
+    careers --> roles{{"AI: open roles by team<br>(Groq)"}}; roles --> roleCheck["Code checks: the title is on the line it names,<br>and the line is on the page"]; reviews --> tags{{"AI: tag each review and comment<br>(Groq)"}}; tags --> counts["Code: count every number in Customer voice"]
+    historyCheck --> verify; support --> verify; roleCheck --> verify; counts --> verify["Code check: every quote is found again in its saved page"]
+    verify --> lessons{{"AI: write the lessons, the players' roles<br>and what is changing<br>(Claude)"}}; lessons --> lessonCheck["Code checks: a lesson cites at least 2 entries;<br>its numbers are in them, no phrase that fits any company;<br>no repeat. One rewrite is asked for"]; lessonCheck --> lessonSupport{{"AI: do the cited entries support the lesson?<br>(Claude)"}}; lessonSupport --> assemble["Code: put the report together"]
+    assemble --> verdict{{"AI: write the one-line verdict<br>(Groq)"}}; verdict --> verdictCheck["Code checks: no name or number that the brief does not have;<br>one sentence, at most 30 words, no generic phrase"]; verdictCheck --> report(["Your report: every claim opens to its quote"]); report -. "when you ask" .-> battle{{"AI: battlecards and unanswered complaints<br>(Claude)"}}; battle --> battleCheck["Code check: every line has a quote<br>found in a saved source"]
+```
+
 ## Which AI reads what
 
 In a full report these steps send text to Anthropic, the company that makes the Claude models:

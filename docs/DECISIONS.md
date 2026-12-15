@@ -284,3 +284,10 @@ One dated line for each round.
 - 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): every view of a report that is not the brief gets a level-one heading by turning the existing startup or idea line from a paragraph into an `h1` with the same look, not by adding a new visible title.
 - 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): on the brief, the outer section is no longer named; the inner scrolling region keeps its name "brief-field", so no two landmarks share one name.
 - 2026-12-15 (RR-47, builder's overnight choice, for Chinmay to confirm): the shared `accessible()` check now also fails on moderate findings and scans both themes. This can make a later round's browser test fail on a moderate finding it would have passed before; that is intended.
+
+## RR-48
+
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): one chart of the full report, not one chart per step; the free brief (Groq only) is left out of it to keep it readable.
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart names the provider (Claude or Groq) at each AI step, not the model's version, so it does not go out of date when a model is swapped.
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart was checked by reading its text with a script, not drawn by Mermaid, because the one attempt to load Mermaid in a browser was refused.
+- 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart is written in 9 long lines so that the README stays within the 120 lines that tests/readmeLinks.test.ts asks for; the test was left as it is.

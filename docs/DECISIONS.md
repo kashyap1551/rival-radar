@@ -291,3 +291,8 @@ One dated line for each round.
 - 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart names the provider (Claude or Groq) at each AI step, not the model's version, so it does not go out of date when a model is swapped.
 - 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart was checked by reading its text with a script, not drawn by Mermaid, because the one attempt to load Mermaid in a browser was refused.
 - 2026-12-15 (RR-48, builder's overnight choice, for Chinmay to confirm): the chart is written in 9 long lines so that the README stays within the 120 lines that tests/readmeLinks.test.ts asks for; the test was left as it is.
+
+## RR-49
+
+- 2026-12-15 (RR-49, the owner's round): the five things RR-46 saw and left are put right in code, with the saved samples counted again by code from their saved runs and no AI (`scripts/leftovers.ts`).
+- 2026-12-15 (RR-49, builder's overnight choice, for Chinmay to confirm): a claim may carry `quoteLanguage` ("German") when its page says it is not in English. docs/PRD.md section 5 lists seven fields for a claim; this is an eighth that may be left out, so every older saved report still opens. It is shown under the quote, in the proof window and in the Markdown copy. The brief said "as quotes already do", but no quote said its language before; only a note under "Sources and limits" said that a page was served in another language.

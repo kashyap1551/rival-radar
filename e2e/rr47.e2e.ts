@@ -64,7 +64,7 @@ for (const theme of THEMES) {
 
     // On a phone the sidebar is behind the menu button.
     if (info.project.name === "phone") {
-      for (const url of ["/", "/samples", `/samples/${SAMPLES[0].id}`]) {
+      for (const url of ["/samples", `/samples/${SAMPLES[0].id}`, "/plans"]) {
         await page.goto(url, { waitUntil: "load" });
         await ready(page);
         await page.getByRole("button", { name: /menu/i }).click();

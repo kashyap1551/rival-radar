@@ -294,7 +294,8 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
   return (
     <article ref={article} aria-label="Report" data-report="" className="mt-4 print:mt-0" onClick={follow}>
       <style>{printPageCss(report.idea)}</style>
-      {view === "brief" ? null : <p className="no-print mb-2 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>}
+      {/* The brief's headline is the page's one h1; on the other views the name of what the report is about takes its place (RR-47: a page needs a level-one heading). */}
+      {view === "brief" ? null : <h1 className="no-print mb-2 text-sm font-normal text-muted wrap-anywhere">{startup ?? report.idea}</h1>}
       {/* The one list of the report's parts (RR-33): the brief, the battlecards, the changes when there are some, then the eight sections. The side menu holds the pages of the app only. */}
       <ScrollingTabs label={REPORT_VIEW.contents} current={view}>
         <ol>

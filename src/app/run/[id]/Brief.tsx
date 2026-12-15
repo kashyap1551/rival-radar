@@ -118,7 +118,8 @@ const Dash = () => (
 
 function Field({ rows }: { rows: Profile[] }) {
   return (
-    <section aria-labelledby="brief-field">
+    // No landmark here: the scrolling table below is the region with this name (RR-47: two landmarks may not share a name).
+    <section>
       <h3 id="brief-field" className="b-label">
         {WORDS.fieldTitle}
       </h3>

@@ -18,7 +18,7 @@ export function competitorsOf(run: RunRecord): CompetitorInput[] {
   return (run.confirmed ?? []).map((c) => ({
     name: c.product,
     domain: c.domain,
-    pages: found?.pages[c.domain]?.pages.map((page) => ({ url: page.url, text: page.text })),
+    pages: found?.pages[c.domain]?.pages.map((page) => ({ url: page.url, text: page.text, lang: page.lang })),
     facts: found?.facts[c.domain],
     history: found?.history?.[c.domain],
     voice: found?.voice?.[c.domain]?.counts,

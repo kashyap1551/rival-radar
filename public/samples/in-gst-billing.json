@@ -44,7 +44,8 @@
         "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
         "quote": "Books Leistungsstarke Finanzplattform für wachsende Unternehmen.",
         "capturedAt": "2026-12-07T01:12:32.104Z",
-        "kind": "fact"
+        "kind": "fact",
+        "quoteLanguage": "German"
       },
       {
         "id": "c007",
@@ -876,7 +877,8 @@
           "sourceUrl": "https://www.zoho.com/de/?sredirect=true",
           "quote": "Books Leistungsstarke Finanzplattform für wachsende Unternehmen.",
           "capturedAt": "2026-12-07T01:12:32.104Z",
-          "kind": "fact"
+          "kind": "fact",
+          "quoteLanguage": "German"
         },
         "promise": {
           "id": "c007",

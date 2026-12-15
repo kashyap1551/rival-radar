@@ -49,22 +49,26 @@ export function withoutOtherNameComments(report: Report, saved: Readonly<Record<
 
     const texts = own.texts.filter((t) => t.id.startsWith("hn-"));
     const capturedAt = old.topics[0]?.examples[0]?.capturedAt ?? report.createdAt;
-    // The saved counts must come out again from the saved tags, or what is saved is not what this function thinks it is. Topics are left out of the comparison: the samples were made
-    // before the rule that counts no topic for fewer than 5 comments, so their small counts still list them (the screen hides them).
-    const again = countVoice("hn", row.competitor, texts, own.tags, capturedAt);
-    const { topics: _a, ...theirs } = again;
-    const { topics: _b, ...ours } = old;
-    if (JSON.stringify(theirs) !== JSON.stringify(ours)) throw stop(`${row.competitor}: the saved Hacker News counts cannot be made again from the saved tags`);
-
     const other = new Set(otherNameComments(row.competitor, own, report.idea));
     if (other.size === 0) return row;
+    const without = (counts: VoiceCounts) => {
+      const { topics: _topics, ...rest } = counts;
+      return JSON.stringify(rest);
+    };
+    const asTagged = own.tags.map((t) => (other.has(t.textId) ? { ...t, about: false } : t));
+    const recounted = countVoice("hn", row.competitor, texts, asTagged, capturedAt, new Set(), other);
+    // Counted this way already: nothing to do (so that the pass can be run again).
+    if (without(recounted) === without(old)) return row;
+    // The saved counts must come out again from the saved tags, or what is saved is not what this function thinks it is. Topics are left out of the comparison: the samples were made
+    // before the rule that counts no topic for fewer than 5 comments, so their small counts still list them (the screen hides them).
+    if (without(countVoice("hn", row.competitor, texts, own.tags, capturedAt)) !== without(old)) throw stop(`${row.competitor}: the saved Hacker News counts cannot be made again from the saved tags`);
     // Only comments that were counted as about the product change anything.
     const tagged = new Set(own.tags.filter((t) => t.about).map((t) => t.textId));
     const moved = texts.filter((t) => other.has(t.id) && tagged.has(t.id));
     if (moved.length === 0) return row;
     for (const t of moved) setAside.push({ competitor: row.competitor, id: t.id, text: t.text });
 
-    const next: VoiceCounts = countVoice("hn", row.competitor, texts, own.tags.map((t) => (other.has(t.textId) ? { ...t, about: false } : t)), capturedAt, new Set(), other);
+    const next = recounted;
 
     // The counted sentence of this source, and the recent examples that rest on texts no longer counted. A sentence that a lesson cites is for a person to change.
     const taggedTexts: TaggedText[] = texts.flatMap((t) => {

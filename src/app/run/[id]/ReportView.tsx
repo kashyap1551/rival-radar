@@ -66,6 +66,7 @@ export function ClaimLine({ claim, anchor }: { claim: Claim; anchor?: string }) 
       </p>
       <div className="claim-proof mt-1 text-sm" data-proof={claim.id}>
         <Quote text={claim.quote} className="mt-2 border-l-2 border-edge pl-3 text-muted wrap-anywhere" />
+        {claim.quoteLanguage ? <p className="mt-1 text-muted">{REPORT_VIEW.quoteLanguage(claim.quoteLanguage)}</p> : null}
         <Source url={claim.sourceUrl} capturedAt={claim.capturedAt} fromArchive={claim.sourceUrl.includes("web.archive.org")} />
       </div>
     </div>

@@ -1,8 +1,14 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { SavedText, Tag } from "@/lib/day0/types";
 import { countVoice } from "@/lib/day0/voice";
 import { entryPriceOf, forOtherCustomers } from "@/lib/brief/money";
+import { languageOfQuote } from "@/lib/report/evidence";
+import { parseReportFile } from "@/lib/report/file";
+import { reportToMarkdown } from "@/lib/report/markdown";
+import { sampleFile } from "@/lib/samples/list";
 import type { Report } from "@/lib/report/types";
+import { withQuoteLanguages } from "@/lib/samples/languageFit";
 import { otherNameComments, withoutOtherNameComments, type SavedVoice } from "@/lib/samples/commentFit";
 import { categoryWords, isAboutProduct } from "@/lib/voice/about";
 
@@ -101,5 +107,42 @@ describe("2. an entry price for another kind of customer", () => {
     expect(forOtherCustomers(enterprise)).toBe(false);
     expect(forOtherCustomers({ quote: "Basic for small shops ₹11,000" })).toBe(false);
     expect(forOtherCustomers({ quote: "Free for nonprofits $0" })).toBe(true);
+  });
+});
+
+describe("3. a quote from a page in another language", () => {
+  const pages = [
+    { url: "https://books.example.com/de/", text: "Leistungsstarke Finanzplattform", lang: "de" },
+    { url: "https://books.example.com/in/", text: "Powerful finance platform", lang: "en-IN" },
+    { url: "https://books.example.com/x/", text: "Platform", lang: "" },
+  ];
+
+  it("says its language, as the page said it, and says nothing for English or for a page that does not say", () => {
+    expect(languageOfQuote(pages, pages[0].url)).toEqual({ quoteLanguage: "German" });
+    expect(languageOfQuote(pages, pages[1].url)).toEqual({});
+    expect(languageOfQuote(pages, pages[2].url)).toEqual({});
+    expect(languageOfQuote(undefined, pages[0].url)).toEqual({});
+  });
+
+  const claim = (id: string, sourceUrl: string) => ({ id, text: "Zoho Books is designed for growing businesses.", competitor: "Zoho Books", sourceUrl, quote: "Leistungsstarke Finanzplattform", capturedAt: "2026-12-07T00:00:00Z", kind: "fact" as const });
+  const german = claim("c006", pages[0].url);
+  const report = { claims: [german, claim("c007", pages[1].url)], positioning: [{ competitor: "Zoho Books", audience: german, promise: null, changes: [], notFound: [] }] } as unknown as Report;
+  const saved = { "Zoho Books": { company: "Zoho", pages: pages.map((p) => ({ ...p, kind: "home", capturedAt: "2026-12-07T00:00:00Z", fromArchive: false, signature: "" })) as never } };
+
+  it("is added to every copy of the claim in a saved report, and to no other", () => {
+    const out = withQuoteLanguages(report, saved);
+    expect(out.noted).toEqual([{ id: "c006", competitor: "Zoho Books", language: "German" }]);
+    expect(out.report.claims.map((c) => c.quoteLanguage)).toEqual(["German", undefined]);
+    expect(out.report.positioning[0].audience?.quoteLanguage).toBe("German");
+    // Run again, it changes nothing more.
+    expect(withQuoteLanguages(out.report, saved).report).toEqual(out.report);
+  });
+
+  it("is said in the saved India sample, on the screen's claim and in the Markdown copy", () => {
+    const opened = parseReportFile(readFileSync(`public${sampleFile("in-gst-billing")}`, "utf8"));
+    if (!opened.ok) throw new Error(opened.message);
+    const german = opened.report.claims.filter((c) => c.quoteLanguage);
+    expect(german.map((c) => [c.id, c.competitor, c.quoteLanguage])).toEqual([["c006", "Zoho Books", "German"]]);
+    expect(reportToMarkdown(opened.report)).toContain("the quote is in German");
   });
 });

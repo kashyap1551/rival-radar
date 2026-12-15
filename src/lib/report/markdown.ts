@@ -22,7 +22,7 @@ const SECTION = REPORT_VIEW.sections;
 
 function claimLines(claim: Claim, indent = ""): string[] {
   const mark = claim.kind === "reading" ? ` **${REPORT_VIEW.reading}.**` : "";
-  const lines = [`${indent}- ${escape(claim.text)}${mark} (${link(claim.sourceUrl, claim.sourceUrl)}, ${readOn(claim.capturedAt)})`, quote(claim.quote, `${indent}  `)];
+  const lines = [`${indent}- ${escape(claim.text)}${mark} (${link(claim.sourceUrl, claim.sourceUrl)}, ${readOn(claim.capturedAt)}${claim.quoteLanguage ? `, ${REPORT_VIEW.quoteLanguage(claim.quoteLanguage).replace(/^The/, "the").replace(/\.$/, "")}` : ""})`, quote(claim.quote, `${indent}  `)];
   return lines;
 }
 

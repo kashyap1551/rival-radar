@@ -3,7 +3,9 @@ import { parseReportFile } from "../src/lib/report/file";
 import type { Report } from "../src/lib/report/types";
 import type { RunRecord } from "../src/lib/run/types";
 import { withoutOtherNameComments, type SavedVoice } from "../src/lib/samples/commentFit";
+import { withQuoteLanguages } from "../src/lib/samples/languageFit";
 import { SAMPLES, sampleFile } from "../src/lib/samples/list";
+import type { SavedCompetitor } from "../src/lib/samples/priceFit";
 
 // The five things RR-46 saw and left (RR-49), put right in the saved samples from their saved runs (.cache/samples, never committed): no network, no AI, no key.
 //
@@ -34,6 +36,13 @@ for (const sample of SAMPLES) {
   const comments = withoutOtherNameComments(report, voice);
   for (const c of comments.setAside) console.log(`  comment   ${c.competitor} | ${c.id} | ${c.text.slice(0, 90).replace(/\s+/g, " ")}`);
   report = comments.report;
+
+  // 3. A quote from a page in another language says its language.
+  const pages: Record<string, SavedCompetitor> = {};
+  for (const c of run.confirmed ?? []) pages[c.product] = { company: c.company, pages: run.evidence?.pages[c.domain]?.pages ?? [] };
+  const noted = withQuoteLanguages(report, pages);
+  for (const n of noted.noted) console.log(`  language  ${n.competitor} | ${n.id} | the quote is in ${n.language}`);
+  report = noted.report;
 
   const changed = JSON.stringify(report) !== JSON.stringify(file.report);
   console.log(changed ? "  changes" : "  nothing changes");

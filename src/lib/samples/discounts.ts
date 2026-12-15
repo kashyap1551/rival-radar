@@ -22,10 +22,10 @@ const refused = (change: Change) => change.field === "price" && (discount(change
 type Missed = Report["sources"]["couldNotRead"];
 
 /** A line under "what could not be read", where a new report has it: before what it says of the same competitor's reviews, facts and careers page. */
-export function sayLeftOut(list: Missed, competitor: string, reason: string): Missed {
+export function sayLeftOut(list: Missed, competitor: string, reason: string, kind = "Price changes of"): Missed {
   const later = [`${competitor}: App Store reviews`, `Reviews and comments of ${competitor}`, `Tags of ${competitor}`, `Facts of ${competitor}`, `Offer of ${competitor}`, `Careers page of ${competitor}`];
   const at = list.findIndex((n) => later.some((what) => n.what.startsWith(what)));
-  return list.toSpliced(at < 0 ? list.length : at, 0, { what: `Price changes of ${competitor}`, reason });
+  return list.toSpliced(at < 0 ? list.length : at, 0, { what: `${kind} ${competitor}`, reason });
 }
 
 /** The lines for the changes taken out, one for each competitor and cause. */

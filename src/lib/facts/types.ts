@@ -36,12 +36,13 @@ export function originalOf(url: string): string | null {
 export type Dropped = { text: string; reason: DropReason; quote?: string; cited?: [number, number] };
 
 /**
- * Why a claim was set aside. The first seven are code's own refusals (part C3); `not_supported` is the support check's "no" (part C4).
+ * Why a claim was set aside. The first seven are code's own refusals (part C3); `not_supported` is the support check's "no" (part C4);
+ * `other_product` is code's refusal of a price that may be for another of the company's products (RR-45, src/lib/facts/fit.ts).
  */
-export const DROP_REASONS = ["lines_not_found", "quote_too_short", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "states_absence", "quote_not_found", "not_supported"] as const;
+export const DROP_REASONS = ["lines_not_found", "quote_too_short", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "states_absence", "quote_not_found", "not_supported", "other_product"] as const;
 export type DropReason = (typeof DROP_REASONS)[number];
 
-/** In words a user sees. Approved by the owner, 2026-12-09 (RR-23). */
+/** In words a user sees. Approved by the owner, 2026-12-09 (RR-23); `other_product` is DRAFT (RR-45). */
 export const DROP_TEXT: Record<DropReason, string> = {
   lines_not_found: "the lines it named are not on the pages",
   quote_too_short: "the quote is too short to prove it",
@@ -51,6 +52,7 @@ export const DROP_TEXT: Record<DropReason, string> = {
   states_absence: "it says something is missing, which a page cannot prove",
   quote_not_found: "the quote was not found in the saved page",
   not_supported: "the quote does not state it",
+  other_product: "neither its page nor its plan's name says it is for this product",
 };
 
 /** What a claim is a claim about: kept as a "fact" (the quote states it) or a "reading" (the quote only partly states it). */

@@ -1,4 +1,5 @@
 import { mergeUsage, type LedgerData } from "../ai/ledger";
+import { otherProductCount } from "../facts/fit";
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
@@ -69,6 +70,13 @@ function sourcesOf(run: RunRecord): Report["sources"]["used"] {
   return used;
 }
 
+/** DRAFT (RR-45): prices left out because neither their page nor their plan's name names the product (src/lib/facts/fit.ts). */
+export const leftOutAsOtherProduct = (n: number) =>
+  `${n} ${n === 1 ? "was left out: neither its page nor its plan's name says it is" : "were left out: neither their page nor their plan's name says they are"} for this product.`;
+
+/** DRAFT (RR-45): what a competitor's pricing says was not found, when every price read for it was left out as another product's. */
+export const PRICE_FOR_PRODUCT = "a price for this product";
+
 /** Approved by the owner, 2026-12-08 (RR-18, record 2; RR-17, record 2): price changes that were left out because a quote shows a discount or an offer. */
 export const leftOutAsDiscount = (n: number) =>
   `${n} ${n === 1 ? "was left out: its" : "were left out: their"} words show a discount or an offer, so it cannot be told whether the usual price changed.`;
@@ -89,6 +97,8 @@ function couldNotRead(run: RunRecord, lessons: LessonsResult | undefined): Repor
     if (discounts > 0) out.push({ what: `Price changes of ${c.product}`, reason: leftOutAsDiscount(discounts) });
     const billed = history?.dropped.filter((d) => d.reason === "billing_differs").length ?? 0;
     if (billed > 0) out.push({ what: `Price changes of ${c.product}`, reason: leftOutAsBilling(billed) });
+    const otherProduct = otherProductCount(run.evidence?.facts[c.domain], history);
+    if (otherProduct > 0) out.push({ what: `Prices of ${c.product}`, reason: leftOutAsOtherProduct(otherProduct) });
     const read = run.evidence?.reviews?.[c.domain];
     for (const none of read?.noApp ?? []) out.push({ what: `${c.product}: App Store reviews in ${none.country}`, reason: none.reason });
     for (const note of read?.notes ?? []) out.push({ what: `Reviews and comments of ${c.product}`, reason: note });
@@ -160,6 +170,9 @@ export function assembleReport(run: RunRecord): Report {
     const trial = facts.some((f) => f.field === "trial");
     if (pages.length > 0 && !free && !notFound.some((t) => /free (plan|tier)/i.test(t))) notFound.push(notFoundText("a free plan", pages));
     if (pages.length > 0 && !trial && !notFound.some((t) => /trial/i.test(t))) notFound.push(notFoundText("a free trial", pages));
+    const plans = facts.filter((f) => f.field === "plan").map((f) => ({ name: f.plan?.trim() || "Plan", claimId: f.claim.id }));
+    // RR-45: a price was read and left out, and none stands: the pricing says so rather than nothing.
+    if (plans.length === 0 && pages.length > 0 && otherProductCount(run.evidence?.facts[c.domain], undefined) > 0) notFound.push(notFoundText(PRICE_FOR_PRODUCT, pages));
     // A change in the history whose older words show a free plan or a trial: the pages today do not, but an older copy did (RR-06, answer to RR-05 question 4).
     const olderCopy = (kind: "free_tier" | "trial", words: RegExp) =>
       built.changes
@@ -169,7 +182,7 @@ export function assembleReport(run: RunRecord): Report {
         .at(-1) ?? null;
     return {
       competitor: c.product,
-      plans: facts.filter((f) => f.field === "plan").map((f) => ({ name: f.plan?.trim() || "Plan", claimId: f.claim.id })),
+      plans,
       freeTier: yes(free),
       freeTierClaimId: facts.find((f) => f.field === "free_tier")?.claim.id ?? null,
       trial: yes(trial),

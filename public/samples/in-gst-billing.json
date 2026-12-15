@@ -38,42 +38,6 @@
     ],
     "claims": [
       {
-        "id": "c001",
-        "text": "The Basic plan is priced at ₹2,499.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "Basic ₹5,000 ₹2,499",
-        "capturedAt": "2026-12-07T01:12:26.470Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c002",
-        "text": "The Premium plan is priced at ₹3,799.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "Premium ₹7,598 ₹3,799",
-        "capturedAt": "2026-12-07T01:12:26.470Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c003",
-        "text": "The Business Income > 50 L plan is priced at ₹5,999.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "₹11,998 ₹5,999 Buy now Covers Income From Salary, Rental & Interest CG : MFs, Stocks, Crypto Capital Gains : Mutual Funds Stocks Crypto Property Sale FnO & Intraday Business Income > 50 L",
-        "capturedAt": "2026-12-07T01:12:26.470Z",
-        "kind": "fact"
-      },
-      {
-        "id": "c004",
-        "text": "The Year-Round Peace of mind plan is priced at ₹14,999.",
-        "competitor": "ClearTax GST",
-        "sourceUrl": "https://cleartax.in/",
-        "quote": "Year-Round Peace of mind Luxe ₹29,998 ₹14,999",
-        "capturedAt": "2026-12-07T01:12:26.470Z",
-        "kind": "fact"
-      },
-      {
         "id": "c005",
         "text": "The service offers self-serve options like Self ITR Filing and assisted options like Hire an Expert.",
         "competitor": "ClearTax GST",
@@ -840,7 +804,6 @@
           "competitor": "ClearTax GST",
           "role": "challenger",
           "claimIds": [
-            "c001",
             "c005",
             "n001"
           ]
@@ -1042,24 +1005,7 @@
     "pricing": [
       {
         "competitor": "ClearTax GST",
-        "plans": [
-          {
-            "name": "Basic",
-            "claimId": "c001"
-          },
-          {
-            "name": "Premium",
-            "claimId": "c002"
-          },
-          {
-            "name": "Business Income > 50 L",
-            "claimId": "c003"
-          },
-          {
-            "name": "Year-Round Peace of mind",
-            "claimId": "c004"
-          }
-        ],
+        "plans": [],
         "freeTier": "unknown",
         "freeTierClaimId": null,
         "trial": "unknown",
@@ -1067,7 +1013,8 @@
         "priceMoves": [],
         "notFound": [
           "Not found on the pages read: a free plan (home page, read on 7 December 2026).",
-          "Not found on the pages read: a free trial (home page, read on 7 December 2026)."
+          "Not found on the pages read: a free trial (home page, read on 7 December 2026).",
+          "Not found on the pages read: a price for this product (home page, read on 7 December 2026)."
         ],
         "olderFreeTier": null,
         "olderTrial": null
@@ -2833,6 +2780,10 @@
           "reason": "ClearTax GST: page for India not found; prices may be for another country."
         },
         {
+          "what": "Prices of ClearTax GST",
+          "reason": "4 were left out: neither their page nor their plan's name says they are for this product."
+        },
+        {
           "what": "ClearTax GST: App Store reviews in IN",
           "reason": "no app that is clearly theirs was found"
         },
@@ -2885,7 +2836,7 @@
           "reason": "A second ask for the lessons that failed the checks was not made: the free AI allowance was used up for the moment."
         }
       ],
-      "claimsDropped": 10,
+      "claimsDropped": 14,
       "lessonsDropped": [
         {
           "text": "This is a suggested price point: Set the monthly subscription at ₹250, which is lower than myBillBook's ₹291 Plus plan but higher than Zoho Books' free tier, targeting the small shop segment.",

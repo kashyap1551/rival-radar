@@ -1,4 +1,5 @@
 import { emptyOutcome } from "../facts/find";
+import { fitFacts, fitHistory } from "../facts/fit";
 import type { FactsOutcome } from "../facts/types";
 import { finishHistory, PLAN_CHANGED, unreadable } from "../history/find";
 import type { HistoryOutcome } from "../history/types";
@@ -186,7 +187,9 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
           if (planned >= 1) throw new StepError(SUMMARY.planChanged, { refused: false, tokens: 0 });
           work = undefined;
         }
-        await tools.commit({ evidence: { history: { [c.domain]: finishHistory(work.plan, work.results) } } });
+        // RR-45: a price that moved is kept only when its page or its plan's name names the product.
+        const results = fitHistory(work.results, pages, { product: c.product, company: c.company, domain: c.domain, idea: run.idea });
+        await tools.commit({ evidence: { history: { [c.domain]: finishHistory(work.plan, results) } } });
       }
       const outcomes = confirmed.flatMap((c) => tools.current().evidence?.history?.[c.domain] ?? []);
       return { message: historySummary(outcomes) };
@@ -293,7 +296,9 @@ export function createExecutors(api: Api, options: Options = {}): Executors {
         await tools.commit({ message: SUMMARY.factsWorking(c.product, i + 1, confirmed.length) });
         const answer = await withWaits(() => api.facts({ reportId: run.id, competitor: c.product, domain: c.domain, pages, usedTokens: tokensOf(tools.current()) }), tools, c.product);
         if (answer.mode !== run.mode) throw new StepError(CODE_MISSING, { refused: false, tokens: answer.tokens });
-        await tools.commit({ evidence: { facts: { [c.domain]: answer.outcome } }, tokens: answer.tokens, usage: answer.usage });
+        // RR-45: a price is kept only when its page or its plan's name names the product.
+        const outcome = fitFacts(answer.outcome, pages, { product: c.product, company: c.company, domain: c.domain, idea: run.idea });
+        await tools.commit({ evidence: { facts: { [c.domain]: outcome } }, tokens: answer.tokens, usage: answer.usage });
       }
       const outcomes = confirmed.flatMap((c) => tools.current().evidence?.facts[c.domain] ?? []);
       return { message: factsSummary(outcomes) };

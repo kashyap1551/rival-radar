@@ -256,3 +256,12 @@ One dated line for each round.
 
 - 2026-12-13 (RR-42, the owner): **the reviewer is an AI model**, Claude (Anthropic), working as the owner's reviewer in a separate chat. It rated CLAUDE-1 blind, not knowing which model wrote each answer. Wherever its ratings are shown, say that they are an AI's: some were of Claude's own answers, so they may favour Claude, and no human rated them.
 - 2026-12-14 (RR-42, approved by the reviewer): the new README wording of RR-42 is approved as written. This is the reviewer's (an AI's) approval, not the owner's own reading.
+
+## RR-45
+
+- 2026-12-15 (RR-45, the owner's round): **a price is kept only when its page or its plan's name names the product the report is about**; otherwise it is left out, counted and said why. The cause: ClearTax GST's only page read was cleartax.in's home page, which sells income tax filing, and no rule asked whether a price was for the product (the number, the plan's name and the quote were all true). The rule is code, in `src/lib/facts/fit.ts`.
+- 2026-12-15 (RR-45, where the brief left room): "its page" is the page's address, title and description, not its whole text: ClearTax's filing page has "GST" in its menu. The company's name and domain never count, because every page of the company has them.
+- 2026-12-15 (RR-45, where the brief left room): the words looked for are the product's own ("GST" in "ClearTax GST", "Books" in "Zoho Books"). When the name has no word of its own ("Avoma"), or only one that names a whole kind of software ("FreeAgent Accounting"), the words of the founder's idea are used too.
+- 2026-12-15 (RR-45, where the brief left room): for a product named only by its company ("Avoma", "Gong", an invented "Splitly"), the site's own pricing page counts as the product's. Without this, every price of such a product was left out unless the page's title repeated the founder's words; the browser tests showed it. A company that sells several lines under one bare name, with another line on its pricing page, would still slip through.
+- 2026-12-15 (RR-45, where the brief left room): a price is a plan, a free plan or trial that states an amount, or a price that moved. Other facts from the same page are not judged by this rule.
+- 2026-12-15 (RR-45): the India sample lost ClearTax's four prices by the rule, from its saved pages, with no AI (`scripts/priceFit.ts`). The US and UK samples lost none.

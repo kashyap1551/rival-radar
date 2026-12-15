@@ -30,10 +30,10 @@ export type HistoryChange = {
 /** A price change that Rule 5 does not count yet, with the reason in words. */
 export type HeldChange = HistoryChange & { why: string };
 
-export const DROP_REASONS = ["lines_not_found", "not_consecutive", "quote_too_short", "no_amount", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "no_change_shown", "currency_differs", "old_price_still_shown", "promotion", "billing_differs", "quote_not_found"] as const;
+export const DROP_REASONS = ["lines_not_found", "not_consecutive", "quote_too_short", "no_amount", "number_not_in_quote", "plan_not_named", "plan_not_in_quote", "no_change_shown", "currency_differs", "old_price_still_shown", "promotion", "billing_differs", "quote_not_found", "other_product"] as const;
 export type HistoryDropReason = (typeof DROP_REASONS)[number];
 
-/** Approved by the owner, 2026-12-09 (RR-23): why a change was set aside, in words for the list of what was set aside. */
+/** Approved by the owner, 2026-12-09 (RR-23): why a change was set aside, in words for the list of what was set aside. `other_product` is DRAFT (RR-45). */
 export const DROP_TEXT: Record<HistoryDropReason, string> = {
   lines_not_found: "the lines it points to are not in the copies",
   not_consecutive: "the two sides are not from two copies of the same page in a row",
@@ -48,6 +48,7 @@ export const DROP_TEXT: Record<HistoryDropReason, string> = {
   promotion: "the quote speaks of a discount, a coupon or an offer, which is not a change of price",
   billing_differs: "the two copies do not name the same billing, so it cannot be told whether the price changed",
   quote_not_found: "a quote was not found in its saved copy",
+  other_product: "neither its page nor its plan's name says it is for this product",
 };
 
 /** `cited`: the lines the AI cited for the two sides of the change (first and last of each, in the numbers of the copies it was shown), kept since RR-12, part D; left out in an older record. Never shown to a user. */

@@ -112,7 +112,7 @@ describe("the labels of the three samples", () => {
       "Avoma: Judged on published prices only",
     ]);
     expect(labels("in-gst-billing")).toEqual([
-      "ClearTax GST: Challenger, judged on open roles and published prices",
+      "ClearTax GST: Judged on open roles only",
       "Zoho Books: Judged on App Store reviews only",
       "TallyPrime: Judged on published prices only",
       "Busy GST: Judged on App Store reviews only",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SavedText, Tag } from "@/lib/day0/types";
 import { countVoice } from "@/lib/day0/voice";
+import { entryPriceOf, forOtherCustomers } from "@/lib/brief/money";
 import type { Report } from "@/lib/report/types";
 import { otherNameComments, withoutOtherNameComments, type SavedVoice } from "@/lib/samples/commentFit";
 import { categoryWords, isAboutProduct } from "@/lib/voice/about";
@@ -77,5 +78,28 @@ describe("1. a comment about another product with the same name", () => {
     const fine = { ...saved, texts: texts.slice(0, 1), tags: tags([1]) };
     const one = { ...report, voice: [{ ...report.voice[0], counts: [countVoice("hn", "Chorus", fine.texts, fine.tags, "2026-12-06T00:00:00Z")] }] } as Report;
     expect(withoutOtherNameComments(one, { Chorus: fine }).report).toBe(one);
+  });
+});
+
+describe("2. an entry price for another kind of customer", () => {
+  const plan = (id: string, text: string, quote: string) => ({ id, text, competitor: "Busy GST", sourceUrl: "https://busy.example.com/pricing/", quote, capturedAt: "2026-12-07T00:00:00Z", kind: "fact" as const });
+  const basic = plan("c039", "The Basic plan costs ₹11,000.", "Basic Billing, Accounting for Non-GST Business ₹11,000");
+  const enterprise = plan("c040", "The Enterprise plan costs ₹22,000.", "Enterprise Tailored for Multi Branch Operations ₹22,000");
+
+  it("is not the entry price: the next plan that fits is", () => {
+    expect(entryPriceOf([basic, enterprise], "₹")).toMatchObject({ claimId: "c040", value: 22000 });
+    expect(entryPriceOf([enterprise, basic], "₹")).toMatchObject({ claimId: "c040" });
+  });
+
+  it("leaves no entry price when every plan is for other customers", () => {
+    expect(entryPriceOf([basic], "₹")).toBeNull();
+  });
+
+  it("is told by the words 'for non' and 'not for' only", () => {
+    expect(forOtherCustomers(basic)).toBe(true);
+    expect(forOtherCustomers({ quote: "Starter, not for teams ₹500" })).toBe(true);
+    expect(forOtherCustomers(enterprise)).toBe(false);
+    expect(forOtherCustomers({ quote: "Basic for small shops ₹11,000" })).toBe(false);
+    expect(forOtherCustomers({ quote: "Free for nonprofits $0" })).toBe(true);
   });
 });

@@ -95,11 +95,17 @@ function perYearOf(claim: Claim): EntryPrice[] {
 }
 
 /**
+ * Does the plan's own quote say it is for another kind of customer ("Basic ... for Non-GST Business")? Such a plan is a true price but not the entry price of a report about a product
+ * for the others (RR-49): the entry price is the lowest of the plans that are not. Only the words "for non" and "not for" count, so that no plan is dropped on a guess.
+ */
+export const forOtherCustomers = (claim: Pick<Claim, "quote">): boolean => /\bfor\s+non[-\s]?[\p{L}\p{N}]|\bnot\s+for\b/iu.test(claim.quote);
+
+/**
  * A competitor's entry price: the lowest yearly price of its plan claims. Where its pages show more than one currency, the one asked for (the report's country) is taken, else the
- * first one. With no yearly price at all, the lowest amount whose period is not stated. Null when no plan claim holds an amount above zero.
+ * first one. With no yearly price at all, the lowest amount whose period is not stated. Null when no plan claim holds an amount above zero, or every plan says it is for other customers.
  */
 export function entryPriceOf(plans: readonly Claim[], prefer?: string): EntryPrice | null {
-  const all = plans.flatMap(perYearOf);
+  const all = plans.filter((plan) => !forOtherCustomers(plan)).flatMap(perYearOf);
   if (all.length === 0) return null;
   const currency = all.some((p) => p.currency === prefer) ? prefer : all[0].currency;
   const own = all.filter((p) => p.currency === currency);

@@ -68,7 +68,7 @@ export const HOME_LOOK = {
 // RR-18: "Light", "Dark" and "System" are named in the round file; "Theme", read out by a screen reader, was approved by the owner, 2026-12-09 (RR-23). The two sentences of the card beside a report were approved by the owner,
 // 2026-12-08 (RR-18, approved in RR-19).
 export const FRAME = {
-  // RR-53, DRAFT (row 382): "report" is the word for what is made, as the page's title says ("Start a report"). "Brief" is kept for the free one ("Start a free brief") and for the first part of a report.
+  // RR-53, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (row 382): "report" is the word for what is made, as the page's title says ("Start a report"). "Brief" is kept for the free one ("Start a free brief") and for the first part of a report.
   newReport: "New report",
   samples: "Sample reports",
   plans: "Plans",
@@ -122,7 +122,7 @@ export const START = {
   title: "Start a report",
   intro: "Describe your idea and pick the countries you want to sell in. We propose competitors, and you confirm them before anything else is read.",
   ideaLabel: "Your idea",
-  // RR-53, DRAFT (row 381): an example, so that a first-time visitor sees what a good idea looks like (RR-51 walk, entry 7).
+  // RR-53, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (row 381): an example, so that a first-time visitor sees what a good idea looks like (RR-51 walk, entry 7).
   ideaHelp: "Between 20 and 600 characters. For example: an app that turns sales calls into meeting notes and follow-up emails.",
   ideaCount: (n: number) => `${n} of 600 characters`,
   countriesLegend: "Countries",
@@ -269,7 +269,7 @@ export const VOICE_VIEW = {
   matched: { domain: "Its seller's web address is the competitor's own.", name: "Its seller's name is the company's name." },
   noApp: (country: string) => `${country} App Store: no app that is clearly theirs was found, so no reviews were read there.`,
   sourceTitle: { appstore: "App Store reviews", hn: "Hacker News comments" },
-  // RR-53, DRAFT (row 384): the words of a link that leads to the original, in place of its address, which is long and says nothing. The address is the link's title, and on paper the address is printed.
+  // RR-53, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (row 384): the words of a link that leads to the original, in place of its address, which is long and says nothing. The address is the link's title, and on paper the address is printed.
   openText: { appstore: "Open the review", hn: "Open the comment" },
   openApp: "Open the app's reviews",
   readLine: (read: number, tagged: number, notAbout: number, untagged: number) =>
@@ -341,10 +341,10 @@ export const REPORT_VIEW = {
   noPlans: "No plan with a price was found on the pages read.",
   // Approved by the reviewer (an AI, not the owner), 2026-12-15 (RR-51, row 379): one line for a competitor with no plan, no free plan, no free trial and no change.
   nothingPriced: "No plan, price, free plan, free trial or change was found on the pages read.",
-  // RR-53, DRAFT (rows 385 and 386): the same one line for a competitor with nothing under "Positioning" and under "How they sell".
+  // RR-53, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (rows 385 and 386): the same one line for a competitor with nothing under "Positioning" and under "How they sell".
   nothingPositioned: "No audience, promise or change was found on the pages read.",
   nothingSold: "Nothing was found on the pages read about how customers buy, a free trial or a demo.",
-  // RR-55, DRAFT (row 387): said under "Plans and prices" when the product is named only by its company, the company sells several products, and the page does not say which one the price is for.
+  // RR-55, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (row 387): said under "Plans and prices" when the product is named only by its company, the company sells several products, and the page does not say which one the price is for.
   severalProducts: "May cover several products: the page does not say which of the company's products these prices are for.",
   ownCurrency: "Prices are shown in the currency the page uses. Nothing is converted.",
   freeTier: "Free plan",
@@ -460,7 +460,7 @@ export const PROOF_VIEW = {
 
 // Approved by the reviewer for the owner, at the owner's request, 2026-12-13 (RR-41): the market map of a full report. Its other words are the ones the brief and the report already use.
 export const MAP_VIEW = {
-  // RR-53, DRAFT (row 383): was "Market map", which read as the same thing as "Market on one page". The view draws each price against who it is for.
+  // RR-53, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (row 383): was "Market map", which read as the same thing as "Market on one page". The view draws each price against who it is for.
   title: "Price map",
   positionTitle: "Price and who it is for",
   groupNote: "Grouped by the company size each one names in who it is for. Code reads those words; it does not measure anything.",

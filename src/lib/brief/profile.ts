@@ -19,12 +19,28 @@ const wordsPattern = (words: readonly string[]) => new RegExp(`(?<![\\p{L}\\p{N}
 const LARGE = wordsPattern(LARGE_WORDS);
 const SMALL = wordsPattern(SMALL_WORDS);
 
-export function levelOf(audience: string): Level {
+/** "teams of all sizes", "every size", "companies of any size": the words themselves say both, whatever else stands near them. */
+const ALL_SIZES = /(?<![\p{L}\p{N}])(?:(?:all|every|any|each)\s+sizes?|(?:companies|teams|businesses|organi[sz]ations)\s+of\s+(?:any|every)\s+size)(?![\p{L}\p{N}])/iu;
+
+type Sizes = { large: boolean; small: boolean; all: boolean };
+function sizesIn(words: string): Sizes {
   // "start-ups" is "startups".
-  const text = audience.replace(/\bstart-up/gi, "startup");
-  const large = LARGE.test(text);
-  const small = SMALL.test(text);
-  return large === small ? "middle" : large ? "large" : "small";
+  const text = words.replace(/\bstart-up/gi, "startup");
+  return { large: LARGE.test(text), small: SMALL.test(text), all: ALL_SIZES.test(text) };
+}
+const levelOfSizes = ({ large, small, all }: Sizes): Level => (all || large === small ? "middle" : large ? "large" : "small");
+
+export function levelOf(audience: string): Level {
+  return levelOfSizes(sizesIn(audience));
+}
+
+/**
+ * The level of an audience claim (RR-61): the competitor's own words decide. The quote is what the page says; the claim's sentence is the AI's paraphrase of it, which can drop a word
+ * that matters ("teams of all sizes, including individuals" can come back as "built for large-scale enterprises"). The sentence is used only when the quote names no size at all.
+ */
+export function levelOfClaim(claim: Pick<Claim, "text" | "quote">): Level {
+  const quote = sizesIn(claim.quote);
+  return quote.large || quote.small || quote.all ? levelOfSizes(quote) : levelOf(claim.text);
 }
 
 /** The most characters of an audience in one line of the table. */
@@ -120,7 +136,7 @@ export function profilesOf(report: Report): Profile[] {
       freePlan: pricing?.freeTier === "yes" ? pricing.freeTierClaimId : null,
       freeTrial: pricing?.trial === "yes" ? pricing.trialClaimId : null,
       buy: buyOf(selling, claims),
-      level: audience ? levelOf(audience.text) : null,
+      level: audience ? levelOfClaim(audience) : null,
       change: newestChange([...(position?.changes ?? []), ...(pricing?.priceMoves ?? [])]),
       features: featuresOf(report, competitor.name),
     };

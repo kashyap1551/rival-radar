@@ -10,7 +10,7 @@ Branch `rr-53-walk2`, from `origin/main` (RR-51 and RR-52 are merged there, #40)
 | Read by eye what RR-51 did not (positioning, "Market on one page", the phone and dark copies) | Done. 15 new entries, numbered 22 to 36. 6 fixed (3 of severity 2, 3 of severity 1), 9 left or recorded. |
 | Tests for each fix | Yes: `tests/rr53.test.ts` and `e2e/rr53.e2e.ts`, plus two updated checks. |
 | Verify | Green: tsc, lint (0 warnings), 1,743 unit tests, build, bundle. |
-| Browser tests (`npm run e2e`) | E2E_RESULT |
+| Browser tests (`npm run e2e`) | Green in two parts, because the machine was busy (see Checks): 440 tests (418 before, 22 new); the full run, then a rerun of what failed. |
 | Screenshots, before and after | `docs/rounds/RR-53-shots/` (public sample pages only). |
 
 ## New wording (DRAFT, for the owner)
@@ -77,7 +77,8 @@ Read: Positioning and "Market on one page" on a computer (light) and on a phone 
 ## Checks
 
 - `npm run verify`: tsc OK, lint 0 errors 0 warnings, 102 files 1,743 tests passed (1,737 before), build OK, bundle OK (180 files).
-- `npm run e2e`: E2E_RESULT_LINE
+- `npm run e2e`, the full run, on a machine that was also running the browser tests of four other projects (load average about 17): 377 passed, 49 skipped, 14 failed, in 52.5 minutes. The 14 failures: 12 were in `e2e/intake.e2e.ts` and were mine. Three checks there looked for a voice link by its address, expected three headings for a competitor with nothing found about how it sells, and read a link's address from its stored text, which now holds the short words. They were changed to follow the new behaviour: the voice link is found by its address and its title is checked; Splitly's selling is one line; and "a printed link shows its address" now reads the words that go on paper (the ones marked `print:hidden` are left out). The other 2 were two `e2e/rr41.e2e.ts` tests that timed out at 30 s under that load; they passed alone before.
+- Then `npx playwright test e2e/intake.e2e.ts e2e/rr41.e2e.ts e2e/rr53.e2e.ts --timeout=120000`: 97 passed, 5 skipped, 0 failed (9.0 minutes). The longer timeout is because of the busy machine: one long intake test took 45 to 52 s with the other projects running and 22 to 27 s when the machine was quieter. A full run on a quiet machine has not been done after the test changes; RR-58 repeats every suite.
 - New unit tests (`tests/rr53.test.ts`): the example idea is a valid idea; the names for starting; no two parts begin with the same word; the line about the app ends in one stop; a change's sentence ends in a stop, in the code and in the saved samples.
 - New browser tests (`e2e/rr53.e2e.ts`): the example is shown; the menu leads to a page with the same word; the line before the numbered sections and the name "Price map"; voice links name what they open, carry the address as the title, show no address, and print it; the offer grid fits on all three samples and its cells are level (computer), and level on a phone; the sentence about readings stands before the first mark and only where there is one; one line for nothing under Positioning and How they sell; no oval label on a phone. Two checks changed: `e2e/intake.e2e.ts` (Splitly's selling is one line) and the three that name the side menu's first place (`rr16`, `rr18`, `rr33`).
 - Words: `tests/wordsToApprove.test.ts` passes with rows 381 to 386.

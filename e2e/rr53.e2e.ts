@@ -114,3 +114,29 @@ test("what a reading is stands under the heading of a part that has a mark, and 
   }
   expect(seen, "the sample has marks to explain").toBeGreaterThan(0);
 });
+
+test("a competitor with nothing found is one line under Positioning and under How they sell, and one with something keeps its headings", async ({ page }) => {
+  await page.goto(`${US}?view=positioning`, { waitUntil: "networkidle" });
+  const cards = page.locator("#section-positioning > ul > li");
+  const chorus = cards.filter({ has: page.getByRole("heading", { level: 3, name: "Chorus" }) });
+  await expect(chorus.getByText(REPORT_VIEW.nothingPositioned)).toBeVisible();
+  await expect(chorus.getByRole("heading", { level: 4 })).toHaveCount(0);
+  await expect(chorus.getByText(/Not found on the pages read: audience/)).toBeVisible();
+  // Otter Business has a promise and no audience: both headings stay, so that what is missing is said where it is missing.
+  const otter = cards.filter({ has: page.getByRole("heading", { level: 3, name: "Otter Business" }) });
+  await expect(otter.getByRole("heading", { level: 4, name: REPORT_VIEW.audience })).toBeVisible();
+  await expect(otter.getByText(REPORT_VIEW.nothingPositioned)).toHaveCount(0);
+
+  await page.goto(`${US}?view=selling`, { waitUntil: "networkidle" });
+  const rows = page.locator("#section-selling > ul > li");
+  const nothing = rows.filter({ hasText: REPORT_VIEW.nothingSold });
+  expect(await nothing.count(), "at least one competitor of the sample has nothing found").toBeGreaterThan(0);
+  for (const row of await nothing.all()) {
+    await expect(row.getByRole("heading", { level: 4, name: new RegExp(`^(${REPORT_VIEW.motionTitle}|${REPORT_VIEW.trial}|${REPORT_VIEW.demoCall})`) })).toHaveCount(0);
+    // Its open roles are still told.
+    await expect(row.getByRole("heading", { level: 4, name: REPORT_VIEW.rolesTitle })).toBeVisible();
+  }
+  const gong = rows.filter({ has: page.getByRole("heading", { level: 3, name: "Gong.io" }) });
+  await expect(gong.getByRole("heading", { level: 4, name: new RegExp(`^${REPORT_VIEW.motionTitle}`) })).toBeVisible();
+  await expect(gong.getByText(REPORT_VIEW.nothingSold)).toHaveCount(0);
+});

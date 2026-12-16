@@ -447,21 +447,28 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               {report.positioning.map((row) => (
                 <li key={row.competitor} className={card}>
                   <h3 className="font-medium">{row.competitor}</h3>
-                  <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.audience}</h4>
-                  <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} anchor={anchor(row.audience.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
-                  <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.promise}</h4>
-                  <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} anchor={anchor(row.promise.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
-                  <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
-                  {row.changes.length === 0 ? (
-                    <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                  {/* A competitor with nothing is one line, not three headings that each say it (RR-53, as the pricing ladder in RR-51). */}
+                  {!row.audience && !row.promise && row.changes.length === 0 ? (
+                    <p className="mt-3 text-sm">{REPORT_VIEW.nothingPositioned}</p>
                   ) : (
-                    <ul className="mt-2 space-y-3">
-                      {row.changes.map((c) => (
-                        <li key={c.id} className="wrap-anywhere">
-                          <ChangeLine change={c} anchor={anchor(c.id)} />
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.audience}</h4>
+                      <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} anchor={anchor(row.audience.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+                      <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.promise}</h4>
+                      <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} anchor={anchor(row.promise.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+                      <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
+                      {row.changes.length === 0 ? (
+                        <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                      ) : (
+                        <ul className="mt-2 space-y-3">
+                          {row.changes.map((c) => (
+                            <li key={c.id} className="wrap-anywhere">
+                              <ChangeLine change={c} anchor={anchor(c.id)} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
                   )}
                   {row.notFound.length > 0 ? (
                     <ul className="mt-3 space-y-1 text-sm">
@@ -654,18 +661,25 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     return (
                       <li key={row.competitor} className={card}>
                         <h3 className="font-medium">{row.competitor}</h3>
-                        <h4 className="mt-3 text-sm font-semibold">
-                          {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[motionShown(row, claims)]}
-                        </h4>
-                        {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} anchor={anchor(row.motionClaimId!)} /></div> : null}
-                        {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
-                          <div key={key} className="mt-3">
-                            <h4 className="text-sm font-semibold">
-                              {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
+                        {/* Nothing found about how it sells is one line, not three headings that each say it (RR-53). */}
+                        {motionShown(row, claims) === "unknown" && row.freeTrial !== "yes" && row.demoCall !== "yes" ? (
+                          <p className="mt-3 text-sm font-semibold">{REPORT_VIEW.nothingSold}</p>
+                        ) : (
+                          <>
+                            <h4 className="mt-3 text-sm font-semibold">
+                              {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[motionShown(row, claims)]}
                             </h4>
-                            {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} anchor={anchor(claim.id)} /></div> : null}
-                          </div>
-                        ))}
+                            {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} anchor={anchor(row.motionClaimId!)} /></div> : null}
+                            {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
+                              <div key={key} className="mt-3">
+                                <h4 className="text-sm font-semibold">
+                                  {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
+                                </h4>
+                                {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} anchor={anchor(claim.id)} /></div> : null}
+                              </div>
+                            ))}
+                          </>
+                        )}
                         <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.rolesTitle}</h4>
                         {count ? (
                           <>

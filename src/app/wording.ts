@@ -341,6 +341,9 @@ export const REPORT_VIEW = {
   noPlans: "No plan with a price was found on the pages read.",
   // Approved by the reviewer (an AI, not the owner), 2026-12-15 (RR-51, row 379): one line for a competitor with no plan, no free plan, no free trial and no change.
   nothingPriced: "No plan, price, free plan, free trial or change was found on the pages read.",
+  // RR-53, DRAFT (rows 385 and 386): the same one line for a competitor with nothing under "Positioning" and under "How they sell".
+  nothingPositioned: "No audience, promise or change was found on the pages read.",
+  nothingSold: "Nothing was found on the pages read about how customers buy, a free trial or a demo.",
   ownCurrency: "Prices are shown in the currency the page uses. Nothing is converted.",
   freeTier: "Free plan",
   trial: "Free trial",

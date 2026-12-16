@@ -10,7 +10,7 @@ Rival Radar turns a startup idea into a market report on its competitors, for fo
 
 ## What is new
 
-**Market map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 2 (US), 2 (India) and 1 (UK) have one that can stand on the scale.
+**Price map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 2 (US), 2 (India) and 1 (UK) have one that can stand on the scale.
 
 ![The market map of the India sample: five competitors grouped by who they are for, two prices on the scale and three beside it](docs/pictures/showcase/desktop-new.png)
 

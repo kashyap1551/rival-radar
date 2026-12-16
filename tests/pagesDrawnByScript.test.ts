@@ -40,7 +40,7 @@ describe("a page drawn in the browser", () => {
     expect(out.pages.map((p) => [p.kind, p.url])).toEqual([["home", at("/")], ["pricing", at("/pricing")]]);
     expect(out.pages[1].text).toContain("$20 per user per month");
     // The default pages have text, so nothing is said about a page drawn by script.
-    expect(out.notes.filter((n) => n.includes("draws the page"))).toEqual([]);
+    expect(out.notes.filter((n) => n.includes("almost no text"))).toEqual([]);
   });
 
   it("still takes the page for the country when it has text of its own", async () => {
@@ -55,6 +55,6 @@ describe("a page drawn in the browser", () => {
     const out = await readCompetitorPages({ domain: HOST, productPage: at("/") }, { web, wayback });
     expect(out.pages.map((p) => p.kind)).toEqual(["home", "pricing"]);
     expect(out.notes).toEqual([NO_BODY_NOTE("pricing page")]);
-    expect(NO_BODY_NOTE("pricing page")).toBe("pricing page: almost no text could be read from it, because the site draws the page in the browser.");
+    expect(NO_BODY_NOTE("pricing page")).toBe("pricing page: almost no text could be read from it, so nothing on it could be quoted.");
   });
 });

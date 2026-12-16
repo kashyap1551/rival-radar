@@ -8,6 +8,9 @@ import { SHAPES } from "../src/lib/ai/shapes";
 import { ARM_MODELS, ARM_NAMES, CLAUDE1, estimate, lineCounts, ratingSheets, recorder, renderResults as renderClaudeResults, runArm, type Ai, type Frozen, type Inputs } from "../src/lib/eval/claude1";
 import { createBatchSender, emptyBatchState, type BatchState } from "../src/lib/eval/claudeBatch";
 import { runSmoke, SMOKE40, smokeEstimate, smokeLines } from "../src/lib/eval/smoke40";
+import { RERUN61, rerunEstimate, rerunLines, runRerun, shapeOf, thinCompetitors } from "../src/lib/eval/rerun61";
+import { assembleReport } from "../src/lib/report/assemble";
+import { exportReportJson } from "../src/lib/report/file";
 import { realServeDeps } from "../src/lib/intake/deps";
 import { createBudget } from "../src/lib/ai/budget";
 import { createGroqClient, type AnswerRecord, type CallRecord } from "../src/lib/ai/groq";
@@ -55,12 +58,13 @@ import type { RunRecord } from "../src/lib/run/types";
 // npm run eval -- voice2    (docs/evals/VOICE-2.md: the UK, the newest texts only, cap 22,000 tokens, all on gpt-oss-20b; lists 30 tagged texts for the reviewer)
 // npm run eval -- lessons1 [us|in]  (docs/evals/LESSONS-1.md: US and India, the saved claims, changes and counts of FACTS-2, HISTORY-2 and VOICE-1, cap 40,000 tokens, all on qwen/qwen3.8-27b)
 // npm run eval -- thinking1 [--dry]  (docs/evals/THINKING-1.md: lessons, proposals and verdicts on Sonnet 5.5 through OpenRouter. PAID, at most $1.00, and only with RR_OPENROUTER_GO=yes; --dry sends nothing)
+// npm run eval -- rerun61 [--dry]  (RR-61: the US sample made again with the fixes of the round, in .cache/rerun61, nothing published. PAID, at most 30 requests and $0.60, and only with RR_RERUN_GO=yes; --dry sends nothing)
 // npm run eval -- smoke40 [--dry]  (RR-40: one small full report with battlecards on the step table. PAID, at most 15 requests and $0.25, and only with RR_SMOKE_GO=yes; --dry sends nothing)
 // npm run eval -- claude1 [--dry]  (docs/evals/CLAUDE-1.md: Groq's models against Claude Haiku 5.5 and Sonnet 5.5, and the battlecards. PAID, at most $4.00, and only with RR_CLAUDE_GO=yes; --dry sends nothing)
 // LIVE: asks Groq for competitors and reads the competitors' websites (and, for propose2, the App Store's search). The keys come from
 // process.env (npm loads .env.local into it at start) and are never printed. Prints the tokens it used.
 
-const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry] | claude1 [--dry] | smoke40 [--dry]";
+const USAGE = "Usage: npm run eval -- propose | propose2 | facts | facts2 | history1 | history2 | support1 | support2 | voice1 | voice2 | lessons1 | thinking1 [--dry] | claude1 [--dry] | rerun61 [--dry] | smoke40 [--dry]";
 
 /** A second run never overwrites the first. */
 function freeName(first: string, later: (n: number) => string): string {
@@ -596,6 +600,64 @@ async function runClaude1(dry: boolean): Promise<number> {
   return batches.stopped() ? 2 : 0;
 }
 
+/** RERUN-61 (RR-61, part 5). What it asked and what it cost is printed; the candidates are kept in .cache/rerun61, which git ignores. Nothing under public/ changes. */
+async function runRerun61(dry: boolean): Promise<number> {
+  const saved: Record<string, RunRecord> = {};
+  for (const id of RERUN61.samples) {
+    const file = `${RERUN61.dir}/${id}.json`;
+    if (!existsSync(file)) {
+      console.log(`Saved data is missing: ${file}`);
+      console.log("Tokens used: 0");
+      return 2;
+    }
+    const json = JSON.parse(readFileSync(file, "utf8")) as { run: RunRecord };
+    saved[id] = json.run;
+  }
+  const published = (id: string) => {
+    const opened = parseReportFile(readFileSync(`public/samples/${id}.json`, "utf8"));
+    if (!opened.ok) throw new Error(`public/samples/${id}.json cannot be opened`);
+    return opened.report;
+  };
+  if (dry) {
+    const plan = rerunEstimate(saved);
+    console.log("Dry run: nothing is sent, nothing is read from the Internet.");
+    for (const p of plan.per) console.log(`  ${p.id}: pages read again for ${p.competitors.length ? p.competitors.join(", ") : "no one"}; about ${p.requests} requests, about $${p.dollars.toFixed(3)}`);
+    console.log(`About ${plan.requests} AI requests (at most ${RERUN61.maxCalls}); Claude likely about $${plan.dollars.toFixed(2)}, at most $${RERUN61.capDollars.toFixed(2)}.`);
+    console.log("Only the US sample is made again: the lessons and the pages are the only steps the fixes touch, and the India and UK samples have none to change (reassembling them from their saved runs would bring back the prices and changes that RR-45 and RR-46 took out).");
+    console.log("What the code alone does to the saved US run (no AI): the same report put together again from what it saved.");
+    for (const id of RERUN61.samples) {
+      const before = shapeOf(published(id));
+      const after = shapeOf(assembleReport({ ...saved[id], mode: "full", openedFromFile: false }));
+      for (const key of ["map", "changes", "priced"] as const) console.log(`  ${id} ${key}: ${JSON.stringify(before[key]) === JSON.stringify(after[key]) ? "same as the published sample" : "differs from the published sample"}`);
+    }
+    console.log(`Thin pages saved: ${RERUN61.samples.map((id) => `${id} ${thinCompetitors(saved[id]).map((c) => c.product).join(", ") || "none"}`).join("; ")}`);
+    console.log("Tokens used: 0");
+    return 0;
+  }
+  if (process.env[RERUN61.goVariable] !== "yes") {
+    console.log(`This run costs money. It runs only with ${RERUN61.goVariable}=yes, after the owner has typed "go RR-61".`);
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const groqKey = requireSetting("GROQ_API_KEY");
+  requireSetting("ANTHROPIC_API_KEY");
+  const deps = realServeDeps();
+  if (deps.aiProvider !== "anthropic") {
+    console.log("AI_PROVIDER has switched Claude off, so there is nothing to try. Remove it for this run.");
+    console.log("Tokens used: 0");
+    return 2;
+  }
+  const result = await runRerun({ ...deps, claude: deps.claude!, groqKey }, saved, { fetcher: (input, init) => fetch(input, init) });
+  mkdirSync(RERUN61.out, { recursive: true });
+  for (const sample of result.samples) if (sample.report) writeFileSync(`${RERUN61.out}/${sample.id}.json`, exportReportJson(sample.report, new Date()), "utf8");
+  const compared = Object.fromEntries(RERUN61.samples.map((id) => [id, published(id)]));
+  for (const line of rerunLines(result, compared)) console.log(line);
+  console.log(`Kept in ${RERUN61.out}. Nothing was published.`);
+  console.log("Tokens used:");
+  result.calls.forEach((c, i) => console.log(`  ${i + 1}. ${c.phase}, ${c.model}: ${c.tokensIn} in, ${c.tokensOut} out, $${c.dollars.toFixed(5)}`));
+  return result.samples.every((s) => s.report && s.problems.length === 0) && result.stopped === null ? 0 : 2;
+}
+
 /** SMOKE-40 (RR-40, Phase B). What it asked and what it cost is printed and kept in .cache, which git ignores. */
 async function runSmoke40(dry: boolean): Promise<number> {
   if (!existsSync(SMOKE40.sample)) {
@@ -635,6 +697,13 @@ async function runSmoke40(dry: boolean): Promise<number> {
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const which = args[0];
+  if (which === "rerun61") {
+    if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
+      console.log(USAGE);
+      return 1;
+    }
+    return runRerun61(args[1] === "--dry");
+  }
   if (which === "smoke40") {
     if (args.length > 2 || (args.length === 2 && args[1] !== "--dry")) {
       console.log(USAGE);

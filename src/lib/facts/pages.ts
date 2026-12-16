@@ -27,8 +27,8 @@ export type PagesInput = {
   company?: string;
 };
 
-/** DRAFT (RR-61, row 389): said of a page that was read and held nothing but its title and description, because the site draws it in the browser with a script. */
-export const NO_BODY_NOTE = (what: string) => `${what}: almost no text could be read from it, because the site draws the page in the browser.`;
+/** DRAFT (RR-61, row 389): said of a page that was read and held nothing but its title and description (a page that a script draws in the browser, or one that only sends the reader on). */
+export const NO_BODY_NOTE = (what: string) => `${what}: almost no text could be read from it, so nothing on it could be quoted.`;
 
 /** DRAFT (RR-46). */
 export const OTHER_PRODUCT_PAGE = "pricing page: the one the site links to does not name this product, so it is not used.";

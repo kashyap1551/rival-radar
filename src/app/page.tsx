@@ -11,6 +11,7 @@ import { AccessCard, HeroActions, LastCall, StartLink } from "./HomeActions";
 import { Mark } from "./icons";
 import { claimAnchor } from "./run/[id]/Brief";
 import { share } from "./share";
+import { SiteFooterLine } from "./SiteFooter";
 import { link } from "./styles";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { ANSWER_VIEW, BRIEF_VIEW, FRAME, HOME, HOME_LOOK as LOOK, REPORT_VIEW, UI } from "./wording";
@@ -218,7 +219,7 @@ export default function Home() {
 
       <div className="home-rule">
         <footer className="home-wrap home-footer">
-          <p>{LOOK.footer}</p>
+          <SiteFooterLine />
           <ThemeSwitch />
         </footer>
       </div>

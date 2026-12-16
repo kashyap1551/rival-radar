@@ -61,7 +61,7 @@ export function rerunEstimate(runs: Record<string, RunRecord>) {
   const per = Object.entries(runs).map(([id, run]) => {
     const thin = thinCompetitors(run);
     // A page read again is about as large as the largest saved page of its competitor, and never smaller than 6,000 characters.
-    const facts = thin.reduce((sum, c) => sum + dollarsOf(MODELS.claudeSonnet, estimateTokens(FACTS.system) + 1_500 + estimateTokens("x".repeat(6_000)) * 2, 1_000) + dollarsOf(MODELS.claudeSonnet, 3_000, 600), 0);
+    const facts = thin.length * (dollarsOf(MODELS.claudeSonnet, estimateTokens(FACTS.system) + 1_500 + estimateTokens("x".repeat(6_000)) * 2, 1_000) + dollarsOf(MODELS.claudeSonnet, 3_000, 600));
     const lines = shownEvidence(evidenceItems(evidenceOf({ ...run, evidence: { ...run.evidence!, lessons: undefined } }))).lines.join("\n");
     const lessons = dollarsOf(MODELS.claudeHaiku, estimateTokens(lines) + 1_500, 3_000) + dollarsOf(MODELS.claudeSonnet, 3_000, 800);
     return { id, competitors: thin.map((c) => c.product), requests: thin.length * 2 + 2, dollars: facts + lessons };

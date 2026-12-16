@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { FileIcon, Mark, MenuIcon, PlusIcon, TagIcon } from "./icons";
 import { ReportInFrameContext } from "./reportNav";
+import { SiteFooter } from "./SiteFooter";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { FRAME, UI } from "./wording";
 
@@ -68,7 +69,10 @@ export function Shell({ pathname, children }: { pathname: string; children: Reac
             </div>
           </div>
         </header>
-        <div className="panel">{children}</div>
+        <div className="panel">
+          {children}
+          <SiteFooter />
+        </div>
       </div>
     </ReportInFrameContext.Provider>
   );

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { FRAME, HOME, HOME_LOOK, PLANS, SAMPLES_VIEW, START } from "../src/app/wording";
+import { FRAME, HOME, HOME_LOOK, PLANS, SAMPLES_VIEW, START, FOOTER } from "../src/app/wording";
 import { SAMPLES } from "../src/lib/samples/list";
 
 // npm run smoke:live (RR-29): the live site, read only. It opens the pages a visitor reaches first with plain GET requests, checks that each answers and shows the words of this repository's main, and that
@@ -38,7 +38,7 @@ async function page(path: string, mustSay: string[]) {
 }
 
 async function main() {
-  await page("/", [HOME.headline, HOME.lead, HOME.freeBrief, HOME.sample, HOME.fullTitle, HOME_LOOK.catches, HOME_LOOK.readyTitle, HOME_LOOK.footer]);
+  await page("/", [HOME.headline, HOME.lead, HOME.freeBrief, HOME.sample, HOME.fullTitle, HOME_LOOK.catches, HOME_LOOK.readyTitle, FOOTER.by, FOOTER.link]);
   await page("/samples", [SAMPLES_VIEW.title, SAMPLES_VIEW.intro, ...SAMPLES.map((s) => s.title), FRAME.plans]);
   await page("/plans", [PLANS.title, PLANS.intro, PLANS.note, ...PLANS.plans.map((p) => p.name)]);
   await page("/start", [START.title, START.intro]);

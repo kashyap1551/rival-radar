@@ -39,3 +39,23 @@ describe("the line about the app that was used", () => {
     expect(VOICE_VIEW.appUsed("UK", "Xero", "")).toBe("UK App Store: Xero, sold by an unnamed seller.");
   });
 });
+
+describe("the sentence of a change, before its dates", () => {
+  it("ends in a full stop, and a closing quote mark or an exclamation mark is a way to end", async () => {
+    const { endSentence } = await import("../src/lib/report/evidence");
+    expect(endSentence("The free tier now includes viewers")).toBe("The free tier now includes viewers.");
+    expect(endSentence("The headline changed from “a” to “b”")).toBe("The headline changed from “a” to “b”.");
+    expect(endSentence("It said “Don’t worry!”")).toBe("It said “Don’t worry!”");
+    expect(endSentence("The price rose to $10.")).toBe("The price rose to $10.");
+    expect(endSentence("  Was it free?  ")).toBe("Was it free?");
+  });
+
+  it("is so in the saved samples: no change is followed by its dates without a stop", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const id of ["us-meeting-notes", "in-gst-billing", "uk-mtd-bookkeeping"]) {
+      const text = readFileSync(`public/samples/${id}.json`, "utf8");
+      const bad = [...text.matchAll(/([^\s]) Seen on \d/g)].filter((m) => !/[.!?…”"')]/.test(m[1]));
+      expect(bad.map((m) => m.index), id).toEqual([]);
+    }
+  });
+});

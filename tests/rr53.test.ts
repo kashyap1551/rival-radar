@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRAME, HOME, MAP_VIEW, REPORT_VIEW, SAMPLES_VIEW, START } from "../src/app/wording";
+import { FRAME, HOME, MAP_VIEW, REPORT_VIEW, SAMPLES_VIEW, START, VOICE_VIEW } from "../src/app/wording";
 
 // RR-53: the words of the fixes of the second half of the walk. What the screens show is in e2e/rr53.e2e.ts.
 
@@ -28,5 +28,14 @@ describe("the names of the report's parts", () => {
     const names = [MAP_VIEW.title, ...Object.values(REPORT_VIEW.sections)];
     const firstWords = names.map((name) => name.split(" ")[0].toLowerCase());
     expect(new Set(firstWords).size, "each part begins with a word of its own").toBe(names.length);
+  });
+});
+
+describe("the line about the app that was used", () => {
+  it("ends in one full stop, also when the seller's name ends in one", () => {
+    expect(VOICE_VIEW.appUsed("US", "Gong.io", "Gong.io Ltd.")).toBe("US App Store: Gong.io, sold by Gong.io Ltd.");
+    expect(VOICE_VIEW.appUsed("US", "Chorus", "Zoom Information, Inc.")).toBe("US App Store: Chorus, sold by Zoom Information, Inc.");
+    expect(VOICE_VIEW.appUsed("UK", "Xero", "Xero Limited")).toBe("UK App Store: Xero, sold by Xero Limited.");
+    expect(VOICE_VIEW.appUsed("UK", "Xero", "")).toBe("UK App Store: Xero, sold by an unnamed seller.");
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FRAME, MAP_VIEW, REPORT_VIEW, START } from "../src/app/wording";
+import { FRAME, MAP_VIEW, REPORT_VIEW, START, VOICE_VIEW } from "../src/app/wording";
 
 // RR-53: the fixes of the second half of the walk, in a real browser on the saved US sample (no network: the pages are the saved files).
 
@@ -30,4 +30,24 @@ test("the list of parts says where the numbered sections begin, and the map has 
   const lines = await parts.locator("li").evaluateAll((items) => items.map((li) => getComputedStyle(li).borderLeftWidth));
   expect(lines.filter((width) => width !== "0px")).toEqual(["1px"]);
   expect(await parts.locator("li").nth(lines.findIndex((width) => width !== "0px")).innerText()).toMatch(/^1\. /);
+});
+
+test("customer voice names its links by what they open, keeps the address as the title, and prints the address", async ({ page }) => {
+  await page.goto(US + "?view=voice", { waitUntil: "networkidle" });
+  const section = page.locator("#section-voice");
+  const links = section.locator('a[target="_blank"]');
+  const count = await links.count();
+  expect(count, "the voice view has many links to originals").toBeGreaterThan(20);
+  const texts = await links.evaluateAll((all) => all.map((a) => ({ shown: (a as HTMLElement).innerText.trim(), href: a.getAttribute("href"), title: a.getAttribute("title") })));
+  const allowed = [VOICE_VIEW.openText.appstore, VOICE_VIEW.openText.hn, VOICE_VIEW.openApp];
+  for (const link of texts) {
+    expect(allowed, `a link shows ${link.shown}`).toContain(link.shown);
+    expect(link.title, "the address is the title").toBe(link.href);
+  }
+  // No web address is drawn on the screen: not in a link, and not beside it.
+  expect(await section.innerText()).not.toContain("https://");
+  // On paper nothing can be clicked, so the address is printed and the short words are not.
+  await page.emulateMedia({ media: "print" });
+  const printed = await links.first().innerText();
+  expect(printed.trim()).toBe(texts[0].href);
 });

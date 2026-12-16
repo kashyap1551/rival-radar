@@ -264,10 +264,14 @@ export const VOICE_VIEW = {
   title: "What customers say",
   intro: "Reviews come from the App Store and comments from Hacker News. An AI only tags each text by topic and tone. Code counts the tags, and code found each example quote again in the text it was taken from.",
   noTexts: "No reviews or comments were found for this competitor.",
-  appUsed: (country: string, app: string, seller: string) => `${country} App Store: ${app}, sold by ${seller || "an unnamed seller"}.`,
+  // RR-53: a seller's name that ends in a full stop ("Gong.io Ltd.") does not get a second one.
+  appUsed: (country: string, app: string, seller: string) => `${country} App Store: ${app}, sold by ${(seller || "an unnamed seller").replace(/\.$/, "")}.`,
   matched: { domain: "Its seller's web address is the competitor's own.", name: "Its seller's name is the company's name." },
   noApp: (country: string) => `${country} App Store: no app that is clearly theirs was found, so no reviews were read there.`,
   sourceTitle: { appstore: "App Store reviews", hn: "Hacker News comments" },
+  // RR-53, DRAFT (row 384): the words of a link that leads to the original, in place of its address, which is long and says nothing. The address is the link's title, and on paper the address is printed.
+  openText: { appstore: "Open the review", hn: "Open the comment" },
+  openApp: "Open the app's reviews",
   readLine: (read: number, tagged: number, notAbout: number, untagged: number) =>
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,

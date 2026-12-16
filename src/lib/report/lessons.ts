@@ -181,6 +181,45 @@ export function dropRepeats<T extends { kind: LessonKind; claimIds: readonly str
   return { kept, dropped };
 }
 
+/** RR-61, DRAFT (row 388): why a lesson is dropped when it is about the same competitor and the same topic of reviews or comments as a lesson that stands, though it cites other entries. Shown in "Sources and limits". */
+export const REPEATS_POINT = "it makes the same point as another lesson: it is about the same competitor and the same topic of reviews or comments as a lesson of the same kind that stands";
+
+/**
+ * The point an entry makes (RR-61): for a recent review or comment, or the count of low-star ones, the competitor and the topic it was tagged with ("Gong.io|missing features"); for any
+ * other entry, the entry itself. Two entries on one point are two texts of the same complaint, so two lessons built on them say the same thing. Pure, and read from the entry's own words.
+ */
+export function pointOf(item: { id: string; competitor: string | null; text: string }): string {
+  const example = /a recent (?:\d-star )?(?:App Store review|Hacker News comment) about (.+?), \d{4}-\d{2}-\d{2}:/.exec(item.text);
+  const lowStar = /App Store reviews? about (.+?) gave 1 or 2 stars/.exec(item.text);
+  const topic = example?.[1] ?? lowStar?.[1];
+  return item.competitor && topic ? `${item.competitor}|${topic}` : item.id;
+}
+
+/**
+ * A lesson is dropped when, after each entry it cites is read as its point (`pointOf`), every point it makes is also made by another lesson of the same kind on at least as many entries:
+ * it says again, about that competitor and topic, what the other one says, on other texts of it. A lesson that rests on two bug reviews is not covered by one that cites a single bug
+ * review beside other entries. Of two lessons that make exactly the same points, the earlier stands. Pure; the caller counts what is dropped. It runs after `dropRepeats`, which handles the same entries.
+ */
+export function dropRepeatedPoints<T extends { kind: LessonKind; claimIds: readonly string[] }>(lessons: readonly T[], point: (id: string) => string): { kept: T[]; dropped: T[] } {
+  const counts = lessons.map((lesson) => {
+    const out = new Map<string, number>();
+    for (const id of new Set(lesson.claimIds)) out.set(point(id), (out.get(point(id)) ?? 0) + 1);
+    return out;
+  });
+  const total = (m: Map<string, number>) => [...m.values()].reduce((x, y) => x + y, 0);
+  const kept: T[] = [];
+  const dropped: T[] = [];
+  lessons.forEach((lesson, i) => {
+    const covered = lessons.some((other, j) => {
+      if (j === i || other.kind !== lesson.kind) return false;
+      if (![...counts[i]].every(([p, n]) => (counts[j].get(p) ?? 0) >= n)) return false;
+      return total(counts[j]) > total(counts[i]) || j < i;
+    });
+    (covered ? dropped : kept).push(lesson);
+  });
+  return { kept, dropped };
+}
+
 export type Judged = { accepted: { kind: LessonKind; text: string; claimIds: string[]; ourSuggestion?: true }[]; rejected: { text: string; reasons: string[] }[] };
 
 /**
@@ -364,7 +403,11 @@ export async function writeLessons(input: LessonsInput): Promise<LessonsResult> 
   // One lesson for each complaint (RR-08, part B3): before the second check, so that a lesson that is dropped costs it nothing. Each drop is counted with the other lessons the checks dropped.
   const repeats = dropRepeats(accepted);
   for (const lesson of repeats.dropped) rejected.push({ text: lesson.text, reasons: [REPEATS_ANOTHER] });
-  const ordered = [...repeats.kept].sort((a, b) => LESSON_KINDS.indexOf(a.kind) - LESSON_KINDS.indexOf(b.kind));
+  // The same competitor and topic, on other texts (RR-61).
+  const pointById = new Map(input.items.map((item) => [item.id, pointOf(item)]));
+  const samePoint = dropRepeatedPoints(repeats.kept, (id) => pointById.get(id) ?? id);
+  for (const lesson of samePoint.dropped) rejected.push({ text: lesson.text, reasons: [REPEATS_POINT] });
+  const ordered = [...samePoint.kept].sort((a, b) => LESSON_KINDS.indexOf(a.kind) - LESSON_KINDS.indexOf(b.kind));
 
   // The second check (RR-06, part B3): does what each lesson cites state it? "No" drops the lesson; "partly", or no answer, makes it a reading. A check that cannot be made
   // leaves the lessons standing (they were paid for) and shows every one of them as a reading, with a note.

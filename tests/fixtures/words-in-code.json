@@ -1000,6 +1000,7 @@
   "- {} (refused because: {})": "not shown: to the AI, or a label of an AI request",
   "\nWrite exactly {} new lessons that avoid those faults. Reply with only the new ones, in the form {\"lessons\":[{\"kind\":...,\"text\":...,\"claim_ids\":[...]}]}.": "not shown: to the AI, or a label of an AI request",
   "it makes the same point as another lesson: every entry it cites is also cited by another lesson of the same kind": "approved",
+  "it makes the same point as another lesson: it is about the same competitor and the same topic of reviews or comments as a lesson of the same kind that stands": 388,
   "it cites fewer than 2 ids from the list": "approved",
   "the number{} {} {} not written in any entry it cites": "approved",
   "it holds the generic phrase \"{}\" without naming a competitor or a number": "approved",

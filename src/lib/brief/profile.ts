@@ -81,6 +81,21 @@ export function newestChange(changes: readonly Change[]): Change | null {
   return [...changes].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt) || b.before.capturedAt.localeCompare(a.before.capturedAt) || a.id.localeCompare(b.id))[0] ?? null;
 }
 
+/**
+ * Which kind of change comes first in "What changed" (RR-61), lowest first: a price, then a plan, then the free plan or the free trial, then who it is for, then the headline. A change
+ * of the headline's words says least about what a founder faces, and a change that only moves the same words about says nothing, so it comes after every other.
+ */
+const CHANGE_ORDER: Record<Change["field"], number> = { price: 0, plans: 1, free_tier: 2, trial: 2, audience: 3, headline: 4 };
+const wordsOf = (text: string) => (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).sort().join(" ");
+/** The same words in another order, or with other capitals or punctuation: nothing was said that was not said before. */
+export const onlyReordered = (change: { quote: string; before: { quote: string } }) => wordsOf(change.quote) === wordsOf(change.before.quote);
+export const changeRank = (change: { field: Change["field"]; quote: string; before: { quote: string } }) => (onlyReordered(change) ? 5 : CHANGE_ORDER[change.field]);
+
+/** The change that "What changed" leads with (RR-61): the first by kind, and of that kind the newest. */
+export function firstChange(changes: readonly Change[]): Change | null {
+  return [...changes].sort((a, b) => changeRank(a) - changeRank(b) || b.capturedAt.localeCompare(a.capturedAt) || b.before.capturedAt.localeCompare(a.before.capturedAt) || a.id.localeCompare(b.id))[0] ?? null;
+}
+
 export type FeatureShown = { name: string; claimId: string };
 
 /** The most features of a battlecard. */

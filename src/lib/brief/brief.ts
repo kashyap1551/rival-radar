@@ -3,7 +3,7 @@ import { cutAtWord } from "../day0/text";
 import { dateInWords } from "../facts/words";
 import type { Lesson, LessonKind, Report } from "../report/types";
 import { money } from "./money";
-import { changeSentence, newestChange, profilesOf, type Profile } from "./profile";
+import { changeSentence, firstChange, profilesOf, type Profile } from "./profile";
 
 // The brief: two pages before everything else (RR-14, part B). Everything in it is counted or chosen by this code from the report's own data, and each line keeps the ids of the
 // claims it rests on. No AI. Pure: the same report gives the same brief. The rules are listed in docs/rounds/RR-14-report.md.
@@ -127,7 +127,7 @@ function cardsOf(report: Report, counts: Counts): Card[] {
       links: [...new Map([...counts.trial.map((r) => [r.name, r.freeTrial] as const), ...counts.freePlan.map((r) => [r.name, r.freePlan] as const)])].flatMap(([name, id]) => linkTo(name, id)),
     });
   }
-  const change = newestChange([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)]);
+  const change = firstChange([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)]);
   if (change) {
     cards.push({ id: "change", title: WORDS.changeTitle, value: change.competitor, caption: changeSentence(change), source: WORDS.changeSource(dateInWords(change.before.capturedAt), dateInWords(change.capturedAt)), links: [{ label: WORDS.theWords, claimId: change.id }] });
   }
@@ -154,7 +154,7 @@ function headlineOf(report: Report, counts: Counts): { headline: string; headlin
   if (counts.currencies.length === 1 && list.length >= 2 && list[0].entry.perYear < list[list.length - 1].entry.perYear) {
     return { headline: WORDS.headlinePrices(money(list[0].entry.currency, list[0].entry.perYear), money(list[0].entry.currency, list[list.length - 1].entry.perYear)), headlineRule: "prices" };
   }
-  const change = newestChange([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)]);
+  const change = firstChange([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)]);
   if (change) return { headline: WORDS.headlineChange(change.competitor, WORDS.changedWhat[change.field], dateInWords(change.before.capturedAt), dateInWords(change.capturedAt)), headlineRule: "change" };
   if (shares[0]) return { headline: shares[0].text, headlineRule: shares[0].rule };
   if (list[0]) return { headline: WORDS.headlineOnePrice(list[0].name, money(list[0].entry.currency, list[0].entry.perYear)), headlineRule: "one_price" };

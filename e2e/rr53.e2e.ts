@@ -140,3 +140,15 @@ test("a competitor with nothing found is one line under Positioning and under Ho
   await expect(gong.getByRole("heading", { level: 4, name: new RegExp(`^${REPORT_VIEW.motionTitle}`) })).toBeVisible();
   await expect(gong.getByText(REPORT_VIEW.nothingSold)).toHaveCount(0);
 });
+
+test("a label that wraps on a phone is a rounded box, and one on a single line is still a pill", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "labels only wrap on a narrow screen");
+  await page.goto(`${US}?view=market`, { waitUntil: "networkidle" });
+  const pills = await page.locator("#section-market .ui-pill").evaluateAll((all) => all.map((e) => ({ height: e.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(e).borderTopLeftRadius) })));
+  expect(pills.length).toBeGreaterThan(3);
+  expect(pills.some((p) => p.height > 30), "the sample has a label on two lines on a phone").toBe(true);
+  for (const p of pills) {
+    expect(p.radius, "no oval").toBeLessThanOrEqual(p.height / 2 + 0.5);
+    if (p.height > 30) expect(p.radius, "a box of two lines is not rounded like a pill").toBeLessThan(p.height / 3);
+  }
+});

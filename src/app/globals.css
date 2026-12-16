@@ -235,7 +235,8 @@
     display: inline-block;
     padding: 0 0.5625rem;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
+    /* Half the height of one line, not "full": a label that wraps on a phone is a rounded box, not an oval (RR-53). */
+    border-radius: 0.75rem;
     background: var(--bg);
     color: var(--ink-secondary);
     font-size: 0.8125rem;

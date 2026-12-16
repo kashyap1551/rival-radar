@@ -308,3 +308,12 @@ One dated line for each round.
 - 2026-12-15 (RR-51): row 380 (the "code set aside" sentence) replaces a sentence that the owner approved on 2026-12-09, so it is DRAFT again.
 - 2026-12-15 (RR-51): a sixth fix (an example under "Your idea") was built and taken out so that the top five stay five. It is issue 7 in the report, and in commit 67139ae.
 - 2026-12-15 (RR-51, approved by the reviewer, an AI, **not by the owner**): rows 378 to 380 of `docs/WORDS-TO-APPROVE.md`, as written, and the case study for the site (`private/CASE-STUDY-SITE.md`, written in RR-52), as written, on the owner's instruction that the reviewer approves them. The rows are taken out of the table and their strings are recorded as approved. Row 380 replaces a sentence that the owner had approved on 2026-12-09. The case study stays in `private/`, and the site copies it.
+
+## RR-53
+
+- 2026-12-16 (RR-53, the owner's round): the six severity 2 entries left by the RR-51 walk (6, 7, 8, 10, 11, 14) were taken in order; none needed a new feature. 15 more entries were found by reading the views RR-51 had not read by eye (positioning, "Market on one page", the phone and dark copies): 6 fixed, 9 left or recorded. The full list, with screenshots, is in `docs/rounds/RR-53-report.md`.
+- 2026-12-16 (RR-53): "report" is the word for what is made ("New report", "Start a report"); "brief" is kept for the free product ("Start a free brief", as Plans names it) and for the brief view. "Start a full report" is the paid product's name in Plans, and "Find competitors" says what the button does, so both stay. Rows 382 and 383 ("New report", "Price map") replace wordings that the owner had approved; row 381 (an example under "Your idea") replaces "Between 20 and 600 characters." Rows 381 to 386 are DRAFT.
+- 2026-12-16 (RR-53): entry 10 (the length of Customer voice) is only partly cured. Short link text cut the view by 6 percent on a computer and 12 percent on a phone. The rest is the counted evidence, up to two quotes for each topic. A "Show more" would hide it, so that choice is left to the owner.
+- 2026-12-16 (RR-53): entry 29 (the offer list is 8,100 px on a phone) is left, because a better list shows something else (only who lists a feature), which is a choice about the view and not a fix.
+- 2026-12-16 (RR-53): three sentences in the US sample (each stored in two places) had no full stop before "Seen on ...". They were corrected by hand, as the sentence rewrites were in RR-50; no AI call was made. They go live when the branch is merged.
+

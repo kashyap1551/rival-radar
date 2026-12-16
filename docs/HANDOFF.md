@@ -8,7 +8,8 @@
 - RR-49 (the five things RR-46 left, fixed by code rules; see [its report](rounds/RR-49-report.md)) is done and pushed on `rr-49-leftovers`, after the overnight report.
 - RR-50 (counts right in the singular, rows 366 to 377 recorded as approved by the reviewer, the case study draft updated): see [its report](rounds/RR-50-report.md).
 - RR-51 (live check again after #38: SHIP; a walk of the sample reports against Nielsen's 10 heuristics, 21 entries, the top 5 fixed): see [its report](rounds/RR-51-report.md). The live site holds RR-49's samples; RR-50's three sentence rewrites go live when this branch is merged, and then `npm run smoke:live` should be run once more.
-- Words waiting: none. Rows 366 to 377 (RR-50) and 378 to 380 (RR-50 and RR-51) were approved by the reviewer, an AI, **not the owner**, on 15 December: DECISIONS, RR-50 and RR-51. Row 380 replaced a sentence the owner had approved on 2026-12-09. The next row number is 381.
+- RR-53 (the rest of the RR-51 walk: the six severity 2 entries fixed, and 15 more found by reading the views RR-51 had not read; 6 of those fixed): see [its report](rounds/RR-53-report.md). Branch `rr-53-walk2`, from `main` after #40.
+- Words waiting: rows 381 to 386 (RR-53), DRAFT. Three of them replace wordings the owner had approved (381, 382, 383). Rows 366 to 380 were approved by the reviewer, an AI, **not the owner**, on 15 December: DECISIONS, RR-50 and RR-51. The next row number is 387.
 - Open: look at the README chart on GitHub (it was checked by a script, not drawn); the README is at its 120-line limit; the full e2e was not repeated after RR-46's last re-record of printed words, but was run in full for RR-47, which is built on it and passed.
 - Seen in RR-46 and put right in RR-49: Chorus comments, Busy's "Non-GST" Basic price, Zoho's German page, company-wide open roles, a Zoho Invoice comment. Still left: KashFlow's period.
 

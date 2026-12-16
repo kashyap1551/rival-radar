@@ -68,7 +68,7 @@ What the re-run does not make again: history, offer, how they sell, reviews and 
 | Check | Result |
 |---|---|
 | `npm run verify` | tsc OK; lint 0 errors, 0 warnings; 111 files, 1,838 tests passed; build OK; bundle OK (180 files) |
-| `npm run e2e` | see "Browser tests" below |
+| `npm run e2e` | 411 passed, 49 skipped on purpose, 2 failed; both looked at in RR-61b below |
 | Words test | passes; rows 388 and 389 DRAFT, nothing else waiting |
 | Pass bars | see the table below |
 
@@ -82,7 +82,7 @@ What the re-run does not make again: history, offer, how they sell, reviews and 
 | 4 | "What changed" ranked by code, with a test; samples not rewritten | Met. `tests/screen.test.ts` (5 new tests), `e2e/rr61.e2e.ts`. No sample file changed: the order is a rule of the view. |
 | 5 | A re-run for the owner, dry run shown, not run | Met, narrowed to the US sample, and why. `tests/rerun61.test.ts` (7 tests). |
 | 6 | Footer on every page; access-code sentence replaced; words test passes | Met. `e2e/rr61.e2e.ts`: six pages, desktop and phone, once each. |
-| 7 | verify and e2e green; axe finds nothing new | verify green. e2e and axe: see below. |
+| 7 | verify and e2e green; axe finds nothing new | verify green. e2e: 2 failed in the full run, settled in RR-61b below; the axe sweep passed. |
 | 8 | No attribution line; noreply email; nothing from `private/`; no `.env`; no AI call | Met. |
 
 ## New wording
@@ -99,3 +99,18 @@ What the re-run does not make again: history, offer, how they sell, reviews and 
 1. The critique of (a) could not be reproduced. If it was read from a screen, which view and which date?
 2. Should the published US sample's second Gong lesson be removed by code now (as RR-46 did for other samples), without waiting for the re-run? The rule is tested on it.
 3. Chorus's pages are redirect stubs. Do you want the reader to follow a `meta refresh` to another company's site? I did not.
+
+## RR-61b: the two e2e failures (17 December 2026)
+
+Decided by the reviewer (an AI), at the owner's request.
+
+**1. The printed US report (`e2e/rr16.e2e.ts:51`).** I opened the published `us-meeting-notes` in print layout (the test's own method) and counted every word on paper, before and after, from the recorded baseline. The words that are no longer printed are exactly the sentence of Avoma's audience change (c046): *The description of who uses Avoma changed from "small and large organizations" to "large and small next generation modern organizations". Seen on 15 March 2025, then on 24 June 2025.* The words that are printed now and were not are exactly the sentence of Avoma's free plan change (c043), which "What changed" leads with since part d: *The free tier now includes viewers instead of listeners. Seen on 23 March 2025, then on 30 May 2025.* Checked by code: the lost words equal the words of c046 minus the words of c043, and the gained words equal c043 minus c046, with nothing left over on either side. **Nothing else is missing.** India and UK print the same words as before. Cause: the card shows one change, and a different one comes first now. The audience change is still in the report, in the Avoma entry and in "What changed" in full.
+
+**2. Re-recorded.** `e2e/printed-words.json` holds the new words of the US sample; India and UK are unchanged. Recorded as approved by the reviewer (an AI), at the owner's request, 17 Dec 2026 (note at the top of `e2e/rr16.e2e.ts`). All 16 tests of `e2e/rr16.e2e.ts` on desktop pass.
+
+**3. `e2e/intake.e2e.ts:384`, phone, dark.** Run alone, once: **passed** (11.4 s). In the full run it timed out at 30 s after 37.7 s, with the machine busy for 26 minutes. It is the same test that passed in light mode; I treat the failure as load, not a fault, but I ran it once, so this is not proof.
+
+**4. Rows 388 and 389 of `docs/WORDS-TO-APPROVE.md`, word for word, for the reviewer to approve** (both DRAFT):
+
+- Row 388, words: "it makes the same point as another lesson: it is about the same competitor and the same topic of reviews or comments as a lesson of the same kind that stands". Where shown: "Sources and limits, in the list of lessons that were not kept, after the lesson's own words: the reason when two lessons are about the same competitor and the same topic of its reviews or comments, though they cite other texts. The older reason ("every entry it cites is also cited by another lesson") is unchanged."
+- Row 389, words: "{page}: almost no text could be read from it, so nothing on it could be quoted." Where shown: "Sources and limits, "What could not be read", under "Pages of {competitor}", when a page was read and held nothing but its title and description: a page that a script draws in the browser, or one that only sends the reader on to another address. {page} is "home page", "product page" or "pricing page"."

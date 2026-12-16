@@ -10,6 +10,8 @@ import { accessible, watch } from "./helpers";
 // A later print may add words; it may not lose one. When a sample is made again, record its words again: RECORD_PRINT=1 npx playwright test e2e/rr16.e2e.ts --project=desktop
 // Recorded again in RR-24: the claim lists print whole, so some "and N more in the report on screen" lines are gone. Their words were the only ones lost.
 
+// Recorded again for us-meeting-notes in RR-61b (17 December 2026), approved by the reviewer (an AI), at the owner's request: "What changed" now leads with Avoma's free plan, so Avoma's audience change (c046) is no longer on the card. That sentence was the only words lost, and the free plan sentence (c043) the only words gained.
+
 // The rest of this file is the new look on the screen (parts B and D).
 
 /**

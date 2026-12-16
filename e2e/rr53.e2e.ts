@@ -51,3 +51,34 @@ test("customer voice names its links by what they open, keeps the address as the
   const printed = await links.first().innerText();
   expect(printed.trim()).toBe(texts[0].href);
 });
+
+for (const id of ["us-meeting-notes", "in-gst-billing", "uk-mtd-bookkeeping"]) {
+  test(`${id}: the offer grid fits its box on a computer, and a dash stands level with "Listed"`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "a phone stacks the grid, and has its own check below");
+    await page.goto(`/samples/${id}?view=offer`, { waitUntil: "networkidle" });
+    const box = page.locator(".offer-grid");
+    const widths = await box.evaluate((e) => ({ client: e.clientWidth, scroll: e.scrollWidth }));
+    expect(widths.scroll, "no column is cut off").toBeLessThanOrEqual(widths.client);
+    // Every cell's own content is centred in its row: the dash and "Listed" share one line.
+    const off = await page.locator(".offer-grid tbody tr").evaluateAll((rows) =>
+      rows.slice(0, 12).flatMap((row) => {
+        const mid = (e: Element) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2;
+        return [...row.querySelectorAll("td")].map((td) => Math.abs(mid(td.querySelector("a.claim-cell, [aria-hidden]")!) - mid(row)));
+      }),
+    );
+    expect(Math.max(...off), "content is level with the middle of its row").toBeLessThan(4);
+  });
+}
+
+test("on a phone the competitor's name stands level with its cell in the offer list", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "only the phone stacks the grid");
+  await page.goto(`${US}?view=offer`, { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const tops = await page.locator(".offer-grid tbody tr").first().locator("td").evaluateAll((cells) =>
+    cells.map((td) => {
+      const content = td.querySelector("a.claim-cell, [aria-hidden]")!.getBoundingClientRect();
+      return { label: getComputedStyle(td, "::before").alignSelf, cell: td.getBoundingClientRect().height, contentMid: content.top + content.height / 2 - td.getBoundingClientRect().top };
+    }),
+  );
+  for (const t of tops) expect(Math.abs(t.contentMid - t.cell / 2), "the cell's content is in the middle of the cell").toBeLessThan(4);
+});

@@ -546,7 +546,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                 <p className="mt-2 text-sm text-muted">{REPORT_VIEW.offerNote}</p>
                 {/* `relative` keeps the screen-reader-only words of an empty cell inside the box that scrolls, so that they cannot widen the page. */}
                 <div role="region" aria-label={REPORT_VIEW.offerGridLabel} tabIndex={0} className={`offer-grid ${card} relative mt-4 overflow-x-auto !p-2`}>
-                  <table className="ui-table stacks min-w-max">
+                  <table className="ui-table stacks">
                     <caption className="sr-only">{REPORT_VIEW.offerGridLabel}</caption>
                     <thead>
                       <tr>

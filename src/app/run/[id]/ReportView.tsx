@@ -511,6 +511,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                   <li key={row.competitor} className={card}>
                     <h3 className="font-medium">{row.competitor}</h3>
                     <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.plansTitle}</h4>
+                    {row.severalProducts ? <p className="mt-1 text-sm font-medium" data-several-products>{REPORT_VIEW.severalProducts}</p> : null}
                     {row.plans.length === 0 ? (
                       <p className="mt-1 text-sm">{REPORT_VIEW.noPlans}</p>
                     ) : (

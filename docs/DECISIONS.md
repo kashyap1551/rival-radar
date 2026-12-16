@@ -321,4 +321,5 @@ One dated line for each round.
 
 - 2026-12-16 (RR-54): a fresh tag test set of 40 texts was collected (20 App Store reviews, 20 Hacker News comments, 12 products in no sample). It is in `private/` and is not committed. The owner's note of 2026-12-07 said "no more tag rounds"; the owner's queue asked for this one, so it was made, and nothing in the tag step changed. The sheet shows the product's name and a review's stars (what the step is shown) and no tag.
 - 2026-12-16 (RR-54): the collection read Apple's reviews feed and Hacker News search once, with the site's own clients, no key, no AI. The rule that live calls happen only in `day0`, `sample` and `eval` is read as being about the site's own runs and tests; this read was asked for by the owner's queue.
-
+- 2026-12-16 (RR-55): "sells several products" is read from the company's own pages: the brand followed by a capitalised word that is not a common word or a site word (academy, careers, help...), two or more of them. The queue gave no rule for this. A mark, not a removal, because the price may well be right; the reader decides.
+- 2026-12-16 (RR-55): the dry run found nothing to mark in the three samples, so none was rewritten and no sample changes with this round. The one sentence (row 387) is DRAFT and shows only in new reports.

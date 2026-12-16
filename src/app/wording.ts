@@ -344,6 +344,8 @@ export const REPORT_VIEW = {
   // RR-53, DRAFT (rows 385 and 386): the same one line for a competitor with nothing under "Positioning" and under "How they sell".
   nothingPositioned: "No audience, promise or change was found on the pages read.",
   nothingSold: "Nothing was found on the pages read about how customers buy, a free trial or a demo.",
+  // RR-55, DRAFT (row 387): said under "Plans and prices" when the product is named only by its company, the company sells several products, and the page does not say which one the price is for.
+  severalProducts: "May cover several products: the page does not say which of the company's products these prices are for.",
   ownCurrency: "Prices are shown in the currency the page uses. Nothing is converted.",
   freeTier: "Free plan",
   trial: "Free trial",

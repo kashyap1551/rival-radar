@@ -180,3 +180,59 @@ export const otherProductCount = (facts: FactsOutcome | undefined, history: Hist
 
 /** How many facts, changes and features were left out because neither their page nor their words name the product. */
 export const otherLineCount = (facts: FactsOutcome | undefined, history: HistoryOutcome | undefined, offer: OfferOutcome | undefined): number => leftOut("other_line", [facts, history, offer]);
+
+// ── A product named only by its company (RR-55) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// "Gong", "Avoma", "ClearTax": the product's name is its company's name, so no word in it marks one product of the company from another. If the company sells one product, whatever price its site shows is that product's.
+// If it sells several, a price on a page that does not say what it is for may be for any of them, and the report says so instead of showing it as the product's. Code, not AI. Pure.
+
+/** Is the product named only by its company's name? */
+export const namedByCompany = (subject: ProductSubject): boolean => ownWords(subject).length === 0;
+
+const escapeRe = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Words that follow a brand in a site's menus and footers ("Gong Academy", "Xero Central", "Intuit Careers"): a page of the site, not a product. */
+const SITE_WORDS = new Set([
+  "academy", "community", "blog", "careers", "career", "jobs", "job", "partner", "partners", "central", "help", "support", "docs", "documentation", "labs", "login", "terms", "privacy", "investor", "investors", "corp",
+  "corporation", "limited", "connect", "experts", "expert", "tips", "reasons", "api", "apis", "news", "press", "events", "event", "about", "contact", "security", "status", "legal", "cookies", "stories", "story", "guide", "guides",
+  "learn", "resources", "resource", "webinars", "webinar", "education", "evangelists", "together", "startup", "reviews", "review", "portal", "dome", "brings", "expands", "reaches", "ecosystem", "portfolio", "middle", "grow",
+]);
+
+/**
+ * The products of a company that its pages name: its brand followed by a capitalised word that is not a common one ("Gong Engage", "ClearTax Income"). Written as the page writes them, one of each.
+ */
+export function productsNamed(subject: ProductSubject, texts: readonly string[]): string[] {
+  const first = subject.company.trim().split(/\s+/)[0];
+  if (!first) return [];
+  const found = new Map<string, string>();
+  // A look-ahead, so that "Acme Acme Engage" still gives "Acme Engage"; the words are on one line.
+  const brand = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(first)}(?=[ \\t]+(\\p{Lu}[\\p{L}-]*))`, "gu");
+  for (const text of texts) {
+    for (const m of text.matchAll(brand)) {
+      const word = m[1];
+      if (COMMON.has(word.toLowerCase()) || SITE_WORDS.has(word.toLowerCase()) || split(subject.product).includes(word.toLowerCase())) continue;
+      if (!found.has(stem(word.toLowerCase()))) found.set(stem(word.toLowerCase()), `${first} ${word}`);
+    }
+  }
+  return [...found.values()];
+}
+
+/** Does the company sell more than one product? Its pages name two or more. */
+export const sellsSeveral = (subject: ProductSubject, texts: readonly string[]): boolean => productsNamed(subject, texts).length >= 2;
+
+/** Do the page's address, title or description, or the plan's name, name the product? As `namesProduct`, without taking the site's pricing page to be the product's. */
+function pageNamesProduct(subject: ProductSubject, page: SubjectPage | undefined, plan?: string): boolean {
+  const terms = productTerms(subject);
+  const head = (page?.text ?? "").split("\n").filter((line) => line.trim()).slice(0, 2);
+  const words = [...(page ? addressWords(page.url, subject.domain) : []), ...meaningful(head.join(" ")), ...meaningful(plan ?? "")];
+  return words.some((word) => terms.has(stem(word)));
+}
+
+/**
+ * May this price be for any of several products? Only for a product named by its company, whose company sells more than one, and only when the page and the plan's name do not name the product.
+ * `pages` are all the pages read for the competitor: they tell whether the company sells several.
+ */
+export function mayCoverSeveral(subject: ProductSubject, pages: readonly SubjectPage[], page: SubjectPage | undefined, plan?: string): boolean {
+  if (!namedByCompany(subject)) return false;
+  if (!sellsSeveral(subject, pages.map((p) => p.text))) return false;
+  return !pageNamesProduct(subject, page, plan);
+}

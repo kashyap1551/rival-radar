@@ -123,7 +123,7 @@ export function reportToMarkdown(report: Report): string {
   for (const row of report.pricing) {
     out.push("", `### ${escape(row.competitor)}`);
     const plans = row.plans.map((p) => report.claims.find((c) => c.id === p.claimId)).filter((c): c is Claim => Boolean(c));
-    out.push(...under(REPORT_VIEW.plansTitle, plans.length ? plans.flatMap((c) => claimLines(c)) : [`- ${REPORT_VIEW.noPlans}`]));
+    out.push(...under(REPORT_VIEW.plansTitle, [...(row.severalProducts ? [`- **${REPORT_VIEW.severalProducts}**`] : []), ...(plans.length ? plans.flatMap((c) => claimLines(c)) : [`- ${REPORT_VIEW.noPlans}`])]));
     const shown: string[] = [];
     for (const [label, value, id, older] of [[REPORT_VIEW.freeTier, row.freeTier, row.freeTierClaimId, row.olderFreeTier], [REPORT_VIEW.trial, row.trial, row.trialClaimId, row.olderTrial]] as const) {
       shown.push(`- **${label}:** ${value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}${older && value !== "yes" ? ` ${REPORT_VIEW.olderCopy(dateInWords(older))}` : ""}`);

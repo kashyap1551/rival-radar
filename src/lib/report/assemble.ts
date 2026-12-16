@@ -1,5 +1,5 @@
 import { mergeUsage, type LedgerData } from "../ai/ledger";
-import { namedLine, otherLineCount, otherProductCount } from "../facts/fit";
+import { isPrice, mayCoverSeveral, namedLine, otherLineCount, otherProductCount } from "../facts/fit";
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
@@ -188,9 +188,14 @@ export function assembleReport(run: RunRecord): Report {
         .map((ch) => ch.claim.before.capturedAt)
         .sort()
         .at(-1) ?? null;
+    // RR-55: a kept price that may be for any of several products of the company is marked, not shown as the product's.
+    const subject = { product: c.product, company: c.company, domain: c.domain, idea: run.idea };
+    const seen = pages.map((p) => ({ kind: p.kind, url: p.url, text: p.text }));
+    const several = facts.some((f) => (f.field === "plan" || f.field === "free_tier" || f.field === "trial") && isPrice(f.field, f.claim.text) && mayCoverSeveral(subject, seen, seen.find((p) => p.url === f.claim.sourceUrl), f.plan));
     return {
       competitor: c.product,
       plans,
+      ...(several ? { severalProducts: true as const } : {}),
       freeTier: yes(free),
       freeTierClaimId: facts.find((f) => f.field === "free_tier")?.claim.id ?? null,
       trial: yes(trial),

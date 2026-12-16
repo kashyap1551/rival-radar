@@ -80,6 +80,8 @@ export type PricingRow = {
   /** When a free plan or a free trial is not found today but the history shows an older copy that had one: the date of that copy (RR-06, answer to RR-05 question 4). */
   olderFreeTier?: string | null;
   olderTrial?: string | null;
+  /** RR-55: true when a price kept for this competitor may cover several of its company's products (its name is its company's, the company sells several, and the page does not say which one the price is for). Absent otherwise. */
+  severalProducts?: true;
 };
 
 /**

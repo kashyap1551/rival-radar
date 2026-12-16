@@ -1,10 +1,17 @@
 # Morning
 
-(Written during the night; the last round tidies it.)
+Night of 16 December 2026. All five rounds are done and pushed to `overnight-1216`. Nothing failed. Nothing is merged. No paid call, no key.
 
-## RR-54: a fresh tag test set (made, waiting for two people)
-Two people must label the 40 texts, alone, without seeing any tag.
-1. Send each person `private/tag-labels-2.html` (open it in a browser; no server).
-2. Each answers all 40 texts, writes a name or initials, and presses "Download my answers".
-3. Put the two files in `private/`, then run `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. It prints how much they agree and the texts to settle together.
-4. Only after that, open `private/tag-labels-2.key.json`. Nothing is tuned until then.
+## Done
+- **RR-54:** 40 fresh texts for a new tag test, with a blind label sheet.
+- **RR-55:** a price that may be for any of several products of one company is marked, not hidden. No sample needed it.
+- **RR-56:** the blind kit, report side ready. The chat side is not (see below).
+- **RR-57:** numbers in README, PRD and case study traced. Two PRD figures and two case study lines fixed.
+- **RR-58:** every test suite three times, all green; no accessibility findings; 323 of 325 source links open, 2 refuse programs.
+
+## You must do
+1. **Tag test (RR-54).** Send `private/tag-labels-2.html` to two people. Each presses "Download my answers". Put both files in `private/`, then run `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Open the key only after.
+2. **Blind kit (RR-56).** Give `private/blind-kit/question.txt` to a chat assistant. Paste its reply into `private/blind-kit/chat-answer.txt`. Run `npx tsx scripts/blindKit.ts`. Send one of the three sheets to each founder. When all three are back, run `scripts/blindKitTally.ts` with their files.
+3. **Words.** Row 387 is new (RR-55). Rows 381 to 387 wait for you.
+4. **Case study (private).** I changed two tag lines and the test counts. Your old text is in `private/CASE-STUDY-SITE.before-RR-57.md`. One more line is now out of date: "a product named only by its company cannot be told apart" (RR-55 now marks such prices).
+5. **Review the PR.** Open the compare link in `docs/rounds/OVERNIGHT-1216-PR.md`. It also holds RR-53, which was on the branch the night began from.

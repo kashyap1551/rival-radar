@@ -17,7 +17,7 @@ Overnight queue of 16 December 2026, round 5 of 5. Branch `overnight-1216`. Writ
 
 | Kind of address | Count | Result |
 |---|---|---|
-| Competitor pages, careers pages, a job board | 25 | 23 opened; 2 on `www.sage.com` answered 403 (`/de-de/` and `/en-sg/company/careers/`): the site refuses programs. Not gone. |
+| Competitor pages, careers pages, a job board | 48 | 46 opened; 2 on `www.sage.com` answered 403 (`/de-de/` and `/en-sg/company/careers/`): the site refuses programs. Not gone. |
 | App Store review pages | 89 | all opened (after a redirect to the store's own address) |
 | Hacker News comments and search | 32 | all opened (one answered 503 on the first pass, 200 on a later one) |
 | Web archive copies | 156 | all opened |
@@ -25,7 +25,7 @@ Overnight queue of 16 December 2026, round 5 of 5. Branch `overnight-1216`. Writ
 
 How the script got there, because the first pass was wrong and the way it was fixed matters:
 
-1. **First pass, one request a second for each site** (the pace the site's own readers use): 184 addresses were refused with 429, "too many requests": all 156 archive copies and 26 App Store pages. That is the archive and the store telling the script to slow down, not a dead link.
+1. **First pass, one request a second for each site** (the pace the site's own readers use): 182 addresses were refused with 429, "too many requests": all 156 archive copies and 26 App Store pages. That is the archive and the store telling the script to slow down, not a dead link.
 2. **Second pass, only for those, 4 seconds apart:** the App Store pages opened. The archive still refused every request that was made with Node's own `fetch`, even 6 seconds apart and after a wait of a minute (found by trying one address with `curl`, same user agent: 200, while Node's fetch got 429 at the same time). **I do not know why.** The archive copies were then asked with `curl`, one every 4 seconds, with the project's user agent: 119 opened, 37 did not answer in 10 seconds.
 3. **Third pass, 25 seconds' wait, only for those 38:** all opened.
 

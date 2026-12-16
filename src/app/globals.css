@@ -2116,6 +2116,13 @@
   .offer-grid .ui-table td {
     vertical-align: middle;
   }
+  /* The sentence that says what a reading is stands under a part's heading only while the part has a mark to explain (RR-53, walk entry 14). */
+  .reading-help {
+    display: none;
+  }
+  [data-claim-list]:has([data-reading]) > .reading-help {
+    display: block;
+  }
   .claim-cell {
     display: flex;
     min-height: 2.5rem;

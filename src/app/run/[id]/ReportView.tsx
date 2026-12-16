@@ -51,7 +51,11 @@ function ProofLink({ claim }: { claim: Claim }) {
   return (
     <a href={`#${claimAnchor(claim.id)}`} className="claim-open">
       {claim.text}
-      {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+      {claim.kind === "reading" ? (
+        <span className={`ml-2 ${badge}`} data-reading="">
+          {REPORT_VIEW.reading}
+        </span>
+      ) : null}
       <span className="claim-more no-print">{REPORT_VIEW.showQuote}</span>
     </a>
   );
@@ -121,7 +125,10 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   );
 }
 
-/** Under a section: when the report was made, what a reading is, and the section before and after. */
+/** What a reading is, under the heading of a part that has one, so that it is read before the first mark is met. It is drawn only while the part has a mark (globals.css; RR-53, walk entry 14). */
+const ReadingHelp = () => <p className="reading-help no-print mt-2 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>;
+
+/** Under a section: when the report was made, and the section before and after. */
 function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
   const at = SECTION_VIEWS.indexOf(section);
   const to = [
@@ -131,7 +138,6 @@ function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
   return (
     <div className="no-print mt-8">
       <p className="text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(madeOn))}</p>
-      <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
       <div className="mt-4 flex flex-wrap justify-between gap-3">
         {to.map(([id, label]) =>
           id ? (
@@ -394,6 +400,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={1} />
               {REPORT_VIEW.sections.market}
             </h2>
+            <ReadingHelp />
             <h3 className="mt-4 font-medium">{REPORT_VIEW.playersTitle}</h3>
             <p className="mt-1 text-sm text-muted">{REPORT_VIEW.playersIntro}</p>
             <ul className="mt-3 space-y-3">
@@ -435,6 +442,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={2} />
               {REPORT_VIEW.sections.positioning}
             </h2>
+            <ReadingHelp />
             <ul className="mt-4 space-y-4">
               {report.positioning.map((row) => (
                 <li key={row.competitor} className={card}>
@@ -473,6 +481,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={3} />
               {REPORT_VIEW.sections.pricing}
             </h2>
+            <ReadingHelp />
             <p className="mt-2 text-sm text-muted">{REPORT_VIEW.ownCurrency}</p>
             <ul className="mt-4 space-y-4">
               {report.pricing.map((row) => {
@@ -539,6 +548,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={4} />
               {REPORT_VIEW.sections.offer}
             </h2>
+            <ReadingHelp />
             {report.offer.length === 0 ? (
               <p className="mt-2 text-sm">{report.mode === "brief" ? REPORT_VIEW.briefOnly : report.offerRead ? REPORT_VIEW.offerNone : REPORT_VIEW.notYet}</p>
             ) : (
@@ -575,7 +585,11 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                                   <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` ${REPORT_VIEW.reading}` : ""}: ${c.name}, ${featureLabel(feature.name)}`}>
                                     <span className="underline decoration-dotted underline-offset-2">{REPORT_VIEW.offerListed}</span>
                                     {claim.kind === "reading" ? " " : null}
-                                    {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+                                    {claim.kind === "reading" ? (
+                                      <span className={`ml-2 ${badge}`} data-reading="">
+                                        {REPORT_VIEW.reading}
+                                      </span>
+                                    ) : null}
                                   </a>
                                 ) : (
                                   <>
@@ -627,6 +641,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={5} />
               {REPORT_VIEW.sections.selling}
             </h2>
+            <ReadingHelp />
             {report.selling.length === 0 ? (
               <p className="mt-2 text-sm">{report.mode === "brief" ? REPORT_VIEW.briefOnly : REPORT_VIEW.notYet}</p>
             ) : (

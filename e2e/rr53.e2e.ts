@@ -82,3 +82,35 @@ test("on a phone the competitor's name stands level with its cell in the offer l
   );
   for (const t of tops) expect(Math.abs(t.contentMid - t.cell / 2), "the cell's content is in the middle of the cell").toBeLessThan(4);
 });
+
+test("what a reading is stands under the heading of a part that has a mark, and not in a part that has none", async ({ page }) => {
+  // The US sample's pricing and positioning have marks ("Reading"); its voice and sources have none.
+  for (const view of ["positioning", "pricing", "offer", "selling", "market"]) {
+    await page.goto(`${US}?view=${view}`, { waitUntil: "networkidle" });
+    const section = page.locator(`#section-${view}`);
+    const marks = await section.locator("[data-reading]").evaluateAll((all) => all.filter((e) => (e as HTMLElement).offsetParent !== null).length);
+    const help = section.locator(".reading-help");
+    if (marks > 0) {
+      await expect(help, `${view} has ${marks} mark(s), so it says what a reading is`).toBeVisible();
+      await expect(help).toHaveText(REPORT_VIEW.readingHelp);
+      // It comes before the first mark.
+      const before = await page.evaluate((v) => {
+        const sec = document.querySelector(`#section-${v}`)!;
+        const note = sec.querySelector(".reading-help")!;
+        const mark = [...sec.querySelectorAll("[data-reading]")].find((e) => (e as HTMLElement).offsetParent !== null)!;
+        return Boolean(note.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }, view);
+      expect(before, `${view}: the sentence stands before the first mark`).toBe(true);
+    } else {
+      await expect(help, `${view} has no mark, so nothing to explain`).toBeHidden();
+    }
+    // It is no longer repeated at the foot.
+    await expect(page.getByText(REPORT_VIEW.readingHelp).filter({ visible: true })).toHaveCount(marks > 0 ? 1 : 0);
+  }
+  let seen = 0;
+  for (const view of ["positioning", "pricing", "offer", "selling", "market"]) {
+    await page.goto(`${US}?view=${view}`, { waitUntil: "networkidle" });
+    seen += await page.locator(`#section-${view} [data-reading]`).count();
+  }
+  expect(seen, "the sample has marks to explain").toBeGreaterThan(0);
+});

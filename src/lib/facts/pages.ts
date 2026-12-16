@@ -3,7 +3,7 @@ import { normalizeDomain } from "../sources/address";
 import { servedInNote } from "../sources/language";
 import { FAILURE_REASON } from "../sources/reasons";
 import type { ArchivedPage, WaybackClient } from "../sources/wayback";
-import { looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
+import { hasNoBody, looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
 import type { SourceNote } from "../intake/types";
 import { countryAddresses, countryPagesOn, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
 import { namedLine, namesProduct } from "./fit";
@@ -26,6 +26,9 @@ export type PagesInput = {
   product?: string;
   company?: string;
 };
+
+/** DRAFT (RR-61, row 389): said of a page that was read and held nothing but its title and description, because the site draws it in the browser with a script. */
+export const NO_BODY_NOTE = (what: string) => `${what}: almost no text could be read from it, because the site draws the page in the browser.`;
 
 /** DRAFT (RR-46). */
 export const OTHER_PRODUCT_PAGE = "pricing page: the one the site links to does not name this product, so it is not used.";
@@ -78,12 +81,20 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
       const other = result.page;
       // An address that answers with the same page, a "not found" page or a page in another language is not the country's page.
       if (other.finalUrl === page.finalUrl || other.text === page.text || looksMissing(other) || (other.lang && other.lang !== "en")) continue;
+      // A page for the country that the site draws in the browser has no text to read; the page it would replace has, so the replacement is worse (RR-61: Otter's /us/pricing).
+      if (hasNoBody(other) && !hasNoBody(page)) continue;
       return { page: other, found: true };
     }
     return { page, found: false };
   }
   /** Whether the page for the country was found, for the pages that show prices. */
   const countryFound: Partial<Record<PageKind, boolean>> = {};
+
+  /** A page read live, with a note when its body is empty. */
+  const addLive = (kind: PageKind, page: Page) => {
+    add(live(kind, page));
+    if (hasNoBody(page)) into.notes.push(NO_BODY_NOTE(PAGE_NAME[kind]));
+  };
 
   const add = (record: PageRecord) => {
     const { text, cut } = cutPageText(record.text);
@@ -119,7 +130,7 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
     const chosen = await forCountry(homeResult.page);
     home = chosen.page;
     countryFound.home = chosen.found;
-    add(live("home", home));
+    addLive("home", home);
   } else await fromArchive("home", `https://${domain}/`, homeResult.reason);
 
   // 2. The product page, when it is not the home page.
@@ -133,7 +144,7 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
       if (page.finalUrl === home?.finalUrl || page.text === home?.text || looksMissing(page)) into.notes.push("product page: the same as the home page, so it is not read twice.");
       else {
         productRead = (await forCountry(page)).page;
-        add(live("product", productRead));
+        addLive("product", productRead);
       }
     } else await fromArchive("product", wanted, result.reason);
   }
@@ -158,7 +169,7 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
     else if (found.page) {
       const chosen = await forCountry(found.page);
       countryFound.pricing = chosen.found;
-      add(live("pricing", chosen.page));
+      addLive("pricing", chosen.page);
     } else {
       // A site that turned our reader away can still be read from the archive; one whose robots.txt forbids it cannot.
       const robots = found.tried.find((t) => t.reason === "robots");

@@ -711,6 +711,7 @@
   "pricing page: {}.": "approved",
   "pricing page: not found.": "approved",
   "the home page was read from there too": "approved",
+  "{}: almost no text could be read from it, because the site draws the page in the browser.": 389,
   "pricing page: the one the site links to does not name this product, so it is not used.": "approved"
  },
  "src/lib/facts/rules.ts": {

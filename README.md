@@ -110,7 +110,7 @@ The three sample reports need no key. To make a report of your own, copy `.env.l
 ## Status and limits
 
 - It is live, for about 4 full reports and 10 free briefs a day. Free briefs run on Groq's free allowance; parts of a full report run on Claude, which is paid. A full report on Claude has not been timed or measured on the live host.
-- On 13 December 2026, 1,675 unit tests and 363 browser tests passed. On 9 December, a sample report's headline was two clicks from the home page (0.3 seconds on a local build, with no network).
+- On 16 December 2026, 1,804 unit tests and 393 browser tests passed, in each of three runs (49 browser tests are skipped on purpose: they run on one screen size or in one theme only). On 9 December, a sample report's headline was two clicks from the home page (0.3 seconds on a local build, with no network).
 - Review tags are not perfect: on the same 30 test texts Groq was rated 22 of 30 right at first and 26 of 30 in the later run above (the bar was 24). The counts are exact; the tagging behind them is not.
 - The ratings in this README are an AI model's (Claude, working as my reviewer in a separate chat), including its ratings of Claude's own answers, so they may favour Claude; no human rated them.
 - It sees public pages only: no traffic, ad spend or revenue. A report is a reading of those pages on one day, and says so.

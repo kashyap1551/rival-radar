@@ -317,3 +317,8 @@ One dated line for each round.
 - 2026-12-16 (RR-53): entry 29 (the offer list is 8,100 px on a phone) is left, because a better list shows something else (only who lists a feature), which is a choice about the view and not a fix.
 - 2026-12-16 (RR-53): three sentences in the US sample (each stored in two places) had no full stop before "Seen on ...". They were corrected by hand, as the sentence rewrites were in RR-50; no AI call was made. They go live when the branch is merged.
 
+## RR-54 to RR-58 (the overnight queue of 16 December 2026)
+
+- 2026-12-16 (RR-54): a fresh tag test set of 40 texts was collected (20 App Store reviews, 20 Hacker News comments, 12 products in no sample). It is in `private/` and is not committed. The owner's note of 2026-12-07 said "no more tag rounds"; the owner's queue asked for this one, so it was made, and nothing in the tag step changed. The sheet shows the product's name and a review's stars (what the step is shown) and no tag.
+- 2026-12-16 (RR-54): the collection read Apple's reviews feed and Hacker News search once, with the site's own clients, no key, no AI. The rule that live calls happen only in `day0`, `sample` and `eval` is read as being about the site's own runs and tests; this read was asked for by the owner's queue.
+

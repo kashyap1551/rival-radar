@@ -11,6 +11,12 @@ import { rolesCountText } from "../selling/count";
 import type { CareersPage, OpenRole, SellingOutcome } from "../selling/types";
 import type { Change, ChangeField, Claim, FactField, VoiceCounts, VoiceSource } from "./types";
 
+/** A sentence ends in a full stop, so that "Seen on ..." can follow it. A closing quote mark is not an end: the stop goes after it. (RR-53) */
+export const endSentence = (text: string): string => {
+  const said = text.trim();
+  return /[.!?…][”"')]*$/.test(said) ? said : `${said}.`;
+};
+
 // What the lessons and the report are built from (RR-05, part C): every kept claim with an id (c001, c002, ...), and every number that code counted with an id of its own
 // (n001, n002, ...). Pure: the same inputs give the same ids, so the step that writes the lessons and the step that puts the report together agree without saving them.
 
@@ -159,7 +165,7 @@ export function buildEvidence(competitors: readonly CompetitorInput[]): BuiltEvi
     for (const change of c.history?.changes ?? []) {
       const claim: Change = {
         id: nextClaim(),
-        text: `${change.text} Seen on ${dateInWords(change.before.capturedAt)}, then on ${dateInWords(change.after.capturedAt)}.`,
+        text: `${endSentence(change.text)} Seen on ${dateInWords(change.before.capturedAt)}, then on ${dateInWords(change.after.capturedAt)}.`,
         competitor: c.name,
         sourceUrl: change.after.sourceUrl,
         quote: change.after.quote,

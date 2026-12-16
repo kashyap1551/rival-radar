@@ -78,7 +78,7 @@ test("a report has one list of its parts, which marks the one gone to; the side 
   await expect(parts.locator("[aria-current]")).toHaveText(BRIEF_VIEW.brief);
   await openMenu(page);
   await expect(page.getByRole("navigation", { name: ANSWER_VIEW.jump })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: FRAME.nav }).getByRole("link")).toHaveText([FRAME.newBrief, FRAME.samples, FRAME.plans]);
+  await expect(page.getByRole("navigation", { name: FRAME.nav }).getByRole("link")).toHaveText([FRAME.newReport, FRAME.samples, FRAME.plans]);
   await expect(page.getByRole("navigation", { name: FRAME.nav }).locator("[aria-current]")).toHaveText(FRAME.samples);
   await expect(page.getByText(FRAME.sourceTitle)).toBeVisible();
   await page.keyboard.press("Escape");

@@ -51,7 +51,11 @@ function ProofLink({ claim }: { claim: Claim }) {
   return (
     <a href={`#${claimAnchor(claim.id)}`} className="claim-open">
       {claim.text}
-      {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+      {claim.kind === "reading" ? (
+        <span className={`ml-2 ${badge}`} data-reading="">
+          {REPORT_VIEW.reading}
+        </span>
+      ) : null}
       <span className="claim-more no-print">{REPORT_VIEW.showQuote}</span>
     </a>
   );
@@ -121,7 +125,10 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
   );
 }
 
-/** Under a section: when the report was made, what a reading is, and the section before and after. */
+/** What a reading is, under the heading of a part that has one, so that it is read before the first mark is met. It is drawn only while the part has a mark (globals.css; RR-53, walk entry 14). */
+const ReadingHelp = () => <p className="reading-help no-print mt-2 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>;
+
+/** Under a section: when the report was made, and the section before and after. */
 function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
   const at = SECTION_VIEWS.indexOf(section);
   const to = [
@@ -131,7 +138,6 @@ function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
   return (
     <div className="no-print mt-8">
       <p className="text-sm text-muted">{REPORT_VIEW.madeOn(dateInWords(madeOn))}</p>
-      <p className="mt-1 text-sm text-muted">{REPORT_VIEW.readingHelp}</p>
       <div className="mt-4 flex flex-wrap justify-between gap-3">
         {to.map(([id, label]) =>
           id ? (
@@ -326,7 +332,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             </li>
           ) : null}
           {SECTION_VIEWS.map((id, i) => (
-            <li key={id}>
+            <li key={id} className={i === 0 ? "tab-sections" : undefined}>
               <a href={viewHref(id)} aria-current={view === id ? "page" : undefined}>
                 {i + 1}. {REPORT_VIEW.sections[id]}
               </a>
@@ -394,6 +400,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={1} />
               {REPORT_VIEW.sections.market}
             </h2>
+            <ReadingHelp />
             <h3 className="mt-4 font-medium">{REPORT_VIEW.playersTitle}</h3>
             <p className="mt-1 text-sm text-muted">{REPORT_VIEW.playersIntro}</p>
             <ul className="mt-3 space-y-3">
@@ -435,25 +442,33 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={2} />
               {REPORT_VIEW.sections.positioning}
             </h2>
+            <ReadingHelp />
             <ul className="mt-4 space-y-4">
               {report.positioning.map((row) => (
                 <li key={row.competitor} className={card}>
                   <h3 className="font-medium">{row.competitor}</h3>
-                  <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.audience}</h4>
-                  <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} anchor={anchor(row.audience.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
-                  <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.promise}</h4>
-                  <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} anchor={anchor(row.promise.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
-                  <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
-                  {row.changes.length === 0 ? (
-                    <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                  {/* A competitor with nothing is one line, not three headings that each say it (RR-53, as the pricing ladder in RR-51). */}
+                  {!row.audience && !row.promise && row.changes.length === 0 ? (
+                    <p className="mt-3 text-sm">{REPORT_VIEW.nothingPositioned}</p>
                   ) : (
-                    <ul className="mt-2 space-y-3">
-                      {row.changes.map((c) => (
-                        <li key={c.id} className="wrap-anywhere">
-                          <ChangeLine change={c} anchor={anchor(c.id)} />
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.audience}</h4>
+                      <div className="mt-1">{row.audience ? <ClaimLine claim={row.audience} anchor={anchor(row.audience.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+                      <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.promise}</h4>
+                      <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} anchor={anchor(row.promise.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
+                      <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
+                      {row.changes.length === 0 ? (
+                        <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                      ) : (
+                        <ul className="mt-2 space-y-3">
+                          {row.changes.map((c) => (
+                            <li key={c.id} className="wrap-anywhere">
+                              <ChangeLine change={c} anchor={anchor(c.id)} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
                   )}
                   {row.notFound.length > 0 ? (
                     <ul className="mt-3 space-y-1 text-sm">
@@ -473,6 +488,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={3} />
               {REPORT_VIEW.sections.pricing}
             </h2>
+            <ReadingHelp />
             <p className="mt-2 text-sm text-muted">{REPORT_VIEW.ownCurrency}</p>
             <ul className="mt-4 space-y-4">
               {report.pricing.map((row) => {
@@ -495,6 +511,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                   <li key={row.competitor} className={card}>
                     <h3 className="font-medium">{row.competitor}</h3>
                     <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.plansTitle}</h4>
+                    {row.severalProducts ? <p className="mt-1 text-sm font-medium" data-several-products>{REPORT_VIEW.severalProducts}</p> : null}
                     {row.plans.length === 0 ? (
                       <p className="mt-1 text-sm">{REPORT_VIEW.noPlans}</p>
                     ) : (
@@ -539,6 +556,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={4} />
               {REPORT_VIEW.sections.offer}
             </h2>
+            <ReadingHelp />
             {report.offer.length === 0 ? (
               <p className="mt-2 text-sm">{report.mode === "brief" ? REPORT_VIEW.briefOnly : report.offerRead ? REPORT_VIEW.offerNone : REPORT_VIEW.notYet}</p>
             ) : (
@@ -546,7 +564,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                 <p className="mt-2 text-sm text-muted">{REPORT_VIEW.offerNote}</p>
                 {/* `relative` keeps the screen-reader-only words of an empty cell inside the box that scrolls, so that they cannot widen the page. */}
                 <div role="region" aria-label={REPORT_VIEW.offerGridLabel} tabIndex={0} className={`offer-grid ${card} relative mt-4 overflow-x-auto !p-2`}>
-                  <table className="ui-table stacks min-w-max">
+                  <table className="ui-table stacks">
                     <caption className="sr-only">{REPORT_VIEW.offerGridLabel}</caption>
                     <thead>
                       <tr>
@@ -575,7 +593,11 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                                   <a href={`#${claimAnchor(claim.id)}`} className="claim-cell" aria-label={`${REPORT_VIEW.offerListed}${claim.kind === "reading" ? ` ${REPORT_VIEW.reading}` : ""}: ${c.name}, ${featureLabel(feature.name)}`}>
                                     <span className="underline decoration-dotted underline-offset-2">{REPORT_VIEW.offerListed}</span>
                                     {claim.kind === "reading" ? " " : null}
-                                    {claim.kind === "reading" ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.reading}</span> : null}
+                                    {claim.kind === "reading" ? (
+                                      <span className={`ml-2 ${badge}`} data-reading="">
+                                        {REPORT_VIEW.reading}
+                                      </span>
+                                    ) : null}
                                   </a>
                                 ) : (
                                   <>
@@ -627,6 +649,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <SectionNumber n={5} />
               {REPORT_VIEW.sections.selling}
             </h2>
+            <ReadingHelp />
             {report.selling.length === 0 ? (
               <p className="mt-2 text-sm">{report.mode === "brief" ? REPORT_VIEW.briefOnly : REPORT_VIEW.notYet}</p>
             ) : (
@@ -639,18 +662,25 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     return (
                       <li key={row.competitor} className={card}>
                         <h3 className="font-medium">{row.competitor}</h3>
-                        <h4 className="mt-3 text-sm font-semibold">
-                          {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[motionShown(row, claims)]}
-                        </h4>
-                        {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} anchor={anchor(row.motionClaimId!)} /></div> : null}
-                        {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
-                          <div key={key} className="mt-3">
-                            <h4 className="text-sm font-semibold">
-                              {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
+                        {/* Nothing found about how it sells is one line, not three headings that each say it (RR-53). */}
+                        {motionShown(row, claims) === "unknown" && row.freeTrial !== "yes" && row.demoCall !== "yes" ? (
+                          <p className="mt-3 text-sm font-semibold">{REPORT_VIEW.nothingSold}</p>
+                        ) : (
+                          <>
+                            <h4 className="mt-3 text-sm font-semibold">
+                              {REPORT_VIEW.motionTitle}: {REPORT_VIEW.motion[motionShown(row, claims)]}
                             </h4>
-                            {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} anchor={anchor(claim.id)} /></div> : null}
-                          </div>
-                        ))}
+                            {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} anchor={anchor(row.motionClaimId!)} /></div> : null}
+                            {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
+                              <div key={key} className="mt-3">
+                                <h4 className="text-sm font-semibold">
+                                  {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
+                                </h4>
+                                {value === "yes" && claim ? <div className="mt-1"><ClaimLine claim={claim} anchor={anchor(claim.id)} /></div> : null}
+                              </div>
+                            ))}
+                          </>
+                        )}
                         <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.rolesTitle}</h4>
                         {count ? (
                           <>

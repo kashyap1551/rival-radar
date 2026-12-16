@@ -96,7 +96,7 @@ test("the side menu holds the pages of the app only, in a soft grey with a 1 px 
   await page.goto("/plans", { waitUntil: "networkidle" });
   if (info.project.name === "phone") await page.getByRole("button", { name: FRAME.menu }).click();
   const nav = page.getByRole("navigation", { name: FRAME.nav });
-  await expect(nav.getByRole("link")).toHaveText([FRAME.newBrief, FRAME.samples, FRAME.plans]);
+  await expect(nav.getByRole("link")).toHaveText([FRAME.newReport, FRAME.samples, FRAME.plans]);
   const current = nav.locator("[aria-current]");
   await expect(current).toHaveText(FRAME.plans);
   expect(await current.evaluate((e) => getComputedStyle(e).boxShadow)).toContain("3px 0px 0px 0px inset");

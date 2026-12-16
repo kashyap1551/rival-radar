@@ -14,7 +14,7 @@ const forget = () => storeAccessCode("");
 /** The header's way to start. */
 export const StartLink = () => (
   <Link href="/start" onClick={forget} className={`${button} home-start`}>
-    {FRAME.newBrief}
+    {FRAME.newReport}
   </Link>
 );
 

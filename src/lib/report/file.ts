@@ -81,6 +81,7 @@ export const reportSchema = z.object({
       notFound: z.array(text),
       olderFreeTier: text.nullable().optional(),
       olderTrial: text.nullable().optional(),
+      severalProducts: z.literal(true).optional(),
     }),
   ),
   offer: z.array(z.object({ name: text, claimIdByCompetitor: z.record(text, text), onlyOne: text.nullable() })),

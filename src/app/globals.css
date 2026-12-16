@@ -235,7 +235,8 @@
     display: inline-block;
     padding: 0 0.5625rem;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
+    /* Half the height of one line, not "full": a label that wraps on a phone is a rounded box, not an oval (RR-53). */
+    border-radius: 0.75rem;
     background: var(--bg);
     color: var(--ink-secondary);
     font-size: 0.8125rem;
@@ -662,6 +663,7 @@
   .offer-grid .stacks td {
     display: grid;
     grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    align-items: center;
     gap: var(--space-2);
   }
   .offer-grid .stacks td::before {
@@ -2074,6 +2076,11 @@
   .view-tabs li {
     flex: none;
   }
+  /* The numbered parts are the report's eight sections: a line before the first tells that the numbers begin there (RR-53, walk entry 8). */
+  .view-tabs li.tab-sections {
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--border);
+  }
   .view-tabs a {
     display: flex;
     min-height: 2.5rem;
@@ -2103,6 +2110,19 @@
     text-decoration: underline;
     text-decoration-style: dotted;
     text-underline-offset: 2px;
+  }
+  /* The offer grid (RR-53, walk entry 11): the table is as wide as its box and the names may wrap, so that five competitors fit at 1280 px and no column is cut off. Every cell is centred in its row,
+     so that a dash stands level with "Listed". It still scrolls inside its box if a name cannot be broken. */
+  .offer-grid .ui-table th,
+  .offer-grid .ui-table td {
+    vertical-align: middle;
+  }
+  /* The sentence that says what a reading is stands under a part's heading only while the part has a mark to explain (RR-53, walk entry 14). */
+  .reading-help {
+    display: none;
+  }
+  [data-claim-list]:has([data-reading]) > .reading-help {
+    display: block;
   }
   .claim-cell {
     display: flex;

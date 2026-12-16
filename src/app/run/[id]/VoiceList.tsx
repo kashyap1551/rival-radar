@@ -4,6 +4,16 @@ import { card, link } from "../../styles";
 import { VOICE_VIEW } from "../../wording";
 import { Quote, ShortList } from "./PrintShort";
 
+/** A link to the original. On the screen it says what it opens, and the address is its title; on paper, which cannot be clicked, the address is printed (RR-53, walk entry 10). */
+function Original({ url, text }: { url: string; text: string }) {
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={link} title={url}>
+      <span className="print:hidden">{text}</span>
+      <span className="hidden print:inline">{url}</span>
+    </a>
+  );
+}
+
 export type VoiceItem = { competitor: string; domain: string; read: VoiceRead | undefined; voice: VoiceTagged | undefined };
 
 function Counts({ counts, short }: { counts: VoiceCounts; short: boolean }) {
@@ -32,9 +42,7 @@ function Counts({ counts, short }: { counts: VoiceCounts; short: boolean }) {
                   <Quote text={example.quote} className="border-l-2 border-edge pl-3 text-sm text-muted wrap-anywhere" />
                   <p className="mt-1 text-sm text-muted wrap-anywhere">
                     {example.text}{" "}
-                    <a href={example.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>
-                      {example.sourceUrl}
-                    </a>
+                    <Original url={example.sourceUrl} text={VOICE_VIEW.openText[source]} />
                   </p>
                 </li>
               ))}
@@ -69,9 +77,7 @@ export function VoiceBody({ apps, noApp, counts, notes, noTexts, short = false }
         {apps.map((app) => (
           <li key={`${app.country}-${app.id}`} className="wrap-anywhere">
             {VOICE_VIEW.appUsed(app.country, app.name, app.seller)} {VOICE_VIEW.matched[app.matchedBy]}{" "}
-            <a href={app.reviewsUrl} target="_blank" rel="noopener noreferrer" className={link}>
-              {app.reviewsUrl}
-            </a>
+            <Original url={app.reviewsUrl} text={VOICE_VIEW.openApp} />
           </li>
         ))}
         {noApp.map((none) => (

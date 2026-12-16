@@ -322,9 +322,15 @@ async function linksShowTheirAddress(page: Page) {
   // Every link that goes on paper shows its address. The list of changes at the top (RR-16) is on the screen only and names the page instead; each address it links to is written out below.
   const found = await page.locator("article a[href^='http']").evaluateAll((links) => {
     const paper = links.filter((a) => !a.closest(".no-print"));
-    const written = new Set(paper.filter((a) => (a.textContent ?? "").trim() === a.getAttribute("href")).map((a) => a.getAttribute("href")));
+    // The text that goes on paper (RR-53): a voice link says what it opens on the screen and writes its address on paper, so the words marked `print:hidden` are left out.
+    const drawn = (a: Element) => {
+      const copy = a.cloneNode(true) as Element;
+      copy.querySelectorAll(".print\\:hidden").forEach((e) => e.remove());
+      return (copy.textContent ?? "").trim();
+    };
+    const written = new Set(paper.filter((a) => drawn(a) === a.getAttribute("href")).map((a) => a.getAttribute("href")));
     return {
-      bad: paper.filter((a) => !written.has(a.getAttribute("href")) || (a.textContent ?? "").trim() !== a.getAttribute("href")).map((a) => `${a.textContent} -> ${a.getAttribute("href")}`),
+      bad: paper.filter((a) => !written.has(a.getAttribute("href")) || drawn(a) !== a.getAttribute("href")).map((a) => `${drawn(a)} -> ${a.getAttribute("href")}`),
       unwritten: links.filter((a) => a.closest(".no-print") && !written.has(a.getAttribute("href"))).map((a) => a.getAttribute("href")),
     };
   });
@@ -587,7 +593,8 @@ for (const theme of ["light", "dark"] as const) {
       await expect(splitlyVoice.getByText(VOICE_VIEW.topicLine("price", 2, 4))).toBeVisible();
       await expect(splitlyVoice.getByText(VOICE_VIEW.stars(2, 2), { exact: false })).toBeVisible();
       await expect(splitlyVoice.getByText("The price doubled this year and I am leaving for good.", { exact: true })).toBeVisible();
-      await expect(splitlyVoice.getByRole("link", { name: REVIEWS_URL(11, "111") })).toHaveAttribute("href", REVIEWS_URL(11, "111"));
+      // A link says what it opens (RR-53); its address is its title.
+      await expect(splitlyVoice.locator(`a[href="${REVIEWS_URL(11, "111")}"]`)).toHaveAttribute("title", REVIEWS_URL(11, "111"));
       await expect(splitlyVoice.getByText(VOICE_VIEW.sourceTitle.hn)).toBeVisible();
       const roomfundVoice = voice.getByRole("listitem").filter({ has: reopened.getByRole("heading", { level: 3, name: "Roomfund" }) }).first();
       await expect(roomfundVoice.getByText(VOICE_VIEW.noApp("US"))).toBeVisible();
@@ -1033,7 +1040,9 @@ for (const theme of ["light", "dark"] as const) {
       // 5. How they sell: the roles counted by code, each with the line it was listed on; no careers page says why, and nothing is made up.
       await showSection(page, "selling");
       const selling = card("selling", "Splitly");
-      await expect(selling.getByRole("heading", { level: 4, name: `${REPORT_VIEW.motionTitle}: ${REPORT_VIEW.motion.unknown}` })).toBeVisible();
+      // Nothing found about how it sells, a trial or a demo is one line (RR-53), not three headings that each say it.
+      await expect(selling.getByText(REPORT_VIEW.nothingSold, { exact: true })).toBeVisible();
+      await expect(selling.getByRole("heading", { level: 4, name: new RegExp(`^${REPORT_VIEW.motionTitle}`) })).toHaveCount(0);
       await expect(selling.getByText("Splitly lists 2 open roles on its careers page (read on 6 December 2026): Engineering 1, Sales 1.")).toBeVisible();
       await expect(selling.getByText(REPORT_VIEW.counted, { exact: true })).toBeVisible();
       await selling.getByText(REPORT_VIEW.showRoles).click();

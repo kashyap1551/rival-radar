@@ -914,7 +914,7 @@
   "It was not read for the report, so there is nothing to compare.": "approved"
  },
  "src/lib/report/denominator.ts": {
-  "whose pages could be read": 390,
+  "whose pages could be read": "approved",
   "\\b({}) of (?:the )?({}) competitors?\\b(?! {})": "not shown: a pattern that finds words, it prints nothing",
   "{} of the {} competitors {}": "not shown: the AI's own sentence with the words of row 390 added after it, and \"of the\""
  },

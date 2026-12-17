@@ -6,23 +6,23 @@ Rival Radar turns a startup idea into a market report on its competitors, for fo
 
 [Live site](https://rival-radar-olive.vercel.app) · [Demo, no sign-up](https://rival-radar-olive.vercel.app/samples)
 
-![The brief of the India sample report on a computer: its headline, its counts of competitors, sources and reviews, and what changed](docs/pictures/showcase/desktop-hero.png)
+## Three ways in
+
+- **Read a sample report.** Three finished reports on real markets (US, India, UK). Opening one uses no AI and starts no work, and needs no code.
+- **Start a free brief.** Three competitors, their websites and how those changed. No code needed. It runs on Groq's free allowance, while the day's capacity lasts.
+- **Start a full report.** 5 to 8 competitors, with reviews, comments, their offer and who they are hiring. It needs the access code: the access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.
+
+Still being built: this is an early version, and more features are on the way.
+
+![The home page on a computer and a phone, as it is live: the three ways in, and the line that the site is still being built](docs/pictures/rr-64/home-computer-and-phone.jpg)
 
 ## What is new
 
-**Price map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 3 (US), 2 (India) and 1 (UK) have one that can stand on the scale.
+**Price map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 3 (US), 2 (India) and 1 (UK) have one that can stand on the scale ([the India sample's map](docs/pictures/showcase/desktop-new.png)).
 
-![The market map of the India sample: five competitors grouped by who they are for, two prices on the scale and three beside it](docs/pictures/showcase/desktop-new.png)
+**Battlecards.** Every report has one card for each competitor, put together by code, with each line linked to its quote. The samples show these ([a card from the India sample](docs/pictures/rr-42/battlecard-light.jpg)).
 
-**Battlecards.** Every report has one card for each competitor, put together by code, with each line linked to its quote. The samples show these:
-
-![A battlecard from the India sample, made by code: who myBillBook GST is for, its promise, entry price, free plan and trial, newest change and features](docs/pictures/rr-42/battlecard-light.jpg)
-
-In a full report of your own (with an access code), "Write battlecards" also asks Claude for longer cards: what each competitor promises and charges, its customers' complaints as counted by code, where your idea can win and answers to likely objections. A line whose quote cannot be found is dropped. The public samples do not have these longer cards.
-
-**Complaints nobody answers.** The same click lists complaints, counted at least 3 times, where Claude finds no competitor's own words that answer them: openings for your idea, each with its counts and quotes.
-
-**Claude for some steps.** In a full report, facts from pages and the quote check run on Claude Sonnet 5.5. Lessons, battlecards and openings run on Claude Haiku 5.5. Tagging reviews stays on Groq.
+In a full report of your own (with an access code), "Write battlecards" also asks Claude for longer cards: what each competitor promises and charges, its customers' complaints as counted by code, where your idea can win and answers to likely objections. A line whose quote cannot be found is dropped. The same click lists complaints, counted at least 3 times, that no competitor's own words answer: openings for your idea, each with its counts and quotes. The public samples do not have these longer cards.
 
 ## How the models were chosen
 
@@ -38,7 +38,7 @@ One run on 13 December 2026 ([results](docs/evals/CLAUDE-1-results.md), [bars wr
 
 Read it with care. It is one run on small samples, where a difference of one or two is not a difference. The answers were rated blind by an AI reviewer (Claude, in a separate chat), not by me: it did not know which model wrote each answer. The quote check on its own did not tell the three apart, and lessons written by Haiku and checked by Sonnet were not measured as a pair.
 
-A second run sent 10 requests through the site's own routes, for 2 competitors of the US sample, on my computer: 10 claims kept and 1 dropped, 9 lessons, 2 battlecards with 24 lines and none without a verified quote, 3 openings, and $0.043 of Claude, worked out from tokens. It shows that the wiring works, and is too small to say anything about quality ([report](docs/rounds/RR-40-report.md)).
+A second, smaller run of the site's own routes is in [docs/QUALITY.md](docs/QUALITY.md).
 
 ## How it works
 

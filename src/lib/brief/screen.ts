@@ -3,7 +3,9 @@ import { amountsIn } from "../history/judge";
 import type { Change, Report, Topic } from "../report/types";
 import type { EntryPrice } from "./money";
 import { sourceCountsOf } from "../report/sourceKinds";
-import { profilesOf } from "./profile";
+import { changeRank, profilesOf } from "./profile";
+
+export { changeRank, onlyReordered } from "./profile";
 
 // What the top of a report shows on the screen (RR-16, part B.3; RR-18, part C): a few numbers, the prices that moved, what changed and a summary of the battlecards. Every one is
 // counted or copied by code from what the report already holds. Nothing is read or asked again. Pure.
@@ -53,11 +55,14 @@ function shown(report: Report, change: Change): Shown {
   return { change, page: what ? `${what[0].toUpperCase()}${what.slice(1)}` : null, place: Math.max(0, report.competitors.findIndex((c) => c.name === change.competitor)) };
 }
 
-/** Every kept change of positioning and price, the newest first (the order of the brief's "What changed"). */
+/** Every kept change of positioning and price, ranked by kind and then the newest first (the order of the brief's "What changed"). */
 export function changesOf(report: Report): Shown[] {
   const all = [...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)];
   return all
-    .sort((a, b) => b.capturedAt.localeCompare(a.capturedAt) || b.before.capturedAt.localeCompare(a.before.capturedAt) || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        changeRank(a) - changeRank(b) || b.capturedAt.localeCompare(a.capturedAt) || b.before.capturedAt.localeCompare(a.before.capturedAt) || a.id.localeCompare(b.id),
+    )
     .map((change) => shown(report, change));
 }
 

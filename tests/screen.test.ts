@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWER_VIEW, HOME_LOOK } from "@/app/wording";
-import { beforeAfter, changesOf, priceChangesOf, statsOf, summaryOf, SUMMARY_WORDS_CHARS } from "@/lib/brief/screen";
+import { buildBrief } from "@/lib/brief/brief";
+import { beforeAfter, changeRank, changesOf, onlyReordered, priceChangesOf, statsOf, summaryOf, SUMMARY_WORDS_CHARS } from "@/lib/brief/screen";
 import { briefCountsOf } from "@/lib/home/facts";
 import { profilesOf } from "@/lib/brief/profile";
 import { parseReportFile } from "@/lib/report/file";
@@ -84,7 +85,13 @@ describe("what changed", () => {
     const all = [...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)];
     const shown = changesOf(report);
     expect(shown.map((s) => s.change.id).sort()).toEqual(all.map((c) => c.id).sort());
-    expect(shown.map((s) => s.change.capturedAt)).toEqual(shown.map((s) => s.change.capturedAt).sort().reverse());
+    // Ranked by kind (RR-61), the newest first inside a kind.
+    const ranks = shown.map((s) => changeRank(s.change));
+    expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
+    for (const rank of new Set(ranks)) {
+      const same = shown.filter((s) => changeRank(s.change) === rank).map((s) => s.change.capturedAt);
+      expect(same).toEqual([...same].sort().reverse());
+    }
     for (const s of shown) expect(s.page, s.change.id).toMatch(/^(Home|Pricing|Product) page/);
     expect(priceChangesOf(report).every((s) => s.change.field === "price")).toBe(true);
   });
@@ -145,5 +152,39 @@ describe("the price line of the mockup", () => {
       ]);
       expect(dates.size, row.competitor).toBeLessThan(3);
     }
+  });
+});
+
+describe("the order of what changed (RR-61)", () => {
+  const us = () => changesOf(sample("us-meeting-notes")).map((s) => `${s.change.field}: ${s.change.competitor}`);
+
+  it("puts the free plan and the free trial before who it is for, and who it is for before a headline: the US sample's five changes", () => {
+    expect(us()).toEqual(["free_tier: Avoma", "trial: Avoma", "audience: Avoma", "headline: Gong.io", "headline: Avoma"]);
+  });
+
+  it("ends with the headline whose wording changed ('advanced functionalities' became 'advanced value'), and never leads with it", () => {
+    const last = changesOf(sample("us-meeting-notes")).at(-1)!.change;
+    expect(last.field).toBe("headline");
+    expect(last.text).toMatch(/advanced functionalities/);
+    expect(changesOf(sample("us-meeting-notes"))[0].change.text).not.toMatch(/advanced/);
+  });
+
+  it("ranks the India sample's changes: a plan first, then the free plan and trial, then who it is for, the headline last", () => {
+    const fields = changesOf(sample("in-gst-billing")).map((s) => s.change.field);
+    expect(fields).toEqual(["plans", "free_tier", "trial", "audience", "headline"]);
+  });
+
+  it("leads the brief's card 'What changed' with the same change as the list: the free plan of Avoma, not a headline", () => {
+    const card = buildBrief(sample("us-meeting-notes")).cards.find((c) => c.id === "change");
+    expect(card?.value).toBe("Avoma");
+    expect(card?.caption).toMatch(/free tier now includes viewers/);
+  });
+
+  it("puts a change that only moves the same words about after every other", () => {
+    const base = { field: "audience" as const, quote: "Teams and small shops", before: { quote: "Small shops and teams" } };
+    expect(onlyReordered(base)).toBe(true);
+    expect(onlyReordered({ ...base, quote: "Teams and small shops, worldwide" })).toBe(false);
+    expect(changeRank(base)).toBeGreaterThan(changeRank({ ...base, field: "headline", quote: "A new promise", before: { quote: "An old promise" } }));
+    expect(changeRank({ ...base, field: "price", quote: "$12", before: { quote: "$10" } })).toBe(0);
   });
 });

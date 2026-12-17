@@ -9,7 +9,7 @@ import type { HistoryChange, HistoryOutcome } from "@/lib/history/types";
 import { createRateLimiter } from "@/lib/intake/rateLimit";
 import type { ServeDeps } from "@/lib/intake/serve";
 import { buildEvidence, claimsOf, evidenceItems, evidenceLines, type CompetitorInput } from "@/lib/report/evidence";
-import { amountsIn, CHECK_BUSY, CHECK_NO, CHECK_TOO_LATE, CHECK_UNUSABLE, dropRepeats, judgeLessons, judgePlayers, judgeSummary, LESSONS_PROMPT, LESSONS_STEP, numbersIn, numbersNotCited, periodOf, priceBetweenCited, REPEATS_ANOTHER, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
+import { amountsIn, CHECK_BUSY, CHECK_NO, CHECK_TOO_LATE, CHECK_UNUSABLE, dropRepeats, judgeLessons, judgePlayers, judgeSummary, LESSONS_PROMPT, LESSONS_STEP, numbersIn, numbersNotCited, periodOf, priceBetweenCited, REPEATS_ANOTHER, REPEATS_POINT, REWRITE_BUSY, REWRITE_UNUSABLE, tidyLesson, writeLessons } from "@/lib/report/lessons";
 import { entryLines, LESSON_CHECK } from "@/lib/report/lessonCheck";
 import { handleLessons, LESSONS_ROUTE_SECONDS } from "@/lib/report/serve";
 import type { VoiceCounts } from "@/lib/report/types";
@@ -318,6 +318,16 @@ describe("one lesson for each complaint (RR-08, part B3)", () => {
     // The second check was asked about the 3 that stand, not about the repeat.
     expect(w.calls.map((c) => c.label)).toEqual(["lessons", "lessons check"]);
     expect(w.calls[1].user.match(/^\d+\. LESSON:/gm)).toHaveLength(3);
+    expect(w.calls[1].user).not.toContain("second thing");
+  });
+
+  it("refuses a lesson on the same competitor and topic as one that stands, though it cites other reviews (RR-61), and says why", async () => {
+    const review = (n: number) => ({ id: `n10${n}`, competitor: "Acme", text: `Acme: a recent 2-star App Store review about bugs, 2026-01-0${n}: "Pro is $19 and 16 bugs."`, support: "", kind: "count" as const, example: true as const });
+    const items = [1, 2, 3, 4].map(review);
+    const w = fakeAi([{ lessons: [good(1, { claim_ids: ["n101", "n102"] }), good(2, { claim_ids: ["n103", "n104"] })] }]);
+    const result = await writeLessons(input(w.ai, { items }));
+    expect(result.rejected).toEqual([{ text: expect.stringContaining("second thing"), reasons: [REPEATS_POINT] }]);
+    expect(result.lessons).toHaveLength(1);
     expect(w.calls[1].user).not.toContain("second thing");
   });
 

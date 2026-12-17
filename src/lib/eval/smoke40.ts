@@ -42,15 +42,15 @@ export const SMOKE40 = {
 export type Phase = "facts" | "lessons" | "battlecards" | "tags";
 export type SmokeCall = { phase: Phase; company: "Claude" | "Groq"; model: string; tokensIn: number; tokensOut: number; dollars: number };
 
-/** Every AI request passes through here: counted, priced, and refused before it is sent when it could pass the number of requests or the money. */
-export function createGuard(claude: ClaudeSender, fetcher: Fetcher) {
+/** Every AI request passes through here: counted, priced, and refused before it is sent when it could pass the number of requests or the money. `limits` are SMOKE-40's own unless a run gives its own (RR-61). */
+export function createGuard(claude: ClaudeSender, fetcher: Fetcher, limits: { maxCalls: number; capDollars: number } = SMOKE40) {
   const calls: SmokeCall[] = [];
   let spent = 0;
   let stopped: string | null = null;
   let phase: Phase = "facts";
   const full = () => {
-    if (calls.length < SMOKE40.maxCalls) return false;
-    stopped = `the limit of ${SMOKE40.maxCalls} requests was reached`;
+    if (calls.length < limits.maxCalls) return false;
+    stopped = `the limit of ${limits.maxCalls} requests was reached`;
     return true;
   };
 
@@ -60,8 +60,8 @@ export function createGuard(claude: ClaudeSender, fetcher: Fetcher) {
     // Half as much again as the guess: the guess was made for another model's way of counting.
     const input = Math.ceil((estimateTokens(params.system) + estimateTokens(params.messages.map((m) => m.content).join("\n"))) * 1.5);
     const worst = dollarsOf(params.model, input, params.max_tokens);
-    if (spent + worst > SMOKE40.capDollars) {
-      stopped = `the next request could pass $${SMOKE40.capDollars.toFixed(2)}`;
+    if (spent + worst > limits.capDollars) {
+      stopped = `the next request could pass $${limits.capDollars.toFixed(2)}`;
       return refused;
     }
     // Set aside before it is sent, so that two requests that are out together cannot pass the cap between them.

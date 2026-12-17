@@ -417,6 +417,13 @@
   flex: 1;
   min-width: 0;
 }
+/* The line at the foot of every page but the home page (RR-61); the home page has it in its own footer. */
+.site-footer {
+  padding: 2.5rem 1rem 1.5rem;
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+}
 @media screen and (max-width: 48rem) {
   .shell {
     flex-direction: column;

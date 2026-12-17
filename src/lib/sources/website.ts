@@ -68,6 +68,16 @@ export function pageCandidates(kind: PageKind, home: Page): string[] {
   return [...scored].sort((a, b) => b[1] - a[1]).map(([url]) => url);
 }
 
+/**
+ * A page whose text holds nothing but its title and its description (RR-61). The site draws such a page in the browser with a script, so the saved page has a body that is empty:
+ * Otter's pages under /us/ were 490 kilobytes of script and 189 characters of text. Nothing on it can be quoted.
+ */
+export function hasNoBody(page: Pick<Page, "text" | "title" | "description" | "siteName">): boolean {
+  const norm = (line: string) => line.replace(/\s+/g, " ").trim();
+  const head = new Set([page.title, page.description, page.siteName ?? ""].map(norm));
+  return page.text.split("\n").map(norm).filter(Boolean).every((line) => head.has(line));
+}
+
 export const looksMissing = (page: Page) => /\b(404|page not found|not found)\b/i.test(`${page.title}\n${page.headline}`);
 
 type Robots = { kind: "rules"; rules: RobotsRule[] } | { kind: "unreachable"; reason: "timeout" | "network" | "http_error"; status?: number };

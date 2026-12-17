@@ -20,7 +20,8 @@ export const HOME = {
   sample: "Read a sample report",
   sampleHelp: "Three finished reports on real markets. Opening one uses no AI and starts no work.",
   fullTitle: "Have an access code?",
-  fullHelp: "With the owner's access code you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
+  // RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: where the access code is.
+  fullHelp: "With the access code (it is on Chinmay's CV, or ask at contact@chinmaykashyap.com) you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
   codeLabel: "Access code",
   fullSubmit: "Start a full report",
   codeMissing: "Enter your access code, or start a free brief.",
@@ -61,7 +62,13 @@ export const HOME_LOOK = {
   honestTitle: "Labels say what they rest on",
   readyEyebrow: "Ready when you are",
   readyTitle: "See who you are up against",
-  footer: "Rival Radar is a portfolio project by Chinmay Ramesh Kashyap",
+} as const;
+
+// RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: the footer of every page. It replaces the home page's "Rival Radar is a portfolio project by Chinmay Ramesh Kashyap".
+export const FOOTER = {
+  by: "Built by Chinmay Kashyap",
+  link: "Read the case study",
+  href: "https://chinmaykashyap.com/work/rival-radar/case-study",
 } as const;
 
 // The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu", read out by a screen reader, were approved by the owner, 2026-12-09 (RR-23).
@@ -128,7 +135,8 @@ export const START = {
   countriesLegend: "Countries",
   countriesHelp: "Pick at least one.",
   codeLabel: "Access code (optional)",
-  codeHelp: "With the owner's access code you get a full report on 5 to 8 competitors. Without it you get a free brief on 3 competitors.",
+  // RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: where the access code is.
+  codeHelp: "With the access code (it is on Chinmay's CV, or ask at contact@chinmaykashyap.com) you get a full report on 5 to 8 competitors. Without it you get a free brief on 3 competitors.",
   submit: "Find competitors",
   starting: "Starting",
   continueTitle: "Your reports",

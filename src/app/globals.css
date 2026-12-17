@@ -424,6 +424,9 @@
   color: var(--ink-secondary);
   font-size: 0.8125rem;
 }
+.footer-lines p + p {
+  margin-top: 0.25rem;
+}
 @media screen and (max-width: 48rem) {
   .shell {
     flex-direction: column;
@@ -772,6 +775,15 @@
     color: var(--ink-secondary);
     font-size: 0.8125rem;
     line-height: 1.25rem;
+  }
+  /* RR-63: the full report is the third way in, on its own line under the two buttons, and the line that the site is still being built stands under all three. */
+  .hero-actions > .hero-full {
+    flex-basis: 100%;
+    max-width: 32.5rem;
+  }
+  .hero-actions > .hero-building {
+    flex-basis: 100%;
+    margin-top: 0;
   }
 
   /* One real piece of a sample report, as HTML: a claim, where it was read, and what changed. Read from the saved sample by code (src/lib/home/facts.ts). */

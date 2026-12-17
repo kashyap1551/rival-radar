@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { AccessCodeWhere } from "../../AccessCodeWhere";
 import { button, card, input } from "../../styles";
 import { RUN } from "../../wording";
 
@@ -23,7 +24,10 @@ export function CodePrompt({ onCarryOn }: { onCarryOn: (code: string) => Promise
       <label htmlFor="resume-code" className="block font-medium">
         {RUN.codeLabel}
       </label>
-      <input id="resume-code" name="code" type="password" autoComplete="off" className={`${input} mt-1`} />
+      <input id="resume-code" name="code" type="password" autoComplete="off" aria-describedby="resume-code-where" className={`${input} mt-1`} />
+      <p id="resume-code-where" className="mt-1 text-sm text-muted">
+        <AccessCodeWhere />
+      </p>
       <button type="submit" disabled={working} className={`${button} mt-3`}>
         {RUN.carryOn}
       </button>

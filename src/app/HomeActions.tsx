@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { storeAccessCode } from "@/lib/run/access";
+import { AccessCodeWhere } from "./AccessCodeWhere";
 import { button, card, input, quietButton } from "./styles";
-import { FRAME, HOME } from "./wording";
+import { FOOTER, FRAME, HOME } from "./wording";
 
 // The ways in from the home page. Starting a free brief forgets any code held in the page; the code of a full report is held for the page only (src/lib/run/access.ts).
 
@@ -33,6 +34,16 @@ export function HeroActions() {
         </Link>
         <p>{HOME.sampleHelp}</p>
       </div>
+      {/* RR-63: the third way in, so that a first-time visitor sees all three at once: a sample (no AI), a free brief (no code) and a full report (needs the access code). */}
+      <div className="hero-full">
+        <a href="#full" className={`${quietButton} home-big`}>
+          {HOME.fullSubmit}
+        </a>
+        <p>
+          {HOME.fullShort} <AccessCodeWhere />
+        </p>
+      </div>
+      <p className="hero-building">{FOOTER.building}</p>
     </div>
   );
 }
@@ -62,7 +73,7 @@ export function AccessCard() {
         {HOME.fullTitle}
       </h2>
       <p id="full-help" className="mt-1 text-sm text-muted">
-        {HOME.fullHelp}
+        {HOME.fullHelp} <AccessCodeWhere />
       </p>
       <form onSubmit={startFull} noValidate className="mt-4">
         <label htmlFor="home-code" className="block font-medium">

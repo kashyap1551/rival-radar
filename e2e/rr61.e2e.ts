@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FOOTER } from "../src/app/wording";
+import { ACCESS_CODE_WHERE, FOOTER } from "../src/app/wording";
 
 // RR-61: the footer on every page, and what the US sample now shows first. The sample is a saved file; no AI, no network beyond the site itself.
 
@@ -31,7 +31,7 @@ test("the access code is said to be on the CV, on the start page and the home pa
   for (const path of ["/", "/start"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     const text = await page.locator("main").innerText();
-    expect(text, path).toContain("With the access code (it is on Chinmay's CV, or ask at contact@chinmaykashyap.com)");
+    expect(text, path).toContain(ACCESS_CODE_WHERE);
     expect(text, path).not.toContain("owner's access code");
   }
 });

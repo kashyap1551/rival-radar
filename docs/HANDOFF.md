@@ -5,20 +5,20 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 ## Where things are (17 December 2026)
 
 - `main` is at `542c309` (pull request #43). It holds RR-00 to RR-61b and is live at https://rival-radar-olive.vercel.app.
-- RR-62 is on `rr-62-publish`, from `main` with RR-61c, pushed, for the reviewer to merge. No other round is open.
+- RR-62 is on `rr-62-publish`, from `main` with RR-61c, pushed, for the reviewer to merge.
+- RR-63 is on `rr-63-polish`, on top of `rr-62-publish`, pushed. Merge RR-62 first, then RR-63.
 
-## Done on 15 and 16 December
+## Done on 15 to 17 December
 
-- RR-45 to RR-53: prices kept only when the page names the product; accessibility sweep; a walk of the samples.
-- RR-54 to RR-56: a fresh tag test set; a price that may cover several products is marked; the blind comparison kit.
-- RR-57 to RR-60: every number traced; quality sweep; words and case study approved by the reviewer; a case study line and a demo script.
-- RR-61: the price map reads the competitor's quote; repeated lessons refused; a blank country page is not taken for one with text (Otter); What changed ranked; a footer on every page ([report](rounds/RR-61-report.md)).
-- RR-62: the US sample made again (Otter priced) and published; a lesson that repeats a tally says which competitors it counts ([round](rounds/RR-62.md)).
+- RR-45 to RR-60: prices kept only when the page names the product; accessibility sweep; a walk of the samples; a fresh tag test set; several-product marks; the blind comparison kit; every number traced; words and case study approved by the reviewer; a demo script.
+- RR-61: the price map reads the competitor's quote; repeated lessons refused; What changed ranked; a footer on every page ([report](rounds/RR-61-report.md)).
+- RR-62: the US sample made again (Otter priced) and published ([round](rounds/RR-62.md)).
+- RR-63: a "still being built" footer line; one access-code sentence everywhere; a third way in on the home page; three dead ends closed ([round](rounds/RR-63.md)).
 
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** merge `rr-62-publish`; read row 390 (DRAFT).
+- **Reviewer (an AI):** merge `rr-62-publish`, then `rr-63-polish`; read rows 390 and 391 (DRAFT).
 - **Builder:** nothing.
 - **Paid runs, only on the owner's go word:** `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.
 
@@ -35,4 +35,4 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Next round
 
-RR-63. Start: `git switch main && git pull --ff-only`.
+RR-64. Start: `git switch main && git pull --ff-only`.

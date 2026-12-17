@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import { SAMPLES } from "@/lib/samples/list";
-import { card, quietButton, title } from "../styles";
+import { button, card, quietButton, title } from "../styles";
 import { share } from "../share";
-import { SAMPLES_VIEW, UI } from "../wording";
+import { HOME, SAMPLES_VIEW, UI } from "../wording";
 
 export const metadata: Metadata = share(`${SAMPLES_VIEW.title} - ${UI.title}`, "/samples", SAMPLES_VIEW.intro);
 
@@ -28,6 +28,12 @@ export default function Samples() {
           </li>
         ))}
       </ul>
+      {/* RR-63: the list ended with nothing to do next. */}
+      <p className="mt-8">
+        <Link href="/start" className={button}>
+          {HOME.freeBrief}
+        </Link>
+      </p>
     </main>
   );
 }

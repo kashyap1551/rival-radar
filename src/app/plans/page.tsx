@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { button, card, pill, quietButton, title } from "../styles";
+import { AccessCodeWhere } from "../AccessCodeWhere";
+import { button, card, link, pill, quietButton, title } from "../styles";
 import { share } from "../share";
-import { PLANS, UI } from "../wording";
+import { HOME, PLANS, UI } from "../wording";
 
 export const metadata: Metadata = share(`${PLANS.title} - ${UI.title}`, "/plans");
 
@@ -29,6 +30,13 @@ export default function Plans() {
         ))}
       </ul>
       <p className="mt-6 text-sm text-muted">{PLANS.note}</p>
+      {/* RR-63: the full report is not for sale yet, but a visitor with the access code can have one; this says where the code is. */}
+      <p className="mt-2 text-sm text-muted">
+        {HOME.fullHelp} <AccessCodeWhere />{" "}
+        <Link href="/#full" className={link}>
+          {HOME.fullTitle}
+        </Link>
+      </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link href="/start" className={button}>
           {PLANS.start}

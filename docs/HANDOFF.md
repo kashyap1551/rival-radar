@@ -17,7 +17,7 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** merge `rr-61-sharp`. Read rows 388 and 389 (DRAFT).
+- **Reviewer (an AI):** merge `rr-61-sharp`. Rows 388 and 389 are approved (RR-61c).
 - **Builder:** nothing.
 - **Paid runs, only on the owner's go word:** `RR_RERUN_GO=yes npm run eval -- rerun61` (US sample again, $0.60 cap, publishes nothing; try `--dry` first), `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.
 

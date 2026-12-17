@@ -182,7 +182,7 @@ export function dropRepeats<T extends { kind: LessonKind; claimIds: readonly str
 }
 
 /** RR-61, DRAFT (row 388): why a lesson is dropped when it is about the same competitor and the same topic of reviews or comments as a lesson that stands, though it cites other entries. Shown in "Sources and limits". */
-export const REPEATS_POINT = "it makes the same point as another lesson: it is about the same competitor and the same topic of reviews or comments as a lesson of the same kind that stands";
+export const REPEATS_POINT = "it repeats a lesson that was kept: same competitor, same topic of reviews or comments";
 
 /**
  * The point an entry makes (RR-61): for a recent review or comment, or the count of low-star ones, the competitor and the topic it was tagged with ("Gong.io|missing features"); for any

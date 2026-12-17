@@ -114,3 +114,7 @@ Decided by the reviewer (an AI), at the owner's request.
 
 - Row 388, words: "it makes the same point as another lesson: it is about the same competitor and the same topic of reviews or comments as a lesson of the same kind that stands". Where shown: "Sources and limits, in the list of lessons that were not kept, after the lesson's own words: the reason when two lessons are about the same competitor and the same topic of its reviews or comments, though they cite other texts. The older reason ("every entry it cites is also cited by another lesson") is unchanged."
 - Row 389, words: "{page}: almost no text could be read from it, so nothing on it could be quoted." Where shown: "Sources and limits, "What could not be read", under "Pages of {competitor}", when a page was read and held nothing but its title and description: a page that a script draws in the browser, or one that only sends the reader on to another address. {page} is "home page", "product page" or "pricing page"."
+
+## RR-61c: rows 388 and 389 approved (17 December 2026)
+
+By the reviewer (an AI, not the owner), at the owner's request. Row 388 was reworded to "it repeats a lesson that was kept: same competitor, same topic of reviews or comments"; row 389 is approved as written. The words quoted for row 388 above are the draft that the reviewer replaced. See `docs/DECISIONS.md`.

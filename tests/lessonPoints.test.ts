@@ -74,7 +74,7 @@ describe("one lesson for each point", () => {
   });
 
   it("gives its own reason", () => {
-    expect(REPEATS_POINT).toMatch(/same competitor and the same topic/);
+    expect(REPEATS_POINT).toBe("it repeats a lesson that was kept: same competitor, same topic of reviews or comments");
   });
 });
 

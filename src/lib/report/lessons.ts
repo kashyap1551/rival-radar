@@ -8,6 +8,7 @@ import type { Job } from "../ai/models";
 import type { Mode } from "../intake/types";
 import type { EvidenceItem } from "./evidence";
 import { evidenceLines } from "./evidence";
+import { absenceProblem } from "./absence";
 import { askLessonCheck, isCheckStop } from "./lessonCheck";
 import { LESSON_KINDS, lessonsAnswerSchema, lessonsStepAnswerSchema, PLAYER_ROLES, type Lesson, type LessonKind, type Player, type PlayerRole } from "./types";
 
@@ -46,6 +47,7 @@ export const LESSONS_PROMPT = {
     `Every number or amount of money you write in a lesson must be written, with the same digits, in an entry you cite. Do not work out new numbers: no sums, no percentages, no averages. If an entry has no number you need, say it in words. A suggested price names a price from the evidence, such as "just under X's $29 plan", or describes the price in words. Only a "price" lesson may write one amount that is in no entry: it must lie between two prices of the same currency and period in entries you cite (for example $15 between a cited $10 and a cited $19.99, both a month), and the lesson must say that it is a suggestion.`,
     `A number in an entry that says "(only 5 texts)" rests on very few texts. Never draw a conclusion about a market from such a count.`,
     `Say "the lowest", "the highest", "the only one" or "all" only when the entries you cite show every company that you compare.`,
+    `A page can show that a company has something, never that it has not. Do not write that "none" or "no competitor" offers, has or lists something. Write what the pages read show ("none of the pages read shows a free plan"), and say when a competitor's pages could not be read.`,
     `A feature that two or more competitors list is table stakes, not a differentiator.`,
     `A suggested pitch or price is yours: say that it is a suggestion. Do not invent facts.`,
     `"players": one entry for each competitor named in the evidence, with its role in this market (leader, challenger or newcomer) and the ids that show why. Judge by plan breadth, price, and how much customers say about it. Leave a competitor out when the evidence is too thin to say.`,
@@ -254,6 +256,9 @@ export function judgeLessons(
     }
     const check = checkLesson(text, competitors);
     if (!check.passes) reasons.push(`it holds the generic phrase "${check.phrases[0]}" without naming a competitor or a number`);
+    // RR-65: "none of the seven competitors offer one" turns "not found on the pages read" into a fact. The pages can show what a competitor has, never what it has not.
+    const absence = absenceProblem(text, [...shown.values()]);
+    if (absence) reasons.push(absence);
     if (!text || seen.has(text.toLowerCase())) reasons.push("it repeats another lesson");
     if (reasons.length > 0) rejected.push({ text, reasons });
     else {
@@ -285,7 +290,7 @@ export function judgeSummary(given: { text: string; claim_ids: string[] }[], sho
   for (const entry of given) {
     const text = tidyLesson(entry.text);
     const ids = [...new Set(entry.claim_ids.map(idOf).filter((id): id is string => id !== null && shown.has(id)))];
-    if (text && ids.length > 0 && numbersNotCited(text, ids.map((id) => shown.get(id)!)).length === 0) kept.push({ text, claimIds: ids });
+    if (text && ids.length > 0 && numbersNotCited(text, ids.map((id) => shown.get(id)!)).length === 0 && !absenceProblem(text, [...shown.values()])) kept.push({ text, claimIds: ids });
   }
   return { kept, dropped: given.length - kept.length };
 }

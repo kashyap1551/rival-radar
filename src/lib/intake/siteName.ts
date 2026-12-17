@@ -1,5 +1,6 @@
 import { domainToUnicode } from "node:url";
 import { wordsOf } from "../text/words";
+import { titleNamesAPage } from "../sources/notProduct";
 
 // A competitor's shown name is its site's own name (RR-14, part E3): the `og:site_name` of its home page, else the title before its first separator, else the AI's. The product name
 // the AI writes is never shown when it only adds words of its own to the company's name ("Acme Product Insights" for acme.com). A competitor whose address is a product page takes
@@ -38,6 +39,8 @@ type Said = { company: string; product: string };
 export function titleNameOf(pageTitle: string, domain: string, ai: Said): string | null {
   const title = firstPart(pageTitle);
   if (!title || title.length > NAME_MAX) return null;
+  // "7shifts Partner Program" is the name of a page, not of the product (RR-65): a title that says what kind of page it is names nothing.
+  if (titleNamesAPage(title)) return null;
   const own = squash(registeredLabel(domain));
   const said = [ai.company, ai.product].map(squash).filter(Boolean);
   return (own && squash(title).includes(own)) || said.includes(squash(title)) ? title : null;

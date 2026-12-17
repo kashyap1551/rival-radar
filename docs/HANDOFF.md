@@ -6,21 +6,20 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 - `main` is at `542c309` (pull request #43). It holds RR-00 to RR-61b and is live at https://rival-radar-olive.vercel.app.
 - RR-62 is on `rr-62-publish`, from `main` with RR-61c, pushed, for the reviewer to merge.
-- RR-63 is on `rr-63-polish`, on top of `rr-62-publish`, and RR-64 on `rr-64-docs`, on top of RR-63. All pushed. Merge in order: RR-62, RR-63, RR-64.
+- RR-63 (`rr-63-polish`), RR-64 (`rr-64-docs`) and RR-65 (`rr-65-real-run-fixes`) each sit on the one before. All pushed. Merge in order: RR-62 to RR-65.
 
 ## Done on 15 to 17 December
 
-- RR-45 to RR-60: prices kept only when the page names the product; accessibility sweep; a fresh tag test set; the blind comparison kit; every number traced; words and case study approved by the reviewer.
-- RR-61: price map reads the quote; repeated lessons refused; a footer on every page ([report](rounds/RR-61-report.md)).
-- RR-62: the US sample made again (Otter priced) and published ([round](rounds/RR-62.md)).
-- RR-63: a "still being built" footer line; one access-code sentence everywhere; a third way in on the home page; three dead ends closed ([round](rounds/RR-63.md)).
-- RR-64: row 390 approved; README matches the live product; interview notes in `private/` ([round](rounds/RR-64.md)).
+- RR-45 to RR-60: prices kept only when the page names the product; accessibility sweep; tag test set; blind kit; every number traced.
+- RR-61 to RR-64: price map reads the quote; US sample made again; footer line and access-code sentence everywhere; README and handoff ([rounds](rounds/)).
+- RR-65: fixes from a real run: archive reads (Node's `fetch` got 429), partner pages, "none offer" lessons, "$2 50" prices, proposals ([round](rounds/RR-65.md)).
 
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** merge `rr-62-publish`, `rr-63-polish`, then `rr-64-docs`; read row 391 (DRAFT).
+- **Reviewer (an AI):** merge `rr-62-publish`, `rr-63-polish`, `rr-64-docs`, then `rr-65-real-run-fixes`. No wording is waiting.
 - **Builder:** nothing.
+- **Owner, to try:** a live run of the restaurant-scheduling idea: are Sling and Homebase named, are all copies read, is any "none offer" lesson shown? (RR-65 made no AI call.)
 - **Paid runs, only on the owner's go word:** `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.
 
 ## Standing rules
@@ -36,4 +35,4 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Next round
 
-RR-65. Start: `git switch main && git pull --ff-only`.
+RR-66. Start: `git switch main && git pull --ff-only`.

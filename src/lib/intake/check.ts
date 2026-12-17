@@ -2,6 +2,7 @@ import { domainToUnicode } from "node:url";
 import { aiName, registeredLabel, shownNameOf } from "./siteName";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
 import { realClock, type Clock } from "../sources/http";
+import { isNotProductPath } from "../sources/notProduct";
 import { FAILURE_REASON, NOT_A_USABLE_DOMAIN } from "../sources/reasons";
 import { looksMissing, type Page, type PageResult, type WebsiteReader } from "../sources/website";
 import type { PageCheck, Proposal, SourceNote } from "./types";
@@ -62,8 +63,7 @@ export function companyNameFrom(title: string, domain: string): string {
 
 const squash = (text: string) => text.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
-// Sections of a site that are about something else than the product, even when the product's name is in the address.
-const NOT_A_PRODUCT_PAGE = /\/(blog|careers?|jobs|login|log-in|signin|sign-in|signup|sign-up|register|privacy|terms|legal|press|news|support|help|community|status|contact)(\/|\.|$)/i;
+// Sections of a site that are about something else than the product, even when the product's name is in the address: src/lib/sources/notProduct.ts.
 
 /**
  * Links of the home page whose text or address holds the product's name, best first (RR-02, part B3). Pure. Looks for the whole name, and
@@ -93,7 +93,7 @@ export function linksForProduct(home: Page, product: string, company: string): s
     } catch {
       continue;
     }
-    if (!isOnDomain(url.hostname, homeUrl.hostname) || NOT_A_PRODUCT_PAGE.test(url.pathname)) continue;
+    if (!isOnDomain(url.hostname, homeUrl.hostname) || isNotProductPath(url.pathname)) continue;
     if (url.pathname === homeUrl.pathname && url.search === "") continue;
     // A page of another language than the home page's own ("/de-de/") is the same product in a language the report would quote in.
     const language = otherLanguageSegment(url.pathname);
@@ -165,31 +165,38 @@ export async function checkCompetitor(raw: RawCompetitor, web: WebsiteReader, cl
   let fallback: "link" | "home" | undefined;
   let chosenPage = productPage;
   let read: Page | undefined; // the product page, when it was read
-  if (!sameAddress(productPage, homeAddress) && !sameAddress(productPage, `https://${domain}/`)) {
+  /** The AI's address is not there, or is not a product page: a link of the home page whose text or address holds the product's name, else the home page. */
+  const findByLink = async () => {
+    fallback = "home";
+    chosenPage = `https://${domain}/`;
+    if (!home.ok) return;
+    // The link is looked for under the AI's own product name, which is the one the site's link is likely to use ("Books").
+    for (const address of linksForProduct(home.page, raw.product.trim() || base.product, base.company).slice(0, LINKS_TRIED)) {
+      const found = await web.read(address);
+      if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page) && !isNotProductPath(new URL(found.page.finalUrl).pathname) && sameLanguage(home.page.lang, found.page.lang)) {
+        fallback = "link";
+        read = found.page;
+        chosenPage = found.page.finalUrl;
+        sources.push({ url: found.page.finalUrl, what: "product page" });
+        break;
+      }
+    }
+  };
+  if (isNotProductPath(page.pathname)) {
+    // A partner, careers, blog or legal page named as the product page (RR-65) is not asked for at all.
+    await findByLink();
+  } else if (!sameAddress(productPage, homeAddress) && !sameAddress(productPage, `https://${domain}/`)) {
     const product = await web.read(productPage);
     if (answered(product)) {
-      if (product.ok) {
+      if (product.ok && isNotProductPath(new URL(product.page.finalUrl).pathname)) {
+        // The address leads on to such a page (RR-65): the same as naming it.
+        await findByLink();
+      } else if (product.ok) {
         read = product.page;
         sources.push({ url: product.page.finalUrl, what: "product page" });
       } else turnedAway = true;
-    } else if (!product.ok && product.reason === "not_found") {
-      // The AI's address is not there (RR-02): a link of the home page whose text or address holds the product's name, else the home page.
-      fallback = "home";
-      chosenPage = `https://${domain}/`;
-      if (home.ok) {
-        // The link is looked for under the AI's own product name, which is the one the site's link is likely to use ("Books").
-        for (const address of linksForProduct(home.page, raw.product.trim() || base.product, base.company).slice(0, LINKS_TRIED)) {
-          const found = await web.read(address);
-          if (found.ok && found.page.finalUrl !== home.page.finalUrl && !looksMissing(found.page) && sameLanguage(home.page.lang, found.page.lang)) {
-            fallback = "link";
-            read = found.page;
-            chosenPage = found.page.finalUrl;
-            sources.push({ url: found.page.finalUrl, what: "product page" });
-            break;
-          }
-        }
-      }
-    } else return failed(domain, productPage, { ok: false, reason: whyNot(product), where: "product page" }, homeTitle);
+    } else if (!product.ok && product.reason === "not_found") await findByLink();
+    else return failed(domain, productPage, { ok: false, reason: whyNot(product), where: "product page" }, homeTitle);
   }
 
   const fromProductPage = read && isProductPage(read, homeAddress) ? nameFrom(read) : null;

@@ -1,6 +1,7 @@
 import type { Country } from "../report/types";
 import { tellingWords } from "../text/words";
 import { checkAddress, isOnDomain, normalizeDomain } from "../sources/address";
+import { isNotProductPath } from "../sources/notProduct";
 import type { AppInfo, AppStoreClient } from "../sources/appstore";
 import type { AppStoreNote, SourceNote } from "./types";
 import type { RawCompetitor } from "./check";
@@ -27,9 +28,12 @@ export type AppCandidate = {
   country: Country;
   /** The app's page in the store. */
   url: string;
+  /** How many of the AI's different search terms the store gave this product for (RR-65). Left out: 1. */
+  searches?: number;
 };
 
-export type Found = { country: Country; app: AppInfo };
+/** `term`: the search that gave the app. Left out (a test, an older caller): the app counts as found by one search. */
+export type Found = { country: Country; app: AppInfo; term?: string };
 
 /** The terms the AI gave, tidied: at most 3, each 2 to 40 characters, no repeats. */
 export function tidyTerms(terms: readonly string[]): string[] {
@@ -75,10 +79,17 @@ function domainOf(sellerUrl: string): { domain: string; page: string } | null {
  */
 export function candidatesFrom(found: readonly Found[], keep = KEEP_CANDIDATES): AppCandidate[] {
   const byDomain = new Map<string, AppCandidate>();
+  // The different search terms that gave each domain (RR-65).
+  const termsOf = new Map<string, Set<string>>();
+  for (const { app, term } of found) {
+    const where = domainOf(app.sellerUrl);
+    if (where) termsOf.set(where.domain, (termsOf.get(where.domain) ?? new Set()).add(term?.trim().toLowerCase() || "?"));
+  }
   for (const { country, app } of found) {
     const where = domainOf(app.sellerUrl);
     if (!where) continue;
-    const page = isOnDomain(new URL(where.page).hostname, where.domain) ? where.page : `https://${where.domain}/`;
+    // A seller's address that is its partner programme, its careers page or the like is not the product's page (RR-65): the home page stands in.
+    const page = isOnDomain(new URL(where.page).hostname, where.domain) && !isNotProductPath(new URL(where.page).pathname) ? where.page : `https://${where.domain}/`;
     const candidate: AppCandidate = {
       appId: app.id,
       name: appName(app),
@@ -88,6 +99,7 @@ export function candidatesFrom(found: readonly Found[], keep = KEEP_CANDIDATES):
       ratingCount: app.ratingCount,
       country,
       url: `https://apps.apple.com/${country.toLowerCase()}/app/id${app.id}`,
+      searches: termsOf.get(where.domain)?.size ?? 1,
     };
     if (!byDomain.has(where.domain)) byDomain.set(where.domain, candidate);
   }
@@ -110,7 +122,7 @@ export async function findCandidates(appStore: Pick<AppStoreClient, "discover">,
   for (const { term, country } of searchPlan(tidyTerms(terms), countries)) {
     const result = await appStore.discover(term, country);
     if (!result.ok) problems.add(`The App Store search did not answer: ${result.reason}.`);
-    else lists.push(result.apps.map((app) => ({ country, app })));
+    else lists.push(result.apps.map((app) => ({ country, app, term })));
   }
   return { candidates: candidatesFrom(interleave(lists)), problems: [...problems] };
 }
@@ -136,6 +148,16 @@ export function sharesAWord(candidate: Pick<AppCandidate, "name" | "seller">, id
   return [...tellingWords(`${candidate.name} ${candidate.seller}`, STORE_COMMON_WORDS)].some((word) => wanted.has(word));
 }
 
+/**
+ * How many different search terms must give a product for it to count as on topic without sharing a word with the idea (RR-65). In the first real run of the restaurant-scheduling
+ * idea the store gave 7shifts, Homebase, Shyft and When I Work, and the word test dropped them all: a brand's name ("Homebase", by "Pioneer Works, Inc.") holds none of the idea's
+ * words. An off-topic app comes up for one term at most; one that two of the AI's terms both give is the store's own answer for the idea.
+ */
+export const AGREED_SEARCHES = 2;
+
+/** Whether a product is on topic: its name or seller shares a telling word with the idea, or the store gave it for at least two of the different search terms. */
+export const isOnTopic = (candidate: Pick<AppCandidate, "name" | "seller" | "searches">, idea: string): boolean => (candidate.searches ?? 1) >= AGREED_SEARCHES || sharesAWord(candidate, idea);
+
 export type Merged = {
   /** The AI's competitors, then the products only the App Store found, each as the code will check it. */
   raws: RawCompetitor[];
@@ -154,7 +176,7 @@ export function mergeCandidates(ai: readonly RawCompetitor[], candidates: readon
   const added: RawCompetitor[] = [];
   for (const candidate of candidates) {
     notes.set(candidate.domain, appStoreNote(candidate));
-    if (have.has(candidate.domain) || added.length >= room || (idea !== undefined && !sharesAWord(candidate, idea))) continue;
+    if (have.has(candidate.domain) || added.length >= room || (idea !== undefined && !isOnTopic(candidate, idea))) continue;
     added.push({
       company: candidate.seller || candidate.name,
       product: candidate.name,

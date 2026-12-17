@@ -10,7 +10,7 @@ import { realClock, type Clock } from "../sources/http";
 import { FAILURE_REASON } from "../sources/reasons";
 import type { TavilyClient } from "../sources/tavily";
 import type { WebsiteReader } from "../sources/website";
-import { appStoreSource, findCandidates, mergeCandidates, sharesAWord, tidyTerms, type CandidateSearch } from "./candidates";
+import { appStoreSource, findCandidates, isOnTopic, mergeCandidates, tidyTerms, type CandidateSearch } from "./candidates";
 import { aiName } from "./siteName";
 import { checkCompetitor, type RawCompetitor } from "./check";
 import { within } from "./within";
@@ -165,7 +165,7 @@ export async function proposeCompetitors(input: ProposeInput, deps: ProposeDeps)
           job: jobFor(input.mode),
           label: "more competitor proposals",
           system: PROPOSE_AGAIN.system,
-          user: PROPOSE_AGAIN.user(input.idea, input.countries, wanted, checked.map((p) => ({ product: p.product, domain: p.domain })), found.candidates.filter((c) => !tried.has(c.domain) && sharesAWord(c, input.idea))),
+          user: PROPOSE_AGAIN.user(input.idea, input.countries, wanted, checked.map((p) => ({ product: p.product, domain: p.domain })), found.candidates.filter((c) => !tried.has(c.domain) && isOnTopic(c, input.idea))),
           schema: moreNamesAnswerSchema,
           shape: SHAPES.moreNames,
           maxCompletionTokens: PROPOSE_AGAIN.maxCompletionTokens,

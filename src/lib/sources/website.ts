@@ -4,6 +4,7 @@ import { createThrottle, fetchRaw, isRedirect, realClock, type Clock, type Fetch
 import { pathAllowed, rulesFor, type RobotsRule } from "./robots";
 import { realResolver, resolvePublic, type Resolver } from "./resolve";
 import { createSafeFetcher } from "./safeFetch";
+import { isNotProductPath } from "./notProduct";
 
 // A competitor's own website, read politely: robots.txt is obeyed, one request a second per site, 10 seconds each.
 
@@ -57,6 +58,8 @@ export function pageCandidates(kind: PageKind, home: Page): string[] {
     const here = isOnDomain(url.hostname, homeUrl.hostname);
     if (!here && !(rules.mayBeElsewhere && textMatches)) continue;
     if (here && url.pathname === homeUrl.pathname && siteKey(url.hostname) === siteKey(homeUrl.hostname)) continue;
+    // A partner, careers, blog or legal page is never the pricing page or the features page, whatever its link says (RR-65). The careers and updates kinds look for such pages.
+    if (here && (kind === "pricing" || kind === "features") && isNotProductPath(url.pathname)) continue;
     const pathMatches = rules.path.test(url.pathname);
     if (!pathMatches && !textMatches) continue;
 

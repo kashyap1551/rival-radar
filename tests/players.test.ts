@@ -105,11 +105,11 @@ describe("the labels of the three samples", () => {
 
   it("are these", () => {
     expect(labels("us-meeting-notes")).toEqual([
-      "Gong.io: Leader, judged on App Store reviews and listed features",
-      "Chorus: Judged on App Store reviews only",
-      "Fireflies AI: Challenger, judged on App Store reviews and published prices",
-      "Otter Business: Judged on open roles and listed features only",
-      "Avoma: Judged on published prices only",
+      "Gong.io: Judged on App Store reviews only",
+      "Chorus: Judged on App Store reviews and Hacker News comments only",
+      "Fireflies AI: Challenger, judged on App Store reviews, published prices and listed features",
+      "Otter Business: Challenger, judged on Hacker News comments and published prices",
+      "Avoma: Challenger, judged on published prices and listed features",
     ]);
     expect(labels("in-gst-billing")).toEqual([
       "ClearTax GST: Judged on open roles only",

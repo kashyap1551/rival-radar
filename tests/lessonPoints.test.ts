@@ -74,7 +74,7 @@ describe("one lesson for each point", () => {
   });
 
   it("gives its own reason", () => {
-    expect(REPEATS_POINT).toMatch(/same competitor and the same topic/);
+    expect(REPEATS_POINT).toBe("it repeats a lesson that was kept: same competitor, same topic of reviews or comments");
   });
 });
 
@@ -91,11 +91,9 @@ describe("the saved lessons of the three samples under the rule (nothing is rewr
     return { entry, samePoint };
   };
 
-  it("would drop the second Gong lesson of the US sample, by the older rule, because the sample was made before it", () => {
-    const us = dropsOf("us-meeting-notes");
-    expect(us.entry).toHaveLength(1);
-    expect(us.entry[0]).toMatch(/^Gong users note missing features/);
-    expect(us.samePoint).toEqual([]);
+  // RR-62: the US sample was made again with the rule, so it holds one Gong lesson and no repeat (the sample of 6 December had two, and the older rule alone would have dropped the second).
+  it("would drop nothing from the US sample, made again in RR-62 with the rules", () => {
+    expect(dropsOf("us-meeting-notes")).toEqual({ entry: [], samePoint: [] });
   });
 
   it("would drop nothing from the India and UK samples", () => {

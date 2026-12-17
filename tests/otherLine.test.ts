@@ -169,7 +169,8 @@ describe("the published samples (RR-46)", () => {
   });
 
   it("rest two periods on the page around the quote, both checked against the saved page", () => {
-    // KashFlow's pricing page puts "Monthly" above the two plans; the quotes do not take it in.
-    expect(all.flatMap((id) => periodProblems(sample(id)).map((p) => [id, p.id]))).toEqual([["uk-mtd-bookkeeping", "c049"], ["uk-mtd-bookkeeping", "c050"]]);
+    // KashFlow's pricing page puts "Monthly" above the two plans; the quotes do not take it in. Otter's pricing page puts "Monthly | Annual" above its plans (RR-62): Business shows "$30 $24 /user/month,
+    // 20% off for 3 months+", and the claim's $30 per user per month is the monthly price; the quote gives the period after the second amount only.
+    expect(all.flatMap((id) => periodProblems(sample(id)).map((p) => [id, p.id]))).toEqual([["uk-mtd-bookkeeping", "c049"], ["uk-mtd-bookkeeping", "c050"], ["us-meeting-notes", "c035"]]);
   });
 });

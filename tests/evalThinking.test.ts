@@ -124,13 +124,13 @@ describe("bar 1's baseline, recounted", () => {
     expect(text).toContain(`    dropped today (l8): ${REPEATS_ANOTHER}`);
   });
 
-  it("finds one repeated point in the published US sample and none in the other two, as THINKING-1.md says", () => {
+  it("finds no repeated point in the three published samples (THINKING-1.md found one in the US sample as it was before RR-62 made it again)", () => {
     const repeats = SAMPLES.map((sample) => {
       const read = parseReportFile(readFileSync(`public${sampleFile(sample.id)}`, "utf8"));
       if (!read.ok) throw new Error(read.message);
       return dropRepeats(read.report.lessons).dropped.map((l) => l.id);
     });
-    expect(repeats).toEqual([["l3"], [], []]);
+    expect(repeats).toEqual([[], [], []]);
   });
 });
 

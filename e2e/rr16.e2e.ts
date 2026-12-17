@@ -145,7 +145,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(image!.height, "the picture goes on past its frame").toBeGreaterThan(frame!.height);
       // The calm look (RR-33): the page is white in light and near black in dark, as every other page is.
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === "light" ? "rgb(255, 255, 255)" : "rgb(15, 17, 21)");
-      await expect(page.getByRole("link", { name: HOME.fullTitle })).toHaveAttribute("href", "#full");
+      await expect(page.getByRole("link", { name: HOME.enterCode })).toHaveAttribute("href", "#full");
       await accessible(page);
       expect(seen.outside, "requests to other hosts").toEqual([]);
       expect(seen.problems, "console errors and page errors").toEqual([]);

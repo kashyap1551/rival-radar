@@ -27,12 +27,13 @@ test("the footer is not printed", async ({ page }) => {
   await expect(page.locator("footer", { hasText: FOOTER.by })).toBeHidden();
 });
 
-test("the access code is said to be on the CV, on the start page and the home page", async ({ page }) => {
+test("the access code is said to be asked for by mail, on the start page and the home page, and no CV is named", async ({ page }) => {
   for (const path of ["/", "/start"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     const text = await page.locator("main").innerText();
     expect(text, path).toContain(ACCESS_CODE_WHERE);
     expect(text, path).not.toContain("owner's access code");
+    expect(text, path).not.toMatch(/\bCV\b/);
   }
 });
 

@@ -760,30 +760,43 @@
     font-size: 1.0625rem;
     line-height: 1.65rem;
   }
+  /* RR-66 (UX-1): the three ways in stand in one row under the headline, all of one height and starting where the headline starts. One small note under them (at most two lines), then the line that the
+     site is still being built, then one line of other links. On a phone the buttons stack, each the full width, and the note follows. */
   .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
     margin-top: 1.75rem;
   }
-  .hero-actions > div {
-    flex: 1 1 13rem;
-    max-width: 17rem;
+  .hero-buttons {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .hero-buttons > a {
+    flex: 0 0 auto;
+    padding-inline: 0.875rem;
+    white-space: nowrap;
   }
   .hero-actions p {
-    margin-top: 0.625rem;
+    margin-top: 0.75rem;
     color: var(--ink-secondary);
     font-size: 0.8125rem;
     line-height: 1.25rem;
   }
-  /* RR-63: the full report is the third way in, on its own line under the two buttons, and the line that the site is still being built stands under all three. */
-  .hero-actions > .hero-full {
-    flex-basis: 100%;
-    max-width: 32.5rem;
+  .hero-note {
+    display: block;
+    max-width: 36rem;
+    margin-top: 0.875rem;
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
   }
   .hero-actions > .hero-building {
-    flex-basis: 100%;
-    margin-top: 0;
+    margin-top: 0.375rem;
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
   }
 
   /* One real piece of a sample report, as HTML: a claim, where it was read, and what changed. Read from the saved sample by code (src/lib/home/facts.ts). */
@@ -1055,13 +1068,15 @@
     min-width: 13rem;
   }
 }
-/* Where the piece has no room beside the words, it stands under them. */
-@media screen and (max-width: 60rem) {
+/* Where the piece has no room beside the words, it stands under them. The three buttons need 30 rem in one row (RR-66: 478 px), so the words keep a column of at least that width. */
+@media screen and (max-width: 66rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     padding-block: 2.5rem;
   }
+}
+@media screen and (max-width: 60rem) {
   .reads {
     flex-direction: column;
   }
@@ -1095,6 +1110,12 @@
   }
   .home-title {
     font-size: 2rem;
+  }
+  .hero-buttons {
+    flex-direction: column;
+  }
+  .hero-buttons > a {
+    width: 100%;
   }
   .home-section {
     padding-block: 2.5rem;
@@ -2254,6 +2275,7 @@
   dd > a.b-claim,
   .home-access,
   .home-links a,
+  .hero-links > a,
   .home-ui p > a,
   .home-access-card p > a,
   .b-glance a,

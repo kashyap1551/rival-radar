@@ -8,6 +8,7 @@ import { dateInWords } from "@/lib/facts/words";
 import { BATTLECARDS_USED_UP } from "@/lib/intake/dailyCap";
 import type { BattlecardsApi } from "@/lib/run/api";
 import type { RunRecord } from "@/lib/run/types";
+import { AccessCodeWhere } from "../../AccessCodeWhere";
 import { input, link, quietButton } from "../../styles";
 import { PLAYCARD_VIEW as WORDS, RUN } from "../../wording";
 import { PLAYCARDS_ID } from "./Playcards";
@@ -76,7 +77,10 @@ export function BattlecardsControl({ offered, run, api, code, onCode, onWritten 
             <label htmlFor="battlecards-code" className="block text-sm font-medium">
               {WORDS.codeLabel}
             </label>
-            <input id="battlecards-code" name="code" type="password" autoComplete="off" className={`${input} mt-1`} />
+            <input id="battlecards-code" name="code" type="password" autoComplete="off" aria-describedby="battlecards-code-where" className={`${input} mt-1`} />
+            <p id="battlecards-code-where" className="mt-1 text-sm text-muted">
+              <AccessCodeWhere />
+            </p>
           </div>
         ) : null}
         <button type="submit" disabled={working !== null} className={quietButton}>

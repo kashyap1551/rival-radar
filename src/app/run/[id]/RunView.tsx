@@ -18,7 +18,7 @@ import { asBrief, needsCode } from "@/lib/run/mode";
 import { createRunner, type Runner } from "@/lib/run/runner";
 import { isSettled, secondsLeft, STEPS, timeLeftText, waitLeftMs } from "@/lib/run/steps";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
-import { button, card, link, title as heading } from "../../styles";
+import { button, card, link, quietButton, title as heading } from "../../styles";
 import { CONFIRM, RUN } from "../../wording";
 import { BattlecardsControl } from "./BattlecardsControl";
 import { CodePrompt } from "./CodePrompt";
@@ -119,9 +119,12 @@ export function RunView({ id, battlecards }: { id: string; battlecards: boolean 
       <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
         <h1 className={heading}>{RUN.missingTitle}</h1>
         <p className="mt-3 text-muted">{RUN.missing}</p>
-        <p className="mt-6">
+        <p className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link href="/start" className={button}>
             {RUN.startNew}
+          </Link>
+          <Link href="/samples" className={quietButton}>
+            {RUN.readSample}
           </Link>
         </p>
       </main>

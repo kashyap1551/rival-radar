@@ -8,6 +8,7 @@ import { canRecheck, recheckReport } from "@/lib/recheck/run";
 import type { Recheck } from "@/lib/report/types";
 import type { RecheckApi } from "@/lib/run/api";
 import type { RunRecord } from "@/lib/run/types";
+import { AccessCodeWhere } from "../../AccessCodeWhere";
 import { input, link, quietButton } from "../../styles";
 import { RECHECK_VIEW as WORDS, RUN } from "../../wording";
 
@@ -53,7 +54,10 @@ export function RecheckControl({ run, api, code, onCode, onFound }: Props) {
               <label htmlFor="recheck-code" className="block text-sm font-medium">
                 {WORDS.codeLabel}
               </label>
-              <input id="recheck-code" name="code" type="password" autoComplete="off" className={`${input} mt-1`} />
+              <input id="recheck-code" name="code" type="password" autoComplete="off" aria-describedby="recheck-code-where" className={`${input} mt-1`} />
+              <p id="recheck-code-where" className="mt-1 text-sm text-muted">
+                <AccessCodeWhere />
+              </p>
             </div>
           ) : null}
           <button type="submit" disabled={working !== null} className={quietButton}>

@@ -7,6 +7,7 @@ import { COUNTRIES } from "@/lib/report/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
 import { openRunStore } from "@/lib/run/idb";
 import { newRun, newRunId } from "@/lib/run/runner";
+import { AccessCodeWhere } from "../AccessCodeWhere";
 import { button, input } from "../styles";
 import { START } from "../wording";
 
@@ -103,7 +104,7 @@ export function StartForm() {
           {START.codeLabel}
         </label>
         <p id="code-help" className="mt-1 text-sm text-muted">
-          {START.codeHelp}
+          {START.codeHelp} <AccessCodeWhere />
         </p>
         <input id="code" name="code" type="password" autoComplete="off" key={saved} defaultValue={saved} aria-describedby="code-help" className={`${input} mt-2`} />
       </div>

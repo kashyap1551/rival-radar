@@ -20,8 +20,10 @@ export const HOME = {
   sample: "Read a sample report",
   sampleHelp: "Three finished reports on real markets. Opening one uses no AI and starts no work.",
   fullTitle: "Have an access code?",
-  // RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: where the access code is.
-  fullHelp: "With the access code (it is on Chinmay's CV, or ask at contact@chinmaykashyap.com) you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
+  // RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the sentence about where the access code is now stands apart (ACCESS_CODE_WHERE), after this one.
+  fullHelp: "With the access code you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
+  // RR-63, DRAFT (row 391): the line under the third way in, on the home page.
+  fullShort: "Needs the access code.",
   codeLabel: "Access code",
   fullSubmit: "Start a full report",
   codeMissing: "Enter your access code, or start a free brief.",
@@ -65,7 +67,12 @@ export const HOME_LOOK = {
 } as const;
 
 // RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: the footer of every page. It replaces the home page's "Rival Radar is a portfolio project by Chinmay Ramesh Kashyap".
+// RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the one sentence that says where the access code is. Every field and every mention of the code shows it exactly (AccessCodeWhere.tsx).
+export const ACCESS_CODE_WHERE = "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";
+
 export const FOOTER = {
+  // RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the line under the footer's, on every page, and once under the two buttons of the home page.
+  building: "Still being built: this is an early version, and more features are on the way.",
   by: "Built by Chinmay Kashyap",
   link: "Read the case study",
   href: "https://chinmaykashyap.com/work/rival-radar/case-study",
@@ -135,8 +142,8 @@ export const START = {
   countriesLegend: "Countries",
   countriesHelp: "Pick at least one.",
   codeLabel: "Access code (optional)",
-  // RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: where the access code is.
-  codeHelp: "With the access code (it is on Chinmay's CV, or ask at contact@chinmaykashyap.com) you get a full report on 5 to 8 competitors. Without it you get a free brief on 3 competitors.",
+  // RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the sentence about where the access code is now stands apart (ACCESS_CODE_WHERE), after this one.
+  codeHelp: "With the access code you get a full report on 5 to 8 competitors. Without it you get a free brief on 3 competitors.",
   submit: "Find competitors",
   starting: "Starting",
   continueTitle: "Your reports",

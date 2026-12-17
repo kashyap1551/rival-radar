@@ -32,6 +32,7 @@ export const FIND = `(() => {
     else if (e.getAttribute('aria-pressed') === 'true') skip = 'the choice that is already made in its group';
     else if (e.getAttribute('aria-current') === 'page' && href && href.startsWith('/') && new URL(href, location.href).pathname === location.pathname) skip = 'the link to the page the visitor is on';
     else if (tag === 'a' && (e.target === '_blank' || /^https?:/.test(href) && new URL(href, location.href).origin !== location.origin)) skip = 'a link to another site';
+    else if (tag === 'a' && /^mailto:/.test(href)) skip = 'a link that opens the visitor\\'s mail (RR-63): it leaves the page and shows nothing in it';
     else if (e.type === 'file') skip = 'opens the computer\\'s file picker';
     else if (e.type === 'text' || e.type === 'password' || tag === 'textarea') skip = 'a field: it takes typing, not a click';
     else if (href && href.startsWith('#claim-')) {

@@ -1,7 +1,7 @@
 {
   "app": "rival-radar",
-  "version": 1,
-  "exportedAt": "2026-12-07T00:03:32.183Z",
+  "version": 2,
+  "exportedAt": "2026-12-17T00:28:05.703Z",
   "report": {
     "mode": "full",
     "idea": "An app that records sales calls and meetings, writes the notes and action items, and sends them to the CRM, for small sales teams in the United States.",
@@ -309,60 +309,87 @@
       },
       {
         "id": "c031",
-        "text": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+        "text": "Otter has pricing plans for individuals, teams, organizations, and enterprises.",
         "competitor": "Otter Business",
-        "sourceUrl": "https://otter.ai/us",
-        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-        "capturedAt": "2026-12-06T23:53:42.740Z",
+        "sourceUrl": "https://otter.ai/pricing",
+        "quote": "Otter has pricing plans for individuals, teams, organizations, and enterprises.",
+        "capturedAt": "2026-12-17T00:27:41.652Z",
         "kind": "fact"
       },
       {
         "id": "c032",
-        "text": "Lists real-time transcription: The product uses artificial intelligence to provide real-time transcription of meetings.",
+        "text": "Get automated transcripts, meeting notes, and summaries with action items using Otter.",
         "competitor": "Otter Business",
-        "sourceUrl": "https://otter.ai/us/business",
-        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-        "capturedAt": "2026-12-06T23:53:45.416Z",
+        "sourceUrl": "https://otter.ai/business",
+        "quote": "Get the most from meetings with AI Get automated transcripts, meeting notes, and summaries with action items using Otter.",
+        "capturedAt": "2026-12-17T00:27:34.295Z",
         "kind": "fact"
       },
       {
         "id": "c033",
-        "text": "Lists searchable notes: The generated meeting notes are searchable.",
+        "text": "Basic plan is priced at Free.",
         "competitor": "Otter Business",
-        "sourceUrl": "https://otter.ai/us/business",
-        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-        "capturedAt": "2026-12-06T23:53:45.416Z",
+        "sourceUrl": "https://otter.ai/pricing",
+        "quote": "Basic For those who want to give it a try Free",
+        "capturedAt": "2026-12-17T00:27:41.652Z",
         "kind": "fact"
       },
       {
         "id": "c034",
-        "text": "Lists shareable notes: The generated meeting notes are shareable.",
+        "text": "Pro plan costs $16.99 per user per month on monthly billing.",
         "competitor": "Otter Business",
-        "sourceUrl": "https://otter.ai/us/business",
-        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-        "capturedAt": "2026-12-06T23:53:45.416Z",
-        "kind": "fact"
+        "sourceUrl": "https://otter.ai/pricing",
+        "quote": "Pro For individuals and small teams $16.99 /user/month",
+        "capturedAt": "2026-12-17T00:27:41.652Z",
+        "kind": "reading"
       },
       {
         "id": "c035",
-        "text": "Lists accessible notes: The generated meeting notes are accessible.",
+        "text": "Business plan costs $30 per user per month, shown with a $24 price.",
         "competitor": "Otter Business",
-        "sourceUrl": "https://otter.ai/us/business",
-        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-        "capturedAt": "2026-12-06T23:53:45.416Z",
-        "kind": "fact"
+        "sourceUrl": "https://otter.ai/pricing",
+        "quote": "Business Best Value For medium-sized teams $30 $24 /user/month",
+        "capturedAt": "2026-12-17T00:27:41.652Z",
+        "kind": "reading"
       },
       {
         "id": "c036",
-        "text": "Lists secure notes: The generated meeting notes are secure.",
+        "text": "Enterprise plan has custom pricing.",
         "competitor": "Otter Business",
-        "sourceUrl": "https://otter.ai/us/business",
-        "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-        "capturedAt": "2026-12-06T23:53:45.416Z",
+        "sourceUrl": "https://otter.ai/pricing",
+        "quote": "Enterprise For large teams and companies Custom pricing",
+        "capturedAt": "2026-12-17T00:27:41.652Z",
         "kind": "fact"
       },
       {
         "id": "c037",
+        "text": "The Basic plan is free.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/pricing",
+        "quote": "Basic For those who want to give it a try Free",
+        "capturedAt": "2026-12-17T00:27:41.652Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c038",
+        "text": "There is a 7-day free trial.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/business",
+        "quote": "Start 7-day free trial",
+        "capturedAt": "2026-12-17T00:27:34.295Z",
+        "kind": "fact"
+      },
+      {
+        "id": "c039",
+        "text": "Both self-serve sign-up (start for free) and talk to sales (schedule a demo, contact sales) are offered.",
+        "competitor": "Otter Business",
+        "sourceUrl": "https://otter.ai/business",
+        "quote": "Contact Sales Schedule a Demo",
+        "capturedAt": "2026-12-17T00:27:34.295Z",
+        "kind": "reading"
+      },
+      {
+        "id": "c040",
         "text": "The platform is designed for sales leaders and sales enablement teams.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/",
@@ -371,7 +398,7 @@
         "kind": "reading"
       },
       {
-        "id": "c038",
+        "id": "c041",
         "text": "Avoma accelerates growth with an all-in-one AI platform that automates note-taking, scheduling, call coaching, and CRM updates.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/",
@@ -380,7 +407,7 @@
         "kind": "fact"
       },
       {
-        "id": "c039",
+        "id": "c042",
         "text": "The Enterprise plan is priced at $39 per recorder seat per month with annual billing.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/pricing",
@@ -389,7 +416,7 @@
         "kind": "reading"
       },
       {
-        "id": "c040",
+        "id": "c043",
         "text": "View-only seats are always free at $0 per user per month.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/",
@@ -398,7 +425,7 @@
         "kind": "fact"
       },
       {
-        "id": "c041",
+        "id": "c044",
         "text": "There is a 14-day free trial of the Organization plan that does not require a credit card.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/pricing",
@@ -407,7 +434,7 @@
         "kind": "reading"
       },
       {
-        "id": "c042",
+        "id": "c045",
         "text": "The product offers both self-service sign-up and the option to schedule a demo with sales.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/",
@@ -416,7 +443,7 @@
         "kind": "fact"
       },
       {
-        "id": "c043",
+        "id": "c046",
         "text": "The free tier now includes viewers instead of listeners. Seen on 23 March 2025, then on 30 May 2025.",
         "competitor": "Avoma",
         "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
@@ -425,7 +452,7 @@
         "kind": "fact"
       },
       {
-        "id": "c044",
+        "id": "c047",
         "text": "The free trial is now specified for the Organization plan. Seen on 23 March 2025, then on 30 May 2025.",
         "competitor": "Avoma",
         "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
@@ -434,7 +461,7 @@
         "kind": "fact"
       },
       {
-        "id": "c045",
+        "id": "c048",
         "text": "The headline changed wording from “advanced functionalities” to “advanced value”. Seen on 23 March 2025, then on 30 May 2025.",
         "competitor": "Avoma",
         "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
@@ -443,7 +470,7 @@
         "kind": "fact"
       },
       {
-        "id": "c046",
+        "id": "c049",
         "text": "The description of who uses Avoma changed from \"small and large organizations\" to \"large and small next generation modern organizations\". Seen on 15 March 2025, then on 24 June 2025.",
         "competitor": "Avoma",
         "sourceUrl": "https://web.archive.org/web/20250624005927/https://www.avoma.com/",
@@ -452,7 +479,7 @@
         "kind": "fact"
       },
       {
-        "id": "c047",
+        "id": "c050",
         "text": "Lists meeting recording: The product auto-records video and audio across all conferencing tools.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -461,7 +488,7 @@
         "kind": "fact"
       },
       {
-        "id": "c048",
+        "id": "c051",
         "text": "Lists ai meeting transcription: It captures real-time, speaker identified transcripts.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -470,7 +497,7 @@
         "kind": "fact"
       },
       {
-        "id": "c049",
+        "id": "c052",
         "text": "Lists meeting notes: The system generates structured AI summaries instantly.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -479,7 +506,7 @@
         "kind": "fact"
       },
       {
-        "id": "c050",
+        "id": "c053",
         "text": "Lists crm data entry: Meeting data is pushed to your CRM without manual work.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -488,7 +515,7 @@
         "kind": "fact"
       },
       {
-        "id": "c051",
+        "id": "c054",
         "text": "Lists ai sales coaching: It delivers personalized coaching at scale for your team.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -497,7 +524,7 @@
         "kind": "fact"
       },
       {
-        "id": "c052",
+        "id": "c055",
         "text": "Lists real-time sales guidance: The product provides real-time sales guidance.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -506,7 +533,7 @@
         "kind": "fact"
       },
       {
-        "id": "c053",
+        "id": "c056",
         "text": "Lists sales forecasting: The platform offers sales forecasting capabilities.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -515,7 +542,7 @@
         "kind": "fact"
       },
       {
-        "id": "c054",
+        "id": "c057",
         "text": "Lists sales performance management: It includes sales performance management features.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -524,7 +551,7 @@
         "kind": "fact"
       },
       {
-        "id": "c055",
+        "id": "c058",
         "text": "Lists scheduled prompts: Users can set a question or report query once and receive automated responses on a chosen cadence.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -533,7 +560,7 @@
         "kind": "fact"
       },
       {
-        "id": "c056",
+        "id": "c059",
         "text": "Lists prompt libraries: Collections of pre-built questions are organized by function and shared at the organization level.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -542,7 +569,7 @@
         "kind": "fact"
       },
       {
-        "id": "c057",
+        "id": "c060",
         "text": "Lists in-call access: Ask Avoma opens in the recording overlay within the desktop app to check details without leaving the call.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -551,7 +578,7 @@
         "kind": "fact"
       },
       {
-        "id": "c058",
+        "id": "c061",
         "text": "Lists context tagging: Users can tag a meeting, deal, account, user, team, or playlist so Ask Avoma answers from that context only.",
         "competitor": "Avoma",
         "sourceUrl": "https://www.avoma.com/agentic-platform/ask-avoma",
@@ -634,12 +661,12 @@
       {
         "id": "n015",
         "competitor": null,
-        "text": "2 of 4 competitors show a free plan on the pages read: Fireflies AI, Avoma."
+        "text": "3 of 4 competitors show a free plan on the pages read: Fireflies AI, Otter Business, Avoma."
       },
       {
         "id": "n016",
         "competitor": null,
-        "text": "1 of 4 competitors shows a free trial on the pages read: Avoma."
+        "text": "2 of 4 competitors show a free trial on the pages read: Otter Business, Avoma."
       },
       {
         "id": "n017",
@@ -758,17 +785,17 @@
           "claimIds": [
             "c001",
             "c002",
-            "c007",
-            "n001"
+            "n001",
+            "c003"
           ]
         },
         {
           "competitor": "Chorus",
-          "role": "challenger",
+          "role": "newcomer",
           "claimIds": [
             "n004",
             "n005",
-            "n023"
+            "n006"
           ]
         },
         {
@@ -776,55 +803,45 @@
           "role": "challenger",
           "claimIds": [
             "c014",
-            "c015",
-            "c016",
+            "c017",
+            "c027",
             "n007"
           ]
         },
         {
           "competitor": "Otter Business",
-          "role": "newcomer",
+          "role": "challenger",
           "claimIds": [
             "c031",
-            "c032",
-            "n010"
+            "c038",
+            "c034",
+            "n011"
           ]
         },
         {
           "competitor": "Avoma",
           "role": "challenger",
           "claimIds": [
-            "c037",
-            "c038",
-            "c039",
-            "n015"
+            "c040",
+            "c042",
+            "c053",
+            "c043"
           ]
         }
       ],
       "summary": [
         {
-          "text": "Gong has rebranded from 'Revenue Intelligence Platform' to 'Revenue AI Platform' between March and June 2025, signaling a shift towards AI-centric positioning.",
+          "text": "Competitors are adding AI agents and wider platforms, as Gong's headline moved from Revenue Intelligence Platform to Revenue AI Platform.",
           "claimIds": [
-            "c004"
+            "c004",
+            "c002"
           ]
         },
         {
-          "text": "Avoma updated its free tier to include viewers instead of listeners and specified its free trial for the Organization plan between March and May 2025.",
+          "text": "Avoma's free tier changed from listeners to viewers, and its trial moved to the Organization plan, showing the free-tier terms are still shifting.",
           "claimIds": [
-            "c043",
-            "c044"
-          ]
-        },
-        {
-          "text": "Avoma changed its target audience description from 'small and large organizations' to 'large and small next generation modern organizations' between March and June 2025.",
-          "claimIds": [
-            "c046"
-          ]
-        },
-        {
-          "text": "Gong lists 300+ partners and integrations, indicating a broad ecosystem strategy for connecting systems and automating workflows.",
-          "claimIds": [
-            "c007"
+            "c046",
+            "c047"
           ]
         }
       ]
@@ -905,25 +922,31 @@
       },
       {
         "competitor": "Otter Business",
-        "audience": null,
-        "promise": {
+        "audience": {
           "id": "c031",
-          "text": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
+          "text": "Otter has pricing plans for individuals, teams, organizations, and enterprises.",
           "competitor": "Otter Business",
-          "sourceUrl": "https://otter.ai/us",
-          "quote": "Otter.ai uses artificial intelligence to empower users with real-time transcription meeting notes that are shareable, searchable, accessible and secure.",
-          "capturedAt": "2026-12-06T23:53:42.740Z",
+          "sourceUrl": "https://otter.ai/pricing",
+          "quote": "Otter has pricing plans for individuals, teams, organizations, and enterprises.",
+          "capturedAt": "2026-12-17T00:27:41.652Z",
+          "kind": "fact"
+        },
+        "promise": {
+          "id": "c032",
+          "text": "Get automated transcripts, meeting notes, and summaries with action items using Otter.",
+          "competitor": "Otter Business",
+          "sourceUrl": "https://otter.ai/business",
+          "quote": "Get the most from meetings with AI Get automated transcripts, meeting notes, and summaries with action items using Otter.",
+          "capturedAt": "2026-12-17T00:27:34.295Z",
           "kind": "fact"
         },
         "changes": [],
-        "notFound": [
-          "Not found on the pages read: sales motion (home page, product page and pricing page, read on 6 December 2026)."
-        ]
+        "notFound": []
       },
       {
         "competitor": "Avoma",
         "audience": {
-          "id": "c037",
+          "id": "c040",
           "text": "The platform is designed for sales leaders and sales enablement teams.",
           "competitor": "Avoma",
           "sourceUrl": "https://www.avoma.com/",
@@ -932,7 +955,7 @@
           "kind": "reading"
         },
         "promise": {
-          "id": "c038",
+          "id": "c041",
           "text": "Avoma accelerates growth with an all-in-one AI platform that automates note-taking, scheduling, call coaching, and CRM updates.",
           "competitor": "Avoma",
           "sourceUrl": "https://www.avoma.com/",
@@ -942,7 +965,7 @@
         },
         "changes": [
           {
-            "id": "c045",
+            "id": "c048",
             "text": "The headline changed wording from “advanced functionalities” to “advanced value”. Seen on 23 March 2025, then on 30 May 2025.",
             "competitor": "Avoma",
             "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
@@ -957,7 +980,7 @@
             }
           },
           {
-            "id": "c046",
+            "id": "c049",
             "text": "The description of who uses Avoma changed from \"small and large organizations\" to \"large and small next generation modern organizations\". Seen on 15 March 2025, then on 24 June 2025.",
             "competitor": "Avoma",
             "sourceUrl": "https://web.archive.org/web/20250624005927/https://www.avoma.com/",
@@ -1041,17 +1064,30 @@
       },
       {
         "competitor": "Otter Business",
-        "plans": [],
-        "freeTier": "unknown",
-        "freeTierClaimId": null,
-        "trial": "unknown",
-        "trialClaimId": null,
-        "priceMoves": [],
-        "notFound": [
-          "Not found on the pages read: a free plan (home page, product page and pricing page, read on 6 December 2026).",
-          "Not found on the pages read: a free trial (home page, product page and pricing page, read on 6 December 2026).",
-          "Not found on the pages read: prices (home page, product page and pricing page, read on 6 December 2026)."
+        "plans": [
+          {
+            "name": "Basic",
+            "claimId": "c033"
+          },
+          {
+            "name": "Pro",
+            "claimId": "c034"
+          },
+          {
+            "name": "Business",
+            "claimId": "c035"
+          },
+          {
+            "name": "Enterprise",
+            "claimId": "c036"
+          }
         ],
+        "freeTier": "yes",
+        "freeTierClaimId": "c037",
+        "trial": "yes",
+        "trialClaimId": "c038",
+        "priceMoves": [],
+        "notFound": [],
         "olderFreeTier": null,
         "olderTrial": null
       },
@@ -1060,16 +1096,16 @@
         "plans": [
           {
             "name": "Enterprise",
-            "claimId": "c039"
+            "claimId": "c042"
           }
         ],
         "freeTier": "yes",
-        "freeTierClaimId": "c040",
+        "freeTierClaimId": "c043",
         "trial": "yes",
-        "trialClaimId": "c041",
+        "trialClaimId": "c044",
         "priceMoves": [
           {
-            "id": "c043",
+            "id": "c046",
             "text": "The free tier now includes viewers instead of listeners. Seen on 23 March 2025, then on 30 May 2025.",
             "competitor": "Avoma",
             "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
@@ -1084,7 +1120,7 @@
             }
           },
           {
-            "id": "c044",
+            "id": "c047",
             "text": "The free trial is now specified for the Organization plan. Seen on 23 March 2025, then on 30 May 2025.",
             "competitor": "Avoma",
             "sourceUrl": "https://web.archive.org/web/20250530060707/https://www.avoma.com/pricing",
@@ -1114,13 +1150,6 @@
         "onlyOne": null
       },
       {
-        "name": "accessible notes",
-        "claimIdByCompetitor": {
-          "Otter Business": "c035"
-        },
-        "onlyOne": "Otter Business"
-      },
-      {
         "name": "action items",
         "claimIdByCompetitor": {
           "Fireflies AI": "c022"
@@ -1144,14 +1173,14 @@
       {
         "name": "ai meeting transcription",
         "claimIdByCompetitor": {
-          "Avoma": "c048"
+          "Avoma": "c051"
         },
         "onlyOne": "Avoma"
       },
       {
         "name": "ai sales coaching",
         "claimIdByCompetitor": {
-          "Avoma": "c051"
+          "Avoma": "c054"
         },
         "onlyOne": "Avoma"
       },
@@ -1186,14 +1215,14 @@
       {
         "name": "context tagging",
         "claimIdByCompetitor": {
-          "Avoma": "c058"
+          "Avoma": "c061"
         },
         "onlyOne": "Avoma"
       },
       {
         "name": "crm data entry",
         "claimIdByCompetitor": {
-          "Avoma": "c050"
+          "Avoma": "c053"
         },
         "onlyOne": "Avoma"
       },
@@ -1207,7 +1236,7 @@
       {
         "name": "in-call access",
         "claimIdByCompetitor": {
-          "Avoma": "c057"
+          "Avoma": "c060"
         },
         "onlyOne": "Avoma"
       },
@@ -1221,14 +1250,14 @@
       {
         "name": "meeting notes",
         "claimIdByCompetitor": {
-          "Avoma": "c049"
+          "Avoma": "c052"
         },
         "onlyOne": "Avoma"
       },
       {
         "name": "meeting recording",
         "claimIdByCompetitor": {
-          "Avoma": "c047"
+          "Avoma": "c050"
         },
         "onlyOne": "Avoma"
       },
@@ -1249,7 +1278,7 @@
       {
         "name": "prompt libraries",
         "claimIdByCompetitor": {
-          "Avoma": "c056"
+          "Avoma": "c059"
         },
         "onlyOne": "Avoma"
       },
@@ -1263,16 +1292,9 @@
       {
         "name": "real-time sales guidance",
         "claimIdByCompetitor": {
-          "Avoma": "c052"
+          "Avoma": "c055"
         },
         "onlyOne": "Avoma"
-      },
-      {
-        "name": "real-time transcription",
-        "claimIdByCompetitor": {
-          "Otter Business": "c032"
-        },
-        "onlyOne": "Otter Business"
       },
       {
         "name": "revenue graph",
@@ -1291,37 +1313,23 @@
       {
         "name": "sales forecasting",
         "claimIdByCompetitor": {
-          "Avoma": "c053"
+          "Avoma": "c056"
         },
         "onlyOne": "Avoma"
       },
       {
         "name": "sales performance management",
         "claimIdByCompetitor": {
-          "Avoma": "c054"
+          "Avoma": "c057"
         },
         "onlyOne": "Avoma"
       },
       {
         "name": "scheduled prompts",
         "claimIdByCompetitor": {
-          "Avoma": "c055"
+          "Avoma": "c058"
         },
         "onlyOne": "Avoma"
-      },
-      {
-        "name": "searchable notes",
-        "claimIdByCompetitor": {
-          "Otter Business": "c033"
-        },
-        "onlyOne": "Otter Business"
-      },
-      {
-        "name": "secure notes",
-        "claimIdByCompetitor": {
-          "Otter Business": "c036"
-        },
-        "onlyOne": "Otter Business"
       },
       {
         "name": "security",
@@ -1329,13 +1337,6 @@
           "Gong.io": "c011"
         },
         "onlyOne": "Gong.io"
-      },
-      {
-        "name": "shareable notes",
-        "claimIdByCompetitor": {
-          "Otter Business": "c034"
-        },
-        "onlyOne": "Otter Business"
       },
       {
         "name": "soundbites",
@@ -1356,7 +1357,7 @@
     "selling": [
       {
         "competitor": "Gong.io",
-        "motion": "unknown",
+        "motion": "talk to sales",
         "freeTrial": "unknown",
         "demoCall": "unknown",
         "openRoles": [],
@@ -1410,9 +1411,9 @@
       },
       {
         "competitor": "Otter Business",
-        "motion": "unknown",
-        "freeTrial": "unknown",
-        "demoCall": "unknown",
+        "motion": "both",
+        "freeTrial": "yes",
+        "demoCall": "yes",
         "openRoles": [
           {
             "team": "Sales",
@@ -1422,9 +1423,9 @@
             ]
           }
         ],
-        "motionClaimId": null,
-        "trialClaimId": null,
-        "demoClaimId": null,
+        "motionClaimId": "c039",
+        "trialClaimId": "c038",
+        "demoClaimId": "c039",
         "rolesCountId": "n010",
         "careers": {
           "url": "https://otter.ai/careers",
@@ -1445,9 +1446,9 @@
         "freeTrial": "yes",
         "demoCall": "yes",
         "openRoles": [],
-        "motionClaimId": "c042",
-        "trialClaimId": "c041",
-        "demoClaimId": "c042",
+        "motionClaimId": "c045",
+        "trialClaimId": "c044",
+        "demoClaimId": "c045",
         "rolesCountId": null,
         "careers": {
           "url": "https://www.avoma.com/careers",
@@ -2465,91 +2466,96 @@
       {
         "id": "l1",
         "kind": "gap",
-        "text": "Chorus users complain that the mobile app crashes constantly and fails to load videos, citing reviews that describe it as getting stuck 99% of the time. Build a mobile experience that reliably plays recordings without crashing.",
+        "text": "Small teams are priced out of Gong's enterprise-style motion (demo or form to get a proposal), so a self-serve app that starts free has room; Gong's pricing is not published, so it is an open gap rather than a number to beat.",
         "claimIds": [
-          "n004",
-          "n023",
-          "n025"
-        ]
+          "c003",
+          "c001"
+        ],
+        "reading": true
       },
       {
         "id": "l2",
         "kind": "gap",
-        "text": "Gong users report that the mobile app lacks basic functionality like copy-paste and commenting on calls, which works on desktop. Ensure core note-taking and annotation features work identically on mobile and desktop.",
+        "text": "Three of the four competitors whose pages could be read offer a free plan and two offer a free trial, so a free tier alone won't set you apart; the gap is in clear, self-serve action items pushed to the CRM for small teams.",
         "claimIds": [
-          "n017",
-          "n018",
-          "n019"
-        ]
+          "n015",
+          "n016"
+        ],
+        "reading": true
       },
       {
         "id": "l3",
-        "kind": "gap",
-        "text": "Gong users note missing features like the inability to add comments on calls in the mobile app. Include robust mobile commenting and annotation capabilities to meet user expectations for on-the-go review.",
+        "kind": "copy",
+        "text": "Copy Fireflies' self-serve path: a free plan that starts without a sales call, with action items and CRM notes created automatically after each meeting.",
         "claimIds": [
-          "n017",
-          "n018"
+          "c016",
+          "c020",
+          "c022",
+          "c027"
         ]
       },
       {
         "id": "l4",
         "kind": "copy",
-        "text": "Fireflies AI offers a free plan at $0 and a Pro plan at $10 per seat per month, making it accessible for small teams. Adopt a similar low-entry price point to attract small US sales teams away from enterprise-only tools.",
+        "text": "Copy Avoma's CRM auto-entry, which pushes meeting data to the CRM without manual work, since several competitors list CRM integration as a core feature.",
         "claimIds": [
-          "c016",
-          "c017",
-          "c014"
-        ]
+          "c053",
+          "n014"
+        ],
+        "reading": true
       },
       {
         "id": "l5",
         "kind": "copy",
-        "text": "Avoma and Fireflies AI both emphasize automatic CRM data entry and note-taking as core features. Highlight automatic CRM sync as a primary benefit, as it is a key differentiator for sales teams.",
+        "text": "Copy Otter's pricing transparency: it publishes per-user monthly prices for Pro and Business, which helps small teams compare before they talk to anyone.",
         "claimIds": [
-          "c050",
-          "c027",
-          "c012"
+          "c034",
+          "c035"
         ]
       },
       {
         "id": "l6",
-        "kind": "copy",
-        "text": "Fireflies AI and Avoma both offer free trials or free plans to attract users. Provide a free trial or free tier to allow small teams to test the product without commitment.",
+        "kind": "avoid",
+        "text": "Avoid shipping a buggy mobile app: Chorus users give 1-2 stars for crashes and login loops (11 of 12 bug reviews), and Fireflies users report accuracy problems (9 accuracy reviews), so test reliability before launch.",
         "claimIds": [
-          "c016",
-          "c041",
-          "n015"
-        ]
+          "n005",
+          "n023",
+          "n024",
+          "n007"
+        ],
+        "reading": true
       },
       {
         "id": "l7",
         "kind": "avoid",
-        "text": "Gong uses a talk-to-sales motion requiring a demo or form for a proposal, which may deter small teams. Offer self-service sign-up to lower the barrier to entry for small sales teams.",
+        "text": "Avoid a poor mobile experience: Gong reviewers complain the app lacks commenting on calls and copy-paste, a missing-features theme, so keep core flows working on phones.",
         "claimIds": [
-          "c003",
-          "c042"
+          "n017",
+          "n018",
+          "n001"
         ]
       },
       {
         "id": "l8",
-        "kind": "avoid",
-        "text": "Chorus reviews frequently mention bugs and speed issues, with 12 of 19 reviews tagged as bugs. Prioritize stability and performance to avoid the negative reputation Chorus has in the mobile space.",
+        "kind": "pitch",
+        "text": "Suggested pitch: Your sales call notes and action items, written and sent to your CRM automatically, for small sales teams you can start in minutes.",
         "claimIds": [
-          "n004",
-          "n005",
-          "n023"
+          "c008",
+          "c022",
+          "c027",
+          "c053"
         ]
       },
       {
         "id": "l9",
-        "kind": "pitch",
-        "text": "Suggested pitch: 'The AI sales copilot that records calls, writes notes, and updates your CRM automatically, built for small teams.'",
+        "kind": "price",
+        "text": "Suggested price, a suggestion only: sit between Fireflies' $10 Pro and $19 Business per seat per month (annual), for example about $15 per seat, with a free tier as entry.",
         "claimIds": [
-          "c038",
-          "c015",
-          "c027"
+          "c017",
+          "c018",
+          "c016"
         ],
-        "reading": true
+        "ourSuggestion": true
       }
     ],
     "sources": {
@@ -2891,21 +2897,21 @@
           "readFromArchive": false
         },
         {
-          "url": "https://otter.ai/us",
+          "url": "https://otter.ai/",
           "what": "Otter Business: home page",
-          "capturedAt": "2026-12-06T23:53:42.740Z",
+          "capturedAt": "2026-12-17T00:27:27.847Z",
           "readFromArchive": false
         },
         {
-          "url": "https://otter.ai/us/business",
+          "url": "https://otter.ai/business",
           "what": "Otter Business: product page",
-          "capturedAt": "2026-12-06T23:53:45.416Z",
+          "capturedAt": "2026-12-17T00:27:34.295Z",
           "readFromArchive": false
         },
         {
-          "url": "https://otter.ai/us/pricing",
+          "url": "https://otter.ai/pricing",
           "what": "Otter Business: pricing page",
-          "capturedAt": "2026-12-06T23:53:48.585Z",
+          "capturedAt": "2026-12-17T00:27:41.652Z",
           "readFromArchive": false
         },
         {
@@ -3085,10 +3091,10 @@
           "reason": "The careers page was read, and the AI found no open role on it."
         }
       ],
-      "claimsDropped": 8,
+      "claimsDropped": 13,
       "lessonsDropped": [
         {
-          "text": "Suggested price: $15 per seat per month, positioned between Fireflies AI's $10 Pro plan and $19 Business plan to offer a mid-tier option for small teams.",
+          "text": "Otter lists a 7-day free trial and a self-serve sign-up, yet reviewers of Otter's Hacker News threads mostly complain about support, so good support for small teams is a gap to fill.",
           "reasons": [
             "the entries it cites do not state it (the second check)"
           ]

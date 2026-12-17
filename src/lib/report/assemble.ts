@@ -3,6 +3,7 @@ import { isPrice, mayCoverSeveral, namedLine, otherLineCount, otherProductCount 
 import { notFoundText } from "../facts/words";
 import type { HistoryOutcome } from "../history/types";
 import { STEP_IDS, type RunRecord } from "../run/types";
+import { qualifyDenominators } from "./denominator";
 import { buildEvidence, claimsOf, type BuiltEvidence, type CompetitorInput, type TaggedText } from "./evidence";
 import type { LessonsResult } from "./lessons";
 import { countByTeam } from "../selling/count";
@@ -260,14 +261,14 @@ export function assembleReport(run: RunRecord): Report {
     competitors: confirmed.map((c) => ({ name: c.product, domain: c.domain, reason: c.reason })),
     claims: claimsOf(built),
     counted: built.counts,
-    market: { players, summary: lessons?.summary ?? [] },
+    market: { players, summary: qualifyDenominators(lessons?.summary ?? [], built.counts, confirmed.length) },
     positioning,
     pricing,
     offer: offerGrid(built),
     ...(offers.length > 0 ? { offerRead: true } : {}),
     selling,
     voice,
-    lessons: lessons?.lessons ?? [],
+    lessons: qualifyDenominators(lessons?.lessons ?? [], built.counts, confirmed.length),
     sources: {
       used: sourcesOf(run),
       couldNotRead: couldNotRead(run, lessons),

@@ -910,6 +910,11 @@
   "It is now at {}, so it was not compared.": "approved",
   "It was not read for the report, so there is nothing to compare.": "approved"
  },
+ "src/lib/report/denominator.ts": {
+  "whose pages could be read": 390,
+  "\\b({}) of (?:the )?({}) competitors?\\b(?! {})": "not shown: a pattern that finds words, it prints nothing",
+  "{} of the {} competitors {}": "not shown: the AI's own sentence with the words of row 390 added after it, and \"of the\""
+ },
  "src/lib/report/assemble.ts": {
   "These open roles are the whole company's: the careers page belongs to {}, not to {}.": "approved",
   "{} {} words show a discount or an offer, so it cannot be told whether the usual price changed.": "approved",

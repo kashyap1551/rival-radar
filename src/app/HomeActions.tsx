@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { storeAccessCode } from "@/lib/run/access";
-import { AccessCodeWhere } from "./AccessCodeWhere";
-import { button, card, input, quietButton } from "./styles";
+import { AccessCodeWhere, MailText } from "./AccessCodeWhere";
+import { button, card, input, link, quietButton } from "./styles";
 import { FOOTER, FRAME, HOME } from "./wording";
 
 // The ways in from the home page. Starting a free brief forgets any code held in the page; the code of a full report is held for the page only (src/lib/run/access.ts).
@@ -22,28 +22,31 @@ export const StartLink = () => (
 export function HeroActions() {
   return (
     <div className="hero-actions">
-      <div>
+      {/* RR-66 (UX-1): the three ways in stand in one row, with no line under any one of them. Below them, one note that says what opens without a code, one line of other links, and the still-being-built line. */}
+      <div className="hero-buttons">
         <Link href="/start" onClick={forget} className={`${button} home-big`}>
           {HOME.freeBrief}
         </Link>
-        <p>{HOME.freeBriefHelp}</p>
-      </div>
-      <div>
         <Link href="/samples" className={`${quietButton} home-big`}>
           {HOME.sample}
         </Link>
-        <p>{HOME.sampleHelp}</p>
-      </div>
-      {/* RR-63: the third way in, so that a first-time visitor sees all three at once: a sample (no AI), a free brief (no code) and a full report (needs the access code). */}
-      <div className="hero-full">
         <a href="#full" className={`${quietButton} home-big`}>
           {HOME.fullSubmit}
         </a>
-        <p>
-          {HOME.fullShort} <AccessCodeWhere />
-        </p>
       </div>
+      <MailText text={HOME.heroNote} className="hero-note" />
       <p className="hero-building">{FOOTER.building}</p>
+      <p className="hero-links">
+        <a href={HOME.githubHref} className={link} rel="noopener">
+          {HOME.github}
+        </a>
+        <Link href="/plans" className={link}>
+          {FRAME.plans}
+        </Link>
+        <a href={FOOTER.href} className={link} rel="noopener">
+          {FOOTER.link}
+        </a>
+      </p>
     </div>
   );
 }

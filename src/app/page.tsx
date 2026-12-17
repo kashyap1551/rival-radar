@@ -47,7 +47,7 @@ export default function Home() {
             <Link href="/plans">{FRAME.plans}</Link>
           </nav>
           <a href="#full" className="home-access">
-            {HOME.fullTitle}
+            {HOME.enterCode}
           </a>
           <StartLink />
         </header>

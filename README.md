@@ -10,11 +10,11 @@ Rival Radar turns a startup idea into a market report on its competitors, for fo
 
 - **Read a sample report.** Three finished reports on real markets (US, India, UK). Opening one uses no AI and starts no work, and needs no code.
 - **Start a free brief.** Three competitors, their websites and how those changed. No code needed. It runs on Groq's free allowance, while the day's capacity lasts.
-- **Start a full report.** 5 to 8 competitors, with reviews, comments, their offer and who they are hiring. It needs the access code: the access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.
+- **Start a full report.** 5 to 8 competitors, with reviews, comments, their offer and who they are hiring. Needs an access code. Ask for one at contact@chinmaykashyap.com.
 
 Still being built: this is an early version, and more features are on the way.
 
-![The home page on a computer and a phone, as it is live: the three ways in, and the line that the site is still being built](docs/pictures/rr-64/home-computer-and-phone.jpg)
+![The home page on a computer and a phone, as it is live: the three ways in, and the line that the site is still being built](docs/pictures/rr-66/home-computer-and-phone.jpg)
 
 ## What is new
 

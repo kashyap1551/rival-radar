@@ -4,20 +4,18 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Where things are (17 December 2026)
 
-- `main` is at `542c309` (pull request #43). It holds RR-00 to RR-61b and is live at https://rival-radar-olive.vercel.app.
-- RR-62 is on `rr-62-publish`, from `main` with RR-61c, pushed, for the reviewer to merge.
-- RR-63 (`rr-63-polish`), RR-64 (`rr-64-docs`) and RR-65 (`rr-65-real-run-fixes`) each sit on the one before. All pushed. Merge in order: RR-62 to RR-65.
+- `main` is at `dd5b253` (pull request #47). It holds RR-00 to RR-65 and is live at https://rival-radar-olive.vercel.app.
+- RR-66 (UX-1) is on `rr-66-hero`, from `main`, pushed, no pull request: one row of three hero buttons, one note, and the access-code sentence without a CV ([round](rounds/RR-66.md)). The other four products are not in this repository.
 
 ## Done on 15 to 17 December
 
 - RR-45 to RR-60: prices kept only when the page names the product; accessibility sweep; tag test set; blind kit; every number traced.
-- RR-61 to RR-64: price map reads the quote; US sample made again; footer line and access-code sentence everywhere; README and handoff ([rounds](rounds/)).
-- RR-65: fixes from a real run: archive reads (Node's `fetch` got 429), partner pages, "none offer" lessons, "$2 50" prices, proposals ([round](rounds/RR-65.md)).
+- RR-61 to RR-65: price map reads the quote; US sample made again; footer line; README and handoff; fixes from a real run (archive reads, partner pages, "none offer" lessons, "$2 50" prices, proposals).
 
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** merge `rr-62-publish`, `rr-63-polish`, `rr-64-docs`, then `rr-65-real-run-fixes`. No wording is waiting.
+- **Reviewer (an AI):** merge `rr-66-hero`. No wording is waiting.
 - **Builder:** nothing.
 - **Owner, to try:** a live run of the restaurant-scheduling idea: are Sling and Homebase named, are all copies read, is any "none offer" lesson shown? (RR-65 made no AI call.)
 - **Paid runs, only on the owner's go word:** `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.
@@ -35,4 +33,4 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Next round
 
-RR-66. Start: `git switch main && git pull --ff-only`.
+RR-67. Start: `git switch main && git pull --ff-only`.

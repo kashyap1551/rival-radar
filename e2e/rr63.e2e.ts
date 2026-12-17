@@ -17,33 +17,30 @@ for (const path of PAGES) {
   });
 }
 
-test("the home page says it once under the two buttons, and once in its footer", async ({ page }) => {
+test("the home page says it once under the hero note, and once in its footer", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByText(FOOTER.building, { exact: true })).toHaveCount(2);
   const hero = page.locator(".hero-actions");
   await expect(hero.getByText(FOOTER.building, { exact: true })).toHaveCount(1);
-  // It stands under the two buttons.
-  const free = await hero.getByRole("link", { name: HOME.freeBrief }).boundingBox();
-  const sample = await hero.getByRole("link", { name: HOME.sample }).boundingBox();
+  // RR-66: it stands under the three buttons and their one note.
+  const note = await hero.locator(".hero-note").boundingBox();
   const line = await hero.getByText(FOOTER.building, { exact: true }).boundingBox();
-  expect(line!.y).toBeGreaterThan(Math.max(free!.y + free!.height, sample!.y + sample!.height));
+  expect(line!.y).toBeGreaterThan(note!.y + note!.height - 1);
 });
 
 test("a first-time visitor sees all three ways in at the top of the home page, without scrolling", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const hero = page.locator(".hero-actions");
   const height = page.viewportSize()!.height;
-  for (const [name, help] of [
-    [HOME.sample, "uses no AI"],
-    [HOME.freeBrief, "No code needed"],
-    [HOME.fullSubmit, HOME.fullShort],
-  ] as const) {
+  for (const name of [HOME.freeBrief, HOME.sample, HOME.fullSubmit]) {
     const way = hero.getByRole("link", { name });
     await expect(way).toBeVisible();
-    await expect(hero).toContainText(help);
     // The phone's first screen is short: each way in starts within it or just below the fold of a 844 px phone.
     expect((await way.boundingBox())!.y).toBeLessThan(height);
   }
+  // RR-66: one note says what needs a code and what does not. No button has a line of its own.
+  await expect(hero.locator(".hero-note")).toHaveText(HOME.heroNote);
+  await expect(hero.locator(".hero-buttons p")).toHaveCount(0);
   // The full report's link goes to the access code field further down the page.
   await expect(hero.getByRole("link", { name: HOME.fullSubmit })).toHaveAttribute("href", "#full");
 });
@@ -56,9 +53,9 @@ test("every place that speaks of the access code says exactly where it is", asyn
     // The address in it is a link to write to.
     await expect(page.locator("main").getByRole("link", { name: "contact@chinmaykashyap.com" }).first()).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");
   }
-  // The home page shows it beside the field and under the third way in: twice.
+  // The home page shows it beside the field; the note under the buttons has its own words (RR-66).
   await page.goto("/", { waitUntil: "networkidle" });
-  expect((await page.locator("main").innerText()).split(ACCESS_CODE_WHERE).length - 1).toBe(2);
+  expect((await page.locator("main").innerText()).split(ACCESS_CODE_WHERE).length - 1).toBe(1);
 });
 
 test("a report that is not on this device offers a sample as well as a new report", async ({ page }) => {

@@ -16,14 +16,16 @@ export const HOME = {
   headline: "Know who you are up against before you build.",
   lead: "Describe your idea, and Rival Radar reads your competitors' websites, how their prices have moved and what their customers say, then shows the words behind every claim.",
   freeBrief: "Start a free brief",
-  freeBriefHelp: "Three competitors, their websites and how those changed. No code needed.",
   sample: "Read a sample report",
-  sampleHelp: "Three finished reports on real markets. Opening one uses no AI and starts no work.",
   fullTitle: "Have an access code?",
   // RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the sentence about where the access code is now stands apart (ACCESS_CODE_WHERE), after this one.
   fullHelp: "With the access code you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.",
-  // RR-63, DRAFT (row 391): the line under the third way in, on the home page.
-  fullShort: "Needs the access code.",
+  // RR-66 (UX-1), approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the one note under the home page's three buttons, the header's name for the way to the code box, and the one line of
+  // other links under the note. The note's last sentence is the sentence of ACCESS_CODE_WHERE, with "A full report" in front of its first words, as the owner wrote it.
+  heroNote: "A free brief (three competitors) and the sample reports need no code. A full report needs an access code. Ask for one at contact@chinmaykashyap.com.",
+  enterCode: "Enter access code",
+  github: "GitHub",
+  githubHref: "https://github.com/kashyap1551/rival-radar",
   codeLabel: "Access code",
   fullSubmit: "Start a full report",
   codeMissing: "Enter your access code, or start a free brief.",
@@ -68,7 +70,8 @@ export const HOME_LOOK = {
 
 // RR-61, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026: the footer of every page. It replaces the home page's "Rival Radar is a portfolio project by Chinmay Ramesh Kashyap".
 // RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the one sentence that says where the access code is. Every field and every mention of the code shows it exactly (AccessCodeWhere.tsx).
-export const ACCESS_CODE_WHERE = "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";
+// RR-66 (UX-1), approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: it no longer names a CV. It reads as it is written here, in every product.
+export const ACCESS_CODE_WHERE = "Needs an access code. Ask for one at contact@chinmaykashyap.com.";
 
 export const FOOTER = {
   // RR-63, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026: the line under the footer's, on every page, and once under the two buttons of the home page.

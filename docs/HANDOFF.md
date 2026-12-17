@@ -17,7 +17,7 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** merge `rr-62-publish`, `rr-63-polish`, `rr-64-docs`, then `rr-65-real-run-fixes`; read rows 391 to 393 (DRAFT).
+- **Reviewer (an AI):** merge `rr-62-publish`, `rr-63-polish`, `rr-64-docs`, then `rr-65-real-run-fixes`. No wording is waiting.
 - **Builder:** nothing.
 - **Owner, to try:** a live run of the restaurant-scheduling idea: are Sling and Homebase named, are all copies read, is any "none offer" lesson shown? (RR-65 made no AI call.)
 - **Paid runs, only on the owner's go word:** `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.

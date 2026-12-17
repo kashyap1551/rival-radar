@@ -59,7 +59,7 @@
   "Three finished reports on real markets. Opening one uses no AI and starts no work.": "approved",
   "Have an access code?": "approved",
   "With the access code you get a full report on 5 to 8 competitors, with reviews, comments, their offer and who they are hiring.": "approved",
-  "Needs the access code.": 391,
+  "Needs the access code.": "approved",
   "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.": "approved",
   "Access code": "approved",
   "Start a full report": "approved",
@@ -919,8 +919,8 @@
   "{} of the {} competitors {}": "not shown: the AI's own sentence with the words of row 390 added after it, and \"of the\""
  },
  "src/lib/report/absence.ts": {
-  "it says that no competitor has something, which a page cannot show: a fact that was not found on the pages read is not a fact that is missing": 392,
-  "it says that no competitor has a free plan or trial, but the counted evidence names one that shows it": 393,
+  "It says no competitor has this, but a page can only show what is on it: a fact not found on the pages read is not proof that it is missing.": "approved",
+  "It says no competitor has a free plan or trial, but the counted evidence shows one that does.": "approved",
   "free plan": "not shown: a name for a topic that code matches against the counted tallies, it prints nothing",
   "free trial": "not shown: a name for a topic that code matches against the counted tallies, it prints nothing"
  },

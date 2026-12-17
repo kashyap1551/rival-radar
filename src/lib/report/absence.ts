@@ -2,10 +2,10 @@
 // none of the seven competitors offer one": Homebase has a free plan, and 7shifts lists a free version. A page can show that a competitor has something; it can never show that it has
 // not. These are the code's two checks on a sentence of a lesson or of the summary, both run after the AI has written it and neither of them asks the AI anything. Pure.
 
-/** Said of a sentence that states that nothing is offered, without saying that it is the pages that show nothing. */
-export const ABSENCE_UNQUALIFIED = "it says that no competitor has something, which a page cannot show: a fact that was not found on the pages read is not a fact that is missing";
-/** Said of a sentence that says no competitor has a free plan or trial, when the counted evidence names one that does. */
-export const ABSENCE_CONTRADICTED = "it says that no competitor has a free plan or trial, but the counted evidence names one that shows it";
+/** Row 392, approved (RR-65). Said of a sentence that states that nothing is offered, without saying that it is the pages that show nothing. */
+export const ABSENCE_UNQUALIFIED = "It says no competitor has this, but a page can only show what is on it: a fact not found on the pages read is not proof that it is missing.";
+/** Row 393, approved (RR-65). Said of a sentence that says no competitor has a free plan or trial, when the counted evidence names one that does. */
+export const ABSENCE_CONTRADICTED = "It says no competitor has a free plan or trial, but the counted evidence shows one that does.";
 
 /** "none of the seven competitors", "no competitor", "nobody", "not one of them", "no one in this market". */
 const NOBODY = /\b(?:none of (?:the |these |those |our |all )?(?:\w+ )?(?:competitors?|rivals?|players|tools|products|apps|companies|vendors|sites|pages|options|alternatives|them)|no (?:competitors?|rivals?|company|companies|vendors?|other (?:competitors?|products?|tools?|apps?)|one|product|tool|app)|nobody|not one (?:of )?(?:the |these |those |them)?(?:\w+ )?(?:competitors?|rivals?|players|tools|products|apps|companies|them)?|neither of (?:the |these |those )?(?:competitors?|them))\b/i;

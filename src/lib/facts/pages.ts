@@ -3,6 +3,7 @@ import { normalizeDomain } from "../sources/address";
 import { servedInNote } from "../sources/language";
 import { FAILURE_REASON } from "../sources/reasons";
 import type { ArchivedPage, WaybackClient } from "../sources/wayback";
+import { isNotProductPath } from "../sources/notProduct";
 import { hasNoBody, looksMissing, type Page, type PageFailure, type WebsiteReader } from "../sources/website";
 import type { SourceNote } from "../intake/types";
 import { countryAddresses, countryPagesOn, currencyNote, isForCountry, NOT_FOUND_COUNTRY_NOTE } from "./country";
@@ -136,7 +137,15 @@ export async function readCompetitorPages(input: PagesInput, deps: PagesDeps, in
   // 2. The product page, when it is not the home page.
   let productRead: Page | null = null;
   const wanted = input.productPage.trim();
-  const sameAsHome = !wanted || wanted === `https://${domain}/` || wanted === home?.finalUrl;
+  const notProduct = (address: string) => {
+    try {
+      return isNotProductPath(new URL(address).pathname);
+    } catch {
+      return false;
+    }
+  };
+  // A partner, careers, blog or legal page is never read as the product page (RR-65), whoever named it.
+  const sameAsHome = !wanted || wanted === `https://${domain}/` || wanted === home?.finalUrl || notProduct(wanted);
   if (!sameAsHome) {
     const result = await web.read(wanted);
     if (result.ok) {

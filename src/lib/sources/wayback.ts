@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createFileCache, type Cache } from "./cache";
 import { readHtml, type PageContent } from "./html";
 import { createThrottle, fetchRaw, isRedirect, realClock, type Clock, type Fetcher, type Throttle } from "./http";
+import { createSafeFetcher, type Transport } from "./safeFetch";
 
 // The Wayback Machine: which copies of a page exist (CDX server,
 // https://github.com/internetarchive/wayback/blob/master/wayback-cdx-server/README.md), and the page as it was captured
@@ -97,10 +98,17 @@ export const rawSnapshotUrl = (timestamp: string, original: string) => `https://
 
 type Got = { ok: true; body: string; finalUrl: string } | { ok: false; reason: WaybackFailure };
 
+/**
+ * The fetch the archive is asked with (RR-65). It is NOT Node's built-in `fetch`: that adds `Sec-Fetch-Mode: cors` to every request, and archive.org answers every read of a
+ * copy that carries it with "429 Too Many Requests" (found on 17 Dec 2026: curl and `node:https` got 200 for the same address; `fetch` got 429, whatever the pause or the other
+ * headers, and Node does not let a program change that header). Every copy of every competitor was lost that way. The safe fetcher speaks through `node:https`, which sends none.
+ */
+export const createArchiveFetcher = (transport?: Transport): Fetcher => createSafeFetcher(transport ? { transport } : {});
+
 export function createWaybackClient(
-  options: { fetcher?: Fetcher; clock?: Clock; throttle?: Throttle; cache?: Cache; timeoutMs?: number; minIntervalMs?: number; retryDelaysMs?: number[] } = {},
+  options: { fetcher?: Fetcher; transport?: Transport; clock?: Clock; throttle?: Throttle; cache?: Cache; timeoutMs?: number; minIntervalMs?: number; retryDelaysMs?: number[] } = {},
 ) {
-  const fetcher: Fetcher = options.fetcher ?? ((input, init) => fetch(input, init));
+  const fetcher: Fetcher = options.fetcher ?? createArchiveFetcher(options.transport);
   const clock = options.clock ?? realClock;
   const throttle = options.throttle ?? createThrottle(clock);
   const cache = options.cache ?? createFileCache(".cache/wayback");

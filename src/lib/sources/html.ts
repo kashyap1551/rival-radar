@@ -15,7 +15,7 @@ export type Alternate = { hreflang: string; url: string };
  */
 export type PageContent = { title: string; description: string; headline: string; text: string; links: Link[]; lang: string; locale: string; alternates: Alternate[]; siteName?: string };
 
-type Node = { type: string; name?: string; data?: string; children?: Node[] };
+type Node = { type: string; name?: string; data?: string; attribs?: Record<string, string>; children?: Node[] };
 
 const SKIPPED = new Set(["script", "style", "noscript", "template", "svg", "iframe", "canvas", "head", "object", "embed", "video", "audio", "select"]);
 
@@ -25,6 +25,20 @@ const BLOCKS = new Set(
 
 const MAX_LINKS = 400;
 const MAX_ALTERNATES = 80;
+
+/** The text under a node, with its spaces made one. */
+function plainText(node: Node): string {
+  const own = node.type === "text" ? (node.data ?? "") : node.name && SKIPPED.has(node.name) ? "" : (node.children ?? []).map(plainText).join("");
+  return own.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * The cents of a price that a site sets as a small raised number after the dollars (RR-65: ZoomShift's `$2<span class="super">50</span>`, which was read as "$2 50", so that the
+ * report showed "$2 $2 50" for $2.50). Two digits, in a `sup` or a span or other element whose class says superscript, cents or decimals, straight after an amount.
+ */
+const CENTS_CLASS = /\b(super|sup|superscript|cents?|decimals?|fraction|price-cents)\b/i;
+const AMOUNT_BEFORE = /[$£€₹]\s?\d[\d,]*$/;
+const isCents = (node: Node) => node.name === "sup" || (!!node.name && CENTS_CLASS.test(node.attribs?.class ?? ""));
 
 function textOf(nodes: Node[]): string {
   let out = "";
@@ -42,6 +56,14 @@ function textOf(nodes: Node[]): string {
     if (node.type === "text") return add((node.data ?? "").replace(/\s+/g, " "));
     if (node.type === "comment" || node.type === "directive") return;
     if (node.name && SKIPPED.has(node.name)) return;
+    if (isCents(node) && AMOUNT_BEFORE.test(out)) {
+      const cents = plainText(node);
+      if (/^\d{2}$/.test(cents)) {
+        out += `.${cents}`;
+        edge = true;
+        return;
+      }
+    }
     const block = !!node.name && (BLOCKS.has(node.name) || node.name === "body");
     if (block) out += "\n";
     else if (node.name === "td" || node.name === "th") out += " ";

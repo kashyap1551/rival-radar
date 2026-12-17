@@ -918,6 +918,12 @@
   "\\b({}) of (?:the )?({}) competitors?\\b(?! {})": "not shown: a pattern that finds words, it prints nothing",
   "{} of the {} competitors {}": "not shown: the AI's own sentence with the words of row 390 added after it, and \"of the\""
  },
+ "src/lib/report/absence.ts": {
+  "it says that no competitor has something, which a page cannot show: a fact that was not found on the pages read is not a fact that is missing": 392,
+  "it says that no competitor has a free plan or trial, but the counted evidence names one that shows it": 393,
+  "free plan": "not shown: a name for a topic that code matches against the counted tallies, it prints nothing",
+  "free trial": "not shown: a name for a topic that code matches against the counted tallies, it prints nothing"
+ },
  "src/lib/report/assemble.ts": {
   "These open roles are the whole company's: the careers page belongs to {}, not to {}.": "approved",
   "{} {} words show a discount or an offer, so it cannot be told whether the usual price changed.": "approved",
@@ -999,6 +1005,7 @@
   "Every number or amount of money you write in a lesson must be written, with the same digits, in an entry you cite. Do not work out new numbers: no sums, no percentages, no averages. If an entry has no number you need, say it in words. A suggested price names a price from the evidence, such as \"just under X's $29 plan\", or describes the price in words. Only a \"price\" lesson may write one amount that is in no entry: it must lie between two prices of the same currency and period in entries you cite (for example $15 between a cited $10 and a cited $19.99, both a month), and the lesson must say that it is a suggestion.": "not shown: to the AI, or a label of an AI request",
   "A number in an entry that says \"(only 5 texts)\" rests on very few texts. Never draw a conclusion about a market from such a count.": "not shown: to the AI, or a label of an AI request",
   "Say \"the lowest\", \"the highest\", \"the only one\" or \"all\" only when the entries you cite show every company that you compare.": "not shown: to the AI, or a label of an AI request",
+  "A page can show that a company has something, never that it has not. Do not write that \"none\" or \"no competitor\" offers, has or lists something. Write what the pages read show (\"none of the pages read shows a free plan\"), and say when a competitor's pages could not be read.": "not shown: to the AI, or a label of an AI request",
   "A feature that two or more competitors list is table stakes, not a differentiator.": "not shown: to the AI, or a label of an AI request",
   "A suggested pitch or price is yours: say that it is a suggestion. Do not invent facts.": "not shown: to the AI, or a label of an AI request",
   "\"players\": one entry for each competitor named in the evidence, with its role in this market (leader, challenger or newcomer) and the ids that show why. Judge by plan breadth, price, and how much customers say about it. Leave a competitor out when the evidence is too thin to say.": "not shown: to the AI, or a label of an AI request",

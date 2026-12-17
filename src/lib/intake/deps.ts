@@ -19,6 +19,18 @@ import type { ServeDeps } from "./serve";
  */
 const historyArchiveCache = createMemoryCache(600);
 
+/**
+ * The two ways the server asks the web archive (RR-65). One function, so that a test builds them exactly as a request does: with a different transport and clock only, never with a
+ * fetch of its own. The archive refuses Node's built-in `fetch` (see `createArchiveFetcher`), and a test that put its own fetch here would never see that.
+ */
+export function archiveClients(extra: Pick<NonNullable<Parameters<typeof createWaybackClient>[0]>, "transport" | "clock" | "throttle"> = {}) {
+  return {
+    // The archive is asked once and gently by the pages route: a route lives 60 seconds, and a server has no disk to keep answers on.
+    wayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: 8_000, retryDelaysMs: [], ...extra }),
+    historyWayback: createWaybackClient({ cache: historyArchiveCache, timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs], ...extra }),
+  };
+}
+
 // One limiter for the whole server process: it has to outlive the request that asks for it.
 const checkLimiter = createRateLimiter(CHECK_LIMIT);
 const pagesLimiter = createRateLimiter(PAGES_LIMIT);
@@ -77,8 +89,6 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     briefsDailyCap: briefsDailyCap(env),
     recheckCap,
     rechecksDailyCap: rechecksDailyCap(env),
-    // The archive is asked once and gently: a route lives 60 seconds, and a server has no disk to keep answers on.
-    wayback: createWaybackClient({ cache: createMemoryCache(), timeoutMs: 8_000, retryDelaysMs: [] }),
-    historyWayback: createWaybackClient({ cache: historyArchiveCache, timeoutMs: HISTORY_ARCHIVE.timeoutMs, retryDelaysMs: [...HISTORY_ARCHIVE.retryDelaysMs] }),
+    ...archiveClients(),
   };
 }

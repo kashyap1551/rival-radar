@@ -2927,3 +2927,36 @@ a[href^="mailto:"] {
     -webkit-line-clamp: 2;
   }
 }
+/* RR-80: the first printed page makes room, with every word kept and none made smaller. A computer that draws the letters a little taller still fits it: the label "The brief" stands in
+   the corner, the field's heading and its notes share one row, the other headings lose the space inside them, and the page starts a little higher. */
+@media print {
+  .b-brief .sheet[data-sheet="brief-1"] {
+    padding-top: 8mm;
+  }
+  .b-brief [data-sheet="brief-1"] .b-eyebrow {
+    position: absolute;
+    top: 8mm;
+    right: 12mm;
+  }
+  .b-brief [data-sheet="brief-1"] .b-head {
+    margin-top: 0;
+  }
+  .b-brief [data-sheet="brief-1"] .b-head .b-pills {
+    max-width: 70%;
+  }
+  .b-brief [data-sheet="brief-1"] .b-label {
+    padding-block: 0;
+  }
+  .b-brief [data-sheet="brief-1"] .b-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 3mm;
+  }
+  .b-brief [data-sheet="brief-1"] .b-field > .b-note {
+    margin-top: 0;
+  }
+  .b-brief [data-sheet="brief-1"] .b-field > .b-scroll {
+    width: 100%;
+  }
+}

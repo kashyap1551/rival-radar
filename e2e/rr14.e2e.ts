@@ -86,6 +86,22 @@ const rooms = (page: Page) =>
     })),
   );
 
+// RR-80: the same page is drawn a little taller on GitHub's computer than on this one, and a page that fits here can fail there. So each page is measured once more with every letter
+// and every line made 4% larger: what still has its room then, has it on a computer that draws the words a little differently.
+const TALLER = 1.04;
+
+async function drawTaller(page: Page, by: number) {
+  await page.locator(".sheet").evaluateAll((sheets, factor) => {
+    const all = sheets.flatMap((sheet) => [sheet, ...sheet.querySelectorAll("*")]) as HTMLElement[];
+    // Every size is read before any is set, so that no element grows twice through its parent.
+    const sizes = all.map((e) => ({ font: parseFloat(getComputedStyle(e).fontSize), line: parseFloat(getComputedStyle(e).lineHeight) }));
+    all.forEach((e, i) => {
+      if (Number.isFinite(sizes[i].font)) e.style.fontSize = `${sizes[i].font * factor}px`;
+      if (Number.isFinite(sizes[i].line)) e.style.lineHeight = `${sizes[i].line * factor}px`;
+    });
+  }, by);
+}
+
 /** What does not fit on each sheet: too little room above its footer, or content past an edge. Empty when every sheet is one whole page with room to spare. */
 async function misfits(page: Page) {
   return page.locator(".sheet").evaluateAll(
@@ -237,6 +253,23 @@ for (const theme of ["light", "dark"] as const) {
         console.log(`room with a verdict, ${found.name}, ${theme}: ${all.map((s) => `${s.name} ${s.room}`).slice(0, 2).join(", ")}`);
         expect(await misfits(page)).toEqual([]);
         await page.locator('[data-sheet="brief-1"]').screenshot({ path: `screenshots/rr-15/${found.name}-brief-1-print-${theme}.png` });
+      });
+    }
+
+    for (const found of [...CASES, ...CASES.map((c) => ({ ...withLine(c, LINE), name: `${c.name} with the one line` }))]) {
+      test(`every printed page of ${found.name} keeps its room when the words are drawn 4% larger`, async ({ page }, info) => {
+        test.skip(info.project.name !== "desktop", "print has one size, whatever the screen is");
+        await open(page, found);
+        await page.setViewportSize(A4);
+        await page.emulateMedia({ media: "print", colorScheme: theme });
+        await interLoaded(page);
+        const before = await page.locator('[data-sheet="brief-1"] .sheet-body').evaluate((e) => e.getBoundingClientRect().height);
+        await drawTaller(page, TALLER);
+        const after = await page.locator('[data-sheet="brief-1"] .sheet-body').evaluate((e) => e.getBoundingClientRect().height);
+        expect(after, "the words are in fact larger").toBeGreaterThan(before);
+        const all = await rooms(page);
+        console.log(`room 4% larger, ${found.name}, ${theme}: ${all.map((s) => `${s.name} ${s.room}`).slice(0, 2).join(", ")}`);
+        expect(await misfits(page)).toEqual([]);
       });
     }
 

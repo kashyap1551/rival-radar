@@ -137,14 +137,16 @@ const Dash = () => (
   </>
 );
 
-function Field({ rows, large, viewers, offers, unmatched, otherPlans }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[]; otherPlans: Record<string, string> }) {
+function Field({ rows, large, viewers, offers, unmatched, otherPlans, reading }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[]; otherPlans: Record<string, string>; reading: boolean }) {
   return (
     // No landmark here: the scrolling table below is the region with this name (RR-47: two landmarks may not share a name).
-    <section>
+    <section className="b-field">
       <h3 id="brief-field" className="b-label">
         {WORDS.fieldTitle}
       </h3>
       <p className="b-note">{WORDS.fieldNote}</p>
+      {/* On paper the two notes share the heading's row, which leaves the first page its room (RR-80); on the screen the second one stands under the table. */}
+      {reading ? <p className="b-note hidden print:block">{WORDS.readingNote}</p> : null}
       <div role="region" aria-label={WORDS.fieldTitle} tabIndex={0} className="b-scroll">
         <table className="b-table stacks">
           <caption className="sr-only">{WORDS.fieldTitle}</caption>
@@ -364,8 +366,8 @@ export function Brief({ report }: { report: Report }) {
             <Matters report={report} brief={brief} id="print" />
           </div>
           <Cards brief={brief} />
-          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} otherPlans={brief.otherPlans} />
-          {brief.hasReading ? <p className="b-note">{WORDS.readingNote}</p> : null}
+          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} otherPlans={brief.otherPlans} reading={brief.hasReading} />
+          {brief.hasReading ? <p className="b-note print:hidden">{WORDS.readingNote}</p> : null}
         </div>
         <SheetFooter idea={report.idea} page={1} />
       </div>

@@ -7,7 +7,8 @@ import { COUNTRY_NAMES } from "../intake/types";
 import { statusOf } from "../recheck/status";
 import { playerLabel } from "./players";
 import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type VoiceCounts } from "./types";
-import { lessonDoubt } from "../brief/brief";
+import { lessonDoubt, reviewedBy } from "../brief/brief";
+import { checkedReport } from "./unsupported";
 import { profilesOf } from "../brief/profile";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
@@ -78,7 +79,8 @@ function recheckLines(recheck: Recheck): string[] {
   return [...out, ""];
 }
 
-export function reportToMarkdown(report: Report): string {
+export function reportToMarkdown(saved: Report): string {
+  const report = checkedReport(saved);
   const byId = new Map<string, { text: string; url: string | null; label?: string }>();
   for (const claim of report.claims) byId.set(claim.id, { text: claim.text, url: claim.sourceUrl });
   for (const n of report.counted) byId.set(n.id, { text: n.text, url: null, label: (n.example ? REPORT_VIEW.picked : REPORT_VIEW.counted).toLowerCase() });
@@ -190,13 +192,13 @@ export function reportToMarkdown(report: Report): string {
   else {
     if (report.lessons.length < 5) out.push(REPORT_VIEW.fewLessons(report.lessons.length), "");
     const rows = profilesOf(report);
-    const unproven = (text: string) => {
-      const doubt = lessonDoubt(rows, text);
+    const unproven = (text: string, claimIds: readonly string[]) => {
+      const doubt = lessonDoubt(rows, text, reviewedBy(report, claimIds));
       return doubt ? ` ${escape(doubt)}` : "";
     };
     report.lessons.forEach((lesson, i) => {
       const reading = lesson.claimIds.some((id) => report.claims.find((c) => c.id === id)?.kind === "reading");
-      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading || lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${unproven(lesson.text)}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
+      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading || lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${unproven(lesson.text, lesson.claimIds)}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
     });
   }
 

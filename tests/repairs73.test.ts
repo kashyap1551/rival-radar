@@ -44,13 +44,15 @@ describe("lessons that rest on something not found", () => {
     expect(priceUnproven(rows(), pricedOut.text)).toBe("Gong.io");
     expect(lessonDoubt(rows(), pricedOut.text)).toBe(REPORT_VIEW.priceUnproven("Gong.io"));
     const text = reportToMarkdown(US);
-    expect(text).toContain("No price was found for Gong.io.");
+    // RR-75: a gap that says someone is priced out, with no price found, is now set aside with that reason, not listed with a doubt.
+    expect(text).toContain("no price was found for Gong.io, so it cannot be said that anyone is priced out");
     expect(text).toContain("No fact on how Fireflies AI");
   });
 
   it("give way on the first screen to a lesson of the same kind with no such doubt", () => {
     const lessons = buildBrief(US).lessons;
-    expect(lessons.map((l) => l.lesson.kind)).toEqual(["gap", "copy", "avoid"]);
+    // RR-75: both of the US sample's gap lessons are set aside (no price of Gong was found; a company's own pages list the other "gap"), so the first screen holds no gap lesson.
+    expect(lessons.map((l) => l.lesson.kind)).toEqual(["copy", "avoid"]);
     expect(lessons.every((l) => l.unproven === null)).toBe(true);
   });
 

@@ -386,6 +386,7 @@ export const REPORT_VIEW = {
   readingHelp: "Partly stated: the words on the page only partly say it. Read the quote before you rely on it.",
   // DRAFT (RR-73): a lesson that speaks of a company's price where none was found.
   priceUnproven: (name: string) => `No price was found for ${name}. Check that before you act on what this says about its price.`,
+  lackUnproven: (name: string) => `That ${name} lacks this is not shown: it was only not found on the pages read.`,
   // DRAFT (RR-73)
   summaryByAi: "Written by AI from what was read. Open \"It rests on\" to check each line.",
   showQuote: "Show the words it rests on",
@@ -587,7 +588,7 @@ export const BRIEF_VIEW = {
   priceCaption: "cheapest price found at each company, lowest to highest, a year",
   // DRAFT (RR-73): one number is not a range.
   priceTitleOne: "Price found",
-  priceOne: (companies: number) => (companies === 1 ? "a year, at the one company with a published price" : "a year, at every company with a published price"),
+  priceOne: (companies: number) => (companies === 1 ? "a year, at the one company whose price was found" : "a year, at every company whose price was found"),
   planName: (plan: string) => (/\bplan\b/i.test(plan) ? plan : `${plan} plan`),
   perSeat: "per seat",
   monthlyTimes12: "monthly price times 12",
@@ -602,9 +603,9 @@ export const BRIEF_VIEW = {
   trialAndPlan: "free trial and free plan",
   trialOnly: "free trial",
   planOnly: "free plan",
-  priceSource: (priced: number, m: number) => `${priced} of ${m} publish a price for a month or a year:`,
+  priceSource: (priced: number, m: number) => `${priced} of ${m} had a price found, for a month or a year:`,
   priceMixed: "Not compared",
-  priceMixedCaption: (currencies: string) => `published prices are in ${currencies}, and nothing is converted`,
+  priceMixedCaption: (currencies: string) => `the prices found are in ${currencies}, and nothing is converted`,
   freeTitle: "Free way in",
   freeSentence: (trial: number, plan: number) => `${trial === 1 ? "offers" : "offer"} a free trial, ${plan} a free plan`,
   freeSource: "Shown on the pages read:",
@@ -613,18 +614,18 @@ export const BRIEF_VIEW = {
   theWords: "the words",
   of: (n: number, m: number) => `${n} of ${m}`,
   // The headline and the grey line under it
-  headlineSales: (n: number, m: number) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "sells", "sell")} through a sales call or a demo.`,
+  headlineSales: (n: number, m: number, both = 0) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "sells", "sell")} through a sales call or a demo${both > 0 ? `; ${both} of them also ${agree(both, "lets", "let")} you sign up yourself` : ""}.`,
   headlineTrial: (n: number, m: number) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "offers", "offer")} a free trial.`,
   headlineFreePlan: (n: number, m: number) => `${n} of ${m} ${noun(m, "competitor")} ${agree(n, "offers", "offer")} a free plan.`,
-  headlinePrices: (low: string, high: string) => `Published entry prices run from ${low} to ${high} a year.`,
-  headlineOnePrice: (name: string, price: string) => `${name} publishes an entry price of ${price} a year.`,
+  headlinePrices: (low: string, high: string) => `The entry prices found run from ${low} to ${high} a year.`,
+  headlineOnePrice: (name: string, price: string) => `The one entry price found is ${name}’s, ${price} a year.`,
   headlineChange: (name: string, what: string, from: string, to: string) => `${name} changed its ${what} between ${from} and ${to}.`,
   changedWhat: { price: "price", plans: "plans", free_tier: "free plan", trial: "free trial", headline: "main promise", audience: "audience" },
   headlineNone: "Too little was found to count a market fact.",
   secondSelfServe: "A self-serve tool at a low price is open.",
-  secondNoPrice: "None of the pages read publishes a price, so a clear one would stand out.",
+  secondNoPrice: "No price was found on the pages read, so a clear one would stand out.",
   secondNoFreePlan: "None of the pages read shows a free plan, so one would stand out.",
-  secondGap: (low: string, high: string) => `No published entry price was found between ${low} and ${high} a year.`,
+  secondGap: (low: string, high: string) => `No entry price was found between ${low} and ${high} a year.`,
   // The field at a glance
   fieldTitle: "The field at a glance",
   fieldNote: "A dash means not found on the pages read.",
@@ -642,7 +643,7 @@ export const BRIEF_VIEW = {
   ladderTitle: "The price ladder",
   // DRAFT (RR-71)
   ladderNote: "The cheapest price found at each company, for a year, on a scale that keeps small and large prices apart. A monthly price is multiplied by 12. Nothing is converted.",
-  ladderGap: (low: string, high: string) => `No published entry price between ${low} and ${high} a year`,
+  ladderGap: (low: string, high: string) => `No entry price was found between ${low} and ${high} a year`,
   // DRAFT (RR-71): a price that was not found is not said to be "on request"; a company about which nothing was found is named apart.
   ladderOnRequest: "No price found on the pages read",
   ladderNothing: "No fact was found on the pages of",
@@ -664,13 +665,13 @@ export const BRIEF_VIEW = {
   mapEmpty: "Neither fact was found for any competitor, so there is no map.",
   // Battlecards
   // DRAFT (RR-71): the price and the features rows of a card.
-  card: { audience: "Who it is for", promise: "Its promise", entry: "Cheapest price found", free: "Free way in", buy: "How you buy", change: "Newest change", features: "Features only some of these list" },
+  card: { audience: "Who it is for", promise: "What it says it does", entry: "Cheapest price found", free: "Free way in", buy: "How you buy", change: "Change to know", features: "Features only some of these list" },
   freePlanWords: "Free plan",
   freeTrialWords: "Free trial",
   changeDates: (from: string, to: string) => `Seen on ${from}, then on ${to}.`,
   nothingFound: "Nothing for this card was found on the pages read.",
   // DRAFT (RR-71)
-  pagesRead: (date: string) => `Pages read on ${date}.`,
+  pagesRead: (from: string, to: string) => (from === to ? `Pages read on ${to}.` : `Pages read from ${from} to ${to}.`),
   pageFooter: (idea: string) => `Rival Radar · ${idea} · page`,
 } as const;
 
@@ -784,3 +785,46 @@ export const UNKNOWN_VIEW = {
   thin: (name: string, pages: number, domain: string) => `${name}: ${pages.toLocaleString("en-US")} of its pages and copies ${pages === 1 ? "was" : "were"} read, and no price, free plan or free trial was found. Look it up at ${domain}.`,
   noneRead: (name: string, domain: string) => `${name}: none of its pages could be read. Look it up at ${domain}.`,
 } as const;
+
+/** Why a saved lesson is set aside where lessons are shown (RR-75). DRAFT. */
+export const SET_ASIDE = {
+  praise: "a review it rests on praises this, so it does not show a gap",
+  onlySome: "the free plan it rests on is only for holders of certain accounts",
+  noPrice: (name: string) => `no price was found for ${name}, so it cannot be said that anyone is priced out`,
+} as const;
+
+/** What to do next, in order, on the first screen (RR-75). DRAFT. */
+export const NEXT_VIEW = {
+  title: "What to do next",
+  price: (names: string, found: string) => `Look up what ${names} charge before you set a price: no entry price by the month or year was found for them. Found: ${found}.`,
+  noPrice: (names: string) => `Look up what ${names} charge before you set a price: no paid price was found.`,
+  from: (name: string, price: string) => `${name} from ${price}`,
+  aMonth: (price: string) => `${price} a month`,
+  plusTax: " plus VAT",
+  complaint: (name: string, n: number, topic: string) => `Read the ${n} poor reviews of ${name} about ${topic}, and ask whether your idea does better.`,
+  peopleAlone: "Ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you.",
+  billedYearly: " billed yearly",
+  billedMonthly: " billed monthly",
+  people: "Then ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you.",
+  reviews: "See the reviews",
+  why: "Why:",
+  named: "Named, not listed",
+  yourReports: "Your reports",
+} as const;
+
+/** What a figure alone leaves out, from the pages' own words (RR-75). DRAFT. */
+export const CARE_VIEW = {
+  offer: (usual: string) => `an offer: the page gives ${usual} as the usual price`,
+  viewers: "Yes, to view only",
+  viewersNote: (name: string) => `At ${name}, the free plan is for people who only view.`,
+  billedUnlike: (year: string, month: string) => `Billed by the year: ${year}; by the month: ${month}.`,
+  enterprise: "Enterprise",
+  offerShort: "an offer",
+  listsIt: (name: string, features: string) => `${name}’s pages list what it calls a gap: ${features}`,
+  see: (feature: string) => `See “${feature}”`,
+  words: "The words before and after",
+  everything: (name: string, n: number) => `Everything read about ${name} (${n})`,
+  examplesOnly: "The report keeps two examples of each count, not every review. The App Store link has them all.",
+  tooLittle: "Too little was found to say what you should charge.",
+} as const;
+

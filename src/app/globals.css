@@ -681,6 +681,12 @@
   }
 }
 
+/* RR-75: a long word in a cell wraps rather than widen the table past the page when the text is large. */
+.offer-grid .ui-table th,
+.offer-grid .ui-table td {
+  overflow-wrap: anywhere;
+}
+
 /*
  * The home page (RR-33): the same white and soft grey as the rest, in light or in dark as the visitor's setting says. A calm header, the headline and its two buttons beside one real piece of
  * a sample report, a plain list of what is read, a picture of a sample report, what the checks catch, and a place for the access code. Thin lines between the parts; no glow, no grid, no motion.
@@ -1561,6 +1567,31 @@
   display: inline-block;
   min-height: 1.5rem;
   margin-right: 0.5rem;
+}
+.b-all summary {
+  padding: 0.625rem 0;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.b-all li {
+  padding: 0.375rem 0;
+  border-top: 1px solid var(--b-hair, var(--edge));
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.b-all .b-link {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+.b-next {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+  font-size: 0.875rem;
+}
+.b-next li {
+  margin-top: 0.375rem;
 }
 .b-unknowns {
   margin-top: 0.5rem;
@@ -2835,6 +2866,11 @@ a[href^="mailto:"] {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
+  /* RR-75: the headline says more than it did, and the page's room stays the same. */
+  .b-brief [data-sheet="brief-1"] .b-headline {
+    margin-top: 1mm;
+    font-size: 22px;
+  }
   .b-brief [data-sheet="brief-1"] .b-todo {
     gap: 1mm;
     margin-top: 1mm;
@@ -2858,8 +2894,12 @@ a[href^="mailto:"] {
     line-height: 1.25;
   }
   .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-headline {
-    margin-top: 1mm;
-    font-size: 23px;
+    margin-top: 0.5mm;
+    font-size: 20px;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-second {
+    margin-top: 0;
+    font-size: 15px;
   }
   .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-card {
     padding: 1mm 3mm;

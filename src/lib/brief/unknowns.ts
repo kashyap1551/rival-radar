@@ -55,6 +55,15 @@ export function thinSentence(report: Report, name: string): string | null {
 /** A page of the report's country was not found, or the page's prices are in another country's money. */
 const ELSEWHERE = /page for .+ not found; prices may be for another country|its prices are in .+, not /i;
 
+/** Why nothing is known about a company, in the report's own words: what of its pages, prices and facts could not be used (RR-75). Empty when something is known. */
+export function whyNothing(report: Report, name: string): string[] {
+  if (!nothingAbout(report).has(name)) return [];
+  return report.sources.couldNotRead
+    .filter((miss) => [`Pages of ${name}`, `Prices of ${name}`, `Facts of ${name}`].includes(miss.what) && !ELSEWHERE.test(miss.reason))
+    .slice(0, 3)
+    .map((miss) => `${miss.what.slice(0, miss.what.indexOf(" "))}: ${reasonAfter(miss)}`);
+}
+
 export type Unknown = { id: "nothing" | "price" | "country" | "history" | "reviews" | "lessons"; text: string };
 
 /** An address of the country's own: its domain ending, or a part of the path that names it. */

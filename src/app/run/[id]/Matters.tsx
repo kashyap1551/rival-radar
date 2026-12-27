@@ -1,8 +1,9 @@
 import type { Brief } from "@/lib/brief/brief";
+import { nextSteps } from "@/lib/brief/next";
 import { unknownsOf } from "@/lib/brief/unknowns";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
-import { BRIEF_VIEW, REPORT_VIEW, UNKNOWN_VIEW as WORDS } from "../../wording";
+import { BRIEF_VIEW, NEXT_VIEW, REPORT_VIEW, UNKNOWN_VIEW as WORDS } from "../../wording";
 import { claimAnchor, lessonAnchor, Mark } from "./Brief";
 
 // What matters for the idea, each with its proof one press away, and what the report could not find out (RR-71). The top of the report on the screen and the first page on paper draw this.
@@ -11,6 +12,8 @@ import { claimAnchor, lessonAnchor, Mark } from "./Brief";
 export function Matters({ report, brief, id, links = true }: { report: Report; brief: Brief; id: string; links?: boolean }) {
   const claims = new Set(report.claims.map((c) => c.id));
   const unknowns = unknownsOf(report);
+  // On the screen only (RR-75): the paper's first page has no room for it, and holds the prices as a table.
+  const next = id === "screen" ? nextSteps(report) : [];
   return (
     <>
       {brief.lessons.length > 0 ? (
@@ -72,6 +75,34 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
               </>
             ) : null}
           </p>
+        </section>
+      ) : null}
+      {next.length > 0 ? (
+        <section aria-labelledby={`h-next-${id}`} data-next="" className="no-print">
+          <h2 id={`h-next-${id}`} className="b-label">
+            {NEXT_VIEW.title}
+          </h2>
+          <ol className="b-next">
+            {next.map((step) => (
+              <li key={step.id}>
+                {step.text}
+                {step.sites.length > 0 || step.id === "complaint" ? (
+                  <span className="b-more">
+                    {step.sites.map((site) => (
+                      <a key={site.domain} href={site.url} target="_blank" rel="noopener noreferrer" className="b-link">
+                        {site.domain}
+                      </a>
+                    ))}
+                    {step.id === "complaint" ? (
+                      <a href={viewHref("voice")} className="b-link">
+                        {NEXT_VIEW.reviews}
+                      </a>
+                    ) : null}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ol>
         </section>
       ) : null}
     </>

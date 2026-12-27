@@ -153,3 +153,48 @@ Smaller ones repaired on the way: a kind's name written twice ("Suggested pitch:
 Smaller ones left: the tab row cut at its right edge on a computer (it scrolls, with a fade); grey fixed-width notes under the cards (the approved look); "Avoid Avoid …" and "Worth copying Copy …" (the saved sentence begins with the verb); "Other: mentions other" and near-twin rows in the feature table (saved tags and names); "founder's idea" and "in the evidence" in India's saved lessons; the home picture is old until part 8 draws it again.
 
 **Big or stopping problems still open after the second walk: 7** (71, 91, 94, 95, 96, and two kept at "partly" that a judge would likely still call big: 87 and 97). The bar is 0, so **it is not met**. Four of the seven come from what the saved samples hold, which this night could not change without a paid run.
+
+## Part 7 again: the third walk (same scale, 27 December 2026)
+
+The second walk left problems rated 3 and 4 open, and the plan sends those back to part 5. After those repairs (lessons the evidence cannot carry are set aside; an ordered "What to do next"; a menu entry for saved reports; why a company has nothing; a feature named but not listed) the eight people walked again, and four fresh AI helpers judged from pictures only. **This is not a user test.** The recruiter (P6) and the returning visitor (P8) met nothing rated 3 or 4. The others did:
+
+| No. | Sev. | Person | What and why | Outcome (RR-75) |
+|---|---|---|---|---|
+| 100 | 3 | P1 | "Avoma from $39 a month" is its Enterprise plan | Repaired: an Enterprise plan's price is not given as an entry price |
+| 101 | 3 | P3 | Exact names make a company look as if it lacks a thing it lists under a nearby name | Repaired in part: the cell points to the nearby entry ("See “Meeting recording”"). The rows are not merged |
+| 102 | 3 | P3 | The card led with a change of wording while the free plan and trial had changed too | Repaired: the card shows a price, plan or free offer change first ("Change to know") |
+| 103 | 3 | P3, P4 | "Pages read on 17 December" although most were read on 6 December | Repaired: the first and the last day are given |
+| 104 | 3 | P3 | No one place for everything said about one company | Repaired: each battlecard lists every line kept about it, with its day and fact or reading |
+| 105 | 3 | P5 | "Busy GST from ₹22,000" is an Enterprise price with no period | Repaired |
+| 106 | 3 | P7 | £97 is an offer; the page gives £162 as usual | Repaired: said beside the price |
+| 107 | 3 | P7 | "Publish a price" says the others publish none | Repaired: "had a price found" |
+| 108 | 3 | P7 | One company's price is nothing to base a charge on | **Open** (this is number 71). Now said in plain words, with a link to each pricing page read |
+| 109 | 3 | P2 | A free seat for viewers is counted as a free plan | Repaired beside the count, which is the sample's own and is not changed: "the free plan is for people who only view" |
+| 110 | 3 | P2, P4 | A yearly-billed price stands beside a monthly-billed one with no word | Repaired: the price card says which is billed how |
+| 111 | 3 | P2 | A count cannot be checked: two examples of each | **Open:** the saved report keeps two examples and no other review. Now said |
+| 112 | 3 | P2 | Some example reviews do not fit their topic | **Open:** the topic is the AI's tag, saved in the sample |
+| 113 | 3 | P2 | A change shows no words or day from before | Repaired |
+| 114 | 3 | P2, P4 | A "gap to take" that one company's own list fills | Repaired: the lesson is set aside, with why |
+| 115 | 3 | P4 | "Sells through a sales call" when two of three also let you sign up | Repaired in the headline |
+| 116 | 3 | P4 | The same free plan, billing and Enterprise matters on page one of the print | Repaired by 109, 110 and the table's "Enterprise plan" |
+
+The second walk's open ones now: 91 and 95 are repaired (the lessons are set aside), 94 and 96 have the ordered next steps and a plain "this cannot say", 97 has the menu entry, 87 has the price among the next steps, and 71 stands as number 108.
+
+Smaller ones repaired on the way: "What to do next" with only "ask people" is no longer shown; the look-up links go to the pricing page that was read; a doubt under a lesson was wrapped inside itself in the full list (a fault made in RR-73, found by the builder).
+
+**Big or stopping problems still open: 3** (108, 111, 112), and 101 in part. All come from what the saved samples hold, which cannot change without a paid run.
+
+## Part 7 again: the fourth walk (same scale, 27 December 2026)
+
+Two fresh AI helpers judged from pictures whether each open problem was still there, and looked for new ones rated 3 or 4. **This is not a user test.** Ratings of the third walk's open ones: 108 still 3; 111 and 112 now 2 (the note beside them is seen); 101 now 2.
+
+| No. | Sev. | Person | What and why | Outcome (RR-75) |
+|---|---|---|---|---|
+| 117 | 3 | P7, P3 | A lesson says a product "lacks" something, and the proof only says whom it is for | Repaired: a sentence under it says it was only not found on the pages read |
+| 118 | 3 | P2, P4, P1 | "Small teams are priced out of Gong", with no price of Gong found, led page one | Repaired: the lesson is set aside, with why |
+| 119 | 3 | P3 | The home page's picture still showed an older "gap to take" | Repaired: the picture was taken again |
+| 120 | 3 | P8 | A free brief had no next steps and no word on whether to go ahead | Repaired |
+
+Rated 2 and also repaired: the Enterprise and offer marks on the price map and table, billing beside a monthly price, the viewers-only note in print. Rated 2 or 1 and left: the price is several screens down on a phone; feature rows match by name; the list under "Everything read about" looks like a heading; the late "read to" date is not explained on the cards. One helper saw a free brief's headline disagree with its own count; that brief was written from the test's invented answers, and the real AI check has not been run on it.
+
+**Big or stopping problems still open after this walk: 1** (108: with one company's price there is nothing to base a charge on). 111 and 112 are not repaired either; they were rated 3 on the third walk and 2 on the fourth. All come from what the saved samples hold, which cannot change without a paid run. **The repairs made after this walk were not looked at again by a helper.**

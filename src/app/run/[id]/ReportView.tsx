@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { featureLabel } from "@/lib/brief/featureLabel";
+import { featureLabel, namesIt } from "@/lib/brief/featureLabel";
 import { printPageCss } from "@/lib/brief/print";
 import { motionShown } from "@/lib/brief/profile";
 import { changesOf } from "@/lib/brief/screen";
@@ -18,7 +18,7 @@ import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type 
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
 import { card, link, pill, quietButton } from "../../styles";
 import { ScrollingTabs } from "./ScrollingTabs";
-import { ANSWER_VIEW, BRIEF_VIEW, MAP_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
+import { ANSWER_VIEW, BRIEF_VIEW, CARE_VIEW, MAP_VIEW, NEXT_VIEW, PROOF_VIEW, REPORT_VIEW, VOICE_VIEW } from "../../wording";
 import { download } from "../../download";
 import { useReportInFrame } from "../../reportNav";
 import { Answer } from "./Answer";
@@ -30,8 +30,10 @@ import { Playcards } from "./Playcards";
 import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
-import { lessonDoubt } from "@/lib/brief/brief";
+import { lessonDoubt, reviewedBy } from "@/lib/brief/brief";
 import { profilesOf } from "@/lib/brief/profile";
+import { checkedReport } from "@/lib/report/unsupported";
+import { nearEntry } from "@/lib/brief/care";
 import { Summary } from "./Summary";
 
 // The finished report (RR-05, part D; RR-14): the brief first, then the evidence: the eight sections of docs/PRD.md section 5. On the screen one view is shown at a time, and a claim's
@@ -159,6 +161,8 @@ function Pager({ section, madeOn }: { section: SectionView; madeOn: string }) {
 /** `startup`: what stands under the headline instead of the idea (a sample's title). `meta`: lines about this copy of the report, under it. `writing`: how battlecards are written for it (RR-39), at the top of that view. */
 export function ReportView({ report, startup, meta, writing }: { report: Report; startup?: string; meta?: React.ReactNode; writing?: React.ReactNode }) {
   const claims = useMemo(() => new Map(report.claims.map((c) => [c.id, c])), [report]);
+  // The lessons as they are shown (RR-75): those the evidence cannot carry stand with the dropped ones. What is saved and downloaded as a file stays whole.
+  const checked = useMemo(() => checkedReport(report), [report]);
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
   const known: Known = { claims, counted, changes };
@@ -619,6 +623,9 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                           </th>
                           {report.competitors.map((c) => {
                             const claim = claims.get(feature.claimIdByCompetitor[c.name] ?? "");
+                            // No list entry, yet one of its own lines names the thing: say so, and open that line, rather than a bare dash (RR-75).
+                            const near = claim ? null : nearEntry(report.offer, c.name, feature);
+                            const named = claim || near ? undefined : report.claims.find((own) => own.competitor === c.name && namesIt(own.quote, feature.name));
                             return (
                               <td key={c.domain} id={claim ? anchor(claim.id) : undefined} className="max-w-xs" data-label={c.name}>
                                 {claim ? (
@@ -630,6 +637,14 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                                         {REPORT_VIEW.reading}
                                       </span>
                                     ) : null}
+                                  </a>
+                                ) : near ? (
+                                  <a href={`#${claimAnchor(near.claimId)}`} className="claim-cell" aria-label={`${CARE_VIEW.see(featureLabel(near.name))}: ${c.name}, ${featureLabel(feature.name)}`}>
+                                    <span className="underline decoration-dotted underline-offset-2">{CARE_VIEW.see(featureLabel(near.name))}</span>
+                                  </a>
+                                ) : named ? (
+                                  <a href={`#${claimAnchor(named.id)}`} className="claim-cell" aria-label={`${NEXT_VIEW.named}: ${c.name}, ${featureLabel(feature.name)}`}>
+                                    <span className="underline decoration-dotted underline-offset-2">{NEXT_VIEW.named}</span>
                                   </a>
                                 ) : (
                                   <>
@@ -763,6 +778,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             </h2>
             <p className="mt-2 text-sm text-muted">{VOICE_VIEW.intro}</p>
             {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{VOICE_VIEW.howToRead}</p>}
+            {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{CARE_VIEW.examplesOnly}</p>}
             <ul className="mt-4 space-y-4">
               {report.voice.map((row) => (
                 <li key={row.competitor} className={card}>
@@ -780,15 +796,15 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               {REPORT_VIEW.sections.lessons}
             </h2>
             <p className="mt-2 text-sm text-muted">{REPORT_VIEW.lessonsIntro}</p>
-            {report.lessons.length === 0 ? (
+            {checked.lessons.length === 0 ? (
               <p className="mt-3 font-medium">{REPORT_VIEW.noLessons}</p>
             ) : (
               <>
-                {report.lessons.length < 5 ? <p className="mt-3 font-medium">{REPORT_VIEW.fewLessons(report.lessons.length)}</p> : null}
+                {checked.lessons.length < 5 ? <p className="mt-3 font-medium">{REPORT_VIEW.fewLessons(checked.lessons.length)}</p> : null}
                 <ol className="mt-4 space-y-4">
-                  {report.lessons.map((lesson) => {
+                  {checked.lessons.map((lesson) => {
                     const reading = lesson.claimIds.some((id) => claims.get(id)?.kind === "reading");
-                    const unproven = lessonDoubt(profilesOf(report), lesson.text);
+                    const unproven = lessonDoubt(profilesOf(report), lesson.text, reviewedBy(report, lesson.claimIds));
                     return (
                       <li key={lesson.id} id={lessonAnchor(lesson.id)} className={card}>
                         <p className="text-sm font-medium text-muted">
@@ -798,7 +814,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                         </p>
                         <p className="mt-1">{lesson.text}</p>
                         {reading || lesson.reading ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.lessonReadingHelp}</p> : null}
-                        {unproven ? <p className="mt-1 text-sm text-muted" data-unproven="">{REPORT_VIEW.sellingUnproven(unproven)}</p> : null}
+                        {unproven ? <p className="mt-1 text-sm text-muted" data-unproven="">{unproven}</p> : null}
                         {lesson.ourSuggestion ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.ourSuggestionHelp}</p> : null}
                         <details className="mt-2 text-sm">
                           <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.basedOn}</summary>
@@ -845,11 +861,11 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             )}
             <h3 className="mt-6 font-medium">{REPORT_VIEW.droppedTitle}</h3>
             <p className="mt-2 text-sm">{REPORT_VIEW.claimsDropped(report.sources.claimsDropped)}</p>
-            <p className="mt-1 text-sm">{REPORT_VIEW.lessonsDropped(report.sources.lessonsDropped.length)}</p>
-            {report.sources.lessonsDropped.length > 0 ? (
+            <p className="mt-1 text-sm">{REPORT_VIEW.lessonsDropped(checked.sources.lessonsDropped.length)}</p>
+            {checked.sources.lessonsDropped.length > 0 ? (
               <details className="mt-1 text-sm">
                 <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.lessonsDroppedWhy}</summary>
-                <ShortList items={report.sources.lessonsDropped} keyOf={(_, i) => i} className="mt-2 space-y-2">
+                <ShortList items={checked.sources.lessonsDropped} keyOf={(_, i) => i} className="mt-2 space-y-2">
                   {(dropped) => (
                     <>
                       {dropped.text} ({dropped.reasons.join("; ")})

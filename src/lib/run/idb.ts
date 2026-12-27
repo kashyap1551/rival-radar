@@ -27,6 +27,14 @@ const fallback = createMemoryStore();
 export type OpenedStore = { store: RunStore; /** False when this browser cannot keep reports: they then last only while the tab is open. */ saved: boolean };
 
 /** `onUnsaved`: a save failed (the storage is full), so the report is kept only while the tab is open. */
+/** Whether a report is kept in this browser. Asked without creating anything: a visit that only reads a sample leaves the browser as it was (RR-75). */
+export async function hasSavedReports(): Promise<boolean> {
+  const names = await indexedDB.databases?.();
+  if (!names?.some((database) => database.name === DATABASE)) return false;
+  const { store, saved } = await openRunStore();
+  return saved && (await store.list()).length > 0;
+}
+
 export async function openRunStore(onUnsaved: () => void = () => {}): Promise<OpenedStore> {
   try {
     const database = await open();

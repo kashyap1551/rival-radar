@@ -1,13 +1,14 @@
 import { money } from "@/lib/brief/money";
-import { changeSentence, profilesOf, type Profile } from "@/lib/brief/profile";
+import { changeSentence, firstChange, profilesOf, type Profile } from "@/lib/brief/profile";
+import { claimAnchor } from "./Brief";
 import { dateInWords } from "@/lib/facts/words";
-import type { Report } from "@/lib/report/types";
-import { BRIEF_VIEW as WORDS } from "../../wording";
+import type { Change, Claim, Report } from "@/lib/report/types";
+import { BRIEF_VIEW as WORDS, CARE_VIEW, NEXT_VIEW } from "../../wording";
 import { summaryOf, type SummaryRow } from "@/lib/brief/screen";
 import { viewHref } from "@/lib/report/views";
 import { ANSWER_VIEW, VOICE_VIEW } from "../../wording";
 import { featureLabel } from "@/lib/brief/featureLabel";
-import { pagesSpan, thinSentence } from "@/lib/brief/unknowns";
+import { pagesSpan, thinSentence, whyNothing } from "@/lib/brief/unknowns";
 import { firstOnly, Mark, SheetFooter, Source } from "./Brief";
 
 // One battlecard for each competitor (RR-14, part D): what it says, what it costs, how you buy and what changed, each line linking to its claim in the evidence. A line with
@@ -27,8 +28,8 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function Card({ profile, row, thin }: { profile: Profile; row: SummaryRow | undefined; thin: string | null }) {
-  const { audience, promise, entry, freePlan, freeTrial, buy, change, features } = profile;
+function Card({ profile, row, thin, why, change, claims }: { profile: Profile; row: SummaryRow | undefined; thin: string | null; why: string[]; change: Change | null; claims: Claim[] }) {
+  const { audience, promise, entry, freePlan, freeTrial, buy, features } = profile;
   // The first quote of a card is the one that shows it opens (RR-35); the others are underlined when pointed at.
   const lead = firstOnly();
   const found = audience || promise || entry || freePlan || freeTrial || buy || change || features.length > 0;
@@ -98,6 +99,28 @@ function Card({ profile, row, thin }: { profile: Profile; row: SummaryRow | unde
         <p className="b-note">{WORDS.nothingFound}</p>
       )}
       {thin ? <p className="b-note" data-thin="">{thin}</p> : null}
+      {why.length > 0 ? (
+        <p className="b-note" data-why="">
+          {NEXT_VIEW.why} {why.join(" ")}
+        </p>
+      ) : null}
+      {claims.length > 0 ? (
+        // Every line kept about this company in one place, each with its day and whether it is a fact or a reading (RR-75). Pressing one opens the words it rests on.
+        <details className="b-all no-print">
+          <summary>{CARE_VIEW.everything(profile.name, claims.length)}</summary>
+          <ul>
+            {claims.map((claim) => (
+              <li key={claim.id}>
+                <a href={`#${claimAnchor(claim.id)}`} className="b-link">
+                  {claim.text}
+                </a>
+                <Mark show={claim.kind === "reading"} />
+                <span className="b-dates">{dateInWords(claim.capturedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {row ? (
         <p className="b-glance no-print">
           {row.tone ? <span>{VOICE_VIEW.toneOnCard(row.tone.positive, row.tone.mixed, row.tone.negative)}</span> : null}
@@ -126,7 +149,7 @@ export function Battlecards({ report }: { report: Report }) {
                 {WORDS.battlecards}
               </h2>
             ) : null}
-            {i === 0 && read ? <p className="b-note">{WORDS.pagesRead(dateInWords(read.to))}</p> : null}
+            {i === 0 && read ? <p className="b-note">{WORDS.pagesRead(dateInWords(read.from), dateInWords(read.to))}</p> : null}
             {i === 0 && profiles.length > 2 ? (
               <p className="b-note b-goto no-print">
                 {ANSWER_VIEW.goTo}:{" "}
@@ -139,7 +162,7 @@ export function Battlecards({ report }: { report: Report }) {
             ) : null}
             <ul className="b-battles">
               {page.map((profile) => (
-                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} thin={thinSentence(report, profile.name)} />
+                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} thin={thinSentence(report, profile.name)} why={whyNothing(report, profile.name)} change={firstChange([...(report.positioning.find((p) => p.competitor === profile.name)?.changes ?? []), ...(report.pricing.find((p) => p.competitor === profile.name)?.priceMoves ?? [])])} claims={report.claims.filter((c) => c.competitor === profile.name)} />
               ))}
             </ul>
           </div>

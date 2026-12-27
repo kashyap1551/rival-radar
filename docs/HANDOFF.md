@@ -6,7 +6,7 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 - `main` is at `dd5b253` (pull request #47). It holds RR-00 to RR-65 and is live at https://rival-radar-olive.vercel.app.
 - RR-66 (UX-1) is on `rr-66-hero`, from `main`, pushed, no pull request ([round](rounds/RR-66.md)). The other four products are not in this repository.
-- **RR-67 to RR-74 are on `overnight-1227`**, which starts from `rr-66-hero`: a night of testing as a user and repairing, pushed, no pull request, nothing on the live site. What was found and what is open: [RR-68-issues.md](rounds/RR-68-issues.md), [SCORECARD.md](SCORECARD.md).
+- **RR-67 to RR-75 are on `overnight-1227`**, which starts from `rr-66-hero`: a night of testing as a user and repairing, pushed, no pull request, nothing on the live site. What was found and what is open: [RR-68-issues.md](rounds/RR-68-issues.md), [SCORECARD.md](SCORECARD.md).
 
 ## Done on 15 to 17 December
 
@@ -16,7 +16,7 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** read `overnight-1227` (it holds `rr-66-hero`). New wording is DRAFT: rows 394 to 436 of [WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). The record of printed words was made again in RR-71; neither the owner nor the reviewer has approved that.
+- **Reviewer (an AI):** read `overnight-1227` (it holds `rr-66-hero`). New wording is DRAFT: rows 394 to 484 of [WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). The record of printed words was made again in RR-71, RR-73 and RR-75; neither the owner nor the reviewer has approved that. RR-75 also changes what a saved report shows: see [the round](rounds/RR-75.md).
 - **Builder:** nothing.
 - **Owner, to try:** a live run of the restaurant-scheduling idea: are Sling and Homebase named, are all copies read, is any "none offer" lesson shown? (RR-65 made no AI call.)
 - **Paid runs, only on the owner's go word:** `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.
@@ -34,4 +34,4 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Next round
 
-RR-75. Start from `main` once `overnight-1227` is merged; until then from `overnight-1227`.
+RR-76. Start from `main` once `overnight-1227` is merged; until then from `overnight-1227`.

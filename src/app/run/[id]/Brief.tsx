@@ -6,7 +6,7 @@ import { shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
-import { BRIEF_VIEW as WORDS, RUN, UI } from "../../wording";
+import { BRIEF_VIEW as WORDS, CARE_VIEW, RUN, UI } from "../../wording";
 import { Matters } from "./Matters";
 
 // The brief (RR-14, part B): two pages before everything else, on the page and in the PDF. What they say is worked out in src/lib/brief; this file only draws it. The look is in
@@ -94,7 +94,8 @@ function Cards({ brief }: { brief: BriefData }) {
                   {link.detail ? ` (${link.detail})` : ""}
                 </span>
               ))}
-              {card.note ? `. ${card.note}` : ""}
+              {card.note ? <span className={card.paperNote !== undefined ? "no-print" : undefined}>{`. ${card.note}`}</span> : null}
+              {card.paperNote ? <span className="hidden print:inline">{`. ${card.paperNote}`}</span> : null}
             </p>
           </li>
         );
@@ -103,12 +104,14 @@ function Cards({ brief }: { brief: BriefData }) {
   );
 }
 
-function entryCell(row: Profile, lead: boolean) {
+function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean) {
   if (!row.entry) return <Dash />;
   const { entry } = row;
   return (
     <>
       <Source id={entry.claimId} lead={lead}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
+      {large ? ` (${CARE_VIEW.enterprise})` : null}
+      {offer ? ` (${CARE_VIEW.offerShort})` : null}
       <Mark show={entry.reading} />
     </>
   );
@@ -121,7 +124,7 @@ const Dash = () => (
   </>
 );
 
-function Field({ rows }: { rows: Profile[] }) {
+function Field({ rows, large, viewers, offers }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[] }) {
   return (
     // No landmark here: the scrolling table below is the region with this name (RR-47: two landmarks may not share a name).
     <section>
@@ -160,8 +163,8 @@ function Field({ rows }: { rows: Profile[] }) {
                       <Dash />
                     )}
                   </td>
-                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead())}</td>
-                  <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
+                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name))}</td>
+                  <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan} lead={lead()}>{viewers.includes(row.name) ? CARE_VIEW.viewers : WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.buy}>
                     {row.buy ? (
@@ -242,6 +245,11 @@ function PriceLadder({ ladder }: { ladder: Ladder }) {
       {ladder.nothing.length > 0 ? (
         <p className="b-note">
           {WORDS.ladderNothing}: {ladder.nothing.join(", ")}
+        </p>
+      ) : null}
+      {ladder.enterprise ? (
+        <p className="b-note">
+          {ladder.enterprise.map(WORDS.enterpriseOnly).join(" ")}
         </p>
       ) : null}
       {ladder.noPeriod.length > 0 ? (
@@ -332,7 +340,7 @@ export function Brief({ report }: { report: Report }) {
             <Matters report={report} brief={brief} id="print" />
           </div>
           <Cards brief={brief} />
-          <Field rows={brief.rows} />
+          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} />
           {brief.hasReading ? <p className="b-note">{WORDS.readingNote}</p> : null}
         </div>
         <SheetFooter idea={report.idea} page={1} />

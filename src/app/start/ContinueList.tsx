@@ -30,6 +30,11 @@ export function ContinueList() {
     };
   }, []);
 
+  // The menu's "Your reports" leads here before the list has been read, so the page is moved once the list stands (RR-75).
+  useEffect(() => {
+    if (state && window.location.hash === "#your-reports") document.getElementById("your-reports")?.scrollIntoView();
+  }, [state]);
+
   if (!state) return null;
   if (!state.saved) return <p className="mt-6 text-sm text-muted">{START.noStorage}</p>;
   if (state.runs.length === 0 && state.unreadable === 0) return null;

@@ -1,6 +1,6 @@
 # Words to approve
 
-Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Waiting: rows 394 to 436** (RR-71 and RR-73, 27 December 2026; some replace words approved before). Rows 378 to 380 were approved by the reviewer (an AI, not the owner) on 15 December 2026 (RR-51), and rows 381 to 387 by the reviewer (an AI, not the owner), at the owner's request, on 16 December 2026 (RR-59), and rows 388 and 389 by the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026 (RR-61c; row 388 was reworded by the reviewer before it was approved), and row 390 by the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026 (RR-64), as written, and rows 391 to 393 by the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026 (RR-65): row 391 as written, rows 392 and 393 reworded by the reviewer before they were approved. In RR-66 (UX-1) the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026, approved the wording below as the owner wrote it, so it never had a row: "Needs an access code. Ask for one at contact@chinmaykashyap.com." (replaces the sentence about the CV, and the line "Needs the access code." of row 391 is gone with the line it stood under), the note under the home page's three buttons, the header's "Enter access code", and the link name "GitHub". A new sentence goes in the table below, with the next number, 394. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
+Every sentence that a visitor to Rival Radar can see, or hear from a screen reader, and that is still DRAFT. **Waiting: rows 394 to 484** (RR-71, RR-73 and RR-75, 27 December 2026; some replace words approved before). Rows 378 to 380 were approved by the reviewer (an AI, not the owner) on 15 December 2026 (RR-51), and rows 381 to 387 by the reviewer (an AI, not the owner), at the owner's request, on 16 December 2026 (RR-59), and rows 388 and 389 by the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026 (RR-61c; row 388 was reworded by the reviewer before it was approved), and row 390 by the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026 (RR-64), as written, and rows 391 to 393 by the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026 (RR-65): row 391 as written, rows 392 and 393 reworded by the reviewer before they were approved. In RR-66 (UX-1) the reviewer (an AI, not the owner), at the owner's request, on 17 December 2026, approved the wording below as the owner wrote it, so it never had a row: "Needs an access code. Ask for one at contact@chinmaykashyap.com." (replaces the sentence about the CV, and the line "Needs the access code." of row 391 is gone with the line it stood under), the note under the home page's three buttons, the header's "Enter access code", and the link name "GitHub". A new sentence goes in the table below, with the next number, 394. Words in curly brackets stand for a name, a number or a date. Where one row has several wordings, they are separated by " / ".
 
 How to approve: say which numbers, or what to change. An approved row is taken out. A number is never used twice: rows 1 to 282 were approved by the owner on 2026-12-09 (docs/DECISIONS.md, RR-23), and rows 283 to 297 by the reviewer for the owner, at his request, on 2026-12-09 (docs/DECISIONS.md, RR-36), and rows 307 to 348 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-40; row 306 had been replaced by row 337), and rows 298 to 305 and 349 to 365 by the reviewer for the owner, at the owner's request, on 2026-12-13 (docs/DECISIONS.md, RR-41), and rows 366 to 377 by the reviewer (an AI, not the owner), on 2026-12-15 (docs/DECISIONS.md, RR-50), and rows 378 to 390 by the reviewer (an AI, not the owner) on 2026-12-15, 2026-12-16 and 2026-12-17 (docs/DECISIONS.md, RR-51, RR-59, RR-61c and RR-64). The owner will read them later and change what he wants.
 
@@ -46,10 +46,56 @@ Not here: what is written for the AI, the output of the scripts, the server's lo
 | 427 | App Store reviews, tagged by AI: {a} positive, {b} mixed, {c} negative. | Battlecard, the tone line | RR-73 |
 | 428 | None of {a}'s pages could be read. Look at {b} yourself. / No fact was found on {a}'s pages, though {b} of its pages and copies {c} read. Look at {d} yourself. / No fact was found on the pages of | What could not be found out; under the price ladder | RR-73 |
 | 429 | No company placed here | Market map, the outlined corner | RR-73 |
-| 430 | Price found / a year, at the one company with a published price / a year, at every company with a published price | Price card when there is one price | RR-73 |
+| 430 | Price found | Price card when there is one price | RR-73 |
 | 431 | billed yearly / billed monthly / plus VAT / For {a}, only an Enterprise plan's price was found. | Price card, under the names | RR-73 |
 | 432 | No price was found for {a}. Check that before you act on what this says about its price. | Under a lesson that speaks of a price that was not found | RR-73 |
 | 433 | Written by AI from what was read. Open "It rests on" to check each line. | Market on one page, under "What is changing" | RR-73 |
 | 434 | Some pages were added to it later and read up to {a}. | Sample report banner | RR-73 |
 | 435 | At {a} of those {b}, you can also sign up yourself. | How they buy card | RR-73 |
 | 436 | See the counts | First view, under a lesson that rests on counts only | RR-73 |
+| 437 | What it says it does | Battlecards, the promise line (replaces "Its promise") | RR-75 |
+| 438 | a review it rests on praises this, so it does not show a gap | Why a lesson was dropped | RR-75 |
+| 439 | the free plan it rests on is only for holders of certain accounts | Why a lesson was dropped | RR-75 |
+| 440 | What to do next | First view, heading of the ordered steps | RR-75 |
+| 442 | Look up what {a} charge before you set a price: no paid price was found. | First view, price step when none was found | RR-75 |
+| 443 | {a} from {b} | First view, a company and its lowest price | RR-75 |
+| 444 | {a} a month | First view, a monthly price | RR-75 |
+| 445 | plus VAT | First view, after a price without tax | RR-75 |
+| 446 | Read the {a} poor reviews of {b} about {c}, and ask whether your idea does better. | First view, complaint step | RR-75 |
+| 447 | Then ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you. | First view, last step | RR-75 |
+| 448 | See the reviews | First view, link under the complaint step | RR-75 |
+| 449 | Why: | Battlecard of a company with nothing found | RR-75 |
+| 450 | Named, not listed | Feature table cell | RR-75 |
+| 451 | a year, at the one company whose price was found | Price card caption | RR-75 |
+| 452 | a year, at every company whose price was found | Price card caption | RR-75 |
+| 453 | {a} of {b} had a price found, for a month or a year: | Price card, who is counted | RR-75 |
+| 454 | the prices found are in {a}, and nothing is converted | Price card, two currencies | RR-75 |
+| 455 | {a} of {b} competitors sell through a sales call or a demo{c}. | Headline | RR-75 |
+| 456 | ; {a} of them also {b} you sign up yourself | Headline, end | RR-75 |
+| 457 | lets | Headline, one company | RR-75 |
+| 458 | let | Headline, several | RR-75 |
+| 459 | The entry prices found run from {a} to {b} a year. | Headline | RR-75 |
+| 460 | The one entry price found is {a}’s, {b} a year. | Headline | RR-75 |
+| 461 | No price was found on the pages read, so a clear one would stand out. | Line under the headline | RR-75 |
+| 462 | No entry price was found between {a} and {b} a year. | Line under the headline | RR-75 |
+| 463 | No entry price was found between {a} and {b} a year | Price ladder | RR-75 |
+| 464 | Change to know | Battlecard line (replaces "Newest change") | RR-75 |
+| 465 | Pages read from {a} to {b}. | Battlecards, top | RR-75 |
+| 466 | Look up what {a} charge before you set a price: no entry price by the month or year was found for them. Found: {b}. | First view, price step | RR-75 |
+| 467 | an offer: the page gives {a} as the usual price | Price card and price step | RR-75 |
+| 468 | Yes, to view only | Field table, free plan | RR-75 |
+| 470 | At {a}, the free plan is for people who only view. | Free card note | RR-75 |
+| 471 | Billed by the year: {a}; by the month: {b}. | Price card note | RR-75 |
+| 472 | Enterprise | Field table, after a price | RR-75 |
+| 473 | {a}’s pages list what it calls a gap: {b} | Why a lesson was dropped | RR-75 |
+| 474 | See “{a}” | Feature table cell | RR-75 |
+| 475 | The words before and after | Changes, under each change | RR-75 |
+| 476 | Everything read about {a} ({b}) | Battlecard, opens a list | RR-75 |
+| 477 | The report keeps two examples of each count, not every review. The App Store link has them all. | Customer voice, top | RR-75 |
+| 478 | Too little was found to say what you should charge. | First view, price step | RR-75 |
+| 479 | an offer | Field table, after an offer price | RR-75 |
+| 480 | That {a} lacks this is not shown: it was only not found on the pages read. | Under a lesson | RR-75 |
+| 481 | no price was found for {a}, so it cannot be said that anyone is priced out | Why a lesson was dropped | RR-75 |
+| 482 | Ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you. | First view, when it is the only step | RR-75 |
+| 483 | billed yearly | First view, after a monthly price | RR-75 |
+| 484 | billed monthly | First view, after a monthly price | RR-75 |

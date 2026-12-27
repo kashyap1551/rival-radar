@@ -126,7 +126,7 @@ describe("the headline and the grey line", () => {
   it("says the widest share of at least half, and the open place it points to", () => {
     const brief = buildBrief(reportOf(sellers));
     expect(brief.headlineRule).toBe("sales");
-    expect(brief.headline).toBe("3 of 4 competitors sell through a sales call or a demo.");
+    expect(brief.headline).toBe("3 of 4 competitors sell through a sales call or a demo; 1 of them also lets you sign up yourself.");
     expect(brief.secondRule).toBe("self_serve");
     expect(brief.second).toBe("A self-serve tool at a low price is open.");
   });
@@ -139,7 +139,7 @@ describe("the headline and the grey line", () => {
 
   it("falls back to the price range, then to a change, then to a small share, then to one price", () => {
     const two = reportOf([{ name: "Alpha", price: "Pro costs $10 a month." }, { name: "Bravo", price: "Pro costs $100 a month." }, { name: "Gamma" }]);
-    expect(buildBrief(two)).toMatchObject({ headlineRule: "prices", headline: "Published entry prices run from $120 to $1,200 a year.", secondRule: "price_gap" });
+    expect(buildBrief(two)).toMatchObject({ headlineRule: "prices", headline: "The entry prices found run from $120 to $1,200 a year.", secondRule: "price_gap" });
 
     const changed = reportOf([{ name: "Alpha" }, { name: "Bravo" }, { name: "Gamma" }]);
     changed.pricing[1].priceMoves = [change("h1", "Bravo", "2025-05-01T00:00:00Z", "2026-06-01T00:00:00Z")];
@@ -167,7 +167,7 @@ describe("the four cards", () => {
     report.pricing[1].priceMoves = [change("h2", "Bravo", "2025-05-01T00:00:00Z", "2026-06-01T00:00:00Z", "The newer change. Seen on 1 May 2025, then on 1 June 2026.")];
     const cards = Object.fromEntries(buildBrief(report).cards.map((c) => [c.id, c]));
     expect(cards.buy).toMatchObject({ value: "1 of 3", note: "For 1 of 3, the pages do not say how you buy." });
-    expect(cards.price).toMatchObject({ value: "$60 to $1,200", source: "2 of 3 publish a price for a month or a year:" });
+    expect(cards.price).toMatchObject({ value: "$60 to $1,200", source: "2 of 3 had a price found, for a month or a year:" });
     expect(cards.price.links.map((l) => l.label)).toEqual(["Bravo", "Alpha"]);
     expect(cards.free).toMatchObject({ value: "1 of 3", caption: "offers a free trial, 1 a free plan" });
     expect(cards.change).toMatchObject({ value: "Bravo", caption: "The newer change.", source: "Seen on 1 May 2025, then on 1 June 2026:" });
@@ -177,7 +177,7 @@ describe("the four cards", () => {
   it("leaves an empty card out, and says so when the currencies differ", () => {
     expect(buildBrief(reportOf([{ name: "Alpha" }, { name: "Bravo" }])).cards).toEqual([]);
     const mixed = buildBrief(reportOf([{ name: "Alpha", price: "Pro costs $10 a month." }, { name: "Bravo", price: "Pro costs £10 a month." }]));
-    expect(mixed.cards).toMatchObject([{ id: "price", value: "Not compared", caption: "published prices are in $ and £, and nothing is converted" }]);
+    expect(mixed.cards).toMatchObject([{ id: "price", value: "Not compared", caption: "the prices found are in $ and £, and nothing is converted" }]);
     expect(mixed.ladder.points).toEqual([]);
     expect(mixed.ladder.note).toBe("Published prices are in $ and £, so they are not put on one scale.");
   });
@@ -248,7 +248,7 @@ describe("the lessons, the changes and the features", () => {
 
 describe("the ladder's sentence (RR-14b, part D)", () => {
   it("speaks only of the published prices that were counted", () => {
-    expect(BRIEF_VIEW.ladderGap("$200", "$4,000")).toBe("No published entry price between $200 and $4,000 a year");
+    expect(BRIEF_VIEW.ladderGap("$200", "$4,000")).toBe("No entry price was found between $200 and $4,000 a year");
   });
 });
 

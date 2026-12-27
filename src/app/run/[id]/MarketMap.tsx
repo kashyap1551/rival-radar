@@ -1,11 +1,12 @@
 import { featureLabel } from "@/lib/brief/featureLabel";
 import { money } from "@/lib/brief/money";
-import { shortAudience } from "@/lib/brief/profile";
+import { enterpriseOnly } from "@/lib/brief/care";
+import { profilesOf, shortAudience } from "@/lib/brief/profile";
 import { PAGE_NAME } from "@/lib/facts/types";
 import { gridOf, pagesAnchor, positioningOf, type Cell, type CellState, type FeatureGrid, type Group, type Point, type Positioning } from "@/lib/map/map";
 import type { Report } from "@/lib/report/types";
 import { card, pill } from "../../styles";
-import { BRIEF_VIEW, MAP_VIEW as WORDS, REPORT_VIEW } from "../../wording";
+import { BRIEF_VIEW, CARE_VIEW, MAP_VIEW as WORDS, REPORT_VIEW } from "../../wording";
 import { claimAnchor } from "./Brief";
 import { Source } from "./PrintShort";
 
@@ -26,7 +27,7 @@ function priceWords(price: Point["price"]): string {
 }
 
 /** One competitor: its name, the two facts in words that lead to their quotes, and the line with its dot. The dot says nothing that the words do not, so it is left out of what is read aloud. */
-function PointRow({ point }: { point: Point }) {
+function PointRow({ point, large }: { point: Point; large: boolean }) {
   const { price, audience } = point;
   const priceHref = price.kind === "unknown" ? pagesOf(point.domain) : quoteOf(price.claimId);
   const dot = (hollow: boolean, left?: number) => (
@@ -41,6 +42,7 @@ function PointRow({ point }: { point: Point }) {
           <dd>
             <a href={priceHref} className="map-link">
               {priceWords(price)}
+              {large ? ` (${CARE_VIEW.enterprise})` : null}
             </a>
             {price.kind !== "unknown" && price.reading ? <span className={pill}>{REPORT_VIEW.reading}</span> : null}
           </dd>
@@ -63,7 +65,7 @@ function PointRow({ point }: { point: Point }) {
   );
 }
 
-function Chart({ chart }: { chart: Positioning }) {
+function Chart({ chart, large }: { chart: Positioning; large: string[] }) {
   const { currency, low, high } = chart;
   return (
     <section aria-labelledby="h-map-position" data-claim-list className="mt-4">
@@ -92,7 +94,7 @@ function Chart({ chart }: { chart: Positioning }) {
             ) : (
               <ul>
                 {points.map((point) => (
-                  <PointRow key={point.domain} point={point} />
+                  <PointRow key={point.domain} point={point} large={large.includes(point.name)} />
                 ))}
               </ul>
             )}
@@ -220,7 +222,7 @@ export function MarketMap({ report }: { report: Report }) {
       <h2 id="h-map" className="text-xl font-semibold">
         {WORDS.title}
       </h2>
-      <Chart chart={positioningOf(report)} />
+      <Chart chart={positioningOf(report)} large={enterpriseOnly(report, profilesOf(report))} />
       <Grid report={report} grid={grid} />
       <PagesRead grid={grid} />
     </section>

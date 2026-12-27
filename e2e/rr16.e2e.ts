@@ -18,6 +18,9 @@ import { accessible, watch } from "./helpers";
 
 // Recorded again in RR-73 (27 December 2026), NOT yet approved by the owner or the reviewer: sentences that misled readers were reworded or left out. docs/rounds/RR-73.md says which words went.
 
+// Recorded again in RR-75 (27 December 2026), NOT yet approved by the owner or the reviewer: lessons the evidence cannot carry are no longer printed as lessons (they stand among the dropped ones),
+// a card leads with the change that matters most, and price lines say "found" where they said "publish". docs/rounds/RR-75.md says which words went.
+
 // The rest of this file is the new look on the screen (parts B and D).
 
 /**

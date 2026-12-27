@@ -9,7 +9,7 @@ import type { Report } from "@/lib/report/types";
 import { viewHref, type View } from "@/lib/report/views";
 import { FileIcon, MovedIcon, PrintIcon, RadarIcon, SpeechIcon } from "../../icons";
 import { button, card, link, title } from "../../styles";
-import { ANSWER_VIEW as WORDS, BRIEF_VIEW, REPORT_VIEW, RUN } from "../../wording";
+import { ANSWER_VIEW as WORDS, BRIEF_VIEW, CARE_VIEW, HISTORY_VIEW, REPORT_VIEW, RUN } from "../../wording";
 import { claimAnchor } from "./Brief";
 import { Matters } from "./Matters";
 
@@ -140,6 +140,14 @@ function ChangeRow({ shown }: { shown: Shown }) {
           </a>
         </p>
         <Where shown={shown} />
+        <details className="text-sm">
+          <summary className="min-h-6 cursor-pointer text-muted">{CARE_VIEW.words}</summary>
+          {([[HISTORY_VIEW.before, shown.change.before], [HISTORY_VIEW.after, shown.change]] as const).map(([say, side]) => (
+            <p key={side.capturedAt} className="mt-1 wrap-anywhere">
+              <span className="text-muted">{say(dateInWords(side.capturedAt))}</span> “{side.quote}”
+            </p>
+          ))}
+        </details>
       </div>
     </li>
   );

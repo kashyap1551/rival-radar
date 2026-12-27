@@ -2,7 +2,7 @@
 
 Rival Radar turns a startup idea into a market report on its competitors, for founders who want to see the evidence and not only the opinion. It covers the United States, India and the United Kingdom first.
 
-![Rival Radar: the new version on a laptop and a phone (real screens of a sample report)](docs/pictures/showcase/mockup.jpg)
+![The first screen of a sample report: one sentence on the market, three things that matter for the idea, and what the report could not find out](docs/pictures/rr-74/first-screen.jpg)
 
 [Live site](https://rival-radar-olive.vercel.app) · [Demo, no sign-up](https://rival-radar-olive.vercel.app/samples)
 
@@ -14,13 +14,13 @@ Rival Radar turns a startup idea into a market report on its competitors, for fo
 
 Still being built: this is an early version, and more features are on the way.
 
-![The home page on a computer and a phone, as it is live: the three ways in, and the line that the site is still being built](docs/pictures/rr-66/home-computer-and-phone.jpg)
-
 ## What is new
 
-**Price map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 3 (US), 2 (India) and 1 (UK) have one that can stand on the scale ([the India sample's map](docs/pictures/showcase/desktop-new.png)).
+**A report you can act on in five minutes.** The first screen of a report says what the market looks like in one sentence, up to three things that matter for your idea, each with its proof one press away, and what the report could not find out. On paper, page one stands alone ([tested on the three samples](e2e/rr72.e2e.ts)). Code picks and counts all of it from what the report already holds, with no new AI step. Where a lesson speaks of how a company sells, or of its price, and nothing was found on that, the lesson says so. It was tested by walking through it as eight invented people, with AI helpers as judges. That is not a user test: what was found, what was repaired and what is still open are in [the list of findings](docs/rounds/RR-68-issues.md) and [the scorecard](docs/SCORECARD.md).
 
-**Battlecards.** Every report has one card for each competitor, put together by code, with each line linked to its quote. The samples show these ([a card from the India sample](docs/pictures/rr-42/battlecard-light.jpg)).
+**Price map.** A full report, and each sample, sets every competitor's entry price against who it says it is for, then shows which features its pages list. Code draws it from claims already in the report, with no AI. A price that was not found is shown as not found. The samples hold few prices: of 5 competitors, only 3 (US), 2 (India) and 1 (UK) have one that can stand on the scale ([the India sample's map](docs/pictures/rr-74/map.jpg)).
+
+**Battlecards.** Every report has one card for each competitor, put together by code, with each line linked to its quote. The samples show these ([a card from the India sample](docs/pictures/rr-74/battlecard.jpg)).
 
 In a full report of your own (with an access code), "Write battlecards" also asks Claude for longer cards: what each competitor promises and charges, its customers' complaints as counted by code, where your idea can win and answers to likely objections. A line whose quote cannot be found is dropped. The same click lists complaints, counted at least 3 times, that no competitor's own words answer: openings for your idea, each with its counts and quotes. The public samples do not have these longer cards.
 
@@ -87,7 +87,7 @@ The site never sends a visitor's request through Anthropic's Batch API, which ke
 
 - **The AI has to show its proof.** A claim whose quote cannot be found on the saved page is dropped, never shown. The report says "not found on the pages read", never "has no".
 
-  ![A claim's proof opened beside the pricing view of the sample report, on a computer](docs/pictures/showcase/proof.png)
+  ![A claim's proof opened beside the pricing view of the sample report, on a computer](docs/pictures/rr-74/proof.jpg)
 
 - **Code counts, the AI does not.** Every number in the customer section is counted by code. The AI only tags each review with a topic and a tone.
 - **I cut a feature on purpose.** A weekly re-check would have published other companies' page lines into a public repository every week, unreviewed. It was built, then cut, and the reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -110,7 +110,7 @@ The three sample reports need no key. To make a report of your own, copy `.env.l
 ## Status and limits
 
 - It is live, for about 4 full reports and 10 free briefs a day. Free briefs run on Groq's free allowance; parts of a full report run on Claude, which is paid. A full report on Claude has not been timed or measured on the live host.
-- On 16 December 2026, 1,804 unit tests and 393 browser tests passed, in each of three runs (49 browser tests are skipped on purpose: they run on one screen size or in one theme only). On 9 December, a sample report's headline was two clicks from the home page (0.3 seconds on a local build, with no network).
+- On 27 December 2026, 1,935 unit tests and 467 browser tests passed in the last complete run (59 browser tests are skipped on purpose: they run on one screen size or in one theme only). On 9 December, a sample report's headline was two clicks from the home page (0.3 seconds on a local build, with no network).
 - Review tags are not perfect: on the same 30 test texts Groq was rated 22 of 30 right at first and 26 of 30 in the later run above (the bar was 24). The counts are exact; the tagging behind them is not.
 - The ratings in this README are an AI model's (Claude, working as my reviewer in a separate chat), including its ratings of Claude's own answers, so they may favour Claude; no human rated them.
 - It sees public pages only: no traffic, ad spend or revenue. A report is a reading of those pages on one day, and says so.

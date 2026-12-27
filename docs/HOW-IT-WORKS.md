@@ -14,11 +14,21 @@ Three full reports are saved in [public/samples/](../public/samples/) as JSON, a
 
 To open them: `npm install`, `npm run dev`, then open `http://localhost:3000/samples`. A report shows one view at a time (the brief, the battlecards, what changed, the market map, the market, positioning, pricing, the offer, how they sell, customer voice, lessons for you, and the sources). The market map, in a full report, is drawn by code from claims already in it: each competitor's entry price against who it says it is for, and a grid of which features its pages list. A click on a claim opens its quote, its page address and the date it was read beside the report, and the print holds everything. A report can be copied as Markdown, printed, or downloaded as JSON. A report you made can be checked again against the competitors' pages with "Re-check now", which reads them again and compares lines by code, with no AI.
 
-![The same proof on a phone, in light](pictures/report-proof-phone-light.jpg)
-![The opening view of a report on a phone, in dark](pictures/report-brief-phone-dark.jpg)
-![The same pricing view in dark, on a computer](pictures/report-proof-computer-dark.jpg)
+![The same proof on a phone, in light](pictures/rr-74/proof-phone.jpg)
+![The opening view of a report on a phone, in dark](pictures/rr-74/first-screen-phone-dark.jpg)
+![The same pricing view in dark, on a computer](pictures/rr-74/proof-dark.jpg)
 
 A sample is a reading of public pages on one day, and it says so. The US sample was made on 6 December 2026, after the fixes of the round RR-07; the India and UK samples were made again on 7 December 2026, after the fixes of RR-07 to RR-10, and replaced the first ones. Each run is recorded in [the results files](evals/), with its misses next to its passes. The finished report says how many claims the checks set aside and does not show them.
+
+## What a report shows first
+
+The top of a report is made by code from the report itself, with no AI step of its own:
+
+- **One sentence**, the strongest counted fact (for example how many of the competitors sell through a sales call). A saved AI verdict replaces it only when the verdict passes a check of its names and numbers.
+- **What matters for your idea**: one lesson that points to a gap, one worth copying and one to avoid, with a link to its proof. Where code can see that a lesson speaks of how a company sells, or of its price, and nothing was found on that, it takes another lesson of the same kind; if there is none, the lesson is shown with that doubt under it.
+- **What this report could not find out**: companies with no fact or no price, prices that may be for another country, pages with no earlier copy, and apps with no reviews counted.
+
+The printed report begins with one page that holds this, the counted cards and the field at a glance.
 
 ## How a report is made
 

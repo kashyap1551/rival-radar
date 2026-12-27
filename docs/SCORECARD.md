@@ -4,7 +4,7 @@ Measured on 27 December 2026 on the production build (port 3300), on one compute
 
 | Bar | Target | Before | After |
 |---|---|---|---|
-| Problems that are big or stop a person (3 and 4), after the second walk | 0 | Counted in part 2: see `docs/rounds/RR-68-issues.md` | After the last look: 0 open, so met (`rounds/RR-77.md`). The judges were AI helpers, not people |
+| Problems that are big or stop a person (3 and 4), after the second walk | 0 | Counted in part 2: see `docs/rounds/RR-68-issues.md` | After every row left without a new number was rated too: 0 open, so met (`rounds/RR-79.md`). The judges were AI helpers, not people |
 | Accessibility scan (axe), every page and state reached | 0 findings | 1 in 182 scans: low contrast on a link while its proof is open (computer, light). The browser tests' own 190 scans: 0 | Met: 0 findings in 186 scans |
 | By hand: keyboard order, focus visible and not hidden | yes | Yes on the 12 pages walked with Tab | Yes on the 12 pages walked with Tab. The script's two remaining notes are its own: the focus ring of a figure is drawn round its card, and focus moves from the sidebar up to the page, as on any sidebar layout |
 | By hand: text at 200% | yes | No: on a phone the home and start pages scroll sideways by 87 px, plans by 45 px, and the words of one link on the home page are cut | Yes: no page scrolls sideways. The script still names the home picture's link, which lies on a picture cut off on purpose |
@@ -29,4 +29,4 @@ Speed is the middle of 5 tries on a phone-sized screen with the processor slowed
 
 The complete checks before any change: type check, lint (0 errors, 0 warnings), 1,888 unit tests, build and bundle scan passed; 443 browser tests passed and 49 were skipped on purpose.
 
-The complete checks after the last change of code: type check, lint (0 errors, 0 warnings), 1,960 unit tests, build and bundle scan passed; 503 browser tests passed and 61 were skipped on purpose.
+The complete checks after the last change of code: type check, lint (0 errors, 0 warnings), 1,975 unit tests, build and bundle scan passed; 507 browser tests passed and 61 were skipped on purpose.

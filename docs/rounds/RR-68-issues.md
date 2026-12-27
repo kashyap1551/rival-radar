@@ -222,3 +222,26 @@ Every problem rated 2 or 1 that was still there is repaired or has its reason wr
 99, looked at again in a second pass over the plan (RR-78): the check of the AI's one line reads names, numbers, stock phrases, length and that it is one sentence, not meaning, while the note under it said it was checked. The note now goes on: "Code checked its names and numbers, not what it means." (row 517, with a test). The line itself can still be wrong in a report a visitor makes; refusing it in code would change a browser test's expectation, so it waits for the owner. The builder rates what is left 2; nobody else has judged that, and it could fairly be rated 3.
 
 Rows above that still read "Open" show how each stood when written. Where the ones rated 3 or 4 stand now: 71 became 108, rated 2 after RR-77; 91 and 95 are repaired (their lessons are set aside, RR-75); 94 and 96 are answered by the next steps and a plain "this cannot say" (RR-75), and no later walk raised them as big, but nobody re-rated them by number; 108, 111 and 112 were rated 2 after RR-77. There is still no verdict on whether to go ahead (96): that is the owner's choice.
+
+## Every row left without a new number, rated (RR-79, 27 December 2026)
+
+Eleven rows rated 3 had never been given a number after their repair. One fresh AI helper rated all of them from pictures of the final build, computer and phone, without seeing the code. **This is not a user test.**
+
+| No. | Now | What the helper saw |
+|---|---|---|
+| 79 | 1 | The cell points to "CRM data entry", one row on |
+| 83 | 1 | The promises are still in the company's own voice, under "Promise", one press from the quote |
+| 87 | 1 | "See the prices" on the first phone screen, prices about the second |
+| 88 | 1 | Told that no fact was found on ClearTax's pages, with where to look |
+| 91 | 0 | No "gap to take" among the US lessons |
+| 94 | 2 | Still no suggested price or lesson on charging; real sums are under "What to do next" |
+| 95 | 0 | No UK lesson says to copy the free plan |
+| 96 | 1 | No go or no-go, three ordered steps, and it says why it cannot say |
+| 97 | 1 | "Your reports" is in the menu (the phone's menu was not pictured open) |
+| 99 | **3** | A false line written by hand was the largest thing on the page, with "checked against them" under it |
+| 109 | 1 | The count of free plans stands beside "for people who only view" |
+| 121 | **3** | New: India's brief gave ₹22,000 as Busy GST's cheapest price and said only an Enterprise plan's price was found, while quoting a ₹11,000 plan |
+
+99 and 121 went back to part 5 (`RR-79.md`). A second fresh helper then rated both from new pictures: **99: 2** (the count now stands under the line; a skimmer could still take the advice) and **121: 1**. Neither helper saw another problem rated 3 or 4.
+
+**Big or stopping problems still open: 0.**

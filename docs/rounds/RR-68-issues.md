@@ -102,3 +102,12 @@ Pictures in `private/walk/break-before/`, computer and phone. Found by the build
 | 68 | 1 | "Open a saved report" | wrong, empty or damaged file | "it could not be read as JSON": no next step, and a programmer's word | B |
 
 What held: nothing entered; 50,000 characters (kept, with a clear message); a 30 MB file; 2,000 claims (opened in 3 s); an empty, damaged or foreign file; double clicks (one request each); reload, back and forward in the middle; an answer that is slow (20 s), empty, broken or refused (each with a sentence and a button); the connection lost during a step; storage off (said in words); storage full at the start (said in words, idea kept). No script from a file or from the idea ran.
+
+## Part 4: compared with what is normal
+
+See `docs/COMPARED.md`.
+
+| No. | Sev. | Where | Person | What and why | By |
+|---|---|---|---|---|---|
+| 69 | 2 | Every page | P3, all | No address on a report to say something is wrong | B |
+| 70 | 2 | The whole site | all | No page saying what is kept and what is sent; only a card on the start page | B |

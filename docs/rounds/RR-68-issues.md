@@ -84,3 +84,21 @@ Pictures are in `private/walk/<person>/<computer|phone>/` (kept on this computer
 | 59 | 1 | Access code box | P5; p5 P5 | "With the access code you get ... Needs an access code." says it twice | H |
 
 After the walks: 59 findings: 5 of severity 4 (1 to 4 and 38), 24 of severity 3, 27 of severity 2 and 3 of severity 1. Not all can be repaired: saved sentences of the three samples are evidence and are not remade (41, 43, 53 and part of 16).
+
+## Part 3: trying to break it
+
+Pictures in `private/walk/break-before/`, computer and phone. Found by the builder with a script.
+
+| No. | Sev. | Where | Case | What and why | By |
+|---|---|---|---|---|---|
+| 60 | 3 | Confirm competitors | storage full mid-way | The message is the one word "full", the browser's own error text. No sentence, no next step | B |
+| 61 | 3 | Start page and a saved report | a damaged or old saved record | One bad record hides the whole list of saved reports, and opening it stays at "Opening your report" for ever | B |
+| 62 | 3 | Confirm competitors | a very long word in the idea | The page scrolls sideways by 1,500 to 2,000 px; on a phone the Confirm button could not be pressed | B |
+| 63 | 2 | A report in two tabs | two tabs | Both tabs run it: every step is asked twice, which spends the day's allowance twice | B |
+| 64 | 2 | "Find competitors" | connection lost at that press | The browser's own "no internet" page. The report is kept, but nothing says so | B |
+| 65 | 2 | "Open a saved report" | a file with script addresses | It is accepted; the framework blocks the addresses, leaving dead links | B |
+| 66 | 2 | A half-finished old record | old saved state | "Something went wrong", with a way on but not what happened | B |
+| 67 | 2 | Price map | a very long company name | Scrolls sideways by 1,100 px | B |
+| 68 | 1 | "Open a saved report" | wrong, empty or damaged file | "it could not be read as JSON": no next step, and a programmer's word | B |
+
+What held: nothing entered; 50,000 characters (kept, with a clear message); a 30 MB file; 2,000 claims (opened in 3 s); an empty, damaged or foreign file; double clicks (one request each); reload, back and forward in the middle; an answer that is slow (20 s), empty, broken or refused (each with a sentence and a button); the connection lost during a step; storage off (said in words); storage full at the start (said in words, idea kept). No script from a file or from the idea ran.

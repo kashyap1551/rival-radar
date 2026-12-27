@@ -10,7 +10,7 @@ import { createMemoryCache } from "../sources/cache";
 import { createWaybackClient } from "../sources/wayback";
 import { HISTORY_ARCHIVE } from "../history/serve";
 import { battlecardsDailyCap, briefsDailyCap, createBattlecardsCap, createDailyCap, createRecheckCap, rechecksDailyCap, reportsDailyCap } from "./dailyCap";
-import { BATTLECARDS_LIMIT, CHECK_LIMIT,createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT, VERDICT_LIMIT } from "./rateLimit";
+import { BATTLECARDS_LIMIT, CHECK_LIMIT,createRateLimiter, FACTS_LIMIT, HISTORY_LIMIT, LESSONS_LIMIT, OFFER_LIMIT, PAGES_LIMIT, PROPOSE_LIMIT, REVIEWS_LIMIT, SELLING_LIMIT, TAGS_LIMIT, VERDICT_LIMIT } from "./rateLimit";
 import type { ServeDeps } from "./serve";
 
 /**
@@ -32,6 +32,7 @@ export function archiveClients(extra: Pick<NonNullable<Parameters<typeof createW
 }
 
 // One limiter for the whole server process: it has to outlive the request that asks for it.
+const proposeLimiter = createRateLimiter(PROPOSE_LIMIT);
 const checkLimiter = createRateLimiter(CHECK_LIMIT);
 const pagesLimiter = createRateLimiter(PAGES_LIMIT);
 const factsLimiter = createRateLimiter(FACTS_LIMIT);
@@ -69,6 +70,7 @@ export function realServeDeps(env: Record<string, string | undefined> = process.
     hn: createHnClient(),
     // The three hiring services' public lists, asked at most once a second each.
     jobBoards: createJobBoardClient(),
+    proposeLimiter,
     checkLimiter,
     pagesLimiter,
     factsLimiter,

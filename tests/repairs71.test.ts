@@ -218,7 +218,8 @@ describe("a lesson says how a company sells (walk finding 41)", () => {
 
   it("says so in the US sample, under the lesson that copies a path nobody showed", () => {
     const us = savedSamples().find((s) => s.id === "us-meeting-notes")!.report;
-    expect(buildBrief(us).lessons.map((l) => l.unproven)).toContain("Fireflies AI");
+    // RR-73: the first screen takes a lesson of the same kind that code has no doubt about, where there is one. The doubted one stays in the full list, with its doubt.
+    expect(buildBrief(us).lessons.every((l) => l.unproven === null)).toBe(true);
     expect(reportToMarkdown(us)).toContain("No fact on how Fireflies AI’s customers buy was found.");
   });
 });

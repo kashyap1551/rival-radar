@@ -42,6 +42,8 @@ export function visitorOf(request: Request): string {
   return forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
+/** Proposing competitors asks the AI and searches: one a report, and a few more for a second try (RR-73; before, only the day's total limited it). Not set by the reviewer. */
+export const PROPOSE_LIMIT = { limit: 20, windowMs: 10 * 60_000 } as const;
 /** At most 30 checks for each visitor in 10 minutes (RR-02, answer 4). */
 export const CHECK_LIMIT = { limit: 30, windowMs: 10 * 60_000 } as const;
 /** Reading the pages of a report's competitors: up to 8 a report, so 60 leaves room for several reports. Not set by the reviewer; see the RR-02 report. */

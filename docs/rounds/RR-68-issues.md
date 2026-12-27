@@ -111,3 +111,45 @@ See `docs/COMPARED.md`.
 |---|---|---|---|---|---|
 | 69 | 2 | Every page | P3, all | No address on a report to say something is wrong | B |
 | 70 | 2 | The whole site | all | No page saying what is kept and what is sent; only a card on the start page | B |
+
+## Part 7: the second walk (same scale)
+
+Eight walks on the production build of RR-72: the six again and two new people. Each was judged from pictures only by a fresh AI helper that did not know the code. **This is not a user test.** The new people: P7, a bookkeeper in the UK who wants to know what to charge; P8, someone who made a free report yesterday, comes back, keeps a copy and opens it. A helper's severity is kept as it gave it, also where the builder disagrees.
+
+| No. | Sev. | Person | What and why | Outcome (RR-73) |
+|---|---|---|---|---|
+| 71 | 4 | P7, P6 | In the UK sample no paid price was found for QuickBooks, Xero or FreeAgent, and nothing for Sage: the question "what to charge" goes unanswered | **Open.** The saved reading holds no such price, and reading again is a paid run |
+| 72 | 3 | P1, P2, P4 | "Nothing was found about Chorus" stands beside 19 counted reviews of Chorus | Repaired: "No fact was found on Chorus's pages" |
+| 73 | 3 | P1, P2, P4 | A lesson says a company "prices out" small teams though no price of it was found | Repaired: the doubt is written under it, and the first screen takes another lesson of that kind |
+| 74 | 3 | P1, P2, P4 | "Copy Fireflies' self-serve path" with "no fact was found" under it reads as a contradiction | Repaired on the first screen and page one the same way. The lesson stays, with its doubt, in the full list |
+| 75 | 3 | P1, P2, P4 | Avoma's "cheapest price" is its Enterprise plan | Repaired: the card says only an Enterprise plan's price was found |
+| 76 | 3 | P2 | The price range mixes a price billed by the month with prices billed by the year | Repaired: each price says how it is billed, where the plan's words say so |
+| 77 | 3 | P2, P3, P4 | "Made on 6 December" but pages read on 17 December | Repaired: "Some pages were added to it later and read up to 17 December 2026." |
+| 78 | 3 | P3 | On a computer the feature table seemed to end early: it scrolled inside itself (made by the RR-71 repair) | Repaired: no second scroll |
+| 79 | 3 | P3 | A dash for "CRM integration" where the company's own promise names CRM updates | Partly: the note now says a dash means no listing was picked up. The saved list is as it was |
+| 80 | 3 | P3 | The tone line does not say it is App Store reviews tagged by AI | Repaired |
+| 81 | 3 | P3 | "Requires users to book a demo" and then "Demo: Not found" | Repaired |
+| 82 | 3 | P3 | "What is changing" reads as fact; it is the AI's writing | Repaired: it says so, and where to check |
+| 83 | 3 | P3 | A company's marketing promise is restated in plain report voice | Not changed: the row is named "Its promise", and it opens to the quote |
+| 84 | 3 | P4 | "3 of 5 sell through a sales call" reads as only through a sales call | Repaired: the card says how many of them also let you sign up yourself |
+| 85 | 3 | P5, P7 | "No page for India (United Kingdom) was found" for companies with rupee or pound prices | Repaired. Kept for dollar prices, since a dollar price names no country |
+| 86 | 3 | P5, P7 | "Possible opening" points a small-shop founder at large organisations | Repaired: the box says "No company placed here", which is a fact and no advice |
+| 87 | 3 | P5, P7 | Price is several screens down on a phone | Partly: the downloads now follow the price cards. "What changed" still comes before them |
+| 88 | 3 | P5 | Nothing at all about ClearTax although 10 pages were read | Partly: the sentence is now true. Why each page gave nothing is in "All that could not be read" |
+| 89 | 3 | P6 | The preview's button lies over the preview's words on a phone | Repaired: a band along the lower edge |
+| 90 | 3 | P6 | "Read on 2 June 2025" for a copy from the web archive | Repaired |
+| 91 | 3 | P6 | A "Gap to take" rests on reviews that praise the very thing | **Open:** a sentence the AI wrote and the sample saves (see `private/PROPOSALS-1227.md`) |
+| 92 | 3 | P7 | "£97" leaves out "plus VAT" | Repaired |
+| 93 | 3 | P7 | "Price range" shows one price | Repaired: "Price found" |
+| 94 | 3 | P7, P1 | No lesson says what to charge (UK sample), and no price in the first lines | **Open:** the saved lessons hold none |
+| 95 | 3 | P7 | A lesson copies a free plan that is tied to particular banks | **Open:** a saved sentence |
+| 96 | 3 | P1 | No go or no-go, and no ordered next step | **Open:** the evidence cannot carry that verdict. For the owner to decide |
+| 97 | 3 | P8 | The saved reports sit below the form and a long note, with nothing in the menu | Partly: they now come before the note. No menu entry |
+| 98 | 3 | P8 | A report opened from its file cannot be re-checked, and nothing warned of it | Repaired: said where the file is saved |
+| 99 | 3 | P1, P8 | On the person's own brief: "Most competitors publish no price" beside "3 of 3 publish a price"; a price change and a trial change that the current cells do not show | Not the site's fault here: these are the walk's hand-written answers, which skip the server's checks. The check of the one-line verdict would not catch a false "most"; written up in `private/PROPOSALS-1227.md` |
+
+Smaller ones repaired on the way: a kind's name written twice ("Suggested pitch: Suggested pitch:"), a lesson resting on counts alone had no "See the proof", "All parts of this report" looked like a line of text, "Reports in progress are kept" beside a finished report.
+
+Smaller ones left: the tab row cut at its right edge on a computer (it scrolls, with a fade); grey fixed-width notes under the cards (the approved look); "Avoid Avoid …" and "Worth copying Copy …" (the saved sentence begins with the verb); "Other: mentions other" and near-twin rows in the feature table (saved tags and names); "founder's idea" and "in the evidence" in India's saved lessons; the home picture is old until part 8 draws it again.
+
+**Big or stopping problems still open after the second walk: 7** (71, 91, 94, 95, 96, and two kept at "partly" that a judge would likely still call big: 87 and 97). The bar is 0, so **it is not met**. Four of the seven come from what the saved samples hold, which this night could not change without a paid run.

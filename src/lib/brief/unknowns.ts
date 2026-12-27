@@ -1,8 +1,9 @@
 import { UNKNOWN_VIEW as WORDS } from "../../app/wording";
 import { COUNTRY_NAMES } from "../intake/types";
 import { isPage } from "../report/sourceKinds";
-import type { Report } from "../report/types";
-import { entryPriceOf } from "./money";
+import type { Country, Report } from "../report/types";
+import { amountsOfClaim, entryPriceOf } from "./money";
+import { CURRENCY_OF } from "./profile";
 
 // What a report could not find out (RR-71), worked out by code from its own saved data: the claims kept, what was read and what could not be read. No AI, no network. Pure.
 
@@ -56,6 +57,22 @@ const ELSEWHERE = /page for .+ not found; prices may be for another country|its 
 
 export type Unknown = { id: "nothing" | "price" | "country" | "history" | "reviews" | "lessons"; text: string };
 
+/** An address of the country's own: its domain ending, or a part of the path that names it. */
+const OWN_ADDRESS: Record<Country, RegExp> = { US: /\/(?:us|en-us)(?:\/|$)/i, IN: /\.in(?:\/|$)|\/(?:in|en-in)(?:\/|$)/i, GB: /\.uk(?:\/|$)|\/(?:uk|gb|en-gb)(?:\/|$)/i };
+
+/**
+ * A competitor whose saved evidence is already the country's own (RR-73): every price found for it is in rupees in an Indian report or in pounds in a British one, or one of its
+ * pages was read at an address of that country. Saying that its prices may be for another country would then be wrong or idle.
+ */
+function ofTheCountry(report: Report, name: string): boolean {
+  const claims = new Map(report.claims.map((c) => [c.id, c]));
+  const plans = report.pricing.find((p) => p.competitor === name)?.plans ?? [];
+  const amounts = plans.flatMap((p) => (claims.has(p.claimId) ? amountsOfClaim(claims.get(p.claimId)!) : []));
+  // The dollar is many countries' money, so it says nothing about which country a price is for. The rupee and the pound do.
+  if (amounts.length > 0 && amounts.every((a) => report.countries.some((code) => code !== "US" && CURRENCY_OF[code] === a.currency))) return true;
+  return usedBy(report, name).some((source) => isPage(source.what) && !source.readFromArchive && report.countries.some((code) => OWN_ADDRESS[code].test(source.url)));
+}
+
 export function unknownsOf(report: Report): Unknown[] {
   const names = report.competitors.map((c) => c.name);
   const nothing = nothingAbout(report);
@@ -71,7 +88,7 @@ export function unknownsOf(report: Report): Unknown[] {
   add("price", known.filter((name) => !hasPriceSide(report, name).price), WORDS.noPrice);
   add(
     "country",
-    known.filter((name) => missed.some((m) => m.what.endsWith(` ${name}`) && ELSEWHERE.test(m.reason))),
+    known.filter((name) => missed.some((m) => m.what.endsWith(` ${name}`) && ELSEWHERE.test(m.reason)) && !ofTheCountry(report, name)),
     (joined, n) => WORDS.country(joined, n, report.countries.map((code) => COUNTRY_NAMES[code]).join(WORDS.and)),
   );
   add("history", known.filter((name) => !hasEarlierCopy(report, name)), WORDS.noHistory);

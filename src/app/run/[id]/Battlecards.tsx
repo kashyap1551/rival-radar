@@ -100,7 +100,7 @@ function Card({ profile, row, thin }: { profile: Profile; row: SummaryRow | unde
       {thin ? <p className="b-note" data-thin="">{thin}</p> : null}
       {row ? (
         <p className="b-glance no-print">
-          {row.tone ? <span>{VOICE_VIEW.toneLine(row.tone.positive, row.tone.mixed, row.tone.negative)}</span> : null}
+          {row.tone ? <span>{VOICE_VIEW.toneOnCard(row.tone.positive, row.tone.mixed, row.tone.negative)}</span> : null}
           <a href={viewHref("sources")} className="b-link">
             {row.sources} {ANSWER_VIEW.unit.sources(row.sources)}
           </a>

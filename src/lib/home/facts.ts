@@ -38,7 +38,7 @@ export type HeroPiece = {
   page: string | null;
   capturedAt: string;
   before: { quote: string; capturedAt: string };
-  after: { quote: string };
+  after: { quote: string; archived: boolean };
 };
 
 /** The most characters of a side's words in the piece: it holds the words whole, so a long side makes a piece that is not a glance. */
@@ -66,7 +66,8 @@ export function heroPieceOf(saved: readonly Saved[]): HeroPiece | null {
     page,
     capturedAt: change.capturedAt,
     before: { quote: change.before.quote, capturedAt: change.before.capturedAt },
-    after: { quote: change.quote },
+    // A new side that was read from the web archive is a copy of that day, not a page read on it (RR-73).
+    after: { quote: change.quote, archived: report.sources.used.some((s) => s.readFromArchive && s.url === change.sourceUrl && s.capturedAt === change.capturedAt) },
   };
 }
 

@@ -58,6 +58,8 @@ export type ServeDeps = {
   checkBudgetMs?: number;
   /** The most the whole propose step may take. Left out: 55 seconds. */
   totalBudgetMs?: number;
+  /** Limits the route that proposes competitors, which uses the free AI allowance and a search (RR-73). */
+  proposeLimiter?: RateLimiter;
   /** Limits the open check route for each visitor. Left out: no limit (tests). */
   checkLimiter?: RateLimiter;
   /** The same for the route that reads a competitor's pages. */
@@ -238,6 +240,8 @@ export async function handlePropose(request: Request, deps: ServeDeps): Promise<
   const gate = guard(request, deps);
   if ("response" in gate) return gate.response;
   const { mode } = gate;
+  const turned = tooMany(request, deps.proposeLimiter);
+  if (turned) return turned;
   const body = await bodyOf(request, proposeBody);
   if (!body) return fail("invalid", NOT_USABLE);
   const problem = ideaProblem(body.idea) ?? countriesProblem(body.countries) ?? (body.countries.every(isCountry) ? null : "Pick a country from the list.");

@@ -2675,15 +2675,14 @@
     min-height: 2.75rem;
   }
 }
-/* RR-71: the offer's table keeps its column names in sight while its rows are scrolled. */
-@media screen and (min-width: 48rem) {
+/* RR-71, RR-73: on a wide screen the offer's table keeps its column names in sight as the page is scrolled. It has no scroll of its own: rows inside a second scroll read as cut off. */
+@media screen and (min-width: 64rem) {
   .offer-grid {
-    max-height: 75vh;
-    overflow-y: auto;
+    overflow: visible;
   }
   .offer-grid thead th {
     position: sticky;
-    top: -0.5rem;
+    top: 0;
     z-index: 1;
     background: var(--surface);
   }
@@ -2709,6 +2708,18 @@
     min-height: 2.75rem;
     align-items: center;
     cursor: pointer;
+  }
+  /* RR-73: the list's opener has an edge, so that it reads as something to press and not as a line of text. */
+  .all-parts summary {
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+  }
+  .all-parts summary::after {
+    content: "\25BE" / "";
+    margin-left: auto;
   }
 }
 /* RR-71: the proof itself, under the price that moved on the home page. */
@@ -2745,8 +2756,22 @@ a[href^="mailto:"] {
   white-space: normal;
   text-align: center;
 }
+/* RR-73: on a phone the home picture's button is a band along its lower edge, so that it reads as the picture's foot and not as a button left lying over its words. */
+@media screen and (max-width: 48rem) {
+  .home-shot-link .home-shot-open {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    justify-content: center;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}
 /* RR-71: a company's name under a figure is a press target of 24 px on a phone. */
 @media screen and (max-width: 48rem) {
+  /* RR-73: the same for a name in the price ladder's list. */
+  .b-ladder-list a,
   .b-source a {
     display: inline-block;
     min-height: 1.5rem;
@@ -2819,12 +2844,18 @@ a[href^="mailto:"] {
     font-size: 10.5px;
     line-height: 1.35;
   }
+  /* RR-73: the note under a figure is never cut on page one; each price now says how it is billed, which takes more lines. */
   .b-brief [data-sheet="brief-1"] .b-source {
-    -webkit-line-clamp: 3;
+    display: block;
+    overflow: visible;
   }
   /* Six companies or more: the page closes up, and every word stays. */
   .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) {
-    gap: 1.8mm;
+    gap: 1.4mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-source {
+    font-size: 8.5px;
+    line-height: 1.25;
   }
   .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-headline {
     margin-top: 1mm;

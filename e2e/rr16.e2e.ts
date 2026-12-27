@@ -16,6 +16,8 @@ import { accessible, watch } from "./helpers";
 // replaced (rows 394 on of docs/WORDS-TO-APPROVE.md), and links that only work on a screen are not printed. docs/rounds/RR-71.md says which words went. The test after this one keeps
 // every lesson whole on paper.
 
+// Recorded again in RR-73 (27 December 2026), NOT yet approved by the owner or the reviewer: sentences that misled readers were reworded or left out. docs/rounds/RR-73.md says which words went.
+
 // The rest of this file is the new look on the screen (parts B and D).
 
 /**

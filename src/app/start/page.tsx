@@ -17,8 +17,9 @@ export default function StartPage() {
       <div className={`${card} mt-6`}>
         <StartForm />
       </div>
-      <AiSent />
+      {/* A returning visitor's reports come before the long note about what is sent (RR-73). */}
       <ContinueList />
+      <AiSent />
       <OpenSaved />
     </main>
   );

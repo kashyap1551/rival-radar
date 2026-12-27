@@ -22,7 +22,7 @@ type Handler = (request: Request, deps: ServeDeps) => Promise<Response>;
 
 /** Every route that reads a website, asks the AI or searches, with the file that serves it. */
 const ROUTES: { route: string; file: string; handle: Handler; limiter: keyof ServeDeps | null }[] = [
-  { route: "propose", file: "intake/serve.ts", handle: handlePropose, limiter: null },
+  { route: "propose", file: "intake/serve.ts", handle: handlePropose, limiter: "proposeLimiter" },
   { route: "check", file: "intake/serve.ts", handle: handleCheck, limiter: "checkLimiter" },
   { route: "confirm", file: "intake/serve.ts", handle: handleConfirm, limiter: null },
   { route: "pages", file: "facts/serve.ts", handle: handlePages, limiter: "pagesLimiter" },

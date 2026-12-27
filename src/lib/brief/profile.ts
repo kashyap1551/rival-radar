@@ -132,7 +132,7 @@ export type Profile = {
   features: FeatureShown[];
 };
 
-const CURRENCY_OF: Record<Country, string> = { US: "$", IN: "₹", GB: "£" };
+export const CURRENCY_OF: Record<Country, string> = { US: "$", IN: "₹", GB: "£" };
 
 export function profilesOf(report: Report): Profile[] {
   const claims = new Map(report.claims.map((c) => [c.id, c]));

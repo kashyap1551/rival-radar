@@ -163,6 +163,8 @@ export const SAMPLES_VIEW = {
   banner: (date: string) => `This is a sample report, made on ${date}. It is not updated.`,
   // DRAFT (RR-71): said when the pages were not all read on the day the report was made.
   readBetween: (from: string, to: string) => `Its pages were read from ${from} to ${to}.`,
+  // DRAFT (RR-73): a page read after the day the report was made.
+  readLater: (to: string) => `Some pages were added to it later and read up to ${to}.`,
   all: "All sample reports",
   start: "Start your own free brief",
 } as const;
@@ -182,7 +184,8 @@ export const START = {
   submit: "Find competitors",
   starting: "Starting",
   continueTitle: "Your reports",
-  continueIntro: "Reports in progress are kept in this browser. Open one to carry on where it stopped.",
+  // DRAFT (RR-73): finished reports are kept too.
+  continueIntro: "Your reports, finished or not, are kept in this browser. Open one to read it or carry on.",
   openReport: (idea: string) => `Open the report: ${idea}`,
   noStorage: "This browser cannot keep reports. Progress is lost when you close this tab.",
   // DRAFT (RR-71)
@@ -331,6 +334,8 @@ export const VOICE_VIEW = {
   readLine: (read: number, tagged: number, notAbout: number, untagged: number) =>
     `${read} read. ${tagged} about the product. ${notAbout} about something else. ${untagged} could not be tagged.`,
   toneLine: (positive: number, mixed: number, negative: number) => `Tone: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
+  // DRAFT (RR-73): on a card, where no heading says what was counted.
+  toneOnCard: (positive: number, mixed: number, negative: number) => `App Store reviews, tagged by AI: ${positive} positive, ${mixed} mixed, ${negative} negative.`,
   noTopics: "No text could be counted by topic.",
   // RR-14, part E1. The first is the round file's sentence; the second was approved by the owner, 2026-12-09 (RR-23).
   tooFewTalk: "Too little talk on Hacker News to count.",
@@ -379,6 +384,10 @@ export const REPORT_VIEW = {
   // DRAFT (RR-71): the mark and the one sentence that explains it.
   reading: "Partly stated",
   readingHelp: "Partly stated: the words on the page only partly say it. Read the quote before you rely on it.",
+  // DRAFT (RR-73): a lesson that speaks of a company's price where none was found.
+  priceUnproven: (name: string) => `No price was found for ${name}. Check that before you act on what this says about its price.`,
+  // DRAFT (RR-73)
+  summaryByAi: "Written by AI from what was read. Open \"It rests on\" to check each line.",
   showQuote: "Show the words it rests on",
   // DRAFT (RR-49)
   quoteLanguage: (language: string) => `The quote is in ${language}.`,
@@ -423,7 +432,8 @@ export const REPORT_VIEW = {
   olderCopy: (date: string) => `An older copy showed one (${date}).`,
   // 4 and 5 (approved by the reviewer, 2026-12-07; RR-06, part C, approved in RR-07)
   briefOnly: "Part of the full report only.",
-  offerNote: "The features that each competitor's own product and pricing pages list. A dash means that the pages read do not list it. It does not mean that the product lacks it.",
+  // DRAFT (RR-73), the last two sentences: a page can name a feature in other words that the list did not pick up.
+  offerNote: "The features that each competitor's own product and pricing pages list. A dash means that no listing of it was picked up on the pages read. It does not mean that the product lacks it.",
   offerNone: "No feature could be kept from the pages read.",
   offerFeature: "Feature",
   offerListed: "Listed",
@@ -474,7 +484,7 @@ export const REPORT_VIEW = {
   sellingUnproven: (name: string) => `No fact on how ${name}’s customers buy was found. Check that before you act on this.`,
   downloadMarkdown: "Download as Markdown",
   print: "Print or save as PDF",
-  exportHelp: "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF.",
+  exportHelp: "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF. A report opened from a file cannot be checked again for changes.",
   madeOn: (date: string) => `Report made on ${date}.`,
 } as const;
 
@@ -570,13 +580,22 @@ export const BRIEF_VIEW = {
   buySentence: (n: number) => `${n === 1 ? "sells" : "sell"} through a sales call or a demo`,
   buySource: "Counted from what their pages say:",
   buyUnknown: (n: number, m: number) => `For ${n} of ${m}, the pages do not say how you buy.`,
+  // DRAFT (RR-73): "through a sales call" must not read as "only through a sales call".
+  buyAlsoSelf: (n: number, m: number) => `At ${n} of those ${m}, you can also sign up yourself.`,
   priceTitle: "Price range",
   // DRAFT (RR-71): the price card says what was compared, names every company it counts, and says what each price is.
   priceCaption: "cheapest price found at each company, lowest to highest, a year",
-  priceOne: "the one cheapest price found, a year",
+  // DRAFT (RR-73): one number is not a range.
+  priceTitleOne: "Price found",
+  priceOne: (companies: number) => (companies === 1 ? "a year, at the one company with a published price" : "a year, at every company with a published price"),
   planName: (plan: string) => (/\bplan\b/i.test(plan) ? plan : `${plan} plan`),
   perSeat: "per seat",
   monthlyTimes12: "monthly price times 12",
+  // DRAFT (RR-73): how the price is charged, from the plan's own words.
+  billedYearly: "billed yearly",
+  billedMonthly: "billed monthly",
+  plusVat: "plus VAT",
+  enterpriseOnly: (name: string) => `For ${name}, only an Enterprise plan's price was found.`,
   priceUnstated: (list: string) => `Left out, because the page names no month or year: ${list}.`,
   priceConflict: (name: string, plan: string, prices: string) => `${name}'s pages give two prices for ${/\bplan\b/i.test(plan) ? plan : `the ${plan} plan`}: ${prices}. Check the page before you use either.`,
   and: " and ",
@@ -626,7 +645,7 @@ export const BRIEF_VIEW = {
   ladderGap: (low: string, high: string) => `No published entry price between ${low} and ${high} a year`,
   // DRAFT (RR-71): a price that was not found is not said to be "on request"; a company about which nothing was found is named apart.
   ladderOnRequest: "No price found on the pages read",
-  ladderNothing: "Nothing was found about",
+  ladderNothing: "No fact was found on the pages of",
   ladderNoPeriod: "Period not stated on the page",
   ladderMixed: (currencies: string) => `Published prices are in ${currencies}, so they are not put on one scale.`,
   ladderNone: "No price for a month or a year was found on the pages read.",
@@ -636,7 +655,7 @@ export const BRIEF_VIEW = {
   mapNote: "Placed from two facts the report found: who each says it is for, and how you buy. A rough placing, not a measurement.",
   mapHollow: "A hollow dot: one of the two facts was not found, so it sits in the middle on that side.",
   mapUnplaced: (names: string) => `Not placed, because neither fact was found: ${names}.`,
-  mapOpening: "Possible opening",
+  mapOpening: "No company placed here",
   mapLarge: "For large organisations",
   mapSmall: "For small ones",
   mapSelfServe: "Self-serve",
@@ -749,10 +768,12 @@ export const AI_SENT = {
 export const UNKNOWN_VIEW = {
   mattersTitle: "What matters for your idea",
   proof: "See the proof",
+  // DRAFT (RR-73): under a lesson that rests on counts and on no single quote.
+  counts: "See the counts",
   title: "What this report could not find out",
   and: " and ",
   nothing: (name: string, pages: number, domain: string) =>
-    pages === 0 ? `Nothing was found about ${name}: none of its pages could be read. Look at ${domain} yourself.` : `Nothing was found about ${name}, though ${pages.toLocaleString("en-US")} of its pages and copies ${pages === 1 ? "was" : "were"} read. Look at ${domain} yourself.`,
+    pages === 0 ? `None of ${name}'s pages could be read. Look at ${domain} yourself.` : `No fact was found on ${name}'s pages, though ${pages.toLocaleString("en-US")} of its pages and copies ${pages === 1 ? "was" : "were"} read. Look at ${domain} yourself.`,
   noPrice: (names: string, n: number) => `No price was found for ${names}. Look at ${n === 1 ? "its" : "their"} own pricing ${n === 1 ? "page" : "pages"}.`,
   country: (names: string, n: number, country: string) => `No page for ${country} was found for ${names}, so ${n === 1 ? "its" : "their"} prices may be for another country.`,
   noHistory: (names: string) => `No earlier copy was read for ${names}, so changes there are not known.`,

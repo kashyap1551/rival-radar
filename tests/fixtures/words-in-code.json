@@ -159,7 +159,6 @@
   "Find competitors": "approved",
   "Starting": "approved",
   "Your reports": "approved",
-  "Reports in progress are kept in this browser. Open one to carry on where it stopped.": "approved",
   "Open the report: {}": "not shown: wording that no page shows",
   "This browser cannot keep reports. Progress is lost when you close this tab.": "approved",
   "Your report": "approved",
@@ -312,7 +311,6 @@
   "Price and plan changes, with dates": "approved",
   "An older copy showed one ({}).": "approved",
   "Part of the full report only.": "approved",
-  "The features that each competitor's own product and pricing pages list. A dash means that the pages read do not list it. It does not mean that the product lacks it.": "approved",
   "No feature could be kept from the pages read.": "approved",
   "Feature": "approved",
   "Listed": "approved",
@@ -368,7 +366,6 @@
   "Download as JSON": "approved",
   "Download as Markdown": "approved",
   "Print or save as PDF": "approved",
-  "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF.": "approved",
   "Report made on {}.": "approved",
   "Parts of this report": "approved",
   "Changes": "approved",
@@ -456,7 +453,6 @@
   "The market map": "approved",
   "A hollow dot: one of the two facts was not found, so it sits in the middle on that side.": "approved",
   "Not placed, because neither fact was found: {}.": "approved",
-  "Possible opening": "approved",
   "For large organisations": "approved",
   "For small ones": "approved",
   "Sales or demo first": "approved",
@@ -620,7 +616,6 @@
   "No change of price, plan, free offer or audience was found.": 411,
   "Earlier copies from {} to {} were read. Not every copy is compared, so a change may be missed.": 411,
   "cheapest price found at each company, lowest to highest, a year": 412,
-  "the one cheapest price found, a year": 412,
   "{} plan": 412,
   "per seat": 412,
   "monthly price times 12": 412,
@@ -634,15 +629,12 @@
   "Pages read on {}.": 414,
   "The cheapest price found at each company, for a year, on a scale that keeps small and large prices apart. A monthly price is multiplied by 12. Nothing is converted.": 415,
   "No price found on the pages read": 415,
-  "Nothing was found about": 415,
   "Placed from two facts the report found: who each says it is for, and how you buy. A rough placing, not a measurement.": 415,
   "The lines an AI adds to battlecards cannot be written for a report opened from a file: the file does not hold the pages as they were read.": 416,
   "What matters for your idea": 417,
   "See the proof": 417,
   "Too little was found to write lessons.": 417,
   "What this report could not find out": 418,
-  "Nothing was found about {}: none of its pages could be read. Look at {} yourself.": 418,
-  "Nothing was found about {}, though {} of its pages and copies {} read. Look at {} yourself.": 418,
   "No price was found for {}. Look at {} own pricing {}.": 418,
   "its": 418,
   "their": 418,
@@ -656,7 +648,27 @@
   "{}: {} of its pages and copies {} read, and no price, free plan or free trial was found. Look it up at {}.": 420,
   "{}: none of its pages could be read. Look it up at {}.": 420,
   "No fact on how {}’s customers buy was found. Check that before you act on this.": 422,
-  "Copy of {}.": 423
+  "Copy of {}.": 423,
+  "Your reports, finished or not, are kept in this browser. Open one to read it or carry on.": 424,
+  "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF. A report opened from a file cannot be checked again for changes.": 425,
+  "The features that each competitor's own product and pricing pages list. A dash means that no listing of it was picked up on the pages read. It does not mean that the product lacks it.": 426,
+  "App Store reviews, tagged by AI: {} positive, {} mixed, {} negative.": 427,
+  "None of {}'s pages could be read. Look at {} yourself.": 428,
+  "No fact was found on {}'s pages, though {} of its pages and copies {} read. Look at {} yourself.": 428,
+  "No fact was found on the pages of": 428,
+  "No company placed here": 429,
+  "Price found": 430,
+  "a year, at the one company with a published price": 430,
+  "a year, at every company with a published price": 430,
+  "billed yearly": 431,
+  "billed monthly": 431,
+  "plus VAT": 431,
+  "For {}, only an Enterprise plan's price was found.": 431,
+  "No price was found for {}. Check that before you act on what this says about its price.": 432,
+  "Written by AI from what was read. Open \"It rests on\" to check each line.": 433,
+  "Some pages were added to it later and read up to {}.": 434,
+  "At {} of those {}, you can also sign up yourself.": 435,
+  "See the counts": 436
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1387,6 +1399,7 @@
   "{}: App Store reviews": 419
  },
  "src/lib/brief/brief.ts": {
-  "(?:self[- ]?serve|self[- ]service|sales[- ]led)": "not shown: a pattern that a lesson is searched with"
+  "(?:self[- ]?serve|self[- ]service|sales[- ]led)": "not shown: a pattern that a lesson is searched with",
+  "\\bpriced out of (?:{})\\b|\\b(?:{})(?:['’]s)?\\s+(?:high|expensive|steep)\\s+(?:price|pricing)": "not shown: a pattern that a lesson is searched with"
  }
 }

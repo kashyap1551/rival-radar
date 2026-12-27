@@ -1,8 +1,8 @@
-import { BRIEF_VIEW as WORDS } from "../../app/wording";
+import { BRIEF_VIEW as WORDS, REPORT_VIEW } from "../../app/wording";
 import { cutAtWord } from "../day0/text";
 import { dateInWords } from "../facts/words";
 import type { Lesson, LessonKind, Report } from "../report/types";
-import { money, priceConflicts } from "./money";
+import { entryPriceOf, money, priceConflicts } from "./money";
 import { changeSentence, firstChange, profilesOf, type Profile } from "./profile";
 import { nothingAbout } from "./unknowns";
 
@@ -93,14 +93,32 @@ function countsOf(rows: Profile[]): Counts {
 /** What a price on the card is: the plan it belongs to, whether it is per seat, and whether code made the year from a month. */
 function priceDetail(report: Report, row: Priced): string | undefined {
   const plan = report.pricing.find((p) => p.competitor === row.name)?.plans.find((p) => p.claimId === row.entry.claimId)?.name;
-  const parts = [plan ? WORDS.planName(plan) : null, row.entry.perSeat ? WORDS.perSeat : null, row.entry.fromMonthly ? WORDS.monthlyTimes12 : null].filter((part): part is string => part !== null);
+  // How it is charged and whether tax comes on top, from the plan's own words (RR-73): a monthly price billed by the month is not the same as one billed by the year.
+  const claim = report.claims.find((c) => c.id === row.entry.claimId);
+  const words = claim ? `${claim.text} ${claim.quote}` : "";
+  const billed = !row.entry.fromMonthly ? null : BILLED_YEARLY.test(words) ? WORDS.billedYearly : BILLED_MONTHLY.test(words) ? WORDS.billedMonthly : null;
+  const vat = claim && PLUS_VAT.test(claim.quote) ? WORDS.plusVat : null;
+  const parts = [plan ? WORDS.planName(plan) : null, row.entry.perSeat ? WORDS.perSeat : null, row.entry.fromMonthly ? WORDS.monthlyTimes12 : null, billed, vat].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(", ") : undefined;
+}
+
+const BILLED_YEARLY = /\b(?:billed|paid|charged|invoiced)\s+(?:annually|yearly)\b|\b(?:annual|yearly) billing\b/i;
+const BILLED_MONTHLY = /\bbilled monthly\b|\bmonthly billing\b/i;
+const PLUS_VAT = /(?:\+|\bplus|\bexcl(?:\.|uding)?|\bex\.?)\s*VAT\b/i;
+
+/** The companies for whom the only plans with a price are called Enterprise: a smaller plan may exist whose price was not picked up (RR-73). */
+function enterpriseOnly(report: Report, rows: readonly Profile[]): string[] {
+  const claims = new Map(report.claims.map((c) => [c.id, c]));
+  return rows.flatMap((r) => {
+    const priced = (report.pricing.find((p) => p.competitor === r.name)?.plans ?? []).filter((p) => entryPriceOf(claims.has(p.claimId) ? [claims.get(p.claimId)!] : []) !== null);
+    return priced.length > 0 && priced.every((p) => /^enterprise\b/i.test(p.name.trim())) ? [r.name] : [];
+  });
 }
 
 /** What the price card says under its names: a price it had to leave out, and a plan that its own pages give two prices for. */
 function priceNote(report: Report, rows: readonly Profile[]): string | undefined {
   const unstated = rows.flatMap((r) => (r.entry && r.entry.perYear === null ? [`${r.name} (${money(r.entry.currency, r.entry.value)})`] : []));
-  const notes = [unstated.length > 0 ? WORDS.priceUnstated(unstated.join(", ")) : null, ...conflictWords(report)].filter((n): n is string => n !== null);
+  const notes = [unstated.length > 0 ? WORDS.priceUnstated(unstated.join(", ")) : null, ...enterpriseOnly(report, rows).map(WORDS.enterpriseOnly), ...conflictWords(report)].filter((n): n is string => n !== null);
   return notes.length > 0 ? notes.join(" ") : undefined;
 }
 
@@ -111,6 +129,8 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
   const m = counts.total;
   // A card with nothing to count is left out. "0 of 5" would read as "none of them does", which a page cannot show.
   if (counts.sales.length > 0) {
+    const both = counts.sales.filter((r) => r.buy?.way === "both").length;
+    const buyNote = [both > 0 ? WORDS.buyAlsoSelf(both, counts.sales.length) : null, counts.unknownBuy > 0 ? WORDS.buyUnknown(counts.unknownBuy, m) : null].filter((n): n is string => n !== null).join(" ");
     cards.push({
       id: "buy",
       title: WORDS.buyTitle,
@@ -118,7 +138,7 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
       caption: WORDS.buySentence(counts.sales.length),
       source: WORDS.buySource,
       links: counts.sales.flatMap((r) => linkTo(r.name, r.buy?.claimId)),
-      ...(counts.unknownBuy > 0 ? { note: WORDS.buyUnknown(counts.unknownBuy, m) } : {}),
+      ...(buyNote ? { note: buyNote } : {}),
     });
   }
   const list = counts.priced;
@@ -133,9 +153,9 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
       const one = low.entry.perYear === high.entry.perYear;
       cards.push({
         id: "price",
-        title: WORDS.priceTitle,
+        title: one ? WORDS.priceTitleOne : WORDS.priceTitle,
         value: one ? money(low.entry.currency, low.entry.perYear) : `${money(low.entry.currency, low.entry.perYear)} to ${money(high.entry.currency, high.entry.perYear)}`,
-        caption: one ? WORDS.priceOne : WORDS.priceCaption,
+        caption: one ? WORDS.priceOne(list.length) : WORDS.priceCaption,
         source: WORDS.priceSource(list.length, m),
         links,
         ...(note ? { note } : {}),
@@ -279,17 +299,38 @@ const SOLD = "(?:self[- ]?serve|self[- ]service|sales[- ]led)";
 export function sellingUnproven(rows: readonly Profile[], text: string): string | null {
   for (const row of rows) {
     if (row.buy) continue;
-    const first = row.name.split(/[ .]/)[0]!;
-    const names = [row.name, ...(first.length >= 4 ? [first] : [])].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    if (new RegExp(`\\b(?:${names.join("|")})(?:['’]s|['’])?\\s+(?:(?:is|are)\\s+)?${SOLD}`, "i").test(text)) return row.name;
+    if (new RegExp(`\\b(?:${namesOf(row.name)})(?:['’]s|['’])?\\s+(?:(?:is|are)\\s+)?${SOLD}`, "i").test(text)) return row.name;
   }
   return null;
+}
+
+const namesOf = (name: string): string => {
+  const first = name.split(/[ .]/)[0]!;
+  return [name, ...(first.length >= 4 ? [first] : [])].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+};
+
+/** The first company that a lesson says others are "priced out" of, or whose price it calls high, while no price of it was found (RR-73). */
+export function priceUnproven(rows: readonly Profile[], text: string): string | null {
+  for (const row of rows) {
+    if (row.entry) continue;
+    const names = namesOf(row.name);
+    if (new RegExp(`\\bpriced out of (?:${names})\\b|\\b(?:${names})(?:['’]s)?\\s+(?:high|expensive|steep)\\s+(?:price|pricing)`, "i").test(text)) return row.name;
+  }
+  return null;
+}
+
+/** What code can see that a lesson rests on and was not found, in one sentence, or null. */
+export function lessonDoubt(rows: readonly Profile[], text: string): string | null {
+  const selling = sellingUnproven(rows, text);
+  if (selling) return REPORT_VIEW.sellingUnproven(selling);
+  const price = priceUnproven(rows, text);
+  return price ? REPORT_VIEW.priceUnproven(price) : null;
 }
 
 const shownLesson = (report: Report, rows: readonly Profile[]) => {
   const readings = new Set(report.claims.filter((c) => c.kind === "reading").map((c) => c.id));
   const short = (text: string) => (text.length <= LESSON_CHARS ? text : `${cutAtWord(text, LESSON_CHARS - 1).replace(/[,;:]$/, "")}…`);
-  return (lesson: Lesson): LessonShown => ({ lesson, text: short(lesson.text), reading: Boolean(lesson.reading) || lesson.claimIds.some((id) => readings.has(id)), unproven: sellingUnproven(rows, lesson.text) });
+  return (lesson: Lesson): LessonShown => ({ lesson, text: short(lesson.text), reading: Boolean(lesson.reading) || lesson.claimIds.some((id) => readings.has(id)), unproven: lessonDoubt(rows, lesson.text) });
 };
 
 /** The most lines of "What to do with this". */
@@ -301,7 +342,12 @@ export function buildBrief(report: Report): Brief {
   const ladder = ladderOf(rows, nothingAbout(report));
   const mark = shownLesson(report, rows);
   const todo = report.lessons.filter((l) => l.kind === "gap" || l.kind === "avoid").slice(0, TODO_MAX).map(mark);
-  const lessons = (["gap", "copy", "avoid"] satisfies LessonKind[]).flatMap((kind) => report.lessons.find((l) => l.kind === kind) ?? []).map(mark);
+  // Of each kind, the first lesson that code has no doubt about; only when every one is in doubt, the first, with its doubt written under it (RR-73).
+  const firstOf = (kind: LessonKind) => {
+    const all = report.lessons.filter((l) => l.kind === kind);
+    return all.find((l) => !lessonDoubt(rows, l.text)) ?? all[0];
+  };
+  const lessons = (["gap", "copy", "avoid"] satisfies LessonKind[]).flatMap((kind) => firstOf(kind) ?? []).map(mark);
   const hasReading = rows.some((r) => r.audience?.kind === "reading" || r.entry?.reading || r.buy?.reading) || [...todo, ...lessons].some((l) => l.reading);
   return { ...headlineOf(report, counts), ...secondOf(counts, ladder), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, hasReading };
 }

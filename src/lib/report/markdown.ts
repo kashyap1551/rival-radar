@@ -7,7 +7,7 @@ import { COUNTRY_NAMES } from "../intake/types";
 import { statusOf } from "../recheck/status";
 import { playerLabel } from "./players";
 import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type VoiceCounts } from "./types";
-import { sellingUnproven } from "../brief/brief";
+import { lessonDoubt } from "../brief/brief";
 import { profilesOf } from "../brief/profile";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
@@ -162,6 +162,7 @@ export function reportToMarkdown(report: Report): string {
       const motion = row.motionClaimId ? report.claims.find((c) => c.id === row.motionClaimId) : undefined;
       if (motion) out.push(...claimLines(motion, "  "));
       for (const [label, value, id] of [[REPORT_VIEW.trial, row.freeTrial, row.trialClaimId], [REPORT_VIEW.demoCall, row.demoCall, row.demoClaimId]] as const) {
+        if (label === REPORT_VIEW.demoCall && value !== "yes" && /\bdemo\b/i.test(motion?.text ?? "")) continue;
         out.push(`- **${label}:** ${value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}`);
         const claim = id ? report.claims.find((c) => c.id === id) : undefined;
         if (value === "yes" && claim) out.push(...claimLines(claim, "  "));
@@ -190,8 +191,8 @@ export function reportToMarkdown(report: Report): string {
     if (report.lessons.length < 5) out.push(REPORT_VIEW.fewLessons(report.lessons.length), "");
     const rows = profilesOf(report);
     const unproven = (text: string) => {
-      const name = sellingUnproven(rows, text);
-      return name ? ` ${REPORT_VIEW.sellingUnproven(escape(name))}` : "";
+      const doubt = lessonDoubt(rows, text);
+      return doubt ? ` ${escape(doubt)}` : "";
     };
     report.lessons.forEach((lesson, i) => {
       const reading = lesson.claimIds.some((id) => report.claims.find((c) => c.id === id)?.kind === "reading");

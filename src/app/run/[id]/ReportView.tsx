@@ -30,7 +30,7 @@ import { Playcards } from "./Playcards";
 import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
-import { sellingUnproven } from "@/lib/brief/brief";
+import { lessonDoubt } from "@/lib/brief/brief";
 import { profilesOf } from "@/lib/brief/profile";
 import { Summary } from "./Summary";
 
@@ -369,6 +369,10 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
       ) : null}
 
       <div className="report-body">
+        <div className={pane(view === "brief")} data-claim-list>
+          <Brief report={report} />
+        </div>
+        {/* The downloads follow the cards: what the report found comes before what to do with the file (RR-73). */}
         <div className={pane(view === "brief")}>
           <div className={`no-print ${card} mt-6`}>
             <h2 className="section-name font-semibold">{REPORT_VIEW.exportTitle}</h2>
@@ -382,10 +386,6 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               </button>
             </div>
           </div>
-        </div>
-
-        <div className={pane(view === "brief")} data-claim-list>
-          <Brief report={report} />
         </div>
         <div className={pane(view === "battlecards")} data-claim-list>
           {writing}
@@ -442,6 +442,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               ))}
             </ul>
             <h3 className="mt-6 font-medium">{REPORT_VIEW.changingTitle}</h3>
+            {report.market.summary.length > 0 ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.summaryByAi}</p> : null}
             {report.market.summary.length === 0 ? (
               <p className="mt-2 text-sm">{REPORT_VIEW.noChanging}</p>
             ) : (
@@ -703,7 +704,8 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                             </h4>
                             {shown(row.motionClaimId) ? <div className="mt-1"><ClaimLine claim={shown(row.motionClaimId)!} anchor={anchor(row.motionClaimId!)} /></div> : null}
                             {([["trial", REPORT_VIEW.trial, row.freeTrial, shown(row.trialClaimId)], ["demo", REPORT_VIEW.demoCall, row.demoCall, shown(row.demoClaimId)]] as const).map(([key, label, value, claim]) => (
-                              <div key={key} className="mt-3">
+                              // "Demo: not found" beside words that offer a demo reads as a contradiction, so that line is left to them (RR-73).
+                              key === "demo" && value !== "yes" && /\bdemo\b/i.test(shown(row.motionClaimId)?.text ?? "") ? null : <div key={key} className="mt-3">
                                 <h4 className="text-sm font-semibold">
                                   {label}: {value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}
                                 </h4>
@@ -786,7 +788,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                 <ol className="mt-4 space-y-4">
                   {report.lessons.map((lesson) => {
                     const reading = lesson.claimIds.some((id) => claims.get(id)?.kind === "reading");
-                    const unproven = sellingUnproven(profilesOf(report), lesson.text);
+                    const unproven = lessonDoubt(profilesOf(report), lesson.text);
                     return (
                       <li key={lesson.id} id={lessonAnchor(lesson.id)} className={card}>
                         <p className="text-sm font-medium text-muted">

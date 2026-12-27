@@ -77,14 +77,14 @@ export default function Home() {
                   </div>
                   <div className="piece-new">
                     <dt>
-                      {LOOK.after}. {REPORT_VIEW.readOn(dateInWords(piece.capturedAt))}
+                      {LOOK.after}. {(piece.after.archived ? REPORT_VIEW.copyOf : REPORT_VIEW.readOn)(dateInWords(piece.capturedAt))}
                     </dt>
                     <dd>{piece.after.quote}</dd>
                   </div>
                 </dl>
                 <p className="piece-source">
                   {LOOK.source}: <span className="as-written">{piece.domain}</span>
-                  {piece.page ? `, ${piece.page.toLowerCase()}` : ""}. {REPORT_VIEW.readOn(dateInWords(piece.capturedAt))}
+                  {piece.page ? `, ${piece.page.toLowerCase()}` : ""}. {(piece.after.archived ? REPORT_VIEW.copyOf : REPORT_VIEW.readOn)(dateInWords(piece.capturedAt))}
                 </p>
                 <Link href={`/samples/${piece.sample}`} className="piece-open">
                   {LOOK.openSample}

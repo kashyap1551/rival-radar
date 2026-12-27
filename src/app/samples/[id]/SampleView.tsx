@@ -16,7 +16,8 @@ function readOnOtherDays(report: Report): string {
   const read = pagesSpan(report);
   if (!read) return "";
   const [from, to, made] = [read.from, read.to, report.createdAt].map(dateInWords);
-  return from === made && to === made ? "" : ` ${SAMPLES_VIEW.readBetween(from, to)}`;
+  if (from === made && to === made) return "";
+  return ` ${Date.parse(read.to) > Date.parse(report.createdAt) && to !== made ? SAMPLES_VIEW.readLater(to) : SAMPLES_VIEW.readBetween(from, to)}`;
 }
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "broken" } | { kind: "ready"; report: Report };
@@ -32,8 +33,7 @@ export function SampleView({ id, title, preview }: { id: string; title: string; 
     let current = true;
     void (async () => {
       try {
-        // The page asks the browser for this file before any script runs (page.tsx), and this takes that answer (RR-71). The server says to check it again on every visit.
-        const response = await fetch(sampleFile(id));
+        const response = await fetch(sampleFile(id), { cache: "no-store" });
         if (!current) return;
         if (response.status === 404) return setView({ kind: "missing" });
         const opened = response.ok ? parseReportFile(await response.text()) : null;

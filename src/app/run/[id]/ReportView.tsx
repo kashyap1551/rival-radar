@@ -778,7 +778,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             </h2>
             <p className="mt-2 text-sm text-muted">{VOICE_VIEW.intro}</p>
             {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{VOICE_VIEW.howToRead}</p>}
-            {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{CARE_VIEW.examplesOnly}</p>}
+            {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{report.voice.every((v) => v.counts.every((c) => c.topics.every((t) => t.each))) ? CARE_VIEW.everyOne : CARE_VIEW.examplesOnly}</p>}
             <ul className="mt-4 space-y-4">
               {report.voice.map((row) => (
                 <li key={row.competitor} className={card}>

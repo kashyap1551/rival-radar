@@ -93,6 +93,11 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
                         {site.domain}
                       </a>
                     ))}
+                    {step.review ? (
+                      <a href={step.review} target="_blank" rel="noopener noreferrer" className="b-link">
+                        {NEXT_VIEW.readSaid}
+                      </a>
+                    ) : null}
                     {step.id === "complaint" ? (
                       <a href={viewHref("voice")} className="b-link">
                         {NEXT_VIEW.reviews}

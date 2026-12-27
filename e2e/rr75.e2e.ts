@@ -19,6 +19,7 @@ test("the first view says what to do next, in order, with the prices to look up 
 
 test("a doubt under a lesson is one sentence, not one inside another", async ({ page }) => {
   await page.goto("/samples/us-meeting-notes?view=lessons");
+  await expect(page.locator("#section-lessons [data-unproven]").first()).toBeVisible();
   const doubts = await page.locator("#section-lessons [data-unproven]").allInnerTexts();
   expect(doubts.length).toBeGreaterThan(0);
   for (const doubt of doubts) expect(doubt.match(/Check that before you act/g)).toHaveLength(1);

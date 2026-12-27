@@ -7,7 +7,7 @@ import { changeSentence, firstChange, profilesOf, type Profile } from "./profile
 import { nothingAbout } from "./unknowns";
 import { checkedReport } from "../report/unsupported";
 import { CARE_VIEW } from "../../app/wording";
-import { namesOf, priceUnproven, BILLED_MONTHLY, BILLED_YEARLY, billedUnlike, enterpriseOnly, forViewersOnly, PLUS_VAT, usualPrice } from "./care";
+import { lackUnproven, namesOf, priceUnproven, reviewedBy, BILLED_MONTHLY, BILLED_YEARLY, billedUnlike, enterpriseOnly, forViewersOnly, PLUS_VAT, usualPrice } from "./care";
 
 // The brief: two pages before everything else (RR-14, part B). Everything in it is counted or chosen by this code from the report's own data, and each line keeps the ids of the
 // claims it rests on. No AI. Pure: the same report gives the same brief. The rules are listed in docs/rounds/RR-14-report.md.
@@ -269,7 +269,7 @@ export function ladderOf(rows: readonly Profile[], nothingFound: ReadonlySet<str
 }
 
 /** The corners in the order that breaks a tie: the self-serve ones first, and for small buyers before large. */
-export { priceUnproven };
+export { lackUnproven, priceUnproven, reviewedBy };
 
 const CORNERS: { corner: Corner; x: 0 | 2; y: 0 | 2 }[] = [
   { corner: "small-self", x: 0, y: 2 },
@@ -310,22 +310,6 @@ export function sellingUnproven(rows: readonly Profile[], text: string): string 
   }
   return null;
 }
-
-/**
- * The first company that a lesson says "lacks" something, when no review of that company is among what the lesson rests on. A thing not found on the pages read is not shown to be
- * missing; what a company's own users say it lacks is another matter (RR-75).
- */
-export function lackUnproven(rows: readonly Profile[], text: string, reviewed: ReadonlySet<string>): string | null {
-  for (const row of rows) {
-    if (reviewed.has(row.name)) continue;
-    if (new RegExp(`\\b(?:${namesOf(row.name)})\\b[^.;,]*?\\blacks\\b`, "i").test(text)) return row.name;
-  }
-  return null;
-}
-
-/** The companies of the reviews a lesson rests on. */
-export const reviewedBy = (report: Pick<Report, "counted">, claimIds: readonly string[]): Set<string> =>
-  new Set(report.counted.flatMap((n) => (claimIds.includes(n.id) && n.competitor && /App Store review/.test(n.text) ? [n.competitor] : [])));
 
 /** What code can see that a lesson rests on and was not found, in one sentence, or null. */
 export function lessonDoubt(rows: readonly Profile[], text: string, reviewed: ReadonlySet<string> = new Set()): string | null {

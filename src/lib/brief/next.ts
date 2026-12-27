@@ -8,10 +8,27 @@ import { joinNames } from "./unknowns";
 // What to do next, in order (RR-75), put together by code from the report's own gaps and counts: the prices that were not found, then what users dislike most, then what no report
 // can answer. Nothing here is advice from an AI, and nothing says whether to go ahead. Pure.
 
-export type NextStep = { id: "price" | "complaint" | "people"; text: string; sites: { name: string; domain: string; url: string }[] };
+export type NextStep = { id: "price" | "complaint" | "people"; text: string; sites: { name: string; domain: string; url: string }[]; review?: string };
 
 /** Fewer poor reviews on one topic than this do not make it worth naming. */
 const ENOUGH = 3;
+
+/** A reviewer's own words on what they pay: "costs me £50 a month". Only such a sentence, not any sum a review names. */
+const PAYS = /\b(?:costs? me|costing me|i pay|we pay|i.m paying|charg(?:es?|ed|ing) me)\b[^.!?]{0,30}?[£$₹]\s?\d[\d,.]*\s?(?:a|per|every|\/)\s?(?:month|year)/i;
+
+/** What a reviewer says they pay a company that no price was found for (RR-76). The review is one the report quotes. */
+function saidPrice(report: Report, names: ReadonlySet<string>): { text: string; url: string } | null {
+  for (const row of report.voice) {
+    if (!names.has(row.competitor)) continue;
+    for (const counts of row.counts.filter((c) => c.source === "appstore")) {
+      for (const example of counts.topics.flatMap((t) => t.examples)) {
+        const words = example.quote.match(PAYS)?.[0];
+        if (words) return { text: WORDS.said(row.competitor, words), url: example.sourceUrl };
+      }
+    }
+  }
+  return null;
+}
 
 export function nextSteps(report: Report): NextStep[] {
   const rows = profilesOf(report);
@@ -35,13 +52,15 @@ export function nextSteps(report: Report): NextStep[] {
     const text = found.length > 0 ? WORDS.price(names, joinNames(found)) : WORDS.noPrice(names);
     // The pricing page that was read, where there is one; else the company's home page.
     const pageOf = (name: string, domain: string) => report.sources.used.find((s) => !s.readFromArchive && s.what === `${name}: pricing page`)?.url ?? `https://${domain}`;
-    out.push({ id: "price", text: paid.length < 2 ? `${text} ${CARE_VIEW.tooLittle}` : text, sites: missing.map(({ name, domain }) => ({ name, domain, url: pageOf(name, domain) })) });
+    const said = saidPrice(report, new Set(missing.map((r) => r.name)));
+    const all = [text, ...(said ? [said.text] : []), ...(paid.length < 2 ? [CARE_VIEW.tooLittle] : [])].join(" ");
+    out.push({ id: "price", text: all, sites: missing.map(({ name, domain }) => ({ name, domain, url: pageOf(name, domain) })), ...(said ? { review: said.url } : {}) });
   }
 
   const worst = report.voice
-    .flatMap((row) => row.counts.filter((c) => c.source === "appstore").flatMap((c) => c.topics.filter((t) => t.topic !== "other").map((t) => ({ name: row.competitor, topic: t.topic, low: t.lowStar ?? 0 }))))
+    .flatMap((row) => row.counts.filter((c) => c.source === "appstore").flatMap((c) => c.topics.filter((t) => t.topic !== "other").map((t) => ({ name: row.competitor, topic: t.topic, low: t.lowStar ?? 0, all: Boolean(t.each) }))))
     .sort((a, b) => b.low - a.low)[0];
-  if (worst && worst.low >= ENOUGH) out.push({ id: "complaint", text: WORDS.complaint(worst.name, worst.low, worst.topic), sites: [] });
+  if (worst && worst.low >= ENOUGH) out.push({ id: "complaint", text: (worst.all ? WORDS.complaint : WORDS.complaintTwo)(worst.name, worst.low, worst.topic), sites: [] });
 
   if (out.length > 0 || report.claims.length > 0) out.push({ id: "people", text: out.length > 0 ? WORDS.people : WORDS.peopleAlone, sites: [] });
   return out;

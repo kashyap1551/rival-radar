@@ -118,12 +118,19 @@ export type VoiceSource = "appstore" | "hn";
 /** Fewer Hacker News comments about a product than this are too few to count by topic (RR-14, part E1). */
 export const HN_MIN_ABOUT = 5;
 
+export type CountedText = { url: string; rating: number | null; quote: string };
+
 export type TopicCount = {
   topic: Topic;
   count: number;
   /** App Store only: how many of those reviews gave 1 or 2 stars. Null for a source without stars. */
   lowStar: number | null;
   examples: Claim[];
+  /**
+   * Every text counted, with its words, so the count can be checked (RR-76). Kept in the reader's own report only: it is taken out before a report or a result is published
+   * (`withoutCountedTexts`), and a report made before RR-76 has none.
+   */
+  each?: CountedText[];
 };
 
 /** Every number here is counted by code from the AI's tags. */

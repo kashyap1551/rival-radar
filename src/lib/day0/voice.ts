@@ -1,3 +1,4 @@
+import { namesTopic } from "../brief/topicWords";
 import { containsQuote, isLongEnough } from "../evidence/verify";
 import { HN_MIN_ABOUT, SENTIMENTS, TOPICS, type Claim, type Sentiment, type TaggingAnswer, type VoiceCounts } from "../report/types";
 import { reviewsPageUrl, type Review } from "../sources/appstore";
@@ -76,8 +77,10 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
     const matching = tooFew ? [] : tagged.filter((t) => t.tag.topics.includes(topic));
     if (matching.length === 0) return [];
     const readable = (text: SavedText) => (text.body.length >= 30 && text.body.length <= 600 ? 0 : 1);
+    // Of two texts alike in tone and length, the one whose own words name the topic is the better example (RR-76).
+    const plain = (text: SavedText) => (namesTopic(topic, exampleQuote(text, source, competitor)) ? 0 : 1);
     const examples: Claim[] = [...matching]
-      .sort((a, b) => sentimentRank[a.tag.sentiment] - sentimentRank[b.tag.sentiment] || readable(a.text) - readable(b.text) || b.text.date.localeCompare(a.text.date))
+      .sort((a, b) => sentimentRank[a.tag.sentiment] - sentimentRank[b.tag.sentiment] || readable(a.text) - readable(b.text) || plain(a.text) - plain(b.text) || b.text.date.localeCompare(a.text.date))
       .map(({ text }) => ({
         id: `${text.id}/${topic}`,
         text: source === "appstore" ? `A ${text.rating}-star App Store review that mentions ${topic}.` : `A Hacker News comment that mentions ${topic}.`,
@@ -91,7 +94,11 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
       .filter((claim) => isLongEnough(claim.quote) && containsQuote(matching.find(({ text }) => text.url === claim.sourceUrl)!.text.text, claim.quote))
       .slice(0, 2);
     const lowStar = source === "appstore" ? matching.filter((t) => (t.text.rating ?? 5) <= 2).length : null;
-    return [{ topic, count: matching.length, lowStar, examples }];
+    // The poorest first, then the newest: the order a reader checks them in.
+    const each = [...matching]
+      .sort((a, b) => (a.text.rating ?? 6) - (b.text.rating ?? 6) || b.text.date.localeCompare(a.text.date))
+      .map(({ text }) => ({ url: text.url, rating: source === "appstore" ? text.rating : null, quote: exampleQuote(text, source, competitor) }));
+    return [{ topic, count: matching.length, lowStar, examples, each }];
   }).sort((a, b) => b.count - a.count);
 
   return { source, read: read.length, tagged: tagged.length, notAbout: read.length - tagged.length - untagged - notTagged, untagged, ...(notTagged > 0 ? { notTagged } : {}), ...(byCode > 0 ? { byCode } : {}), sentiments, topics };

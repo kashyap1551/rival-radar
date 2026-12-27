@@ -1,5 +1,5 @@
 import { CARE_VIEW, SET_ASIDE } from "../../app/wording";
-import { listsTheGap, priceUnproven } from "../brief/care";
+import { lackUnproven, listsTheGap, priceUnproven, reviewedBy } from "../brief/care";
 import { profilesOf } from "../brief/profile";
 import { featureLabel } from "../brief/featureLabel";
 import type { Lesson, Report } from "./types";
@@ -18,6 +18,9 @@ export function whySetAside(report: Report, lesson: Lesson): string | null {
   if (lesson.kind === "gap" && report.counted.some((n) => lesson.claimIds.includes(n.id) && GOOD_REVIEW.test(n.text))) return SET_ASIDE.praise;
   const unpriced = lesson.kind === "gap" ? priceUnproven(profilesOf(report), lesson.text) : null;
   if (unpriced) return SET_ASIDE.noPrice(unpriced);
+  // RR-76: a gap resting on something only not found is no gap that the evidence shows.
+  const lacking = lesson.kind === "gap" ? lackUnproven(profilesOf(report), lesson.text, reviewedBy(report, lesson.claimIds)) : null;
+  if (lacking) return SET_ASIDE.notShown(lacking);
   const has = lesson.kind === "gap" ? listsTheGap(report, lesson.text) : null;
   if (has) return CARE_VIEW.listsIt(has.name, has.features.map(featureLabel).join(", "));
   if (lesson.kind !== "price" && FREE_WAY.test(lesson.text) && report.claims.some((c) => lesson.claimIds.includes(c.id) && ONLY_SOME.test(c.quote))) return SET_ASIDE.onlySome;

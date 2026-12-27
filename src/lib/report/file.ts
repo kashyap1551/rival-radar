@@ -30,7 +30,7 @@ const evidence = z.object({ sourceUrl: url, quote: text.min(1), capturedAt: text
 const change = claimSchema.extend({ field: z.enum(CHANGE_FIELDS), before: evidence });
 const count = z.number().int().min(0);
 
-const topicCount = z.object({ topic: z.enum(TOPICS), count, lowStar: count.nullable(), examples: z.array(claimSchema) });
+const topicCount = z.object({ topic: z.enum(TOPICS), count, lowStar: count.nullable(), examples: z.array(claimSchema), each: z.array(z.object({ url, rating: z.number().nullable(), quote: text })).optional() });
 const voiceCounts = z.object({
   source: z.enum(["appstore", "hn"]),
   read: count,

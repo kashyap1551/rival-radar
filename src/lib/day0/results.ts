@@ -1,3 +1,4 @@
+import { voiceWithoutCountedTexts } from "../report/publish";
 import { createHash } from "node:crypto";
 import { estimateTokens } from "../ai/groq";
 import { Ledger, tokensOf, type LedgerData } from "../ai/ledger";
@@ -289,7 +290,7 @@ export function assemble(market: Market, state: MarketState, tokens: LedgerData,
     dropped: evidence.dropped,
     setAside: evidence.setAside,
     history: evidence.history,
-    voice: evidence.voice.map((v) => ({ ...v, counts: v.counts.map((c) => ({ ...c, topics: c.topics.map((t) => ({ ...t, examples: t.examples.map(short) })) })) })),
+    voice: voiceWithoutCountedTexts(evidence.voice).map((v) => ({ ...v, counts: v.counts.map((c) => ({ ...c, topics: c.topics.map((t) => ({ ...t, examples: t.examples.map(short) })) })) })),
     lessonSets: sets.some(Boolean) ? { A: shown(sets[0]), B: shown(sets[1]) } : null,
     limits: evidence.limits,
     tokens,

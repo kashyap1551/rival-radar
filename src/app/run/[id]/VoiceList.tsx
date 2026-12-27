@@ -1,7 +1,8 @@
+import { namesTopic } from "@/lib/brief/topicWords";
 import { HN_MIN_ABOUT, type VoiceCounts } from "@/lib/report/types";
 import type { AppUsed, NoApp, VoiceRead, VoiceTagged } from "@/lib/voice/types";
 import { card, link } from "../../styles";
-import { VOICE_VIEW } from "../../wording";
+import { CARE_VIEW, VOICE_VIEW } from "../../wording";
 import { Quote, ShortList } from "./PrintShort";
 
 /** A link to the original. On the screen it says what it opens, and the address is its title; on paper, which cannot be clicked, the address is printed (RR-53, walk entry 10). */
@@ -35,6 +36,7 @@ function Counts({ counts, short }: { counts: VoiceCounts; short: boolean }) {
               {VOICE_VIEW.topicLine(topic.topic, topic.count, counts.tagged)}
               {topic.lowStar !== null ? <span className="font-normal text-muted"> · {VOICE_VIEW.stars(topic.lowStar, topic.count)}</span> : null}
             </p>
+            {topic.examples.length > 0 && topic.examples.every((e) => !namesTopic(topic.topic, e.quote)) ? <p className="text-sm print:hidden" data-loose-count="">{CARE_VIEW.looseBoth}</p> : null}
             <ul className="mt-1 space-y-2">
               {topic.examples.map((example, i) => (
                 // On paper a topic has one quote: the first (RR-14b, part E).
@@ -44,9 +46,30 @@ function Counts({ counts, short }: { counts: VoiceCounts; short: boolean }) {
                     {example.text}{" "}
                     <Original url={example.sourceUrl} text={VOICE_VIEW.openText[source]} />
                   </p>
+                  {namesTopic(topic.topic, example.quote) ? null : (
+                    <p className="text-sm text-muted print:hidden" data-loose="">
+                      {CARE_VIEW.looseTopic}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
+            {topic.each && topic.each.length > topic.examples.length ? (
+              <details className="b-all print:hidden">
+                <summary className="text-sm font-medium">{CARE_VIEW.allCounted(topic.each.length)}</summary>
+                <ol className="mt-1 space-y-2">
+                  {topic.each.map((one) => (
+                    <li key={one.url}>
+                      <Quote text={one.quote} className="border-l-2 border-edge pl-3 text-sm text-muted wrap-anywhere" />
+                      <p className="mt-1 text-sm text-muted wrap-anywhere">
+                        {one.rating === null ? null : `${CARE_VIEW.stars(one.rating)} · `}
+                        <Original url={one.url} text={VOICE_VIEW.openText[source]} />
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
           </>
         )}
       </TopicList>

@@ -198,3 +198,13 @@ Two fresh AI helpers judged from pictures whether each open problem was still th
 Rated 2 and also repaired: the Enterprise and offer marks on the price map and table, billing beside a monthly price, the viewers-only note in print. Rated 2 or 1 and left: the price is several screens down on a phone; feature rows match by name; the list under "Everything read about" looks like a heading; the late "read to" date is not explained on the cards. One helper saw a free brief's headline disagree with its own count; that brief was written from the test's invented answers, and the real AI check has not been run on it.
 
 **Big or stopping problems still open after this walk: 1** (108: with one company's price there is nothing to base a charge on). 111 and 112 are not repaired either; they were rated 3 on the third walk and 2 on the fourth. All come from what the saved samples hold, which cannot change without a paid run. **The repairs made after this walk were not looked at again by a helper.**
+
+## The three left open, looked at once more (RR-76, 27 December 2026)
+
+RR-75 wrote 108, 111 and 112 off as beyond code. Code could still do something, and did (`RR-76.md`): a price a reviewer names, a warning on an example whose words do not name its topic, every counted review in reports made from now on, the UK "lacks" gap set aside, and a next step that no longer asks the reader to read reviews the report does not hold. A fresh AI helper rated them again from pictures. **This is not a user test.**
+
+- 108: still 3. **Open:** the saved sample has one company's list price; more needs a paid run.
+- 111: 3 on the samples. **Open there:** making their counts checkable means publishing the words of hundreds of reviews in a public repository, which `CLAUDE.md` forbids. Repaired for reports made from now on.
+- 112: now 2.
+
+No new problem rated 3 or 4. **Big or stopping problems still open: 2.**

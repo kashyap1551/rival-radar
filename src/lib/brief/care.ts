@@ -88,3 +88,19 @@ export function priceUnproven(rows: readonly Profile[], text: string): string | 
   }
   return null;
 }
+
+/**
+ * The first company that a lesson says "lacks" something, when no review of that company is among what the lesson rests on. A thing not found on the pages read is not shown to be
+ * missing; what a company's own users say it lacks is another matter (RR-75).
+ */
+export function lackUnproven(rows: readonly Profile[], text: string, reviewed: ReadonlySet<string>): string | null {
+  for (const row of rows) {
+    if (reviewed.has(row.name)) continue;
+    if (new RegExp(`\\b(?:${namesOf(row.name)})\\b[^.;,]*?\\blacks\\b`, "i").test(text)) return row.name;
+  }
+  return null;
+}
+
+/** The companies of the reviews a lesson rests on. */
+export const reviewedBy = (report: Pick<Report, "counted">, claimIds: readonly string[]): Set<string> =>
+  new Set(report.counted.flatMap((n) => (claimIds.includes(n.id) && n.competitor && /App Store review/.test(n.text) ? [n.competitor] : [])));

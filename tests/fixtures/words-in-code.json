@@ -692,7 +692,6 @@
   "See “{}”": 474,
   "The words before and after": 475,
   "Everything read about {} ({})": 476,
-  "The report keeps two examples of each count, not every review. The App Store link has them all.": 477,
   "Too little was found to say what you should charge.": 478,
   "{}’s pages list what it calls a gap: {}": 473,
   "Billed by the year: {}; by the month: {}.": 471,
@@ -702,7 +701,17 @@
   "no price was found for {}, so it cannot be said that anyone is priced out": 481,
   "Ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you.": 482,
   " billed yearly": 483,
-  " billed monthly": 484
+  " billed monthly": 484,
+  "One App Store reviewer of {} writes that it “{}”. That is one person’s word, not a list price.": 485,
+  "Read that review": 486,
+  "The AI filed it under this topic. Its words do not plainly name it.": 488,
+  "All {} counted": 489,
+  "The report keeps two examples of each count, not every review, so a count cannot be checked in full here.": 477,
+  "Under each count are the words of every text it counts.": 487,
+  "{} of 5 stars": 490,
+  "No example kept here names this. Read the count with care.": 491,
+  "it says {} lacks something that was only not found on the pages read": 492,
+  "The report counted {} poor reviews of {} about {} and shows two at most. Read its newest reviews on the App Store, and ask whether your idea does better.": 493
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"

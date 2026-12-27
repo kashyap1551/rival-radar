@@ -26,9 +26,10 @@ The top of a report is made by code from the report itself, with no AI step of i
 
 - **One sentence**, the strongest counted fact (for example how many of the competitors sell through a sales call). A saved AI verdict replaces it only when the verdict passes a check of its names and numbers.
 - **What matters for your idea**: one lesson that points to a gap, one worth copying and one to avoid, with a link to its proof. Where code can see that a lesson speaks of how a company sells, or of its price, or of something it lacks, and nothing was found on that, it takes another lesson of the same kind; if there is none, the lesson is shown with that doubt under it.
-- A lesson the report's own evidence cannot carry (a gap resting on praise or filled by a company's own feature list, "priced out" with no price found, a free plan only holders of certain accounts can have) is left out and listed with the dropped ones, with why. The saved report is not changed.
+- A lesson the report's own evidence cannot carry (a gap resting on praise or filled by a company's own feature list, "priced out" with no price found, or something only not found called missing, a free plan only holders of certain accounts can have) is left out and listed with the dropped ones, with why. The saved report is not changed.
 - **What this report could not find out**: companies with no fact or no price, prices that may be for another country, pages with no earlier copy, and apps with no reviews counted.
-- **What to do next** (on screen only): the prices to look up, with a link to each page, the complaint with the most poor reviews, and that the report cannot say whether to go ahead.
+- **What to do next** (on screen only): the prices to look up, with a link to each page, the complaint with the most poor reviews, and that the report cannot say whether to go ahead. Where a company has no price and a quoted review says what its writer pays, those words are given as one person's.
+- **Counts** can be checked in a report made now: every review counted is kept with its words and address, in that report only. The three samples keep two examples of each.
 
 The printed report begins with one page that holds this, the counted cards and the field at a glance.
 

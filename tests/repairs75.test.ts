@@ -24,10 +24,11 @@ const us = sample("us-meeting-notes");
 describe("lessons the evidence cannot carry", () => {
   it("sets aside a gap that rests on praise and a free plan only some can have, and says why", () => {
     const shown = checkedReport(uk);
-    expect(shown.lessons).toHaveLength(uk.lessons.length - 2);
+    expect(shown.lessons).toHaveLength(uk.lessons.length - 3);
     expect(shown.lessons.some((l) => l.text.startsWith("Position the product explicitly"))).toBe(false);
     expect(shown.lessons.some((l) => l.text.startsWith("Offer a free plan"))).toBe(false);
-    expect(shown.sources.lessonsDropped.slice(-2).map((d) => d.reasons)).toEqual([[SET_ASIDE.praise], [SET_ASIDE.onlySome]]);
+    // RR-76: the gap that rests on a thing only not found goes too.
+    expect(shown.sources.lessonsDropped.slice(-3).map((d) => d.reasons)).toEqual([[SET_ASIDE.praise], [SET_ASIDE.notShown("QuickBooks Self-Employed")], [SET_ASIDE.onlySome]]);
     expect(checkedReport(india).lessons.some((l) => l.text.startsWith("Focus on ease of use"))).toBe(false);
   });
 
@@ -105,8 +106,10 @@ describe("what a figure alone leaves out (third walk)", () => {
 
 describe("a thing not found is not a thing missing", () => {
   it("writes the doubt under a lesson that says a company lacks something, unless its users said so", () => {
-    const lesson = (report: Report, start: string) => buildBrief(report).lessons.concat(buildBrief(report).todo).find((l) => l.lesson.text.startsWith(start));
-    expect(lesson(uk, "Target sole traders")!.unproven).toContain("That QuickBooks Self-Employed lacks this is not shown");
+    // RR-76: such a gap is set aside (above); a lesson of another kind that says so carries the doubt.
+    const gap = uk.lessons.find((l) => l.text.startsWith("Target sole traders"))!;
+    const kept = buildBrief({ ...uk, lessons: [{ ...gap, kind: "copy" }] }).lessons[0]!;
+    expect(kept.unproven).toContain("That QuickBooks Self-Employed lacks this is not shown");
     const gong = us.lessons.find((l) => l.text.startsWith("Avoid a poor mobile experience"))!;
     expect(lackUnproven(profilesOf(us), gong.text, reviewedBy(us, gong.claimIds))).toBeNull();
     expect(buildBrief(uk).offers).toEqual(["KashFlow Accounting"]);
@@ -118,5 +121,15 @@ describe("a free brief with nothing missing", () => {
     const priced = us.competitors.filter((c) => ["Fireflies AI", "Otter Business"].includes(c.name));
     const steps = nextSteps({ ...us, mode: "brief", competitors: priced, voice: [], lessons: [] });
     expect(steps.map((s) => s.text)).toEqual([NEXT_VIEW.peopleAlone]);
+  });
+});
+
+describe("what a reviewer says they pay (RR-76)", () => {
+  it("is quoted for a company with no price found, with the review to read", () => {
+    const step = nextSteps(uk).find((s) => s.id === "price")!;
+    expect(step.text).toContain("writes that it “costs me £50 a month”");
+    expect(step.text).toContain("not a list price");
+    expect(step.review).toMatch(/^https:\/\/apps\.apple\.com\//);
+    expect(nextSteps(us).find((s) => s.id === "price")!.review).toBeUndefined();
   });
 });

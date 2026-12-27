@@ -790,6 +790,7 @@ export const UNKNOWN_VIEW = {
 export const SET_ASIDE = {
   praise: "a review it rests on praises this, so it does not show a gap",
   onlySome: "the free plan it rests on is only for holders of certain accounts",
+  notShown: (name: string) => `it says ${name} lacks something that was only not found on the pages read`,
   noPrice: (name: string) => `no price was found for ${name}, so it cannot be said that anyone is priced out`,
 } as const;
 
@@ -805,6 +806,9 @@ export const NEXT_VIEW = {
   peopleAlone: "Ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you.",
   billedYearly: " billed yearly",
   billedMonthly: " billed monthly",
+  said: (name: string, words: string) => `One App Store reviewer of ${name} writes that it “${words}”. That is one person’s word, not a list price.`,
+  readSaid: "Read that review",
+  complaintTwo: (name: string, n: number, topic: string) => `The report counted ${n} poor reviews of ${name} about ${topic} and shows two at most. Read its newest reviews on the App Store, and ask whether your idea does better.`,
   people: "Then ask people who would pay. This report cannot say whether to go ahead: it holds nothing about how many would pay, or what it would cost you.",
   reviews: "See the reviews",
   why: "Why:",
@@ -824,7 +828,12 @@ export const CARE_VIEW = {
   see: (feature: string) => `See “${feature}”`,
   words: "The words before and after",
   everything: (name: string, n: number) => `Everything read about ${name} (${n})`,
-  examplesOnly: "The report keeps two examples of each count, not every review. The App Store link has them all.",
+  examplesOnly: "The report keeps two examples of each count, not every review, so a count cannot be checked in full here.",
+  everyOne: "Under each count are the words of every text it counts.",
+  looseBoth: "No example kept here names this. Read the count with care.",
+  looseTopic: "The AI filed it under this topic. Its words do not plainly name it.",
+  allCounted: (n: number) => `All ${n} counted`,
+  stars: (n: number) => `${n} of 5 stars`,
   tooLittle: "Too little was found to say what you should charge.",
 } as const;
 

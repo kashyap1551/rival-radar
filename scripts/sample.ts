@@ -1,3 +1,4 @@
+import { withoutCountedTexts } from "../src/lib/report/publish";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { askEntry, parseAsks, renderFailedAsks, type AskEntry } from "../src/lib/ai/answers";
@@ -233,7 +234,7 @@ async function make(key: string, again: boolean, publish: boolean): Promise<numb
       const decision = publishDecision(stats.bars);
       if (decision.publish || publish) {
         mkdirSync("public/samples", { recursive: true });
-        writeFileSync(`public/samples/${key}.json`, exportReportJson(run.report, new Date()));
+        writeFileSync(`public/samples/${key}.json`, exportReportJson(withoutCountedTexts(run.report), new Date()));
         console.log(`Written: public/samples/${key}.json (${run.report.claims.length} claims, ${run.report.lessons.length} lessons).${decision.publish ? "" : ` Published with --publish although it missed: ${decision.missed.join("; ")}.`}`);
       } else {
         mkdirSync(DIR, { recursive: true });

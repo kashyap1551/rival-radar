@@ -5,7 +5,8 @@
 
 /** The eight numbered sections, each a view of its own. */
 export const SECTION_VIEWS = ["market", "positioning", "pricing", "offer", "selling", "voice", "lessons", "sources"] as const;
-export const VIEWS = ["brief", "battlecards", "changes", "map", ...SECTION_VIEWS] as const;
+// "before" (RR-81) is a view of its own that the list of the report's parts does not name: "What to do next" leads to it, and it leads back.
+export const VIEWS = ["brief", "before", "battlecards", "changes", "map", ...SECTION_VIEWS] as const;
 
 export type SectionView = (typeof SECTION_VIEWS)[number];
 export type View = (typeof VIEWS)[number];

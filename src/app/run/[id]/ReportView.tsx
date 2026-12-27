@@ -25,6 +25,7 @@ import { download } from "../../download";
 import { useReportInFrame } from "../../reportNav";
 import { Answer } from "./Answer";
 import { Battlecards } from "./Battlecards";
+import { Before } from "./Before";
 import { Brief, claimAnchor, lessonAnchor } from "./Brief";
 import { EvidencePanel } from "./EvidencePanel";
 import { MarketMap } from "./MarketMap";
@@ -427,6 +428,10 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               </button>
             </div>
           </div>
+        </div>
+        {/* What speaks for and against the idea (RR-81). On the screen only: the printed report keeps the pages it had. */}
+        <div className={pane(view === "before", "no-print")} data-claim-list>
+          <Before report={report} />
         </div>
         <div className={pane(view === "battlecards")} data-claim-list>
           {writing}

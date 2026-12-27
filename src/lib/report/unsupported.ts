@@ -10,7 +10,7 @@ import type { Lesson, Report } from "./types";
 const GOOD_REVIEW = /\b[45]-star App Store review\b/;
 const FREE_WAY = /\bfree (?:plan|tier|version)\b/i;
 /** A free offer that only some people can have: "If you have a business account with …", "for as long as you retain the account". */
-const ONLY_SOME = /\bif you (?:have|hold|are)\b|\bfor as long as you\b/i;
+export const ONLY_SOME = /\bif you (?:have|hold|are)\b|\bfor as long as you\b/i;
 
 /** Why this lesson may not be shown, or null. */
 export function whySetAside(report: Report, lesson: Lesson): string | null {

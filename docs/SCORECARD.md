@@ -16,7 +16,7 @@ Measured on 27 December 2026 on the production build (port 3300), on one compute
 | Speed: the US sample report | same | **2.94 s, 0.215**, 112 ms: fails the first two | **0.85 s, 0.000**, 144 ms: met |
 | Speed: start and plans | same | 0.82 s and 0.80 s, 0.000, 40 ms | 0.84 s and 0.84 s, 0.000, 40 ms |
 | Console errors or warnings on any walk | 0 | 0, apart from the browser's own line for the wrong address that one walk typed on purpose | 0 on the later walks, apart from the browser's own line for the wrong address typed on purpose |
-| States with a clear sentence and a next step | all | Measured in part 3 | Yes. Pictured in part 3, before the repairs; the repaired ones are held by browser tests and were not pictured again |
+| States with a clear sentence and a next step | all | Measured in part 3 | Yes. All 29 broken cases pictured again after the last change of code, on a computer and a phone, each with its sentence, none sticking out sideways (the pictures stay on the builder's computer) |
 | Security headers (content policy, no framing, no sniffing, referrer) | all yes, each tested | None of the four is sent | All four sent, with a test |
 | Limits on size and number of requests | yes, tested | Size: yes, but only when the sender says the length. Number: on most steps; proposing competitors has only the day's total | Size and number: yes, with tests. The count is per server, so not exact on a host that runs several |
 | No key in the browser's files | yes, tested | Yes (bundle scan, 180 files) | Yes (bundle scan, 191 files) |

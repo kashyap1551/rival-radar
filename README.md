@@ -2,7 +2,7 @@
 
 Rival Radar turns a startup idea into a market report on its competitors, for founders who want to see the evidence and not only the opinion. It covers the United States, India and the United Kingdom first.
 
-![The first screen of a sample report: one sentence on the market, three things that matter for the idea, and what the report could not find out](docs/pictures/rr-74/first-screen.jpg)
+![The first screen of a sample report: one sentence on the market, two things that matter for the idea, what the report could not find out, and what to do next](docs/pictures/rr-74/first-screen.jpg)
 
 [Live site](https://rival-radar-olive.vercel.app) · [Demo, no sign-up](https://rival-radar-olive.vercel.app/samples)
 

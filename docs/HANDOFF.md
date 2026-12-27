@@ -6,7 +6,7 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 - `main` is at `dd5b253` (pull request #47). It holds RR-00 to RR-65 and is live at https://rival-radar-olive.vercel.app.
 - RR-66 (UX-1) is on `rr-66-hero`, from `main`, pushed, no pull request ([round](rounds/RR-66.md)). The other four products are not in this repository.
-- **RR-67 to RR-78 are on `overnight-1227`**, which starts from `rr-66-hero`: a night of testing as a user and repairing, pushed, no pull request, nothing on the live site. What was found and what is open: [RR-68-issues.md](rounds/RR-68-issues.md), [SCORECARD.md](SCORECARD.md).
+- **RR-67 to RR-79 are on `overnight-1227`**, which starts from `rr-66-hero`: a night of testing as a user and repairing, pushed, no pull request, nothing on the live site. What was found and what is open: [RR-68-issues.md](rounds/RR-68-issues.md), [SCORECARD.md](SCORECARD.md).
 
 ## Done on 15 to 17 December
 
@@ -34,4 +34,4 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Next round
 
-RR-79. Start from `main` once `overnight-1227` is merged; until then from `overnight-1227`.
+RR-80. Start from `main` once `overnight-1227` is merged; until then from `overnight-1227`.

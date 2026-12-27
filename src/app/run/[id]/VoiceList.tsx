@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { namesTopic } from "@/lib/brief/topicWords";
 import { dateInWords } from "@/lib/facts/words";
+import { exampleText } from "@/lib/report/shownWords";
 import { HN_MIN_ABOUT, type CountedText, type VoiceCounts } from "@/lib/report/types";
 import type { AppUsed, NoApp, VoiceRead, VoiceTagged } from "@/lib/voice/types";
 import { card, link } from "../../styles";
@@ -96,7 +97,7 @@ function Counts({ counts, short, apps }: { counts: VoiceCounts; short: boolean; 
                 <li key={example.id} className={short && i > 0 ? "print:hidden" : undefined}>
                   <Quote text={example.quote} className="border-l-2 border-edge pl-3 text-sm text-muted wrap-anywhere" />
                   <p className="mt-1 text-sm text-muted wrap-anywhere">
-                    {example.text}{" "}
+                    {exampleText(example.text)}{" "}
                     <Original url={example.sourceUrl} text={VOICE_VIEW.openText[source]} />
                   </p>
                   {namesTopic(topic.topic, example.quote) ? null : (

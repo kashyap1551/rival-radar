@@ -1,4 +1,4 @@
-import { BRIEF_VIEW as WORDS } from "../../app/wording";
+import { BRIEF_VIEW as WORDS, CARE_VIEW } from "../../app/wording";
 
 // The printed report's pages (RR-14, part C2). Pure.
 //
@@ -42,7 +42,7 @@ export function printPageCss(idea: string): string {
     "@page { size: A4; margin: 0; }",
     "@page evidence { size: A4; margin: 14mm 12mm 16mm;",
     '  @top-center { content: ""; }',
-    `  @bottom-center { content: ${cssString(`${footerText(idea)} `)} counter(page); font: 8pt Inter, system-ui, sans-serif; color: #4b5160; }`,
+    `  @bottom-center { content: ${cssString(`${footerText(idea)} `)} counter(page) ${cssString(` ${CARE_VIEW.pageOf} `)} counter(pages); font: 8pt Inter, system-ui, sans-serif; color: #4b5160; }`,
     "}",
   ].join("\n");
 }

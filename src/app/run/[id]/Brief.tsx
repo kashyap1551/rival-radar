@@ -208,8 +208,11 @@ const Names = ({ names, claimIds }: { names: string[]; claimIds: string[] }) => 
   </>
 );
 
-function PriceLadder({ ladder }: { ladder: Ladder }) {
+function PriceLadder({ ladder, unmatched }: { ladder: Ladder; unmatched: string[] }) {
   const { currency } = ladder;
+  // A company whose page showed sums is not among those no price was found for (RR-78).
+  const sumsOnly = ladder.onRequest.filter((name) => unmatched.includes(name));
+  const none = ladder.onRequest.filter((name) => !unmatched.includes(name));
   return (
     <section aria-labelledby="brief-ladder" className="b-panel">
       <h3 id="brief-ladder" className="b-label">
@@ -220,7 +223,7 @@ function PriceLadder({ ladder }: { ladder: Ladder }) {
         <>
           {/* A picture on a wide screen and in print, and the same prices as a plain list on a narrow screen: one of the two is shown, and read out. */}
           <ul className="b-ladder" aria-label={WORDS.ladderLabel}>
-            <li className="b-line" aria-hidden="true" />
+            {ladder.points.length > 1 ? <li className="b-line" aria-hidden="true" /> : null}
             {ladder.gap ? <li className="b-gap" aria-hidden="true" style={{ left: `${ladder.gap.from}%`, width: `${ladder.gap.to - ladder.gap.from}%` }} /> : null}
             {ladder.points.map((point) => (
               <li key={point.value}>
@@ -244,9 +247,17 @@ function PriceLadder({ ladder }: { ladder: Ladder }) {
           {ladder.gap ? <p className="b-gap-line">{WORDS.ladderGap(money(currency, ladder.gap.low), money(currency, ladder.gap.high))}</p> : null}
         </>
       ) : null}
-      {ladder.onRequest.length > 0 ? (
+      {sumsOnly.length > 0 ? (
+        <p className="b-note" data-sums="">
+          {CARE_VIEW.sumsCell}:{" "}
+          <a href={viewHref("pricing")} className="b-link">
+            {sumsOnly.join(", ")}
+          </a>
+        </p>
+      ) : null}
+      {none.length > 0 ? (
         <p className="b-note">
-          {WORDS.ladderOnRequest}: {ladder.onRequest.join(", ")}
+          {WORDS.ladderOnRequest}: {none.join(", ")}
         </p>
       ) : null}
       {ladder.nothing.length > 0 ? (
@@ -355,7 +366,7 @@ export function Brief({ report }: { report: Report }) {
 
       <div className="sheet b-sheet" data-sheet="brief-2">
         <div className="sheet-body">
-          <PriceLadder ladder={brief.ladder} />
+          <PriceLadder ladder={brief.ladder} unmatched={brief.unmatched} />
           <MapPicture map={brief.map} />
         </div>
         <SheetFooter idea={report.idea} page={2} />

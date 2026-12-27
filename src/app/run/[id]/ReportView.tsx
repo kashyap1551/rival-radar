@@ -14,6 +14,7 @@ import { proofsOf, sectionListOf } from "@/lib/report/proof";
 import { HN_MIN_ABOUT, type Change, type Claim, type Report, type Sum } from "@/lib/report/types";
 import { priceConflicts } from "@/lib/brief/money";
 import { unmatchedSums } from "@/lib/brief/sums";
+import { lessonLabel } from "@/lib/report/shownWords";
 import { hasEarlierCopy, reasonAfter, thinSentence } from "@/lib/brief/unknowns";
 import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type View } from "@/lib/report/views";
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
@@ -846,7 +847,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     return (
                       <li key={lesson.id} id={lessonAnchor(lesson.id)} className={card}>
                         <p className="text-sm font-medium text-muted">
-                          {REPORT_VIEW.lessonKind[lesson.kind]}
+                          {lessonLabel(lesson.kind, lesson.text)}
                           {reading || lesson.reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.lessonReading}</span> : null}
                           {lesson.ourSuggestion ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.ourSuggestion}</span> : null}
                         </p>
@@ -885,6 +886,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               )}
             </ShortList>
             <h3 className="mt-6 font-medium">{REPORT_VIEW.couldNotReadTitle}</h3>
+            {report.sources.couldNotRead.some((miss) => /robots\.txt|\b403\b/.test(reasonAfter(miss))) ? <p className="mt-1 text-sm text-muted">{CARE_VIEW.readingRefused}</p> : null}
             {report.sources.couldNotRead.length === 0 ? (
               <p className="mt-2 text-sm">{REPORT_VIEW.nothingMissed}</p>
             ) : (

@@ -33,6 +33,12 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
         )}
         {brief.second ? <p className="mt-1 text-sm">{brief.second}</p> : null}
         {meta}
+        {/* On a phone the price is several screens down: one press from the top (RR-78). */}
+        <p className="text-sm lg:hidden">
+          <a href={viewHref("pricing")} className={`${link} inline-flex min-h-10 items-center`}>
+            {CARE_VIEW.seePrices}
+          </a>
+        </p>
       </div>
       <button type="button" className={button} data-qa-skip="opens the browser's own print dialog" onClick={() => window.print()}>
         <PrintIcon />

@@ -1,8 +1,9 @@
+import { unmatchedSums } from "@/lib/brief/sums";
 import type { BattlecardSet, Card, Line, Opening } from "@/lib/battlecards/types";
 import { dateInWords } from "@/lib/facts/words";
 import type { Report } from "@/lib/report/types";
 import { link } from "../../styles";
-import { PLAYCARD_VIEW as WORDS } from "../../wording";
+import { CARE_VIEW, PLAYCARD_VIEW as WORDS } from "../../wording";
 import { WrongNote } from "./WrongNote";
 
 // The battlecards written from a report (RR-39): one card for each competitor, and the complaints nobody answers. Every line shows its quote, the page it is on and the day it
@@ -46,7 +47,7 @@ function Lines({ title, lines, empty }: { title: string; lines: readonly Line[];
   );
 }
 
-function OneCard({ card, report }: { card: Card; report: string }) {
+function OneCard({ card, report, sums }: { card: Card; report: string; sums: boolean }) {
   const lines = new Map(card.lines.map((line) => [line.id, line]));
   const of = (...kinds: Line["kind"][]) => card.lines.filter((line) => kinds.includes(line.kind));
   const win = card.win.flatMap((w) => (lines.has(w.lineId) ? [{ ...w, line: lines.get(w.lineId)! }] : []));
@@ -55,7 +56,7 @@ function OneCard({ card, report }: { card: Card; report: string }) {
     <article className="p-sheet" data-playcard={card.competitor}>
       <h2 className="p-title">{WORDS.title(card.competitor)}</h2>
       <Lines title={WORDS.says} lines={of("promise", "audience", "feature").slice(0, MOST_SAYS)} />
-      <Lines title={WORDS.charges} lines={of("price", "free")} empty={WORDS.noPrice} />
+      <Lines title={WORDS.charges} lines={of("price", "free")} empty={sums ? CARE_VIEW.sumsCell : WORDS.noPrice} />
       <Lines title={WORDS.complains} lines={of("complaint").slice(0, MOST_COMPLAINTS)} empty={WORDS.noComplaints} />
       <div>
         <h3 className="p-label">{WORDS.win}</h3>
@@ -139,7 +140,7 @@ export function Playcards({ report }: { report: Report }) {
         )}
       </div>
       {set.cards.map((card) => (
-        <OneCard key={card.competitor} card={card} report={report.createdAt} />
+        <OneCard key={card.competitor} card={card} report={report.createdAt} sums={unmatchedSums(report).some((s) => s.name === card.competitor)} />
       ))}
     </section>
   );

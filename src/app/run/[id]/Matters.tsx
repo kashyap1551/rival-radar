@@ -1,9 +1,10 @@
+import { lessonLabel } from "@/lib/report/shownWords";
 import type { Brief } from "@/lib/brief/brief";
 import { nextSteps } from "@/lib/brief/next";
 import { unknownsOf } from "@/lib/brief/unknowns";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
-import { BRIEF_VIEW, NEXT_VIEW, REPORT_VIEW, UNKNOWN_VIEW as WORDS } from "../../wording";
+import { BRIEF_VIEW, NEXT_VIEW, UNKNOWN_VIEW as WORDS } from "../../wording";
 import { claimAnchor, lessonAnchor, Mark } from "./Brief";
 
 // What matters for the idea, each with its proof one press away, and what the report could not find out (RR-71). The top of the report on the screen and the first page on paper draw this.
@@ -27,7 +28,7 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
               const counts = report.counted.find((n) => lesson.claimIds.includes(n.id));
               return (
                 <li key={lesson.id}>
-                  <span className={`b-kind b-kind-${lesson.kind}`}>{REPORT_VIEW.lessonKind[lesson.kind]}</span>
+                  {lessonLabel(lesson.kind, text) ? <span className={`b-kind b-kind-${lesson.kind}`}>{lessonLabel(lesson.kind, text)}</span> : null}
                   <span className="b-clamp">{text}</span>
                   <Mark show={reading} />
                   {unproven ? <span className="block text-muted" data-unproven="">{unproven}</span> : null}

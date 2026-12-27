@@ -1,4 +1,4 @@
-import { BRIEF_VIEW, RECHECK_VIEW, REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
+import { BRIEF_VIEW, CARE_VIEW, RECHECK_VIEW, REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
 import { priceConflicts } from "../brief/money";
 import { hasEarlierCopy } from "../brief/unknowns";
 import { motionShown } from "../brief/profile";
@@ -10,6 +10,8 @@ import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type 
 import { lessonDoubt, reviewedBy } from "../brief/brief";
 import { checkedReport } from "./unsupported";
 import { profilesOf } from "../brief/profile";
+import { unmatchedSums } from "../brief/sums";
+import { lessonLabel } from "./shownWords";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
 // uses only headings, lists, links and quotes. Pure; the same words as the page (src/app/wording.ts).
@@ -126,6 +128,7 @@ export function reportToMarkdown(saved: Report): string {
   }
 
   out.push("", `## 3. ${SECTION.pricing}`, "", REPORT_VIEW.ownCurrency);
+  const unmatched = new Map(unmatchedSums(report).map((s) => [s.name, s.sums]));
   for (const row of report.pricing) {
     out.push("", `### ${escape(row.competitor)}`);
     const plans = row.plans.map((p) => report.claims.find((c) => c.id === p.claimId)).filter((c): c is Claim => Boolean(c));
@@ -136,7 +139,9 @@ export function reportToMarkdown(saved: Report): string {
       const claim = id ? report.claims.find((c) => c.id === id) : undefined;
       if (claim) shown.push(...claimLines(claim, "  "));
     }
-    out.push("", ...shown, ...row.notFound.map((text) => `- ${escape(text)}`));
+    const sums = unmatched.get(row.competitor) ?? [];
+    out.push("", ...shown, ...row.notFound.filter((text) => sums.length === 0 || !/published plan prices/i.test(text)).map((text) => `- ${escape(text)}`));
+    if (sums.length > 0) out.push(...under(CARE_VIEW.sumsTitle, sums.map((sum) => `- "${escape(sum.quote)}" (${link(sum.sourceUrl, sum.sourceUrl)}, ${CARE_VIEW.sumsRead} ${dateInWords(sum.capturedAt)})`)));
     out.push(...under(REPORT_VIEW.movesTitle, row.priceMoves.length ? row.priceMoves.flatMap((c) => changeLines(c)) : [`- ${hasEarlierCopy(report, row.competitor) ? REPORT_VIEW.noChanges : REPORT_VIEW.noEarlierCopy}`]));
   }
 
@@ -198,7 +203,8 @@ export function reportToMarkdown(saved: Report): string {
     };
     report.lessons.forEach((lesson, i) => {
       const reading = lesson.claimIds.some((id) => report.claims.find((c) => c.id === id)?.kind === "reading");
-      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading || lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${unproven(lesson.text, lesson.claimIds)}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
+      const label = lessonLabel(lesson.kind, lesson.text);
+      out.push(`${i + 1}. ${label ? `**${label}.** ` : ""}${escape(lesson.text)}${reading || lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${unproven(lesson.text, lesson.claimIds)}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
     });
   }
 

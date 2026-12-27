@@ -2,23 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { pagesSpan } from "@/lib/brief/unknowns";
-import { dateInWords } from "@/lib/facts/words";
 import { parseReportFile } from "@/lib/report/file";
 import type { Report } from "@/lib/report/types";
+import { sampleBanner } from "@/lib/samples/banner";
 import { sampleFile } from "@/lib/samples/list";
 import { link, quietButton, title as heading } from "../../styles";
 import { SAMPLES_VIEW } from "../../wording";
 import { ReportView } from "../../run/[id]/ReportView";
-
-/** A second sentence when the pages were not all read on the day the report was made (RR-71). */
-function readOnOtherDays(report: Report): string {
-  const read = pagesSpan(report);
-  if (!read) return "";
-  const [from, to, made] = [read.from, read.to, report.createdAt].map(dateInWords);
-  if (from === made && to === made) return "";
-  return ` ${Date.parse(read.to) > Date.parse(report.createdAt) && to !== made ? SAMPLES_VIEW.readLater(to) : SAMPLES_VIEW.readBetween(from, to)}`;
-}
 
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "broken" } | { kind: "ready"; report: Report };
 
@@ -86,8 +76,7 @@ export function SampleView({ id, title, preview }: { id: string; title: string; 
             startup={title}
             meta={
               <p role="status" className="status-line mt-2 text-sm font-medium">
-                {SAMPLES_VIEW.banner(dateInWords(view.report.createdAt))}
-                {readOnOtherDays(view.report)}
+                {sampleBanner(view.report)}
               </p>
             }
           />

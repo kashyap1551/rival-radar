@@ -12,9 +12,9 @@ Measured on 27 December 2026 on the production build (port 3300), on one compute
 | By hand: less motion when asked | yes | Yes: nothing moves | Yes |
 | Widths 320, 390, 768, 1280, 1920 | nothing sticks out or overlaps, no large hole | At 320 px "5 competitors" runs 7 px over its box on all three samples. At 1920 px the lower half of the brief is centred while the upper half is left | Met: 0 findings |
 | Speed: home | 2.5 s, 0.1, 200 ms | 0.88 s, 0.000, 32 ms | 0.92 s, 0.000, 32 ms |
-| Speed: sample list | same | 0.81 s, 0.000, 32 ms | 0.84 s, 0.000, 40 ms |
-| Speed: the US sample report | same | **2.94 s, 0.215**, 112 ms: fails the first two | **0.85 s, 0.000**, 144 ms: met |
-| Speed: start and plans | same | 0.82 s and 0.80 s, 0.000, 40 ms | 0.84 s and 0.84 s, 0.000, 40 ms |
+| Speed: sample list | same | 0.81 s, 0.000, 32 ms | 0.85 s, 0.000, 40 ms |
+| Speed: the US sample report | same | **2.94 s, 0.215**, 112 ms: fails the first two | **0.84 s, 0.000**, 144 ms: met |
+| Speed: start and plans | same | 0.82 s and 0.80 s, 0.000, 40 ms | 0.86 s and 0.84 s, 0.000, 40 ms |
 | Console errors or warnings on any walk | 0 | 0, apart from the browser's own line for the wrong address that one walk typed on purpose | 0 on the later walks, apart from the browser's own line for the wrong address typed on purpose |
 | States with a clear sentence and a next step | all | Measured in part 3 | Yes. All 29 broken cases pictured again after the last change of code, on a computer and a phone, each with its sentence, none sticking out sideways (the pictures stay on the builder's computer) |
 | Security headers (content policy, no framing, no sniffing, referrer) | all yes, each tested | None of the four is sent | All four sent, with a test |
@@ -29,4 +29,4 @@ Speed is the middle of 5 tries on a phone-sized screen with the processor slowed
 
 The complete checks before any change: type check, lint (0 errors, 0 warnings), 1,888 unit tests, build and bundle scan passed; 443 browser tests passed and 49 were skipped on purpose.
 
-The complete checks after the last change of code: type check, lint (0 errors, 0 warnings), 1,956 unit tests, build and bundle scan passed; 495 browser tests passed and 59 were skipped on purpose.
+The complete checks after the last change of code: type check, lint (0 errors, 0 warnings), 1,960 unit tests, build and bundle scan passed; 501 browser tests passed and 61 were skipped on purpose.

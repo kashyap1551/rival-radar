@@ -730,7 +730,11 @@
   "Review {}": 509,
   "Comment {}": 510,
   "The report counted {} poor reviews of {} about {}. Look up some of those it lists, and ask whether your idea does better.": 511,
-  "Found: {}.": 512
+  "Found: {}.": 512,
+  "about something else.": 513,
+  "Robots.txt is a site’s own file that says which pages programs may read. An answer of 403 means the site refused to show the page.": 514,
+  "See the prices": 515,
+  "of": 516
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -782,7 +786,7 @@
   "@page { size: A4; margin: 0; }": "not shown: code",
   "@page evidence { size: A4; margin: 14mm 12mm 16mm;": "not shown: code",
   "  @top-center { content: \"\"; }": "not shown: code",
-  "  @bottom-center { content: {} counter(page); font: 8pt Inter, system-ui, sans-serif; color: #4b5160; }": "not shown: code"
+  "  @bottom-center { content: {} counter(page) {} counter(pages); font: 8pt Inter, system-ui, sans-serif; color: #4b5160; }": "not shown: code"
  },
  "src/lib/brief/profile.ts": {
   "sole trader": "not shown: words looked for on pages",

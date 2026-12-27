@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Route } from "@playwright/test";
 import { BRIEF_VIEW, CARE_VIEW } from "@/app/wording";
+import { sampleFile } from "@/lib/samples/list";
 
 test("the price ladder does not say no price was found for a company whose page showed sums", async ({ page }) => {
   await page.goto("/samples/uk-mtd-bookkeeping");
@@ -51,4 +53,16 @@ test("the report that loads later brings nothing larger than what a sample page 
     const fromTheReport = (await page.evaluate("window.__paints")) as boolean[];
     expect(fromTheReport, id).not.toContain(true);
   }
+});
+
+test("an AI's top line says what code did not check about it", async ({ page }) => {
+  // No sample holds such a line; one is put into the US sample's file as it is served to this page.
+  const id = "us-meeting-notes";
+  const line = "Founders should compare the prices before they set their own.";
+  const file = JSON.parse(readFileSync(`public${sampleFile(id)}`, "utf8")) as { report: { verdict?: string } };
+  file.report.verdict = line;
+  await page.route(`**${sampleFile(id)}`, (route) => route.fulfill({ json: file }));
+  await page.goto(`/samples/${id}`);
+  await expect(page.getByRole("heading", { level: 1, name: line })).toBeVisible();
+  await expect(page.getByText(CARE_VIEW.lineLimit).filter({ visible: true })).toBeVisible();
 });

@@ -24,7 +24,7 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 flex-1 basis-96">
         <h1 className={title}>{verdict ?? brief.headline}</h1>
-        {verdict ? <p className="meta mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote}</p> : null}
+        {verdict ? <p className="meta mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote} {CARE_VIEW.lineLimit}</p> : null}
         <p className="mt-1 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>
         {startup ? null : (
           <p className="meta text-sm text-muted">

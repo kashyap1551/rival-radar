@@ -218,3 +218,5 @@ RR-76 said 108 and 111 could not be repaired without a paid run or without publi
 ## The small ones (RR-78, 27 December 2026)
 
 Every problem rated 2 or 1 that was still there is repaired or has its reason written: see `RR-78.md`. Doing this turned up a fault of RR-77's own (the price ladder still said no price was found for two companies whose prices the report quotes), which is repaired.
+
+99, looked at again in a second pass over the plan (RR-78): the check of the AI's one line reads names, numbers, stock phrases, length and that it is one sentence, not meaning, while the note under it said it was checked. The note now goes on: "Code checked its names and numbers, not what it means." (row 517, with a test). The line itself can still be wrong in a report a visitor makes; refusing it in code would change a browser test's expectation, so it waits for the owner. The builder rates what is left 2; nobody else has judged that, and it could fairly be rated 3.

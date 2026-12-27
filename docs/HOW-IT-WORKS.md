@@ -24,7 +24,7 @@ A sample is a reading of public pages on one day, and it says so. The US sample 
 
 The top of a report is made by code from the report itself, with no AI step of its own:
 
-- **One sentence**, the strongest counted fact (for example how many of the competitors sell through a sales call). A saved AI verdict replaces it only when the verdict passes a check of its names and numbers.
+- **One sentence**, the strongest counted fact (for example how many of the competitors sell through a sales call). A saved AI verdict replaces it only when the verdict passes a check of its names and numbers. That check does not read meaning, and the page says so under the line.
 - **What matters for your idea**: one lesson that points to a gap, one worth copying and one to avoid, with a link to its proof. Where code can see that a lesson speaks of how a company sells, or of its price, or of something it lacks, and nothing was found on that, it takes another lesson of the same kind; if there is none, the lesson is shown with that doubt under it.
 - A lesson the report's own evidence cannot carry (a gap resting on praise or filled by a company's own feature list, "priced out" with no price found, or something only not found called missing, a free plan only holders of certain accounts can have) is left out and listed with the dropped ones, with why. The saved report is not changed.
 - **What this report could not find out**: companies with no fact or no price, prices that may be for another country, pages with no earlier copy, and apps with no reviews counted.

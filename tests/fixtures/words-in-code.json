@@ -734,7 +734,8 @@
   "about something else.": 513,
   "Robots.txt is a site’s own file that says which pages programs may read. An answer of 403 means the site refused to show the page.": 514,
   "See the prices": 515,
-  "of": 516
+  "of": 516,
+  "Code checked its names and numbers, not what it means.": 517
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"

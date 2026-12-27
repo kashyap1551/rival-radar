@@ -97,7 +97,7 @@ export function countVoice(source: Source, competitor: string, read: readonly Sa
     // The poorest first, then the newest: the order a reader checks them in.
     const each = [...matching]
       .sort((a, b) => (a.text.rating ?? 6) - (b.text.rating ?? 6) || b.text.date.localeCompare(a.text.date))
-      .map(({ text }) => ({ url: text.url, rating: source === "appstore" ? text.rating : null, quote: exampleQuote(text, source, competitor) }));
+      .map(({ text }) => ({ url: text.url, rating: source === "appstore" ? text.rating : null, date: text.date, quote: exampleQuote(text, source, competitor) }));
     return [{ topic, count: matching.length, lowStar, examples, each }];
   }).sort((a, b) => b.count - a.count);
 

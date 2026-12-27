@@ -86,6 +86,18 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
             {next.map((step) => (
               <li key={step.id}>
                 {step.text}
+                {step.sums?.map(({ name, sums }) => (
+                  <span key={name} className="mt-1 block" data-sums="">
+                    <span className="font-medium">{name}:</span>{" "}
+                    {sums.map((sum) => (
+                      <span key={sum.quote} className="block">
+                        <a href={sum.sourceUrl} target="_blank" rel="noopener noreferrer" className="b-link">
+                          “{sum.quote}”
+                        </a>
+                      </span>
+                    ))}
+                  </span>
+                ))}
                 {step.sites.length > 0 || step.id === "complaint" ? (
                   <span className="b-more">
                     {step.sites.map((site) => (

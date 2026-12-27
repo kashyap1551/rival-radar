@@ -118,7 +118,11 @@ export type VoiceSource = "appstore" | "hn";
 /** Fewer Hacker News comments about a product than this are too few to count by topic (RR-14, part E1). */
 export const HN_MIN_ABOUT = 5;
 
-export type CountedText = { url: string; rating: number | null; quote: string };
+/** `quote` is missing in the published samples, which keep no review's words beyond the examples. */
+export type CountedText = { url: string; rating: number | null; date?: string; quote?: string };
+
+/** A sum of money read on a company's page that names no plan (RR-77, src/lib/report/sums.ts). */
+export type Sum = { competitor: string; quote: string; sourceUrl: string; capturedAt: string };
 
 export type TopicCount = {
   topic: Topic;
@@ -204,6 +208,8 @@ export type Report = {
   createdAt: string;
   competitors: Competitor[];
   claims: Claim[];
+  /** Absent when there are none, and in a report made before RR-76. */
+  sums?: Sum[];
   /** The numbers that code counted, each with the id that lessons cite (n001, ...). */
   counted: CountedNumber[];
   market: MarketPage;

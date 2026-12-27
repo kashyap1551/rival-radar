@@ -1,3 +1,4 @@
+import { sumsRead } from "./sums";
 import { mergeUsage, type LedgerData } from "../ai/ledger";
 import { isPrice, mayCoverSeveral, namedLine, otherLineCount, otherProductCount } from "../facts/fit";
 import { notFoundText } from "../facts/words";
@@ -158,6 +159,7 @@ export function assembleReport(run: RunRecord): Report {
   const built = evidenceOf(run);
   const lessons = run.evidence?.lessons;
   const confirmed = run.confirmed ?? [];
+  const sums = confirmed.flatMap((c) => sumsRead(c.product, run.evidence?.facts[c.domain]?.dropped ?? [], run.evidence?.pages[c.domain]?.pages ?? []));
 
   const positioning: Positioning[] = confirmed.map((c) => {
     const facts = built.facts.filter((f) => f.domain === c.domain);
@@ -268,6 +270,7 @@ export function assembleReport(run: RunRecord): Report {
     ...(offers.length > 0 ? { offerRead: true } : {}),
     selling,
     voice,
+    ...(sums.length > 0 ? { sums } : {}),
     lessons: qualifyDenominators(lessons?.lessons ?? [], built.counts, confirmed.length),
     sources: {
       used: sourcesOf(run),

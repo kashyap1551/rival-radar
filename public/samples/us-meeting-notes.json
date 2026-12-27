@@ -1500,6 +1500,113 @@
                     "capturedAt": "2026-12-06T23:59:09.098Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12196565259",
+                    "rating": 3,
+                    "date": "2025-01-17T12:51:30-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993530710",
+                    "rating": 4,
+                    "date": "2024-02-29T12:29:46-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993371642",
+                    "rating": 4,
+                    "date": "2024-02-29T11:26:33-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-11788674847",
+                    "rating": 5,
+                    "date": "2024-10-02T05:00:34-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-11369322917",
+                    "rating": 5,
+                    "date": "2024-06-11T07:50:26-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10997652733",
+                    "rating": 5,
+                    "date": "2024-03-01T15:19:13-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10997170971",
+                    "rating": 5,
+                    "date": "2024-03-01T12:01:53-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10995991148",
+                    "rating": 5,
+                    "date": "2024-03-01T05:32:19-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993842930",
+                    "rating": 5,
+                    "date": "2024-02-29T14:38:57-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993828410",
+                    "rating": 5,
+                    "date": "2024-02-29T14:32:51-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993669499",
+                    "rating": 5,
+                    "date": "2024-02-29T13:26:38-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993657537",
+                    "rating": 5,
+                    "date": "2024-02-29T13:21:37-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993504310",
+                    "rating": 5,
+                    "date": "2024-02-29T12:19:11-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993446217",
+                    "rating": 5,
+                    "date": "2024-02-29T11:56:03-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993387701",
+                    "rating": 5,
+                    "date": "2024-02-29T11:32:53-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993381752",
+                    "rating": 5,
+                    "date": "2024-02-29T11:30:29-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993348715",
+                    "rating": 5,
+                    "date": "2024-02-29T11:17:43-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993343432",
+                    "rating": 5,
+                    "date": "2024-02-29T11:15:39-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993332434",
+                    "rating": 5,
+                    "date": "2024-02-29T11:11:25-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993330874",
+                    "rating": 5,
+                    "date": "2024-02-29T11:10:51-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-5629950141",
+                    "rating": 5,
+                    "date": "2020-03-07T13:41:01-07:00"
+                  }
                 ]
               },
               {
@@ -1524,6 +1631,58 @@
                     "quote": "I love the Gong service but it seems like they only allow you to do copy and paste on the website because the app doesn’t allow the functionality on iOS a bit disappointing to not be able to update",
                     "capturedAt": "2026-12-06T23:59:09.098Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10740866416",
+                    "rating": 1,
+                    "date": "2023-12-24T15:00:49-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-6604805981",
+                    "rating": 1,
+                    "date": "2020-11-03T06:58:27-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-13397986385",
+                    "rating": 2,
+                    "date": "2025-11-14T12:06:08-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12534875251",
+                    "rating": 2,
+                    "date": "2025-04-12T08:48:46-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14282625534",
+                    "rating": 3,
+                    "date": "2026-07-09T09:11:33-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10879203274",
+                    "rating": 3,
+                    "date": "2024-01-29T16:59:11-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-9896467680",
+                    "rating": 3,
+                    "date": "2023-05-05T14:32:05-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-6210240227",
+                    "rating": 3,
+                    "date": "2020-07-17T14:33:10-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10036285997",
+                    "rating": 4,
+                    "date": "2023-06-15T06:27:12-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-9895724862",
+                    "rating": 5,
+                    "date": "2023-05-05T09:29:12-07:00"
                   }
                 ]
               },
@@ -1550,6 +1709,53 @@
                     "capturedAt": "2026-12-06T23:59:09.098Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12057100705",
+                    "rating": 2,
+                    "date": "2024-12-12T20:06:56-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993325450",
+                    "rating": 4,
+                    "date": "2024-02-29T11:08:48-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993321323",
+                    "rating": 5,
+                    "date": "2024-02-29T11:07:14-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993316351",
+                    "rating": 5,
+                    "date": "2024-02-29T11:05:19-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-7609632169",
+                    "rating": 5,
+                    "date": "2021-07-23T09:45:17-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-7609462684",
+                    "rating": 5,
+                    "date": "2021-07-23T08:49:04-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-7609421766",
+                    "rating": 5,
+                    "date": "2021-07-23T08:36:08-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-7609059010",
+                    "rating": 5,
+                    "date": "2021-07-23T06:47:16-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-5514065170",
+                    "rating": 5,
+                    "date": "2020-02-10T12:45:02-07:00"
+                  }
                 ]
               },
               {
@@ -1575,6 +1781,43 @@
                     "capturedAt": "2026-12-06T23:59:09.098Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-14615692621",
+                    "rating": 1,
+                    "date": "2026-10-01T10:05:59-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-12819818938",
+                    "rating": 1,
+                    "date": "2025-06-26T08:15:31-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-9033908592",
+                    "rating": 1,
+                    "date": "2022-08-30T05:48:30-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-8848036189",
+                    "rating": 1,
+                    "date": "2022-07-06T17:19:08-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-6638414473",
+                    "rating": 1,
+                    "date": "2020-11-12T15:28:38-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-4730571709",
+                    "rating": 2,
+                    "date": "2019-09-05T06:41:23-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-6128825547",
+                    "rating": 3,
+                    "date": "2020-06-27T10:21:14-07:00"
+                  }
                 ]
               },
               {
@@ -1599,6 +1842,23 @@
                     "quote": "Love being able to download offline and watch gong on the go. Great UI for adjusting playback speed and adding comments.",
                     "capturedAt": "2026-12-06T23:59:09.098Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-11716665815",
+                    "rating": 5,
+                    "date": "2024-09-12T09:10:37-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-10993311773",
+                    "rating": 5,
+                    "date": "2024-02-29T11:03:33-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1289289459?see-all=reviews#review-8661677324",
+                    "rating": 5,
+                    "date": "2022-05-11T18:24:03-07:00"
                   }
                 ]
               }
@@ -1714,6 +1974,68 @@
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+                    "rating": 1,
+                    "date": "2025-09-23T00:17:33-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11896292055",
+                    "rating": 1,
+                    "date": "2024-10-31T08:53:07-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-10292174791",
+                    "rating": 1,
+                    "date": "2023-08-23T16:49:34-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9784564595",
+                    "rating": 1,
+                    "date": "2023-04-03T20:32:35-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9671442147",
+                    "rating": 1,
+                    "date": "2023-03-02T06:54:57-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9625638302",
+                    "rating": 1,
+                    "date": "2023-02-16T22:24:10-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9493847437",
+                    "rating": 1,
+                    "date": "2023-01-10T17:21:29-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9467336056",
+                    "rating": 1,
+                    "date": "2023-01-03T10:41:30-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9102821177",
+                    "rating": 1,
+                    "date": "2022-09-19T23:56:07-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9013444954",
+                    "rating": 1,
+                    "date": "2022-08-24T16:32:57-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12689388019",
+                    "rating": 2,
+                    "date": "2025-05-23T10:37:47-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-10128950979",
+                    "rating": 3,
+                    "date": "2023-07-11T09:40:10-07:00"
+                  }
                 ]
               },
               {
@@ -1738,6 +2060,33 @@
                     "quote": "Awful UX too many bugs and videos I need to load never do",
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13173244495",
+                    "rating": 1,
+                    "date": "2025-09-23T00:17:33-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9671442147",
+                    "rating": 1,
+                    "date": "2023-03-02T06:54:57-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9493847437",
+                    "rating": 1,
+                    "date": "2023-01-10T17:21:29-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9467336056",
+                    "rating": 1,
+                    "date": "2023-01-03T10:41:30-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9204863879",
+                    "rating": 1,
+                    "date": "2022-10-20T13:56:24-07:00"
                   }
                 ]
               },
@@ -1764,6 +2113,33 @@
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-11288024593",
+                    "rating": 1,
+                    "date": "2024-05-20T09:09:04-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9204863879",
+                    "rating": 1,
+                    "date": "2022-10-20T13:56:24-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9104783181",
+                    "rating": 1,
+                    "date": "2022-09-20T13:53:58-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9102821177",
+                    "rating": 1,
+                    "date": "2022-09-19T23:56:07-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-10128950979",
+                    "rating": 3,
+                    "date": "2023-07-11T09:40:10-07:00"
+                  }
                 ]
               },
               {
@@ -1788,6 +2164,33 @@
                     "quote": "Login loops always throwing errors. Go to website on mobile and it forces you into a broken app with a bad SSO login experience.",
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12973518996",
+                    "rating": 1,
+                    "date": "2025-08-03T21:47:48-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9784564595",
+                    "rating": 1,
+                    "date": "2023-04-03T20:32:35-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9625638302",
+                    "rating": 1,
+                    "date": "2023-02-16T22:24:10-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-9013444954",
+                    "rating": 1,
+                    "date": "2022-08-24T16:32:57-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-12689388019",
+                    "rating": 2,
+                    "date": "2025-05-23T10:37:47-07:00"
                   }
                 ]
               },
@@ -1814,6 +2217,23 @@
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-13968160233",
+                    "rating": 5,
+                    "date": "2026-04-17T10:39:42-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-8567333514",
+                    "rating": 5,
+                    "date": "2022-04-14T11:54:01-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-8566911418",
+                    "rating": 5,
+                    "date": "2022-04-14T09:04:06-07:00"
+                  }
                 ]
               },
               {
@@ -1830,6 +2250,13 @@
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-10292174791",
+                    "rating": 1,
+                    "date": "2023-08-23T16:49:34-07:00"
+                  }
                 ]
               },
               {
@@ -1845,6 +2272,13 @@
                     "quote": "Chorus has been key to ramping our new sales reps and also helps with coaching and helping everyone on the team adopt best practices from top reps.",
                     "capturedAt": "2026-12-06T23:59:58.430Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1591442342?see-all=reviews#review-8566911418",
+                    "rating": 5,
+                    "date": "2022-04-14T09:04:06-07:00"
                   }
                 ]
               }
@@ -1920,6 +2354,73 @@
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14596013074",
+                    "rating": 1,
+                    "date": "2026-09-26T08:22:06-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14393309907",
+                    "rating": 1,
+                    "date": "2026-08-05T19:45:41-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13793060878",
+                    "rating": 1,
+                    "date": "2026-02-26T16:46:58-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13784402895",
+                    "rating": 1,
+                    "date": "2026-02-24T07:56:34-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13268007725",
+                    "rating": 1,
+                    "date": "2025-10-14T20:54:27-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14749725961",
+                    "rating": 2,
+                    "date": "2026-11-04T05:24:57-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14392171074",
+                    "rating": 2,
+                    "date": "2026-08-05T12:35:53-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13961455889",
+                    "rating": 2,
+                    "date": "2026-04-15T12:11:56-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13294387641",
+                    "rating": 2,
+                    "date": "2025-10-21T01:39:29-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14702233403",
+                    "rating": 3,
+                    "date": "2026-10-23T11:15:35-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14063875957",
+                    "rating": 3,
+                    "date": "2026-05-14T08:18:39-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13857510829",
+                    "rating": 3,
+                    "date": "2026-03-17T05:47:22-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13249062625",
+                    "rating": 5,
+                    "date": "2025-10-10T09:41:13-07:00"
+                  }
                 ]
               },
               {
@@ -1944,6 +2445,68 @@
                     "quote": "I love having Fireflies for almost everything I do!",
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13016969590",
+                    "rating": 1,
+                    "date": "2025-08-14T17:09:30-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13629400534",
+                    "rating": 4,
+                    "date": "2026-01-13T09:20:11-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14217592643",
+                    "rating": 5,
+                    "date": "2026-06-23T10:56:14-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14003414306",
+                    "rating": 5,
+                    "date": "2026-04-27T12:20:39-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13983181567",
+                    "rating": 5,
+                    "date": "2026-04-21T16:05:34-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13950806614",
+                    "rating": 5,
+                    "date": "2026-04-12T10:13:23-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13913575058",
+                    "rating": 5,
+                    "date": "2026-04-02T02:05:21-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13249883412",
+                    "rating": 5,
+                    "date": "2025-10-10T13:58:09-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13209987407",
+                    "rating": 5,
+                    "date": "2025-10-01T09:38:45-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13185517201",
+                    "rating": 5,
+                    "date": "2025-09-25T19:51:16-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13149133030",
+                    "rating": 5,
+                    "date": "2025-09-17T09:07:44-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13064405387",
+                    "rating": 5,
+                    "date": "2025-08-26T15:49:06-07:00"
                   }
                 ]
               },
@@ -1970,6 +2533,53 @@
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14674768028",
+                    "rating": 1,
+                    "date": "2026-10-16T13:12:26-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14620435188",
+                    "rating": 2,
+                    "date": "2026-10-02T15:03:42-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14761526002",
+                    "rating": 3,
+                    "date": "2026-11-07T05:10:40-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13400235700",
+                    "rating": 3,
+                    "date": "2025-11-15T02:25:39-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14613602967",
+                    "rating": 5,
+                    "date": "2026-09-30T21:54:29-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14210645378",
+                    "rating": 5,
+                    "date": "2026-06-21T15:00:58-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14127883575",
+                    "rating": 5,
+                    "date": "2026-05-31T09:26:09-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13340918618",
+                    "rating": 5,
+                    "date": "2025-10-31T23:30:59-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13334831797",
+                    "rating": 5,
+                    "date": "2025-10-30T11:57:00-07:00"
+                  }
                 ]
               },
               {
@@ -1994,6 +2604,33 @@
                     "quote": "Life saver for recording two hour meetings as a recording secretary.",
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13961455889",
+                    "rating": 2,
+                    "date": "2026-04-15T12:11:56-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14869094248",
+                    "rating": 5,
+                    "date": "2026-12-03T19:43:34-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14630331212",
+                    "rating": 5,
+                    "date": "2026-10-05T04:58:44-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14589916701",
+                    "rating": 5,
+                    "date": "2026-09-24T18:43:55-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13390811594",
+                    "rating": 5,
+                    "date": "2025-11-12T17:13:48-07:00"
                   }
                 ]
               },
@@ -2020,6 +2657,23 @@
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14746808179",
+                    "rating": 1,
+                    "date": "2026-11-03T10:41:03-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14565238151",
+                    "rating": 1,
+                    "date": "2026-09-18T11:10:31-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13964814229",
+                    "rating": 1,
+                    "date": "2026-04-16T11:47:05-07:00"
+                  }
                 ]
               },
               {
@@ -2044,6 +2698,23 @@
                     "quote": "I wish there was a good tutorial that came with the subscription, it’s really a shot in the dark knowing if it’s working correctly or not.",
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14480202289",
+                    "rating": 2,
+                    "date": "2026-08-27T18:08:32-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14777891562",
+                    "rating": 4,
+                    "date": "2026-11-11T07:40:21-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14380746269",
+                    "rating": 4,
+                    "date": "2026-08-02T18:00:00-07:00"
                   }
                 ]
               },
@@ -2070,6 +2741,18 @@
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14577846073",
+                    "rating": 5,
+                    "date": "2026-09-21T15:20:33-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14086143916",
+                    "rating": 5,
+                    "date": "2026-05-20T09:00:55-07:00"
+                  }
                 ]
               },
               {
@@ -2095,6 +2778,18 @@
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14514008646",
+                    "rating": 4,
+                    "date": "2026-09-05T08:26:36-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-14847132538",
+                    "rating": 5,
+                    "date": "2026-11-28T15:18:40-07:00"
+                  }
                 ]
               },
               {
@@ -2119,6 +2814,18 @@
                     "quote": "I have tested multiple AI note taking platforms in the past 6 months and this is hands down the BEST \bone I have found.",
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13998323922",
+                    "rating": 4,
+                    "date": "2026-04-26T02:08:02-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id6463164203?see-all=reviews#review-13039603206",
+                    "rating": 5,
+                    "date": "2025-08-20T07:48:00-07:00"
                   }
                 ]
               }
@@ -2159,6 +2866,38 @@
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=46586531",
+                    "rating": null,
+                    "date": "2026-01-12T10:29:09Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=46574709",
+                    "rating": null,
+                    "date": "2026-01-11T11:31:26Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=45947600",
+                    "rating": null,
+                    "date": "2025-11-16T19:17:02Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=45927935",
+                    "rating": null,
+                    "date": "2025-11-14T15:45:15Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44644817",
+                    "rating": null,
+                    "date": "2025-07-22T09:20:34Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=42349096",
+                    "rating": null,
+                    "date": "2024-12-07T11:37:23Z"
+                  }
                 ]
               },
               {
@@ -2174,6 +2913,13 @@
                     "quote": "This is perfect timing! I just cancelled my fireflies.ai subscription yesterday because it just felt unnecessary. I prefer using less platforms and more tools, especially those that can work under the",
                     "capturedAt": "2026-12-07T00:00:01.933Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44731701",
+                    "rating": null,
+                    "date": "2025-07-30T07:30:05Z"
                   }
                 ]
               }
@@ -2235,6 +2981,43 @@
                     "capturedAt": "2026-12-07T00:00:52.785Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44975759",
+                    "rating": null,
+                    "date": "2025-08-21T17:43:13Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44945777",
+                    "rating": null,
+                    "date": "2025-08-18T22:00:54Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44944504",
+                    "rating": null,
+                    "date": "2025-08-18T19:43:41Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44944012",
+                    "rating": null,
+                    "date": "2025-08-18T18:54:37Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44943100",
+                    "rating": null,
+                    "date": "2025-08-18T17:23:09Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44448338",
+                    "rating": null,
+                    "date": "2025-07-02T20:17:58Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=43026442",
+                    "rating": null,
+                    "date": "2025-02-12T15:41:36Z"
+                  }
                 ]
               },
               {
@@ -2259,6 +3042,23 @@
                     "quote": "What curious timing! Glad you're using your rights to punish this company. A coworker at a prior company used Otter.ai once or twice, and from then on we all called it the Otter Infection until IT was",
                     "capturedAt": "2026-12-07T00:00:52.785Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44975759",
+                    "rating": null,
+                    "date": "2025-08-21T17:43:13Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44946245",
+                    "rating": null,
+                    "date": "2025-08-18T23:03:00Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44945777",
+                    "rating": null,
+                    "date": "2025-08-18T22:00:54Z"
                   }
                 ]
               },
@@ -2285,6 +3085,18 @@
                     "capturedAt": "2026-12-07T00:00:52.785Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=47263165",
+                    "rating": null,
+                    "date": "2026-03-05T15:56:38Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44944110",
+                    "rating": null,
+                    "date": "2025-08-18T19:05:29Z"
+                  }
                 ]
               },
               {
@@ -2310,6 +3122,18 @@
                     "capturedAt": "2026-12-07T00:00:52.785Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=47263165",
+                    "rating": null,
+                    "date": "2026-03-05T15:56:38Z"
+                  },
+                  {
+                    "url": "https://news.ycombinator.com/item?id=43025518",
+                    "rating": null,
+                    "date": "2025-02-12T14:05:00Z"
+                  }
                 ]
               },
               {
@@ -2325,6 +3149,13 @@
                     "quote": "How are you balancing accuracy vs. time-to-word-on-live-transcript? Is this something you're actively balancing, or can allow an end user to tune? I find myself often using otter.ai - because while",
                     "capturedAt": "2026-12-07T00:00:52.785Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://news.ycombinator.com/item?id=44730493",
+                    "rating": null,
+                    "date": "2025-07-30T02:44:13Z"
                   }
                 ]
               }
@@ -2392,6 +3223,18 @@
                     "capturedAt": "2026-12-07T00:00:53.338Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-11666194706",
+                    "rating": 1,
+                    "date": "2024-08-29T07:28:01-07:00"
+                  },
+                  {
+                    "url": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9108864180",
+                    "rating": 1,
+                    "date": "2022-09-21T20:47:15-07:00"
+                  }
                 ]
               },
               {
@@ -2407,6 +3250,13 @@
                     "quote": "I’m a walker and love the productivity of reviewing team, prospect, and customer calls while I exercise.",
                     "capturedAt": "2026-12-07T00:00:53.338Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-9184318044",
+                    "rating": 5,
+                    "date": "2022-10-14T10:47:26-07:00"
                   }
                 ]
               },
@@ -2424,6 +3274,13 @@
                     "capturedAt": "2026-12-07T00:00:53.338Z",
                     "kind": "fact"
                   }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-8442075831",
+                    "rating": 2,
+                    "date": "2022-03-10T17:39:07-07:00"
+                  }
                 ]
               },
               {
@@ -2439,6 +3296,13 @@
                     "quote": "Been a user for 4+ years now and cannot imagine working without it. It’s literally our company’s second brain.",
                     "capturedAt": "2026-12-07T00:00:53.338Z",
                     "kind": "fact"
+                  }
+                ],
+                "each": [
+                  {
+                    "url": "https://apps.apple.com/us/app/id1541170153?see-all=reviews#review-14613749024",
+                    "rating": 5,
+                    "date": "2026-09-30T22:58:16-07:00"
                   }
                 ]
               }

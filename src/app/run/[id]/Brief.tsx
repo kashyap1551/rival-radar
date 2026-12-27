@@ -1,3 +1,4 @@
+import { viewHref } from "@/lib/report/views";
 import { buildBrief, type Brief as BriefData, type Corner, type Ladder, type MarketMap } from "@/lib/brief/brief";
 import { money } from "@/lib/brief/money";
 import { footerText } from "@/lib/brief/print";
@@ -104,7 +105,13 @@ function Cards({ brief }: { brief: BriefData }) {
   );
 }
 
-function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean) {
+function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, unmatched: boolean) {
+  if (unmatched)
+    return (
+      <a href={viewHref("pricing")} className="b-link">
+        {CARE_VIEW.sumsCell}
+      </a>
+    );
   if (!row.entry) return <Dash />;
   const { entry } = row;
   return (
@@ -124,7 +131,7 @@ const Dash = () => (
   </>
 );
 
-function Field({ rows, large, viewers, offers }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[] }) {
+function Field({ rows, large, viewers, offers, unmatched }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[] }) {
   return (
     // No landmark here: the scrolling table below is the region with this name (RR-47: two landmarks may not share a name).
     <section>
@@ -163,7 +170,7 @@ function Field({ rows, large, viewers, offers }: { rows: Profile[]; large: strin
                       <Dash />
                     )}
                   </td>
-                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name))}</td>
+                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name), unmatched.includes(row.name))}</td>
                   <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan} lead={lead()}>{viewers.includes(row.name) ? CARE_VIEW.viewers : WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.buy}>
@@ -340,7 +347,7 @@ export function Brief({ report }: { report: Report }) {
             <Matters report={report} brief={brief} id="print" />
           </div>
           <Cards brief={brief} />
-          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} />
+          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} />
           {brief.hasReading ? <p className="b-note">{WORDS.readingNote}</p> : null}
         </div>
         <SheetFooter idea={report.idea} page={1} />

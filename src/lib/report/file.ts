@@ -30,7 +30,7 @@ const evidence = z.object({ sourceUrl: url, quote: text.min(1), capturedAt: text
 const change = claimSchema.extend({ field: z.enum(CHANGE_FIELDS), before: evidence });
 const count = z.number().int().min(0);
 
-const topicCount = z.object({ topic: z.enum(TOPICS), count, lowStar: count.nullable(), examples: z.array(claimSchema), each: z.array(z.object({ url, rating: z.number().nullable(), quote: text })).optional() });
+const topicCount = z.object({ topic: z.enum(TOPICS), count, lowStar: count.nullable(), examples: z.array(claimSchema), each: z.array(z.object({ url, rating: z.number().nullable(), date: text.optional(), quote: text.optional() })).optional() });
 const voiceCounts = z.object({
   source: z.enum(["appstore", "hn"]),
   read: count,
@@ -64,6 +64,7 @@ export const reportSchema = z.object({
   createdAt: text.min(1),
   competitors: z.array(z.object({ name: text.min(1), domain: text.min(1), reason: text })),
   claims: z.array(claimSchema),
+  sums: z.array(evidence.extend({ competitor: text.min(1) })).optional(),
   counted: z.array(z.object({ id: z.string().regex(/^n\d{3}$/), competitor: text.nullable(), text: text.min(1), example: z.literal(true).optional() })),
   market: z.object({
     players: z.array(z.object({ competitor: text, role: z.enum(PLAYER_ROLES).nullable(), claimIds: z.array(text) })),

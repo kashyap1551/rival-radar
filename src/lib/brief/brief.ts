@@ -1,3 +1,4 @@
+import { unmatchedSums } from "./sums";
 import { BRIEF_VIEW as WORDS, REPORT_VIEW } from "../../app/wording";
 import { cutAtWord } from "../day0/text";
 import { dateInWords } from "../facts/words";
@@ -70,6 +71,8 @@ export type Brief = {
   viewers: string[];
   /** Whose cheapest price is an offer beside which the page gives a usual price (RR-75). */
   offers: string[];
+  /** Whose page showed sums that name no plan, and no plan's price was matched (RR-77). */
+  unmatched: string[];
   /** True when something shown on the two pages is marked as a reading, so that the mark is explained. */
   hasReading: boolean;
 };
@@ -346,5 +349,5 @@ export function buildBrief(saved: Report): Brief {
   };
   const lessons = (["gap", "copy", "avoid"] satisfies LessonKind[]).flatMap((kind) => firstOf(kind) ?? []).map(mark);
   const hasReading = rows.some((r) => r.audience?.kind === "reading" || r.entry?.reading || r.buy?.reading) || [...todo, ...lessons].some((l) => l.reading);
-  return { ...headlineOf(report, counts), ...secondOf(counts, ladder), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, viewers, offers: rows.filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry?.claimId)?.quote ?? "")).map((r) => r.name), hasReading };
+  return { ...headlineOf(report, counts), ...secondOf(counts, ladder), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, viewers, unmatched: unmatchedSums(report).map((s) => s.name), offers: rows.filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry?.claimId)?.quote ?? "")).map((r) => r.name), hasReading };
 }

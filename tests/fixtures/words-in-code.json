@@ -711,7 +711,26 @@
   "{} of 5 stars": 490,
   "No example kept here names this. Read the count with care.": 491,
   "it says {} lacks something that was only not found on the pages read": 492,
-  "The report counted {} poor reviews of {} about {} and shows two at most. Read its newest reviews on the App Store, and ask whether your idea does better.": 493
+  "The report counted {} poor reviews of {} about {} and shows two at most. Read its newest reviews on the App Store, and ask whether your idea does better.": 493,
+  "Sums on its pricing page that name no plan": 494,
+  "read": 495,
+  "Open the page": 496,
+  "Sums read, no plan named": 497,
+  "{} {} sums on {} that name no plan:": 498,
+  "also shows": 499,
+  "also show": 500,
+  "its own page": 501,
+  "their own pages": 502,
+  "No plan’s price was matched for {}. The sums read on {} are under Pricing.": 503,
+  "its page": 504,
+  "their pages": 505,
+  "Under each count is a list of every text it counts.": 506,
+  "The sample keeps the words of the examples only. Each counted review has a number: find it in Apple’s public list of reviews, where the newest come first.": 507,
+  "Apple’s public list of reviews ({})": 508,
+  "Review {}": 509,
+  "Comment {}": 510,
+  "The report counted {} poor reviews of {} about {}. Look up some of those it lists, and ask whether your idea does better.": 511,
+  "Found: {}.": 512
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1455,5 +1474,8 @@
  },
  "src/lib/brief/care.ts": {
   "\\bpriced out of (?:{})\\b|\\b(?:{})(?:['’]s)?\\s+(?:high|expensive|steep)\\s+(?:price|pricing)": "not shown: a pattern that a lesson is searched with"
+ },
+ "src/lib/report/sums.ts": {
+  "Regular price:\\s*[£$€₹]\\s?[\\d,.]+\\s?/\\s?(?:month|year)": "not shown: a pattern that finds a usual price on a page"
  }
 }

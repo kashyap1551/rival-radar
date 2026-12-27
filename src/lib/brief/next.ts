@@ -1,14 +1,15 @@
 import { BRIEF_VIEW, CARE_VIEW, NEXT_VIEW as WORDS } from "../../app/wording";
-import type { Report } from "../report/types";
+import type { Report, Sum } from "../report/types";
 import { BILLED_MONTHLY, BILLED_YEARLY, enterpriseOnly, PLUS_VAT, usualPrice } from "./care";
 import { money } from "./money";
 import { profilesOf } from "./profile";
+import { unmatchedSums } from "./sums";
 import { joinNames } from "./unknowns";
 
 // What to do next, in order (RR-75), put together by code from the report's own gaps and counts: the prices that were not found, then what users dislike most, then what no report
 // can answer. Nothing here is advice from an AI, and nothing says whether to go ahead. Pure.
 
-export type NextStep = { id: "price" | "complaint" | "people"; text: string; sites: { name: string; domain: string; url: string }[]; review?: string };
+export type NextStep = { id: "price" | "complaint" | "people"; text: string; sites: { name: string; domain: string; url: string }[]; review?: string; sums?: { name: string; sums: Sum[] }[] };
 
 /** Fewer poor reviews on one topic than this do not make it worth naming. */
 const ENOUGH = 3;
@@ -48,19 +49,28 @@ export function nextSteps(report: Report): NextStep[] {
       const billed = !entry.fromMonthly ? "" : BILLED_YEARLY.test(words) ? WORDS.billedYearly : BILLED_MONTHLY.test(words) ? WORDS.billedMonthly : "";
       return WORDS.from(name, `${price}${billed}${PLUS_VAT.test(quote) ? WORDS.plusTax : ""}${usual ? ` (${CARE_VIEW.offer(usual)})` : ""}`);
     });
-    const names = joinNames(missing.map((r) => r.name));
-    const text = found.length > 0 ? WORDS.price(names, joinNames(found)) : WORDS.noPrice(names);
+    // Where a company's page showed sums, they follow with their own words, and it is not among those nothing was found for.
+    const seen = unmatchedSums(report);
+    const names = joinNames(missing.filter((r) => !seen.some((s) => s.name === r.name)).map((r) => r.name));
+    const text = !names ? (found.length > 0 ? WORDS.foundOnly(joinNames(found)) : "") : found.length > 0 ? WORDS.price(names, joinNames(found)) : WORDS.noPrice(names);
     // The pricing page that was read, where there is one; else the company's home page.
     const pageOf = (name: string, domain: string) => report.sources.used.find((s) => !s.readFromArchive && s.what === `${name}: pricing page`)?.url ?? `https://${domain}`;
     const said = saidPrice(report, new Set(missing.map((r) => r.name)));
-    const all = [text, ...(said ? [said.text] : []), ...(paid.length < 2 ? [CARE_VIEW.tooLittle] : [])].join(" ");
-    out.push({ id: "price", text: all, sites: missing.map(({ name, domain }) => ({ name, domain, url: pageOf(name, domain) })), ...(said ? { review: said.url } : {}) });
+    const all = [
+      text,
+      ...(said ? [said.text] : []),
+      ...(paid.length + seen.length < 2 ? [CARE_VIEW.tooLittle] : []),
+      ...(seen.length > 0 ? [CARE_VIEW.sumsIntro(joinNames(seen.map((s) => s.name)), seen.length)] : []),
+    ]
+      .filter(Boolean)
+      .join(" ");
+    out.push({ id: "price", text: all, sites: missing.map(({ name, domain }) => ({ name, domain, url: pageOf(name, domain) })), ...(said ? { review: said.url } : {}), ...(seen.length > 0 ? { sums: seen } : {}) });
   }
 
   const worst = report.voice
-    .flatMap((row) => row.counts.filter((c) => c.source === "appstore").flatMap((c) => c.topics.filter((t) => t.topic !== "other").map((t) => ({ name: row.competitor, topic: t.topic, low: t.lowStar ?? 0, all: Boolean(t.each) }))))
+    .flatMap((row) => row.counts.filter((c) => c.source === "appstore").flatMap((c) => c.topics.filter((t) => t.topic !== "other").map((t) => ({ name: row.competitor, topic: t.topic, low: t.lowStar ?? 0, listed: Boolean(t.each), words: Boolean(t.each?.every((one) => one.quote)) }))))
     .sort((a, b) => b.low - a.low)[0];
-  if (worst && worst.low >= ENOUGH) out.push({ id: "complaint", text: (worst.all ? WORDS.complaint : WORDS.complaintTwo)(worst.name, worst.low, worst.topic), sites: [] });
+  if (worst && worst.low >= ENOUGH) out.push({ id: "complaint", text: (worst.words ? WORDS.complaint : worst.listed ? WORDS.complaintListed : WORDS.complaintTwo)(worst.name, worst.low, worst.topic), sites: [] });
 
   if (out.length > 0 || report.claims.length > 0) out.push({ id: "people", text: out.length > 0 ? WORDS.people : WORDS.peopleAlone, sites: [] });
   return out;

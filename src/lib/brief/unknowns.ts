@@ -1,4 +1,5 @@
-import { UNKNOWN_VIEW as WORDS } from "../../app/wording";
+import { unmatchedSums } from "./sums";
+import { CARE_VIEW, UNKNOWN_VIEW as WORDS } from "../../app/wording";
 import { COUNTRY_NAMES } from "../intake/types";
 import { isPage } from "../report/sourceKinds";
 import type { Country, Report } from "../report/types";
@@ -64,7 +65,7 @@ export function whyNothing(report: Report, name: string): string[] {
     .map((miss) => `${miss.what.slice(0, miss.what.indexOf(" "))}: ${reasonAfter(miss)}`);
 }
 
-export type Unknown = { id: "nothing" | "price" | "country" | "history" | "reviews" | "lessons"; text: string };
+export type Unknown = { id: "nothing" | "price" | "sums" | "country" | "history" | "reviews" | "lessons"; text: string };
 
 /** An address of the country's own: its domain ending, or a part of the path that names it. */
 const OWN_ADDRESS: Record<Country, RegExp> = { US: /\/(?:us|en-us)(?:\/|$)/i, IN: /\.in(?:\/|$)|\/(?:in|en-in)(?:\/|$)/i, GB: /\.uk(?:\/|$)|\/(?:uk|gb|en-gb)(?:\/|$)/i };
@@ -94,7 +95,10 @@ export function unknownsOf(report: Report): Unknown[] {
 
   // Each of these has its own line: how much of it was read, and where to look by hand.
   for (const { name, domain } of report.competitors) if (nothing.has(name)) out.push({ id: "nothing", text: WORDS.nothing(name, pagesReadOf(report, name), domain) });
-  add("price", known.filter((name) => !hasPriceSide(report, name).price), WORDS.noPrice);
+  // RR-77: where a page showed sums that name no plan, it is not the same as finding nothing.
+  const seen = new Set(unmatchedSums(report).map((s) => s.name));
+  add("price", known.filter((name) => !hasPriceSide(report, name).price && !seen.has(name)), WORDS.noPrice);
+  add("sums", names.filter((name) => seen.has(name)), CARE_VIEW.noMatched);
   add(
     "country",
     known.filter((name) => missed.some((m) => m.what.endsWith(` ${name}`) && ELSEWHERE.test(m.reason)) && !ofTheCountry(report, name)),

@@ -11,8 +11,9 @@ import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import { playerLabel } from "@/lib/report/players";
 import { proofsOf, sectionListOf } from "@/lib/report/proof";
-import type { Change, Claim, Report } from "@/lib/report/types";
+import { HN_MIN_ABOUT, type Change, type Claim, type Report, type Sum } from "@/lib/report/types";
 import { priceConflicts } from "@/lib/brief/money";
+import { unmatchedSums } from "@/lib/brief/sums";
 import { hasEarlierCopy, reasonAfter, thinSentence } from "@/lib/brief/unknowns";
 import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type View } from "@/lib/report/views";
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
@@ -45,6 +46,40 @@ const badge = pill;
 
 /** The claims that a list on the page links to, each once. */
 const claimsIn = (box: Element | null) => [...new Set([...(box?.querySelectorAll('a[href^="#claim-"]') ?? [])].map((a) => a.getAttribute("href")!.slice("#claim-".length)))];
+
+/** What the page can say about checking a count: whether every text counted is there with its words, or listed, or only the examples (RR-77). */
+function countNote(report: Report): string {
+  // Fewer than five comments about a product are not shown by topic, so they need no list.
+  const shown = report.voice.flatMap((v) => v.counts.filter((c) => c.source !== "hn" || c.tagged >= HN_MIN_ABOUT).flatMap((c) => c.topics));
+  if (!shown.every((t) => t.each)) return CARE_VIEW.examplesOnly;
+  return shown.every((t) => t.each!.every((one) => one.quote)) ? CARE_VIEW.everyOne : CARE_VIEW.listedOne;
+}
+
+/** A "not found" line that speaks of plan prices: it is not shown where the page's own sums are (RR-77). */
+const PLAN_PRICES = /published plan prices/i;
+
+/** The sums a company's page printed that name no plan, as words with their page and day (RR-77). */
+function Sums({ list }: { list: Sum[] | undefined }) {
+  if (!list) return null;
+  return (
+    <div className="mt-2 text-sm" data-sums="">
+      <p className="font-medium">{CARE_VIEW.sumsTitle}</p>
+      <ul className="mt-1 space-y-1">
+        {list.map((sum) => (
+          <li key={sum.quote}>
+            <span className="wrap-anywhere">“{sum.quote}”</span>{" "}
+            <span className="text-muted">
+              {CARE_VIEW.sumsRead} {dateInWords(sum.capturedAt)}
+            </span>{" "}
+            <a href={sum.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>
+              {CARE_VIEW.sumsOpen}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function showTarget(id: string) {
   const found = document.getElementById(id);
@@ -165,6 +200,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
   const checked = useMemo(() => checkedReport(report), [report]);
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
+  const unmatched = useMemo(() => new Map(unmatchedSums(report).map((s) => [s.name, s.sums])), [report]);
   const known: Known = { claims, counted, changes };
   const proofs = useMemo(() => proofsOf(report), [report]);
   const hasChanges = changesOf(report).length > 0;
@@ -528,7 +564,8 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                       <h3 className="font-medium">{row.competitor}</h3>
                       <p className="mt-2 text-sm">{REPORT_VIEW.nothingPriced}</p>
                       <p className="mt-1 text-sm">{thinSentence(report, row.competitor)}</p>
-                      {row.notFound.map((text) => (
+                      <Sums list={unmatched.get(row.competitor)} />
+                      {row.notFound.filter((text) => !unmatched.has(row.competitor) || !PLAN_PRICES.test(text)).map((text) => (
                         <p key={text} className="mt-1 text-sm text-muted">
                           {text}
                         </p>
@@ -541,6 +578,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     <h3 className="font-medium">{row.competitor}</h3>
                     <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.plansTitle}</h4>
                     {row.severalProducts ? <p className="mt-1 text-sm font-medium" data-several-products>{REPORT_VIEW.severalProducts}</p> : null}
+                    <Sums list={unmatched.get(row.competitor)} />
                     {priceConflicts(report)
                       .filter((conflict) => conflict.competitor === row.competitor)
                       .map((conflict) => (
@@ -778,7 +816,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             </h2>
             <p className="mt-2 text-sm text-muted">{VOICE_VIEW.intro}</p>
             {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{VOICE_VIEW.howToRead}</p>}
-            {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{report.voice.every((v) => v.counts.every((c) => c.topics.every((t) => t.each))) ? CARE_VIEW.everyOne : CARE_VIEW.examplesOnly}</p>}
+            {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{countNote(report)}</p>}
             <ul className="mt-4 space-y-4">
               {report.voice.map((row) => (
                 <li key={row.competitor} className={card}>

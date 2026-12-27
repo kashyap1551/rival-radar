@@ -208,3 +208,9 @@ RR-75 wrote 108, 111 and 112 off as beyond code. Code could still do something, 
 - 112: now 2.
 
 No new problem rated 3 or 4. **Big or stopping problems still open: 2.**
+
+## The last two big ones (RR-77, 27 December 2026)
+
+RR-76 said 108 and 111 could not be repaired without a paid run or without publishing reviews. That was wrong in part (`RR-77.md`): the saved pages print more prices, and a count can be checked by listing each counted review's number, stars and day. A fresh AI helper with pictures only rated 108 at 2 and 111 at 2, and saw no new problem rated 3 or 4. **This is not a user test.** Still rated 2: the price table and ladder show one price for the UK; the sums are not one range; a review's words must be looked up in Apple's list; some examples do not fit their topic.
+
+**Big or stopping problems still open: 0.**

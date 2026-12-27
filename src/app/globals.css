@@ -1569,6 +1569,7 @@
   margin-right: 0.5rem;
 }
 .b-all summary {
+  min-height: 2.5rem;
   padding: 0.625rem 0;
   cursor: pointer;
   font-size: 0.8125rem;

@@ -1,10 +1,14 @@
-import { RECHECK_VIEW, REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
+import { BRIEF_VIEW, RECHECK_VIEW, REPORT_VIEW, VOICE_VIEW, UI } from "../../app/wording";
+import { priceConflicts } from "../brief/money";
+import { hasEarlierCopy } from "../brief/unknowns";
 import { motionShown } from "../brief/profile";
 import { dateInWords } from "../facts/words";
 import { COUNTRY_NAMES } from "../intake/types";
 import { statusOf } from "../recheck/status";
 import { playerLabel } from "./players";
 import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type VoiceCounts } from "./types";
+import { sellingUnproven } from "../brief/brief";
+import { profilesOf } from "../brief/profile";
 
 // The report as Markdown (RR-05, part E2): the eight sections, every claim a link to its source with the words it rests on. It is for pasting into Notion or Google Docs, so it
 // uses only headings, lists, links and quotes. Pure; the same words as the page (src/app/wording.ts).
@@ -116,14 +120,14 @@ export function reportToMarkdown(report: Report): string {
     out.push("", `### ${escape(row.competitor)}`);
     out.push(...under(REPORT_VIEW.audience, row.audience ? claimLines(row.audience) : [`- ${REPORT_VIEW.notFound}`]));
     out.push(...under(REPORT_VIEW.promise, row.promise ? claimLines(row.promise) : [`- ${REPORT_VIEW.notFound}`]));
-    out.push(...under(REPORT_VIEW.changesTitle, [...(row.changes.length ? row.changes.flatMap((c) => changeLines(c)) : [`- ${REPORT_VIEW.noChanges}`]), ...row.notFound.map((text) => `- ${escape(text)}`)]));
+    out.push(...under(REPORT_VIEW.changesTitle, [...(row.changes.length ? row.changes.flatMap((c) => changeLines(c)) : [`- ${hasEarlierCopy(report, row.competitor) ? REPORT_VIEW.noChanges : REPORT_VIEW.noEarlierCopy}`]), ...row.notFound.map((text) => `- ${escape(text)}`)]));
   }
 
   out.push("", `## 3. ${SECTION.pricing}`, "", REPORT_VIEW.ownCurrency);
   for (const row of report.pricing) {
     out.push("", `### ${escape(row.competitor)}`);
     const plans = row.plans.map((p) => report.claims.find((c) => c.id === p.claimId)).filter((c): c is Claim => Boolean(c));
-    out.push(...under(REPORT_VIEW.plansTitle, [...(row.severalProducts ? [`- **${REPORT_VIEW.severalProducts}**`] : []), ...(plans.length ? plans.flatMap((c) => claimLines(c)) : [`- ${REPORT_VIEW.noPlans}`])]));
+    out.push(...under(REPORT_VIEW.plansTitle, [...(row.severalProducts ? [`- **${REPORT_VIEW.severalProducts}**`] : []), ...priceConflicts(report).filter((c) => c.competitor === row.competitor).map((c) => `- **${escape(BRIEF_VIEW.priceConflict(c.competitor, c.plan, c.prices.join(BRIEF_VIEW.and)))}**`), ...(plans.length ? plans.flatMap((c) => claimLines(c)) : [`- ${REPORT_VIEW.noPlans}`])]));
     const shown: string[] = [];
     for (const [label, value, id, older] of [[REPORT_VIEW.freeTier, row.freeTier, row.freeTierClaimId, row.olderFreeTier], [REPORT_VIEW.trial, row.trial, row.trialClaimId, row.olderTrial]] as const) {
       shown.push(`- **${label}:** ${value === "yes" ? REPORT_VIEW.shown : REPORT_VIEW.notFound}${older && value !== "yes" ? ` ${REPORT_VIEW.olderCopy(dateInWords(older))}` : ""}`);
@@ -131,7 +135,7 @@ export function reportToMarkdown(report: Report): string {
       if (claim) shown.push(...claimLines(claim, "  "));
     }
     out.push("", ...shown, ...row.notFound.map((text) => `- ${escape(text)}`));
-    out.push(...under(REPORT_VIEW.movesTitle, row.priceMoves.length ? row.priceMoves.flatMap((c) => changeLines(c)) : [`- ${REPORT_VIEW.noChanges}`]));
+    out.push(...under(REPORT_VIEW.movesTitle, row.priceMoves.length ? row.priceMoves.flatMap((c) => changeLines(c)) : [`- ${hasEarlierCopy(report, row.competitor) ? REPORT_VIEW.noChanges : REPORT_VIEW.noEarlierCopy}`]));
   }
 
   out.push("", `## 4. ${SECTION.offer}`, "");
@@ -184,9 +188,14 @@ export function reportToMarkdown(report: Report): string {
   if (report.lessons.length === 0) out.push(REPORT_VIEW.noLessons);
   else {
     if (report.lessons.length < 5) out.push(REPORT_VIEW.fewLessons(report.lessons.length), "");
+    const rows = profilesOf(report);
+    const unproven = (text: string) => {
+      const name = sellingUnproven(rows, text);
+      return name ? ` ${REPORT_VIEW.sellingUnproven(escape(name))}` : "";
+    };
     report.lessons.forEach((lesson, i) => {
       const reading = lesson.claimIds.some((id) => report.claims.find((c) => c.id === id)?.kind === "reading");
-      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading ? ` **${REPORT_VIEW.restsOnReading}.**` : ""}${lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
+      out.push(`${i + 1}. **${REPORT_VIEW.lessonKind[lesson.kind]}.** ${escape(lesson.text)}${reading || lesson.reading ? ` **${REPORT_VIEW.lessonReading}.** ${REPORT_VIEW.lessonReadingHelp}` : ""}${unproven(lesson.text)}${lesson.ourSuggestion ? ` **${REPORT_VIEW.ourSuggestion}.** ${REPORT_VIEW.ourSuggestionHelp}` : ""}`, `   ${REPORT_VIEW.basedOn}: ${cited(lesson.claimIds)}`);
     });
   }
 

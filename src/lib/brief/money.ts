@@ -1,4 +1,4 @@
-import type { Claim } from "../report/types";
+import type { Claim, Report } from "../report/types";
 
 // A published price, read from a plan claim by code (RR-14, part B3): the amount, its currency as the page shows it, and what it is for (a month or a year). Nothing is converted
 // between currencies, and a period is never guessed: an amount whose words name no month and no year stays "period not stated". Pure.
@@ -111,6 +111,37 @@ export function entryPriceOf(plans: readonly Claim[], prefer?: string): EntryPri
   const own = all.filter((p) => p.currency === currency);
   const yearly = own.filter((p) => p.perYear !== null).sort((a, b) => a.perYear! - b.perYear!);
   return yearly[0] ?? [...own].sort((a, b) => a.value - b.value)[0];
+}
+
+export type PriceConflict = { competitor: string; plan: string; prices: string[] };
+
+const billing = (claim: Claim) => (claim.quote.match(BILLING) || claim.text.match(BILLING) ? "billed" : "");
+
+/**
+ * One plan name with two different prices for the same thing: the same currency, the same period, the same "per seat" and the same words about billing. A monthly and a yearly
+ * price of one plan are not a conflict. Code cannot tell which of the two is right, so both are shown and the reader is asked to check.
+ */
+export function priceConflicts(report: Pick<Report, "claims" | "pricing">): PriceConflict[] {
+  const claims = new Map(report.claims.map((c) => [c.id, c]));
+  return report.pricing.flatMap((row) => {
+    const seen = new Map<string, { plan: string; values: Set<string> }>();
+    for (const plan of row.plans) {
+      const claim = claims.get(plan.claimId);
+      if (!claim || forOtherCustomers(claim)) continue;
+      for (const amount of amountsOfClaim(claim)) {
+        if (amount.period === null || amount.period === "other") continue;
+        const key = [plan.name.trim().toLowerCase(), amount.currency, amount.period, amount.perSeat, billing(claim)].join("|");
+        const entry = seen.get(key) ?? { plan: plan.name, values: new Set<string>() };
+        // Two amounts in one sentence are two options the page itself sets side by side; only two claims can disagree.
+        if (![...entry.values].some((v) => v.startsWith(`${claim.id}:`))) entry.values.add(`${claim.id}:${money(amount.currency, amount.value)}`);
+        seen.set(key, entry);
+      }
+    }
+    return [...seen.values()].flatMap(({ plan, values }) => {
+      const prices = [...new Set([...values].map((v) => v.slice(v.indexOf(":") + 1)))];
+      return prices.length > 1 ? [{ competitor: row.competitor, plan, prices }] : [];
+    });
+  });
 }
 
 /** "$1,200", "£119.88", "₹3,490". The sign is the page's own; nothing is converted. */

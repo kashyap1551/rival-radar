@@ -19,7 +19,7 @@ export default function Plans() {
             <h2 className="font-semibold">{plan.name}</h2>
             <p className="stat-number">{plan.price}</p>
             <p className="mt-1">
-              <span className={pill}>{PLANS.planned}</span>
+              <span className={pill}>{plan.id === "free" ? PLANS.today : PLANS.planned}</span>
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-sm">
               {plan.points.map((point) => (

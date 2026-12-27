@@ -46,7 +46,8 @@ for (const { id } of SAMPLES) {
     await expect(cards.locator(".stat-pill")).toHaveText([ANSWER_VIEW.notRead(number(expected.notRead))]);
     await expect(page.locator("#changes .change-row")).toHaveCount(expected.changes);
 
-    // The summary's rows: the sources read about each competitor, and the tone of its reviews.
+    // The summary's rows: the sources read about each competitor, and the tone of its reviews. The table stands with the battlecards (RR-71).
+    await page.goto(`/samples/${id}?view=battlecards`, { waitUntil: "networkidle" });
     const rows = page.locator("#summary tbody tr");
     await expect(rows).toHaveCount(report.competitors.length);
     for (const [i, competitor] of report.competitors.entries()) {

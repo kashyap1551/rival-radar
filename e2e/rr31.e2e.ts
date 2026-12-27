@@ -108,7 +108,7 @@ for (const sample of SAMPLES) {
   test(`${sample.id}: the battlecard summary explains its "Reading" chip when it shows one, and only then`, async ({ page }) => {
     const rows = summaryOf(report(sample.id));
     const chips = rows.filter((row) => row.entry?.reading).length + rows.filter((row) => row.promise?.reading).length;
-    await page.goto(`/samples/${sample.id}`, { waitUntil: "networkidle" });
+    await page.goto(`/samples/${sample.id}?view=battlecards`, { waitUntil: "networkidle" });
     const summary = page.locator("#summary");
     await expect(summary).toBeVisible();
     await expect(summary.locator(".ui-pill", { hasText: REPORT_VIEW.reading })).toHaveCount(chips);

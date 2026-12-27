@@ -71,7 +71,7 @@ export default function Home() {
                 <dl className="piece-pair">
                   <div>
                     <dt>
-                      {LOOK.before}. {REPORT_VIEW.readOn(dateInWords(piece.before.capturedAt))}
+                      {LOOK.before}. {REPORT_VIEW.copyOf(dateInWords(piece.before.capturedAt))}
                     </dt>
                     <dd>{piece.before.quote}</dd>
                   </div>
@@ -163,6 +163,7 @@ export default function Home() {
                       </dd>
                     </div>
                   </dl>
+                  <blockquote className="home-quote">{price.quote}</blockquote>
                 </div>
               ) : null}
               {offer ? (

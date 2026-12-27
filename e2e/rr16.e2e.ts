@@ -12,6 +12,10 @@ import { accessible, watch } from "./helpers";
 
 // Recorded again for us-meeting-notes in RR-61b (17 December 2026), approved by the reviewer (an AI), at the owner's request: "What changed" now leads with Avoma's free plan, so Avoma's audience change (c046) is no longer on the card. That sentence was the only words lost, and the free plan sentence (c043) the only words gained.
 
+// Recorded again in RR-71 (27 December 2026), NOT yet approved by the owner or the reviewer: the brief's pages no longer print the lessons a second and a third time, some words were
+// replaced (rows 394 on of docs/WORDS-TO-APPROVE.md), and links that only work on a screen are not printed. docs/rounds/RR-71.md says which words went. The test after this one keeps
+// every lesson whole on paper.
+
 // The rest of this file is the new look on the screen (parts B and D).
 
 /**
@@ -70,6 +74,14 @@ for (const sample of SAMPLES) {
     const now = folded(words);
     const lost = Object.entries(folded(before.words)).flatMap(([word, times]) => ((now[word] ?? 0) < times ? [`${word} (${now[word] ?? 0} of ${times})`] : []));
     expect(lost, "words that are no longer printed").toEqual([]);
+  });
+
+  test(`the printed ${sample.id} has every lesson whole`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "print has one size, whatever the screen is");
+    const opened = parseReportFile(readFileSync(`public${sampleFile(sample.id)}`, "utf8"));
+    if (!opened.ok) throw new Error(opened.message);
+    await openForPrint(page, sample.id);
+    for (const lesson of opened.report.lessons) await expect(page.locator("article").getByText(lesson.text).filter({ visible: true }).first()).toBeVisible();
   });
 
   test(`the printed ${sample.id} takes at most ${MOST_PAGES[sample.id]} pages`, async ({ page }, info) => {

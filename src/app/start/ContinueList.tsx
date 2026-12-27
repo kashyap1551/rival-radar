@@ -17,13 +17,13 @@ function standing(run: RunRecord): string {
 }
 
 export function ContinueList() {
-  const [state, setState] = useState<{ runs: RunRecord[]; saved: boolean } | null>(null);
+  const [state, setState] = useState<{ runs: RunRecord[]; saved: boolean; unreadable: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
     void openRunStore().then(async ({ store, saved }) => {
       const runs = (await store.list()).slice(0, 5);
-      if (alive) setState({ runs, saved });
+      if (alive) setState({ runs, saved, unreadable: store.unreadable?.() ?? 0 });
     });
     return () => {
       alive = false;
@@ -32,13 +32,14 @@ export function ContinueList() {
 
   if (!state) return null;
   if (!state.saved) return <p className="mt-6 text-sm text-muted">{START.noStorage}</p>;
-  if (state.runs.length === 0) return null;
+  if (state.runs.length === 0 && state.unreadable === 0) return null;
   return (
     <section aria-labelledby="your-reports" className={`${card} mt-4`}>
       <h2 id="your-reports" className="font-semibold">
         {START.continueTitle}
       </h2>
       <p className="mt-2 text-sm text-muted">{START.continueIntro}</p>
+      {state.unreadable > 0 ? <p className="mt-2 text-sm">{START.unreadableSaved(state.unreadable)}</p> : null}
       <ul className="mt-4 space-y-3">
         {state.runs.map((run) => (
           <li key={run.id}>

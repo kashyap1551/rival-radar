@@ -5,6 +5,7 @@ import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { COUNTRY_NAMES, countriesProblem, IDEA_MAX, ideaProblem, isCountry } from "@/lib/intake/types";
 import { COUNTRIES } from "@/lib/report/types";
 import { storeAccessCode, storedAccessCode } from "@/lib/run/access";
+import { COULD_NOT_REACH } from "@/lib/run/api";
 import { openRunStore } from "@/lib/run/idb";
 import { newRun, newRunId } from "@/lib/run/runner";
 import { AccessCodeWhere } from "../AccessCodeWhere";
@@ -19,6 +20,7 @@ export function StartForm() {
   const [problems, setProblems] = useState<{ idea?: string; countries?: string }>({});
   const [starting, setStarting] = useState(false);
   const [saveProblem, setSaveProblem] = useState(false);
+  const [offline, setOffline] = useState(false);
   const ideaRef = useRef<HTMLTextAreaElement>(null);
   const firstCountry = useRef<HTMLInputElement>(null);
   // The code kept on this device: nothing on the server, "" until the page is in the browser.
@@ -34,6 +36,9 @@ export function StartForm() {
       (found.idea ? ideaRef : firstCountry).current?.focus();
       return;
     }
+    // Without a connection the report's page cannot be fetched, and the browser would show its own offline page: the idea stays here instead (RR-71).
+    setOffline(!navigator.onLine);
+    if (!navigator.onLine) return;
     setStarting(true);
     setSaveProblem(false);
     const code = String(data.get("code") ?? "").trim();
@@ -109,6 +114,11 @@ export function StartForm() {
         <input id="code" name="code" type="password" autoComplete="off" key={saved} defaultValue={saved} aria-describedby="code-help" className={`${input} mt-2`} />
       </div>
 
+      {offline ? (
+        <p role="alert" className="font-medium text-danger">
+          {COULD_NOT_REACH}
+        </p>
+      ) : null}
       {saveProblem ? (
         <p role="alert" className="text-sm font-medium text-danger">
           {START.saveFailed}

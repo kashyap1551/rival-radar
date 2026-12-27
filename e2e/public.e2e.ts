@@ -82,7 +82,7 @@ for (const theme of ["light", "dark"] as const) {
       expect(seen.problems, "console errors and page errors").toEqual([]);
     });
 
-    test("the plans page shows the three planned plans and prices, says nothing can be bought, and has no payment form", async ({ page, baseURL }, info) => {
+    test("the plans page shows the three plans and prices, the free one as working and the paid ones as planned, and has no payment form", async ({ page, baseURL }, info) => {
       const seen = watch(page, baseURL!);
       await seen.start();
       const api = apiCalls(page);
@@ -94,10 +94,11 @@ for (const theme of ["light", "dark"] as const) {
       for (const plan of PLANS.plans) {
         const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name: plan.name }) });
         await expect(card.getByText(plan.price, { exact: true })).toBeVisible();
-        await expect(card.getByText(PLANS.planned, { exact: true })).toBeVisible();
+        // RR-71 (walk finding 23): the free brief can be used today, so it is no longer marked "Planned".
+        await expect(card.getByText(plan === PLANS.plans[0] ? PLANS.today : PLANS.planned, { exact: true })).toBeVisible();
         await expect(card.getByRole("listitem")).toHaveCount(plan.points.length);
       }
-      await expect(page.getByText(PLANS.planned, { exact: true })).toHaveCount(3);
+      await expect(page.getByText(PLANS.planned, { exact: true })).toHaveCount(2);
       await expect(page.getByText("$29 once", { exact: true })).toBeVisible();
       await expect(page.getByText("$49 a month", { exact: true })).toBeVisible();
       // Nothing to buy: no form, no field, and no button in the page (the frame has the phone's menu button, RR-16).

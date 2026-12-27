@@ -1069,8 +1069,8 @@ for (const theme of ["light", "dark"] as const) {
       await expect(lessons).toHaveCount(3);
       await expect(section("lessons").getByText(REPORT_VIEW.fewLessons(3))).toBeVisible();
       await expect(lessons.nth(0).getByText(REPORT_VIEW.lessonKind.gap)).toBeVisible();
-      await expect(lessons.nth(0).getByText(REPORT_VIEW.restsOnReading, { exact: true })).toBeVisible();
-      await expect(lessons.nth(1).getByText(REPORT_VIEW.restsOnReading, { exact: true })).toHaveCount(0);
+      await expect(lessons.nth(0).getByText(REPORT_VIEW.lessonReading, { exact: true })).toBeVisible();
+      await expect(lessons.nth(1).getByText(REPORT_VIEW.lessonReading, { exact: true })).toHaveCount(0);
       await lessons.nth(0).getByText(REPORT_VIEW.basedOn, { exact: true }).click();
       await expect(lessons.nth(0).getByText("It is for flatmates.")).toBeVisible();
       await expect(lessons.nth(0).getByText("The Plus plan costs $5 per month.")).toBeVisible();

@@ -477,7 +477,7 @@
   }
   .report-body {
     max-width: 56rem;
-    margin-inline: auto;
+    margin-right: auto;
   }
 }
 .stats {
@@ -1247,7 +1247,8 @@
  * The brief and the battlecards (RR-14, parts B and D; the new look, RR-16): a card for each page, sunken parts inside it, the orange accent, Inter (loaded by src/app/layout.tsx).
  * Light and dark on the screen, light in print. Each `.sheet` is a card on the screen and one A4 page in print (src/lib/brief/print.ts holds the page rules).
  */
-.b-brief {
+.b-brief,
+.b-matters {
   --b-paper: var(--bg);
   --b-ink: var(--ink);
   --b-muted: var(--ink-secondary);
@@ -1539,6 +1540,36 @@
   color: var(--b-muted);
   font-size: 0.6875rem;
   white-space: nowrap;
+}
+
+/* What matters for the idea and what could not be found out (RR-71): at the top of the report on the screen, and on the paper's first page. */
+.b-matters {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.b-matters .b-todo li {
+  font-size: 0.875rem;
+}
+.b-matters .b-more {
+  display: block;
+  margin-left: 0;
+  font-size: 0.75rem;
+  white-space: normal;
+}
+.b-matters .b-link {
+  display: inline-block;
+  min-height: 1.5rem;
+  margin-right: 0.5rem;
+}
+.b-unknowns {
+  margin-top: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: 0.8125rem;
+}
+.b-unknowns li {
+  margin-top: 0.25rem;
 }
 
 .b-panel {
@@ -2629,5 +2660,187 @@
     max-height: 10rem;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
+  }
+}
+
+/* RR-71: where a finger presses, a main button and the menu button are 44 px (the walk measured 40 and 42). */
+@media screen and (max-width: 48rem) {
+  .ui-btn,
+  .home-access,
+  .view-tabs a {
+    min-height: 2.75rem;
+  }
+  .menu-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+/* RR-71: the offer's table keeps its column names in sight while its rows are scrolled. */
+@media screen and (min-width: 48rem) {
+  .offer-grid {
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+  .offer-grid thead th {
+    position: sticky;
+    top: -0.5rem;
+    z-index: 1;
+    background: var(--surface);
+  }
+}
+@media print {
+  .b-matters .b-more,
+  .b-more {
+    display: none;
+  }
+}
+.all-parts {
+  display: none;
+}
+@media screen and (max-width: 48rem) {
+  .all-parts {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-size: 0.875rem;
+  }
+  .all-parts summary,
+  .all-parts a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    cursor: pointer;
+  }
+}
+/* RR-71: the proof itself, under the price that moved on the home page. */
+.home-quote {
+  display: -webkit-box;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+/* RR-71: at twice the text size on a phone, a long address and the home page's header wrap, and nothing sticks out. */
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+.home-header,
+.home-links,
+.theme-switch {
+  flex-wrap: wrap;
+}
+.home-header > * {
+  min-width: 0;
+}
+.theme-switch,
+.home-footer .theme-switch {
+  min-width: min(13rem, 100%);
+  max-width: 100%;
+}
+.home-shot-open {
+  max-width: calc(100% - 1.5rem);
+  white-space: normal;
+  text-align: center;
+}
+/* RR-71: a company's name under a figure is a press target of 24 px on a phone. */
+@media screen and (max-width: 48rem) {
+  .b-source a {
+    display: inline-block;
+    min-height: 1.5rem;
+  }
+}
+/* RR-71: a name with no spaces in it, however long, breaks inside its box. */
+.report-page :is(h2, h3, h4),
+.ui-card > p,
+.b-todo li,
+.b-todo .b-clamp,
+.b-ladder-list li,
+.b-unknowns li,
+.stat-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* RR-71: the two kinds of link added to a report that stand alone are as large a press target as the others (rr25: 40 px). */
+.b-matters .b-note .b-link,
+.b-goto .b-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+}
+/* RR-71: the first printed page holds what matters and what was not found, on the same A4 page as before. */
+@media print {
+  .b-brief .b-unknowns {
+    margin-top: 1mm;
+    font-size: 9.5px;
+    line-height: 1.3;
+  }
+  .b-brief .b-unknowns li {
+    break-inside: avoid;
+    margin-top: 0.5mm;
+  }
+  /* The page stands alone: what was not found in two columns, the name and the pills in one row, and with that room the idea and the sources of a figure are printed whole. */
+  .b-brief .b-unknowns {
+    columns: 2;
+    column-gap: 7mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body {
+    gap: 2.5mm;
+  }
+  .b-brief .b-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 3mm;
+  }
+  .b-brief .b-head > :not(.b-product, .b-pills) {
+    width: 100%;
+  }
+  .b-brief .b-head .b-pills {
+    margin-top: 0;
+  }
+  .b-brief .b-idea {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .b-brief [data-sheet="brief-1"] .b-todo {
+    gap: 1mm;
+    margin-top: 1mm;
+  }
+  .b-brief [data-sheet="brief-1"] .b-todo li {
+    padding: 1mm 3mm;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .b-brief [data-sheet="brief-1"] .b-source {
+    -webkit-line-clamp: 3;
+  }
+  /* Six companies or more: the page closes up, and every word stays. */
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) {
+    gap: 1.8mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-headline {
+    margin-top: 1mm;
+    font-size: 23px;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-card {
+    padding: 1mm 3mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-table :is(th, td) {
+    padding-block: 0.4mm;
+  }
+  /* Who each says it is for, on two lines, while the table has room for that: up to five companies. */
+  .b-brief [data-sheet="brief-1"] .b-table:not(:has(tbody tr:nth-child(6))) .b-clip {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 }

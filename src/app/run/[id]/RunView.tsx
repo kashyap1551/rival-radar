@@ -15,7 +15,7 @@ import { createApi } from "@/lib/run/api";
 import { createExecutors } from "@/lib/run/executors";
 import { openRunStore } from "@/lib/run/idb";
 import { asBrief, needsCode } from "@/lib/run/mode";
-import { createRunner, type Runner } from "@/lib/run/runner";
+import { createRunner, StepError, type Lock, type Runner } from "@/lib/run/runner";
 import { isSettled, secondsLeft, STEPS, timeLeftText, waitLeftMs } from "@/lib/run/steps";
 import { tokensOf, type RunRecord } from "@/lib/run/types";
 import { button, card, link, quietButton, title as heading } from "../../styles";
@@ -53,6 +53,10 @@ function Fold({ folded, id, title, children }: { folded: boolean; id: string; ti
 type View = { kind: "loading" } | { kind: "missing" } | { kind: "ready"; run: RunRecord };
 
 /** `battlecards`: may the visitor be offered "Write battlecards" (RR-40)? */
+/** The browser's lock of this name, held while the work runs. A second tab waits for the first one, then learns that it waited. */
+const oneTab: Lock = <T,>(name: string, work: (waited: boolean) => Promise<T>) =>
+  navigator.locks.request(name, { ifAvailable: true }, async (free) => (free ? work(false) : navigator.locks.request(name, () => work(true)))) as Promise<T>;
+
 export function RunView({ id, battlecards }: { id: string; battlecards: boolean }) {
   const [view, setView] = useState<View>({ kind: "loading" });
   const [saved, setSaved] = useState(true);
@@ -85,12 +89,13 @@ export function RunView({ id, battlecards }: { id: string; battlecards: boolean 
 
   useEffect(() => {
     void (async () => {
-      const opened = await openRunStore();
-      const run = await opened.store.get(id);
+      const opened = await openRunStore(() => setSaved(false));
+      // A record that cannot be read is the same to the person as none: the page says so and offers a new report, and never waits for ever (RR-71).
+      const run = await opened.store.get(id).catch(() => undefined);
       setSaved(opened.saved);
       if (!run) return setView({ kind: "missing" });
       // Every change the runner makes is saved and shown. A report opened again goes on from its last finished step.
-      runner.current = createRunner({ store: opened.store, executors: createExecutors(api), onChange: show });
+      runner.current = createRunner({ store: opened.store, executors: createExecutors(api), onChange: show, ...(opened.saved && navigator.locks ? { lock: oneTab } : {}) });
       const kept = storedAccessCode();
       setCode(kept);
       show(run);
@@ -215,7 +220,8 @@ export function RunView({ id, battlecards }: { id: string; battlecards: boolean 
       await runner.current?.complete(shown, "confirm", { patch: { confirmed } });
       return null;
     } catch (error) {
-      return error instanceof Error ? error.message : "The step failed. Try again.";
+      // Only the server's own sentences are shown; a browser's error says nothing a person can act on (RR-71).
+      return error instanceof StepError ? error.message : "The step failed. Try again.";
     }
   }
 
@@ -228,7 +234,7 @@ export function RunView({ id, battlecards }: { id: string; battlecards: boolean 
         {!run.report ? (
           <>
             <p className="mt-4 text-sm font-medium text-muted">{RUN.ideaLabel}</p>
-            <p className="mt-1 text-lg">{run.idea}</p>
+            <p className="mt-1 text-lg wrap-anywhere">{run.idea}</p>
             <p className="mt-2 text-sm text-muted">
               {run.mode === "brief" ? RUN.brief : RUN.full} · {run.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
             </p>

@@ -74,7 +74,7 @@ test("the type: Geist for everything, 15 px body, 24 px page title, 40 px headli
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`${theme}: a card has a 1 px line and a 10 px corner, a button an 8 px corner and 36 px (40 on a phone), and the shadow is none in light and faint in dark`, async ({ page }, info) => {
+  test(`${theme}: a card has a 1 px line and a 10 px corner, a button an 8 px corner and 36 px (44 on a phone), and the shadow is none in light and faint in dark`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: theme });
     await page.goto(`/samples/${SAMPLE}`, { waitUntil: "networkidle" });
     const card = await page.locator("ul.stats > li").first().evaluate((e) => {
@@ -87,8 +87,8 @@ for (const theme of ["light", "dark"] as const) {
       const r = e.getBoundingClientRect();
       return { radius: getComputedStyle(e).borderTopLeftRadius, height: Math.round(r.height) };
     });
-    // 36 px with a pointer; 40 where a finger presses (globals.css, "pointer: coarse").
-    expect(button).toEqual({ radius: "8px", height: info.project.name === "phone" ? 40 : 36 });
+    // 36 px with a pointer; 44 on a phone (RR-71: the night's bar for a main button on a phone, where RR-33 had 40).
+    expect(button).toEqual({ radius: "8px", height: info.project.name === "phone" ? 44 : 36 });
   });
 }
 

@@ -7,6 +7,7 @@ import { summaryOf, type SummaryRow } from "@/lib/brief/screen";
 import { viewHref } from "@/lib/report/views";
 import { ANSWER_VIEW, VOICE_VIEW } from "../../wording";
 import { featureLabel } from "@/lib/brief/featureLabel";
+import { pagesSpan, thinSentence } from "@/lib/brief/unknowns";
 import { firstOnly, Mark, SheetFooter, Source } from "./Brief";
 
 // One battlecard for each competitor (RR-14, part D): what it says, what it costs, how you buy and what changed, each line linking to its claim in the evidence. A line with
@@ -26,13 +27,13 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined }) {
+function Card({ profile, row, thin }: { profile: Profile; row: SummaryRow | undefined; thin: string | null }) {
   const { audience, promise, entry, freePlan, freeTrial, buy, change, features } = profile;
   // The first quote of a card is the one that shows it opens (RR-35); the others are underlined when pointed at.
   const lead = firstOnly();
   const found = audience || promise || entry || freePlan || freeTrial || buy || change || features.length > 0;
   return (
-    <li className="b-card b-battle">
+    <li className="b-card b-battle" id={`card-${profile.domain}`}>
       <h3>
         {profile.name} <span>{profile.domain}</span>
       </h3>
@@ -96,6 +97,7 @@ function Card({ profile, row }: { profile: Profile; row: SummaryRow | undefined 
       ) : (
         <p className="b-note">{WORDS.nothingFound}</p>
       )}
+      {thin ? <p className="b-note" data-thin="">{thin}</p> : null}
       {row ? (
         <p className="b-glance no-print">
           {row.tone ? <span>{VOICE_VIEW.toneLine(row.tone.positive, row.tone.mixed, row.tone.negative)}</span> : null}
@@ -112,6 +114,7 @@ export function Battlecards({ report }: { report: Report }) {
   const profiles = profilesOf(report);
   if (profiles.length === 0) return null;
   const rows = new Map(summaryOf(report).map((row) => [row.name, row]));
+  const read = pagesSpan(report);
   const pages = Array.from({ length: Math.ceil(profiles.length / CARDS_A_PAGE) }, (_, i) => profiles.slice(i * CARDS_A_PAGE, (i + 1) * CARDS_A_PAGE));
   return (
     <section aria-labelledby="h-battlecards" id="battlecards" className="b-brief">
@@ -123,9 +126,20 @@ export function Battlecards({ report }: { report: Report }) {
                 {WORDS.battlecards}
               </h2>
             ) : null}
+            {i === 0 && read ? <p className="b-note">{WORDS.pagesRead(dateInWords(read.to))}</p> : null}
+            {i === 0 && profiles.length > 2 ? (
+              <p className="b-note b-goto no-print">
+                {ANSWER_VIEW.goTo}:{" "}
+                {profiles.map((profile) => (
+                  <a key={profile.domain} href={`#card-${profile.domain}`} className="b-link mr-3">
+                    {profile.name}
+                  </a>
+                ))}
+              </p>
+            ) : null}
             <ul className="b-battles">
               {page.map((profile) => (
-                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} />
+                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} thin={thinSentence(report, profile.name)} />
               ))}
             </ul>
           </div>

@@ -16,14 +16,15 @@ export const MAX_REPORT_FILE_BYTES = 20 * 1024 * 1024;
 
 export const FILE_PROBLEM = {
   tooBig: "This file is too big to be a saved report.",
-  notJson: "This file is not a saved report: it could not be read as JSON.",
+  notJson: "This file is not a saved report. Choose a file you saved with \"Download as JSON\".",
   notOurs: "This file is not a saved report from Rival Radar.",
   version: (found: unknown) => `This saved report is from another version (${typeof found === "number" ? found : "unknown"}). This page opens versions 1 to ${REPORT_VERSION}.`,
   damaged: (where: string, why: string) => `This saved report is damaged or has been changed by hand, so it was not opened. First problem: ${where || "the file"}: ${why}.`,
 } as const;
 
 const text = z.string();
-const url = z.url();
+/** A saved file is opened from anywhere: only web addresses are taken from it (RR-71). */
+const url = z.url({ protocol: /^https?$/ });
 const yesNoUnknown = z.enum(["yes", "no", "unknown"]);
 const evidence = z.object({ sourceUrl: url, quote: text.min(1), capturedAt: text.min(1) });
 const change = claimSchema.extend({ field: z.enum(CHANGE_FIELDS), before: evidence });
@@ -100,7 +101,7 @@ export const reportSchema = z.object({
       trialClaimId: text.nullable().optional(),
       demoClaimId: text.nullable().optional(),
       rolesCountId: text.nullable().optional(),
-      careers: z.object({ url: text, capturedAt: text }).nullable().optional(),
+      careers: z.object({ url, capturedAt: text }).nullable().optional(),
       roles: z.array(z.object({ title: text, team: text, quote: text })).optional(),
       notes: z.array(text).optional(),
     }),
@@ -118,7 +119,7 @@ export const reportSchema = z.object({
   ),
   lessons: z.array(z.object({ id: text, kind: z.enum(LESSON_KINDS), text: text.min(1), claimIds: z.array(text), reading: z.boolean().optional(), ourSuggestion: z.boolean().optional() })),
   sources: z.object({
-    used: z.array(z.object({ url: text, what: text, capturedAt: text, readFromArchive: z.boolean() })),
+    used: z.array(z.object({ url, what: text, capturedAt: text, readFromArchive: z.boolean() })),
     couldNotRead: z.array(z.object({ what: text, reason: text })),
     claimsDropped: count,
     lessonsDropped: z.array(z.object({ text, reasons: z.array(text) })),

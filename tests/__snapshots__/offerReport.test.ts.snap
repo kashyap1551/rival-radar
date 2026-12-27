@@ -5,7 +5,7 @@ exports[`the saved file and the Markdown with the offer and how they sell > has 
 
 Full report · United States · Report made on 6 December 2026.
 
-A reading is a fact whose words only partly state it: read it with care.
+Partly stated: the words on the page only partly say it. Read the quote before you rely on it.
 
 ## Contents
 
@@ -75,7 +75,7 @@ Prices are shown in the currency the page uses. Nothing is converted.
   - There is a free plan for one user. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
     > Free plan for one user
 - **Free trial:** Shown on the pages read.
-  - A free trial is offered. **Reading.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  - A free trial is offered. **Partly stated.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
     > Start a free trial
 
 **Price and plan changes, with dates.**
@@ -113,24 +113,24 @@ The features that each competitor's own product and pricing pages list. A dash m
   - Lists call recording: It records calls on every plan. ([https://bolt.example.com/product](https://bolt.example.com/product), read on 6 December 2026)
     > Call recording on every plan
 
-### invoice reminders (Only Acme's pages list it)
+### invoice reminders (Under this name, only on Acme's pages)
 
 - **Acme:** Listed
   - Lists invoice reminders: It sends invoice reminders by email. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
     > Invoice reminders by email
 - **Bolt:** Not listed on the pages read
 
-### payment links (Only Bolt's pages list it)
+### payment links (Under this name, only on Bolt's pages)
 
 - **Acme:** Not listed on the pages read
 - **Bolt:** Listed
   - Lists payment links: It makes payment links for customers. ([https://bolt.example.com/product](https://bolt.example.com/product), read on 6 December 2026)
     > Payment links for customers
 
-### team folders (Only Acme's pages list it)
+### team folders (Under this name, only on Acme's pages)
 
-- **Acme:** Listed **Reading.**
-  - Lists team folders: It lets a team share calls. **Reading.** ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
+- **Acme:** Listed **Partly stated.**
+  - Lists team folders: It lets a team share calls. **Partly stated.** ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
     > Team folders to share calls
 - **Bolt:** Not listed on the pages read
 
@@ -146,7 +146,7 @@ How each competitor sells: how a customer buys, whether its pages show a free tr
   - Anyone can sign up and pay online, or talk to sales. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)
     > Sign up and pay online or talk to sales
 - **Free trial:** Shown on the pages read.
-  - A free trial is offered. **Reading.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  - A free trial is offered. **Partly stated.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
     > Start a free trial
 - **Demo:** Shown on the pages read.
   - Customers can book a demo. ([https://acme.example.com/product](https://acme.example.com/product), read on 6 December 2026)

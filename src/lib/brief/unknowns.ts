@@ -1,0 +1,81 @@
+import { UNKNOWN_VIEW as WORDS } from "../../app/wording";
+import { COUNTRY_NAMES } from "../intake/types";
+import { isPage } from "../report/sourceKinds";
+import type { Report } from "../report/types";
+import { entryPriceOf } from "./money";
+
+// What a report could not find out (RR-71), worked out by code from its own saved data: the claims kept, what was read and what could not be read. No AI, no network. Pure.
+
+/** "A", "A and B", "A, B and C". */
+export const joinNames = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")}${WORDS.and}${names[names.length - 1]}`);
+
+/** "Pages of Acme: Acme: pricing page: not found" says the name twice: the reason without it, when what was missed already names the company (RR-71). */
+export function reasonAfter(miss: { what: string; reason: string }): string {
+  const at = miss.reason.indexOf(": ");
+  return at > 0 && miss.what.endsWith(` ${miss.reason.slice(0, at)}`) ? miss.reason.slice(at + 2) : miss.reason;
+}
+
+/** The competitors about whom no claim was kept at all. */
+export const nothingAbout = (report: Pick<Report, "competitors" | "claims">): Set<string> =>
+  new Set(report.competitors.map((c) => c.name).filter((name) => !report.claims.some((claim) => claim.competitor === name)));
+
+const usedBy = (report: Report, name: string) => report.sources.used.filter((source) => source.what.startsWith(`${name}: `));
+/** The pages and earlier copies of one competitor that were read. */
+export const pagesReadOf = (report: Report, name: string): number => usedBy(report, name).filter((source) => isPage(source.what)).length;
+/** True when at least one earlier copy of a page of this competitor was read, so that a change could have been seen. */
+export const hasEarlierCopy = (report: Report, name: string): boolean => usedBy(report, name).some((source) => source.readFromArchive);
+
+/** The oldest and the newest of a list of days, or null when the list is empty. */
+function span(days: readonly string[]): { from: string; to: string } | null {
+  const sorted = [...days].sort((a, b) => Date.parse(a) - Date.parse(b));
+  return sorted.length > 0 ? { from: sorted[0], to: sorted[sorted.length - 1] } : null;
+}
+
+/** When the earlier copies that were read are from, and when the pages as they are were read. */
+export const copiesSpan = (report: Report) => span(report.sources.used.filter((s) => s.readFromArchive && isPage(s.what)).map((s) => s.capturedAt));
+export const pagesSpan = (report: Report) => span(report.sources.used.filter((s) => !s.readFromArchive).map((s) => s.capturedAt));
+
+const hasPriceSide = (report: Report, name: string): { price: boolean; free: boolean } => {
+  const row = report.pricing.find((p) => p.competitor === name);
+  const claims = new Map(report.claims.map((c) => [c.id, c]));
+  const price = entryPriceOf((row?.plans ?? []).flatMap((p) => claims.get(p.claimId) ?? [])) !== null;
+  return { price, free: row?.freeTier === "yes" || row?.trial === "yes" };
+};
+
+/** For a competitor with no price, no free plan and no free trial: how much of it was read, and what to do by hand. Null for every other one. */
+export function thinSentence(report: Report, name: string): string | null {
+  const competitor = report.competitors.find((c) => c.name === name);
+  const { price, free } = hasPriceSide(report, name);
+  if (!competitor || price || free) return null;
+  const pages = pagesReadOf(report, name);
+  return pages === 0 ? WORDS.noneRead(name, competitor.domain) : WORDS.thin(name, pages, competitor.domain);
+}
+
+/** A page of the report's country was not found, or the page's prices are in another country's money. */
+const ELSEWHERE = /page for .+ not found; prices may be for another country|its prices are in .+, not /i;
+
+export type Unknown = { id: "nothing" | "price" | "country" | "history" | "reviews" | "lessons"; text: string };
+
+export function unknownsOf(report: Report): Unknown[] {
+  const names = report.competitors.map((c) => c.name);
+  const nothing = nothingAbout(report);
+  const known = names.filter((name) => !nothing.has(name));
+  const missed = report.sources.couldNotRead;
+  const out: Unknown[] = [];
+  const add = (id: Unknown["id"], list: readonly string[], say: (joined: string, n: number) => string) => {
+    if (list.length > 0) out.push({ id, text: say(joinNames(list), list.length) });
+  };
+
+  // Each of these has its own line: how much of it was read, and where to look by hand.
+  for (const { name, domain } of report.competitors) if (nothing.has(name)) out.push({ id: "nothing", text: WORDS.nothing(name, pagesReadOf(report, name), domain) });
+  add("price", known.filter((name) => !hasPriceSide(report, name).price), WORDS.noPrice);
+  add(
+    "country",
+    known.filter((name) => missed.some((m) => m.what.endsWith(` ${name}`) && ELSEWHERE.test(m.reason))),
+    (joined, n) => WORDS.country(joined, n, report.countries.map((code) => COUNTRY_NAMES[code]).join(WORDS.and)),
+  );
+  add("history", known.filter((name) => !hasEarlierCopy(report, name)), WORDS.noHistory);
+  add("reviews", names.filter((name) => missed.some((m) => m.what.startsWith(`${name}: App Store reviews`))), WORDS.noReviews);
+  if (report.lessons.length === 0) out.push({ id: "lessons", text: WORDS.noLessons });
+  return out;
+}

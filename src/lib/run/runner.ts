@@ -87,7 +87,10 @@ export const LONGEST_WAIT_MS = 24 * 60 * 60 * 1000;
 /** One advance at a time for each report in this tab, so that a second call (a re-render) cannot start a step twice. */
 const going = new Set<string>();
 
-export function createRunner(options: { store: RunStore; executors: Executors; now?: () => number; onChange?: (run: RunRecord) => void }) {
+/** Runs `work` while no other tab runs work of the same name; `waited` is true when another tab held it first. The browser's Web Locks (RunView.tsx). */
+export type Lock = <T>(name: string, work: (waited: boolean) => Promise<T>) => Promise<T>;
+
+export function createRunner(options: { store: RunStore; executors: Executors; now?: () => number; onChange?: (run: RunRecord) => void; lock?: Lock }) {
   const now = options.now ?? (() => Date.now());
 
   async function save(run: RunRecord): Promise<RunRecord> {
@@ -101,61 +104,72 @@ export function createRunner(options: { store: RunStore; executors: Executors; n
     if (going.has(start.id)) return start;
     going.add(start.id);
     try {
-      let run = withAllSteps(start);
-      // A step still "running" in a saved report was cut off by a reload or a closed tab: its answer is lost, so it starts again.
-      for (const def of STEPS) if (run.steps[def.id].status === "running") run = with_(run, def.id, { status: "waiting" });
-
-      for (const def of STEPS) {
-        const state = run.steps[def.id];
-        if (isSettled(state.status)) continue;
-        if (state.status !== "waiting") break; // needs_you, failed or refused: it is the user's turn
-
-        if (run.mode === "brief" && def.skippedInBrief) {
-          run = await save(with_(run, def.id, { status: "skipped", message: NOT_IN_BRIEF, finishedAt: now() }));
-          continue;
-        }
-        const executor = options.executors[def.id];
-        if (!def.built || !executor) {
-          // Not built yet: it says so and passes nothing on.
-          run = await save(with_(run, def.id, { status: "not_built", message: NOT_BUILT, finishedAt: now() }));
-          continue;
-        }
-
-        run = await save(with_(run, def.id, { status: "running", startedAt: now(), finishedAt: null, message: "", retryAt: undefined }));
-        try {
-          const tools: StepTools = {
-            current: () => run,
-            commit: async (change) => {
-              const state = run.steps[def.id];
-              run = withEvidence(
-                with_(run, def.id, { message: change.message ?? state.message, tokens: state.tokens + (change.tokens ?? 0), ...(change.usage ? { usage: mergeUsage(state.usage, change.usage) } : {}), sources: withSources(state.sources, change.sources) }),
-                change.evidence,
-              );
-              await save(run);
-            },
-          };
-          const result = await executor(run, tools);
-          run = settle(run, def.id, result);
-        } catch (error) {
-          const stopped: StepError["options"] = error instanceof StepError ? error.options : { refused: false, tokens: 0 };
-          const stoppedAt = now();
-          // A step stopped for now, with the wait the server named (Groq's), is not to be tried again before the wait is over (RR-12, part C). No wait named: no time kept, and the button works at once.
-          const wait = stopped.refused && typeof stopped.retryAfterMs === "number" && stopped.retryAfterMs > 0 ? Math.min(stopped.retryAfterMs, LONGEST_WAIT_MS) : 0;
-          run = with_(run, def.id, {
-            status: stopped.refused ? "refused" : "failed",
-            message: error instanceof Error ? error.message : "The step failed. Try again.",
-            tokens: run.steps[def.id].tokens + stopped.tokens,
-            finishedAt: stoppedAt,
-            retryAt: wait > 0 ? stoppedAt + wait : undefined,
-          });
-        }
-        run = await save(run);
-        if (run.steps[def.id].status !== "done") break;
-      }
-      return run;
+      if (!options.lock) return await work(start);
+      return await options.lock(`rival-radar-run-${start.id}`, async (waited) => {
+        if (!waited) return work(start);
+        // Another tab did some or all of it in the meantime: go on from what it saved, so that nothing is asked twice (RR-71).
+        const saved = (await options.store.get(start.id)) ?? start;
+        options.onChange?.(saved);
+        return work(saved);
+      });
     } finally {
       going.delete(start.id);
     }
+  }
+
+  async function work(start: RunRecord): Promise<RunRecord> {
+    let run = withAllSteps(start);
+    // A step still "running" in a saved report was cut off by a reload or a closed tab: its answer is lost, so it starts again.
+    for (const def of STEPS) if (run.steps[def.id].status === "running") run = with_(run, def.id, { status: "waiting" });
+
+    for (const def of STEPS) {
+      const state = run.steps[def.id];
+      if (isSettled(state.status)) continue;
+      if (state.status !== "waiting") break; // needs_you, failed or refused: it is the user's turn
+
+      if (run.mode === "brief" && def.skippedInBrief) {
+        run = await save(with_(run, def.id, { status: "skipped", message: NOT_IN_BRIEF, finishedAt: now() }));
+        continue;
+      }
+      const executor = options.executors[def.id];
+      if (!def.built || !executor) {
+        // Not built yet: it says so and passes nothing on.
+        run = await save(with_(run, def.id, { status: "not_built", message: NOT_BUILT, finishedAt: now() }));
+        continue;
+      }
+
+      run = await save(with_(run, def.id, { status: "running", startedAt: now(), finishedAt: null, message: "", retryAt: undefined }));
+      try {
+        const tools: StepTools = {
+          current: () => run,
+          commit: async (change) => {
+            const state = run.steps[def.id];
+            run = withEvidence(
+              with_(run, def.id, { message: change.message ?? state.message, tokens: state.tokens + (change.tokens ?? 0), ...(change.usage ? { usage: mergeUsage(state.usage, change.usage) } : {}), sources: withSources(state.sources, change.sources) }),
+              change.evidence,
+            );
+            await save(run);
+          },
+        };
+        const result = await executor(run, tools);
+        run = settle(run, def.id, result);
+      } catch (error) {
+        const stopped: StepError["options"] = error instanceof StepError ? error.options : { refused: false, tokens: 0 };
+        const stoppedAt = now();
+        // A step stopped for now, with the wait the server named (Groq's), is not to be tried again before the wait is over (RR-12, part C). No wait named: no time kept, and the button works at once.
+        const wait = stopped.refused && typeof stopped.retryAfterMs === "number" && stopped.retryAfterMs > 0 ? Math.min(stopped.retryAfterMs, LONGEST_WAIT_MS) : 0;
+        run = with_(run, def.id, {
+          status: stopped.refused ? "refused" : "failed",
+          message: error instanceof Error ? error.message : "The step failed. Try again.",
+          tokens: run.steps[def.id].tokens + stopped.tokens,
+          finishedAt: stoppedAt,
+          retryAt: wait > 0 ? stoppedAt + wait : undefined,
+        });
+      }
+      run = await save(run);
+      if (run.steps[def.id].status !== "done") break;
+    }
+    return run;
   }
 
   function settle(run: RunRecord, id: StepId, result: StepResult): RunRecord {

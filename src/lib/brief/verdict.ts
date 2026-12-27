@@ -44,6 +44,7 @@ export function briefLines(report: Report, brief: Brief = buildBrief(report)): s
   if (ladder.gap && ladder.currency) lines.push(WORDS.ladderGap(money(ladder.currency, ladder.gap.low), money(ladder.currency, ladder.gap.high)));
   if (ladder.note) lines.push(ladder.note);
   if (ladder.onRequest.length > 0) lines.push(`${WORDS.ladderOnRequest}: ${ladder.onRequest.join(", ")}`);
+  if (ladder.nothing.length > 0) lines.push(`${WORDS.ladderNothing}: ${ladder.nothing.join(", ")}`);
   for (const point of map.points) lines.push(`${WORDS.mapTitle}: ${point.name} stands at ${[ACROSS[point.x], UP[point.y]].filter(Boolean).join(", ")}`);
   if (map.opening) lines.push(`${WORDS.mapOpening}: ${CORNER_NAMES[map.opening]}`);
   const lessons = new Map([...brief.todo, ...brief.lessons].map((shown) => [shown.lesson.id, shown]));

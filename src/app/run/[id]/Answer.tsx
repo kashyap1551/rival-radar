@@ -1,5 +1,6 @@
 import { buildBrief } from "@/lib/brief/brief";
-import { changeSentence } from "@/lib/brief/profile";
+import { changeRank, changeSentence } from "@/lib/brief/profile";
+import { copiesSpan } from "@/lib/brief/unknowns";
 import { beforeAfter, changesOf, priceChangesOf, statsOf, type Shown, type Stat, type StatId } from "@/lib/brief/screen";
 import { shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
@@ -10,7 +11,7 @@ import { FileIcon, MovedIcon, PrintIcon, RadarIcon, SpeechIcon } from "../../ico
 import { button, card, link, title } from "../../styles";
 import { ANSWER_VIEW as WORDS, BRIEF_VIEW, REPORT_VIEW, RUN } from "../../wording";
 import { claimAnchor } from "./Brief";
-import { Summary } from "./Summary";
+import { Matters } from "./Matters";
 
 // The top of a report on the screen (RR-16, part B.3; RR-18, part C; its views, RR-24): the answer first, as the page's headline, then the numbers, the prices that moved, what changed and the battlecards
 // in one table. None of it is printed: the brief and the evidence below say all of it on paper. The mockup's price line is not drawn: no report holds a price at three dates.
@@ -30,6 +31,7 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
             {report.mode === "brief" ? RUN.brief : RUN.full} · {report.countries.map((code) => COUNTRY_NAMES[code]).join(", ")}
           </p>
         )}
+        {brief.second ? <p className="mt-1 text-sm">{brief.second}</p> : null}
         {meta}
       </div>
       <button type="button" className={button} data-qa-skip="opens the browser's own print dialog" onClick={() => window.print()}>
@@ -84,7 +86,7 @@ function Where({ shown }: { shown: Shown }) {
       <a href={change.sourceUrl} target="_blank" rel="noopener noreferrer" className={page ? link : `${link} as-written`}>
         {page ?? change.sourceUrl}
       </a>
-      . {REPORT_VIEW.readOn(dateInWords(change.capturedAt))}
+      . {(change.sourceUrl.includes("web.archive.org") ? REPORT_VIEW.copyOf : REPORT_VIEW.readOn)(dateInWords(change.capturedAt))}
     </p>
   );
 }
@@ -124,29 +126,56 @@ function Prices({ report }: { report: Report }) {
   );
 }
 
+/** A change of the headline, or the same words in another order, says least about what a founder faces: these are folded away at the end (RR-71). Code decides by the kind. */
+const WORDING_RANK = 4;
+
+function ChangeRow({ shown }: { shown: Shown }) {
+  return (
+    <li className="change-row">
+      <span className="change-dot" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-sm font-medium wrap-anywhere">
+          <a href={`#${claimAnchor(shown.change.id)}`} className="hover:underline">
+            {shown.change.competitor}: {changeSentence(shown.change)}
+          </a>
+        </p>
+        <Where shown={shown} />
+      </div>
+    </li>
+  );
+}
+
 function Changes({ report }: { report: Report }) {
   const changes = changesOf(report);
   if (changes.length === 0) return null;
+  const main = changes.filter((shown) => changeRank(shown.change) < WORDING_RANK);
+  const wording = changes.filter((shown) => changeRank(shown.change) >= WORDING_RANK);
+  const copies = copiesSpan(report);
   return (
     <section id="changes" aria-labelledby="h-changes" data-claim-list className={`${card} mt-4`}>
       <h2 id="h-changes" className="mb-1.5 font-semibold">
         {BRIEF_VIEW.changeTitle}
       </h2>
-      <ul>
-        {changes.map((shown) => (
-          <li key={shown.change.id} className="change-row">
-            <span className="change-dot" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium wrap-anywhere">
-                <a href={`#${claimAnchor(shown.change.id)}`} className="hover:underline">
-                  {shown.change.competitor}: {changeSentence(shown.change)}
-                </a>
-              </p>
-              <Where shown={shown} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      {copies ? <p className="meta mb-2 text-sm text-muted">{WORDS.changesReach(dateInWords(copies.from), dateInWords(copies.to))}</p> : null}
+      {main.length > 0 ? (
+        <ul>
+          {main.map((shown) => (
+            <ChangeRow key={shown.change.id} shown={shown} />
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm">{WORDS.onlyWording}</p>
+      )}
+      {wording.length > 0 ? (
+        <details className="mt-2" open={main.length === 0}>
+          <summary className="min-h-6 cursor-pointer text-sm text-muted">{WORDS.wordingOnly(wording.length)}</summary>
+          <ul className="mt-2">
+            {wording.map((shown) => (
+              <ChangeRow key={shown.change.id} shown={shown} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </section>
   );
 }
@@ -158,6 +187,9 @@ export function Answer({ report, view, startup, meta }: { report: Report; view: 
     <div className="no-print">
       <div className={pane(view === "brief")}>
         <Head report={report} startup={startup} meta={meta} />
+        <div className={`b-matters ${card} mt-5`} data-claim-list>
+          <Matters report={report} brief={buildBrief(report)} id="screen" />
+        </div>
         <div className="mt-5">
           <Numbers report={report} />
         </div>
@@ -165,9 +197,6 @@ export function Answer({ report, view, startup, meta }: { report: Report; view: 
       <div className={pane(view === "brief" || view === "changes")}>
         <Prices report={report} />
         <Changes report={report} />
-      </div>
-      <div className={pane(view === "brief")}>
-        <Summary report={report} />
       </div>
     </div>
   );

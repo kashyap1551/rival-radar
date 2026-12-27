@@ -5,7 +5,7 @@ exports[`the Markdown > is the same every time, and matches its snapshot 1`] = `
 
 Full report · United States · Report made on 6 December 2026.
 
-A reading is a fact whose words only partly state it: read it with care.
+Partly stated: the words on the page only partly say it. Read the quote before you rely on it.
 
 ## Contents
 
@@ -75,7 +75,7 @@ Prices are shown in the currency the page uses. Nothing is converted.
   - There is a free plan for one user. ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
     > Free plan for one user
 - **Free trial:** Shown on the pages read.
-  - A free trial is offered. **Reading.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
+  - A free trial is offered. **Partly stated.** ([https://acme.example.com/pricing](https://acme.example.com/pricing), read on 6 December 2026)
     > Start a free trial
 
 **Price and plan changes, with dates.**
@@ -130,7 +130,7 @@ Only 2 lessons passed the checks, so only those are shown. Nothing was added to 
 
 1. **Gap to take.** Acme's Pro plan is $19 and 16 of its reviews are about bugs, so price below it and fix the bugs.
    Based on: [The Pro plan costs $19 a user a month.](https://acme.example.com/pricing); Acme: 50 App Store reviews about the product were tagged (the newest 50 of 100 read). By topic: 21 about ease of use, 16 about bugs. By tone: 25 negative, 5 mixed and 20 positive. (counted by code)
-2. **Worth copying.** Acme shows a free trial, a reading, so offer one too. **Rests on a reading.**
+2. **Worth copying.** Acme shows a free trial, a reading, so offer one too. **Check the quotes.** What this rests on only partly says it, or a second check could not be made. Read the quotes before you act on it.
    Based on: [The Pro plan costs $19 a user a month.](https://acme.example.com/pricing); [A free trial is offered.](https://acme.example.com/pricing)
 
 ## 8. Sources and limits

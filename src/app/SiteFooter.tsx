@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { MailText } from "./AccessCodeWhere";
 import { link } from "./styles";
 import { FOOTER } from "./wording";
 
@@ -12,6 +14,12 @@ export function SiteFooterLine() {
         <a href={FOOTER.href} className={link} rel="noopener">
           {FOOTER.link}
         </a>
+      </p>
+      <p>
+        <MailText text={FOOTER.wrong} />{" "}
+        <Link href="/privacy" className={link}>
+          {FOOTER.privacy}
+        </Link>
       </p>
     </div>
   );

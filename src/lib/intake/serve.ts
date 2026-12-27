@@ -190,9 +190,31 @@ export function guard(request: Request, deps: Pick<ServeDeps, "accessCode" | "co
 
 const MAX_BODY_BYTES = 100_000;
 
-export async function bodyOf<T>(request: Request, schema: z.ZodType<T>, maxBytes = MAX_BODY_BYTES): Promise<T | null> {
+/** The request's words, or null when there are more than `maxBytes` of them. They are counted as they arrive: a request need not say how long it is, or say it truly. */
+async function textWithin(request: Request, maxBytes: number): Promise<string | null> {
   if (Number(request.headers.get("content-length") ?? 0) > maxBytes) return null;
-  const body = (await request.json().catch(() => null)) as unknown;
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+export async function bodyOf<T>(request: Request, schema: z.ZodType<T>, maxBytes = MAX_BODY_BYTES): Promise<T | null> {
+  // A request that breaks off, or that is not JSON, is one that could not be read.
+  const body = await textWithin(request, maxBytes)
+    .then((text) => (text === null ? null : (JSON.parse(text) as unknown)))
+    .catch(() => null);
   const parsed = schema.safeParse(body);
   return parsed.success ? parsed.data : null;
 }

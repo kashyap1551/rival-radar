@@ -1,6 +1,4 @@
-import { createMemoryStore, type RunStore } from "./store";
-import { withAllSteps } from "./steps";
-import type { RunRecord } from "./types";
+import { createMemoryStore, keepingStore, readRecord, type RunStore } from "./store";
 
 // The reports in progress, kept in the browser's IndexedDB so that a reload or a closed tab loses nothing. Browser only.
 
@@ -28,16 +26,15 @@ const fallback = createMemoryStore();
 
 export type OpenedStore = { store: RunStore; /** False when this browser cannot keep reports: they then last only while the tab is open. */ saved: boolean };
 
-export async function openRunStore(): Promise<OpenedStore> {
+/** `onUnsaved`: a save failed (the storage is full), so the report is kept only while the tab is open. */
+export async function openRunStore(onUnsaved: () => void = () => {}): Promise<OpenedStore> {
   try {
     const database = await open();
     const inStore = <T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>) => asPromise(work(database.transaction(STORE, mode).objectStore(STORE)));
-    const store: RunStore = {
+    let skipped = 0;
+    const browser: RunStore = {
       // A report saved before a step existed is given that step (steps.ts), so that opening it neither crashes nor starts the step on a finished report.
-      get: async (id) => {
-        const run = (await inStore("readonly", (s) => s.get(id))) as RunRecord | undefined;
-        return run ? withAllSteps(run) : undefined;
-      },
+      get: async (id) => readRecord(await inStore("readonly", (s) => s.get(id))) ?? undefined,
       // A write is finished when its transaction is, not when the request is: only then is it safe to close the tab.
       put: (run) =>
         new Promise<void>((resolve, reject) => {
@@ -47,9 +44,15 @@ export async function openRunStore(): Promise<OpenedStore> {
           transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB could not save the report."));
           transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB could not save the report."));
         }),
-      list: async () => ((await inStore("readonly", (s) => s.getAll())) as RunRecord[]).map(withAllSteps).sort((a, b) => b.createdAt - a.createdAt),
+      list: async () => {
+        const all = (await inStore("readonly", (s) => s.getAll())) as unknown[];
+        const runs = all.flatMap((record) => readRecord(record) ?? []);
+        skipped = all.length - runs.length;
+        return runs.sort((a, b) => b.createdAt - a.createdAt);
+      },
+      unreadable: () => skipped,
     };
-    return { store, saved: true };
+    return { store: keepingStore(browser, fallback, onUnsaved), saved: true };
   } catch {
     return { store: fallback, saved: false };
   }

@@ -190,10 +190,10 @@ describe("the saved file and the Markdown with the offer and how they sell", () 
     const text = reportToMarkdown(report);
     expect(text).toContain("## 4. Offer");
     expect(text).toContain("### call recording");
-    expect(text).toContain("### invoice reminders (Only Acme's pages list it)");
+    expect(text).toContain("### invoice reminders (Under this name, only on Acme's pages)");
     expect(text).toContain("> Call recording for every call");
     expect(text).toContain("- **Bolt:** Not listed on the pages read");
-    expect(text).toContain("**Reading.**");
+    expect(text).toContain("**Partly stated.**");
     expect(text).toContain("## 5. How they sell");
     expect(text).toContain("> Senior Backend Engineer");
     expect(text).toContain("- **Demo:** Shown on the pages read.");

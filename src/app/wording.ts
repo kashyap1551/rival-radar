@@ -79,6 +79,34 @@ export const FOOTER = {
   by: "Built by Chinmay Kashyap",
   link: "Read the case study",
   href: "https://chinmaykashyap.com/work/rival-radar/case-study",
+  // DRAFT (RR-71): a way to say that something is wrong, on every page, and the way to what is kept and sent.
+  wrong: "Something here is wrong? Write to contact@chinmaykashyap.com.",
+  privacy: "What is kept and sent",
+} as const;
+
+// DRAFT (RR-71): the page that says what stays in the browser and what leaves the device. Each line is read from the code (docs/rounds/RR-71.md says where).
+export const PRIVACY = {
+  title: "What is kept and what is sent",
+  keptTitle: "Kept in your browser",
+  kept: [
+    "Your reports, and the notes you add to battlecards. There is no account, and the site has no database.",
+    "Your choice of light or dark.",
+    "Not your access code: it stays in the open page only, and closing or reloading the page forgets it.",
+  ],
+  sentTitle: "Sent when you make a report",
+  sent: [
+    "Your idea and the companies you confirm go to this site’s server, which passes what each step needs to the services below.",
+    "The server reads the public pages of those companies, the web archive’s copies of them, their job boards, the Apple App Store and Hacker News.",
+    "To find competitors, short search words the AI writes from your idea go to the Apple App Store, and the start of your idea may go to Tavily, a search service.",
+  ],
+  serverTitle: "On the server",
+  server: [
+    "It keeps no copy of your idea or your report.",
+    "For a short time, in memory, it holds the address a request comes from, to limit how often one visitor can ask, and some public pages it has read.",
+    "Its own log says which AI model ran and how long it took, not what you wrote. The company that hosts the site keeps its own records of requests.",
+  ],
+  none: "The site sets no cookies and has no tracking.",
+  openFile: "A report you open from a file, and every sample report, is read in your browser and sends nothing to an AI.",
 } as const;
 
 // The frame of every page but the home page (RR-16, part B.2). The three places are named in the round file; "Main" and "Menu", read out by a screen reader, were approved by the owner, 2026-12-09 (RR-23).
@@ -110,8 +138,10 @@ export const ERROR_PAGES = {
 
 export const PLANS = {
   title: "Plans",
-  intro: "These plans and prices are planned. Nothing can be bought yet, and no payment is taken.",
+  // DRAFT (RR-71): the free brief works today, so it is not marked as planned.
+  intro: "The free brief works today. The paid plans are planned: nothing can be bought yet, and no payment is taken.",
   planned: "Planned",
+  today: "Works today",
   plans: [
     { id: "free", name: "Free brief", price: "Free", points: ["3 competitors", "Their websites today, and how those changed over the last year", "No reviews or comments", "Open to anyone, while the day's free capacity lasts"] },
     { id: "full", name: "Full report", price: "$29 once", points: ["5 to 8 competitors", "Everything in the free brief", "App Store reviews and Hacker News comments, counted by code", "Their offer, how they sell and who they are hiring", "Lessons for you, each with the evidence it rests on"] },
@@ -131,6 +161,8 @@ export const SAMPLES_VIEW = {
   notPublished: "This sample is not published yet.",
   broken: "This sample could not be opened.",
   banner: (date: string) => `This is a sample report, made on ${date}. It is not updated.`,
+  // DRAFT (RR-71): said when the pages were not all read on the day the report was made.
+  readBetween: (from: string, to: string) => `Its pages were read from ${from} to ${to}.`,
   all: "All sample reports",
   start: "Start your own free brief",
 } as const;
@@ -153,6 +185,8 @@ export const START = {
   continueIntro: "Reports in progress are kept in this browser. Open one to carry on where it stopped.",
   openReport: (idea: string) => `Open the report: ${idea}`,
   noStorage: "This browser cannot keep reports. Progress is lost when you close this tab.",
+  // DRAFT (RR-71)
+  unreadableSaved: (n: number) => `${n === 1 ? "One saved report is damaged and is" : `${n} saved reports are damaged and are`} left out.`,
   // DRAFT (RR-25, part D): the start page when the report could not be saved in this browser.
   saveFailed: "We could not save your report in this browser, so nothing was started. Try again. If it keeps happening, free some space or try another browser.",
 } as const;
@@ -167,7 +201,8 @@ export const RUN = {
   full: "Full report",
   brief: "Free brief",
   progress: "Progress",
-  tokens: (used: number, cap: number) => `Tokens used: ${used.toLocaleString("en-US")} of ${cap.toLocaleString("en-US")}`,
+  // DRAFT (RR-71): a count of the AI's work, which a founder could read as a charge.
+  tokens: (used: number, cap: number) => `AI tokens used: ${used.toLocaleString("en-US")} of ${cap.toLocaleString("en-US")}. You are not charged.`,
   sources: (n: number) => `Sources read: ${n}`,
   stepTokens: (n: number) => `Tokens used: ${n.toLocaleString("en-US")}`,
   showSources: "Show the sources",
@@ -221,7 +256,8 @@ export const CONFIRM = {
   title: "Confirm your competitors",
   helpFull: "Tick the competitors to include. Pick 5 to 8.",
   helpBrief: "Tick the competitors to include. Pick exactly 3.",
-  homeAndProductAnswer: "The home page and the product page answer.",
+  // DRAFT (RR-71)
+  homeAndProductAnswer: "Its home page and product page can be opened.",
   homeAnswers: "The home page answers.",
   alsoInAppStore: (ratings: number) => `Also in the App Store: ${ratings.toLocaleString("en-US")} ratings.`,
   unusable: (why: string) => `Cannot be used. ${why}`,
@@ -229,7 +265,8 @@ export const CONFIRM = {
   remove: (name: string) => `Remove ${name}`,
   removeButton: "Remove",
   chosen: (n: number, problem: string | null) => (problem ? `${n} chosen. ${problem}` : `${n} chosen.`),
-  atMost: (n: number) => `You can pick at most ${n}. Untick one to pick another.`,
+  // DRAFT (RR-71)
+  atMost: (n: number) => `${n} are picked. Untick one to pick another.`,
   addTitle: "Add a competitor by domain",
   domainLabel: "Domain",
   domainHelp: "For example example.com. We check it the same way.",
@@ -246,8 +283,9 @@ export const CONFIRM = {
 
 export const FACTS_VIEW = {
   title: "What the pages say",
-  intro: "Each fact shows the words it rests on. Code copied those words from the page and found them there again. A reading is a fact whose words only partly state it: read it with care.",
-  reading: "Reading",
+  intro: "Each fact shows the words it rests on. Code copied those words from the page and found them there again. A fact marked partly stated has words that only partly say it: read it with care.",
+  // DRAFT (RR-71): "Reading" looked like something still loading.
+  reading: "Partly stated",
   quoteFrom: (page: string, date: string) => `From the ${page}, read on ${date}:`,
   archiveCopy: "A copy from the web archive.",
   noFacts: "No facts were found for this competitor.",
@@ -301,6 +339,8 @@ export const VOICE_VIEW = {
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${noun(read, source === "appstore" ? "review" : "comment")} ${agree(tagged, "was", "were")} tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
+  // DRAFT (RR-71): how to read the counts: whose tags they are, and why they add to more than the reviews.
+  howToRead: "Topics are tagged by AI, so an example may fit its topic poorly. One review can have two topics, so the counts add to more than the reviews. A count takes every star rating unless it says 1 and 2 stars. A few examples are shown, not every review counted.",
   topicLine: (topic: string, count: number, tagged: number) => `${topic[0].toUpperCase()}${topic.slice(1)}: ${count} of ${tagged}`,
   notesTitle: "Notes",
 } as const;
@@ -330,18 +370,25 @@ export const REPORT_VIEW = {
   judgedOnly: (what: string) => `Judged on ${what} only`,
   signals: { appstore: "App Store reviews", hn: "Hacker News comments", roles: "open roles", prices: "published prices", features: "listed features" },
   playersIntro: "A role is the AI's reading of the evidence. Where it rests on too little, the label says what it was judged on instead.",
+  // DRAFT (RR-71): the two role words are explained.
+  roleWords: "Leader and challenger: the AI is asked to judge by how broad the plans are, the price and how much customers say.",
   changingTitle: "What is changing",
   noChanging: "Nothing could be said about what is changing from the evidence read.",
   citesTitle: "It rests on",
   // claims
-  reading: "Reading",
-  readingHelp: "A reading is a fact whose words only partly state it: read it with care.",
+  // DRAFT (RR-71): the mark and the one sentence that explains it.
+  reading: "Partly stated",
+  readingHelp: "Partly stated: the words on the page only partly say it. Read the quote before you rely on it.",
   showQuote: "Show the words it rests on",
   // DRAFT (RR-49)
   quoteLanguage: (language: string) => `The quote is in ${language}.`,
   quoteBefore: "Before:",
   quoteAfter: "After:",
   readOn: (date: string) => `Read on ${date}.`,
+  // DRAFT (RR-71): the day of a copy in the web archive is the day the archive took it, not the day it was read.
+  copyOf: (date: string) => `The web archive's copy of ${date}.`,
+  // RR-71, DRAFT: before the address of a copy, where the words that follow it already name the web archive.
+  copyDated: (date: string) => `Copy of ${date}.`,
   archiveCopy: "A copy from the web archive.",
   // Approved by the owner, 2026-12-09 (RR-14b, part E, approved in RR-23): the printed appendix shows 5 items of a longer list.
   printMore: (n: number) => `and ${n} more in the report on screen`,
@@ -354,11 +401,14 @@ export const REPORT_VIEW = {
   notFound: "Not found on the pages read.",
   changesTitle: "Changes over time",
   noChanges: "No change was found.",
+  // DRAFT (RR-71): no change can be found where no earlier copy was read.
+  noEarlierCopy: "No earlier copy of its pages was read, so changes are not known.",
   // 3. Pricing
   plansTitle: "Plans and prices, as published",
   noPlans: "No plan with a price was found on the pages read.",
   // Approved by the reviewer (an AI, not the owner), 2026-12-15 (RR-51, row 379): one line for a competitor with no plan, no free plan, no free trial and no change.
-  nothingPriced: "No plan, price, free plan, free trial or change was found on the pages read.",
+  // DRAFT (RR-71): "or price change", since a change of its headline can stand in "What changed".
+  nothingPriced: "No plan, price, free plan, free trial or price change was found on the pages read.",
   // RR-53, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (rows 385 and 386): the same one line for a competitor with nothing under "Positioning" and under "How they sell".
   nothingPositioned: "No audience, promise or change was found on the pages read.",
   nothingSold: "Nothing was found on the pages read about how customers buy, a free trial or a demo.",
@@ -378,7 +428,8 @@ export const REPORT_VIEW = {
   offerFeature: "Feature",
   offerListed: "Listed",
   offerNotListed: "Not listed on the pages read",
-  offerOnlyOne: (name: string) => `Only ${name}'s pages list it`,
+  // DRAFT (RR-71): the mark is about the name; another site may call the same thing something else.
+  offerOnlyOne: (name: string) => `Under this name, only on ${name}'s pages`,
   offerOnlyOneHelp: "Marked only when at least 2 competitors had features to compare. The same feature may be named differently on another site.",
   offerGridLabel: "Features that each competitor's pages list",
   sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page, or on the job board that page links to. The roles are counted by code.",
@@ -396,11 +447,11 @@ export const REPORT_VIEW = {
   lessonsIntro: "Each lesson cites at least 2 claims or counted numbers, and every number in it is written in one of them. Open one to see what it rests on.",
   basedOn: "Based on",
   // Approved by the reviewer, 2026-12-07 (RR-06, approved in RR-07): the second check of each lesson, and the one price that may be a lesson's own.
-  lessonReading: "Reading",
-  lessonReadingHelp: "A second check found that the entries it cites only partly state it, or could not be made: read it with care.",
+  // DRAFT (RR-71): one mark and one sentence for a lesson, where there were up to three.
+  lessonReading: "Check the quotes",
+  lessonReadingHelp: "What this rests on only partly says it, or a second check could not be made. Read the quotes before you act on it.",
   ourSuggestion: "Our suggestion",
   ourSuggestionHelp: "The price is our suggestion, between two prices that the lesson cites.",
-  restsOnReading: "Rests on a reading",
   noLessons: "No lessons were written: there was not enough evidence.",
   fewLessons: (n: number) => `Only ${n} ${n === 1 ? "lesson" : "lessons"} passed the checks, so only ${n === 1 ? "it is" : "those are"} shown. Nothing was added to fill the list.`,
   unknownId: (id: string) => `${id} (not in this report)`,
@@ -419,6 +470,8 @@ export const REPORT_VIEW = {
   // Exports
   exportTitle: "Save or share this report",
   downloadJson: "Download as JSON",
+  // RR-71, DRAFT: under a lesson that says how a company sells, when no fact about that was found.
+  sellingUnproven: (name: string) => `No fact on how ${name}’s customers buy was found. Check that before you act on this.`,
   downloadMarkdown: "Download as Markdown",
   print: "Print or save as PDF",
   exportHelp: "The JSON file holds the whole report and can be opened again on the start page. The Markdown file can be pasted into Notion or Google Docs. To make a PDF, print and choose Save as PDF.",
@@ -453,6 +506,12 @@ export const ANSWER_VIEW = {
       .join(", "),
   notRead: (n: string) => `${n} could not be read`,
   // The battlecard summary. Its other column titles are the report's own words ("Competitor", "App Store reviews", "Sources"), as are "Entry price", the tone line and the note on a dash.
+  // DRAFT (RR-71): changes of wording are folded away at the end, and the list says how far back the copies go.
+  allParts: "All parts of this report",
+  goTo: "Go to",
+  wordingOnly: (n: number) => `Changes of wording only (${n})`,
+  onlyWording: "No change of price, plan, free offer or audience was found.",
+  changesReach: (from: string, to: string) => `Earlier copies from ${from} to ${to} were read. Not every copy is compared, so a change may be missed.`,
   summaryTitle: "Battlecard summary",
   summaryNote: "Their words are quoted from their pages. Reviews are tagged by AI and counted by code.",
   describes: "How they describe themselves",
@@ -512,8 +571,18 @@ export const BRIEF_VIEW = {
   buySource: "Counted from what their pages say:",
   buyUnknown: (n: number, m: number) => `For ${n} of ${m}, the pages do not say how you buy.`,
   priceTitle: "Price range",
-  priceCaption: "lowest and highest published entry price, a year",
-  priceOne: "the one published entry price, a year",
+  // DRAFT (RR-71): the price card says what was compared, names every company it counts, and says what each price is.
+  priceCaption: "cheapest price found at each company, lowest to highest, a year",
+  priceOne: "the one cheapest price found, a year",
+  planName: (plan: string) => (/\bplan\b/i.test(plan) ? plan : `${plan} plan`),
+  perSeat: "per seat",
+  monthlyTimes12: "monthly price times 12",
+  priceUnstated: (list: string) => `Left out, because the page names no month or year: ${list}.`,
+  priceConflict: (name: string, plan: string, prices: string) => `${name}'s pages give two prices for ${/\bplan\b/i.test(plan) ? plan : `the ${plan} plan`}: ${prices}. Check the page before you use either.`,
+  and: " and ",
+  trialAndPlan: "free trial and free plan",
+  trialOnly: "free trial",
+  planOnly: "free plan",
   priceSource: (priced: number, m: number) => `${priced} of ${m} publish a price for a month or a year:`,
   priceMixed: "Not compared",
   priceMixedCaption: (currencies: string) => `published prices are in ${currencies}, and nothing is converted`,
@@ -540,29 +609,31 @@ export const BRIEF_VIEW = {
   // The field at a glance
   fieldTitle: "The field at a glance",
   fieldNote: "A dash means not found on the pages read.",
-  columns: { competitor: "Competitor", audience: "Who it says it is for", entry: "Entry price", freePlan: "Free plan", freeTrial: "Free trial", buy: "How you buy" },
+  columns: { competitor: "Competitor", audience: "Who it says it is for", entry: "Cheapest price found", freePlan: "Free plan", freeTrial: "Free trial", buy: "How you buy" },
   yes: "Yes",
   notFound: "Not found on the pages read",
   aYear: (price: string, perSeat: boolean) => `${price} a year${perSeat ? " per seat" : ""}`,
   noPeriod: (price: string) => `${price}, period not stated`,
   ways: { "self-serve": "Self-serve", both: "Both", sales: "Sales", demo: "Demo first" },
-  readingMark: "Reading",
-  readingNote: "Reading: the words only partly state it.",
-  // What to do with this
-  todoTitle: "What to do with this",
+  // DRAFT (RR-71)
+  readingMark: "Partly stated",
+  readingNote: "Partly stated: the words on the page only partly say it.",
   lessonLink: "See the lesson",
   // The price ladder
   ladderTitle: "The price ladder",
-  ladderNote: "Each published entry price for a year, on a log scale. A monthly price is multiplied by 12. Nothing is converted.",
+  // DRAFT (RR-71)
+  ladderNote: "The cheapest price found at each company, for a year, on a scale that keeps small and large prices apart. A monthly price is multiplied by 12. Nothing is converted.",
   ladderGap: (low: string, high: string) => `No published entry price between ${low} and ${high} a year`,
-  ladderOnRequest: "Price on request",
+  // DRAFT (RR-71): a price that was not found is not said to be "on request"; a company about which nothing was found is named apart.
+  ladderOnRequest: "No price found on the pages read",
+  ladderNothing: "Nothing was found about",
   ladderNoPeriod: "Period not stated on the page",
   ladderMixed: (currencies: string) => `Published prices are in ${currencies}, so they are not put on one scale.`,
   ladderNone: "No price for a month or a year was found on the pages read.",
   ladderLabel: "Published entry prices for a year",
   // The market map
   mapTitle: "The market map",
-  mapNote: "Placed from two facts the report found: who each says it is for, and how you buy. A reading, not a measurement.",
+  mapNote: "Placed from two facts the report found: who each says it is for, and how you buy. A rough placing, not a measurement.",
   mapHollow: "A hollow dot: one of the two facts was not found, so it sits in the middle on that side.",
   mapUnplaced: (names: string) => `Not placed, because neither fact was found: ${names}.`,
   mapOpening: "Possible opening",
@@ -572,13 +643,15 @@ export const BRIEF_VIEW = {
   mapBoth: "Both",
   mapSales: "Sales or demo first",
   mapEmpty: "Neither fact was found for any competitor, so there is no map.",
-  lessonsTitle: "Three lessons",
   // Battlecards
-  card: { audience: "Who it is for", promise: "Its promise", entry: "Entry price", free: "Free way in", buy: "How you buy", change: "Newest change", features: "Features others do not list" },
+  // DRAFT (RR-71): the price and the features rows of a card.
+  card: { audience: "Who it is for", promise: "Its promise", entry: "Cheapest price found", free: "Free way in", buy: "How you buy", change: "Newest change", features: "Features only some of these list" },
   freePlanWords: "Free plan",
   freeTrialWords: "Free trial",
   changeDates: (from: string, to: string) => `Seen on ${from}, then on ${to}.`,
   nothingFound: "Nothing for this card was found on the pages read.",
+  // DRAFT (RR-71)
+  pagesRead: (date: string) => `Pages read on ${date}.`,
   pageFooter: (idea: string) => `Rival Radar · ${idea} · page`,
 } as const;
 
@@ -623,7 +696,8 @@ export const PLAYCARD_VIEW = {
   working: (done: number, total: number) => `Writing battlecards: ${done} of ${total} ${noun(total, "competitor")} done.`,
   looking: "Looking for complaints nobody answers.",
   codeLabel: "Access code",
-  fromFile: "A report opened from a file cannot have battlecards written: the file does not hold the pages as they were read.",
+  // DRAFT (RR-71): the battlecards of code are shown below; it is the AI's lines that cannot be written.
+  fromFile: "The lines an AI adds to battlecards cannot be written for a report opened from a file: the file does not hold the pages as they were read.",
   written: (date: string) => `Battlecards written on ${date}.`,
   see: "See the battlecards",
   title: (name: string) => `Battlecard: ${name}`,
@@ -669,4 +743,23 @@ export const AI_SENT = {
   helpRest: "Both name exceptions: content flagged as breaking Anthropic’s rules, for example, may be kept for up to 2 years.",
   helpLink: "Anthropic’s help page on how long it keeps data",
   helpUrl: "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+} as const;
+
+// DRAFT (RR-71): the first screen of a report says what matters for the idea and what the report could not find out. Every line is chosen and counted by code.
+export const UNKNOWN_VIEW = {
+  mattersTitle: "What matters for your idea",
+  proof: "See the proof",
+  title: "What this report could not find out",
+  and: " and ",
+  nothing: (name: string, pages: number, domain: string) =>
+    pages === 0 ? `Nothing was found about ${name}: none of its pages could be read. Look at ${domain} yourself.` : `Nothing was found about ${name}, though ${pages.toLocaleString("en-US")} of its pages and copies ${pages === 1 ? "was" : "were"} read. Look at ${domain} yourself.`,
+  noPrice: (names: string, n: number) => `No price was found for ${names}. Look at ${n === 1 ? "its" : "their"} own pricing ${n === 1 ? "page" : "pages"}.`,
+  country: (names: string, n: number, country: string) => `No page for ${country} was found for ${names}, so ${n === 1 ? "its" : "their"} prices may be for another country.`,
+  noHistory: (names: string) => `No earlier copy was read for ${names}, so changes there are not known.`,
+  noReviews: (names: string) => `No App Store reviews were counted for ${names}: no app that is clearly theirs was found.`,
+  noLessons: "Too little was found to write lessons.",
+  all: "All that could not be read, and why",
+  again: "Start again with other companies",
+  thin: (name: string, pages: number, domain: string) => `${name}: ${pages.toLocaleString("en-US")} of its pages and copies ${pages === 1 ? "was" : "were"} read, and no price, free plan or free trial was found. Look it up at ${domain}.`,
+  noneRead: (name: string, domain: string) => `${name}: none of its pages could be read. Look it up at ${domain}.`,
 } as const;

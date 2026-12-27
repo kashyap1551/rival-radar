@@ -70,14 +70,14 @@ export function heroPieceOf(saved: readonly Saved[]): HeroPiece | null {
   };
 }
 
-export type PriceCell = { sample: string; competitor: string; claimId: string; prices: { from: string; to: string }; page: string; capturedAt: string };
+export type PriceCell = { sample: string; competitor: string; claimId: string; prices: { from: string; to: string }; page: string; capturedAt: string; /** The page's own words for the new price, as the verifier found them. */ quote: string };
 
 /** The first sample with a price change whose old and new prices are both in its words. Null when none has one: the cell is then not drawn. */
 export function priceCellOf(saved: readonly Saved[]): PriceCell | null {
   for (const { id, report } of saved) {
     for (const { change, page } of priceChangesOf(report)) {
       const prices = beforeAfter(change);
-      if (prices) return { sample: id, competitor: change.competitor, claimId: change.id, prices, page: page ?? change.sourceUrl, capturedAt: change.capturedAt };
+      if (prices) return { sample: id, competitor: change.competitor, claimId: change.id, prices, page: page ?? change.sourceUrl, capturedAt: change.capturedAt, quote: change.quote };
     }
   }
   return null;

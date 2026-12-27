@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { ANSWER_VIEW, HOME_LOOK, REPORT_VIEW } from "../src/app/wording";
+import { ANSWER_VIEW, HOME_LOOK, REPORT_VIEW, UNKNOWN_VIEW } from "../src/app/wording";
 import { parseReportFile } from "../src/lib/report/file";
 import { SOURCE_KINDS } from "../src/lib/report/sourceKinds";
 import type { Change, Report } from "../src/lib/report/types";
@@ -122,7 +122,7 @@ for (const theme of ["light", "dark"] as const) {
     for (const { id } of SAMPLES) {
       await page.goto(`/samples/${id}`, { waitUntil: "networkidle" });
       await expect(page.locator(".evidence")).toBeAttached();
-      await expect(page.getByRole("heading", { level: 2, name: ANSWER_VIEW.summaryTitle })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: UNKNOWN_VIEW.title }).first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await accessible(page);
       await take(id);

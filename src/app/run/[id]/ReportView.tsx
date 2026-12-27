@@ -12,6 +12,8 @@ import { reportToMarkdown } from "@/lib/report/markdown";
 import { playerLabel } from "@/lib/report/players";
 import { proofsOf, sectionListOf } from "@/lib/report/proof";
 import type { Change, Claim, Report } from "@/lib/report/types";
+import { priceConflicts } from "@/lib/brief/money";
+import { hasEarlierCopy, reasonAfter, thinSentence } from "@/lib/brief/unknowns";
 import { placeOf, SECTION_VIEWS, viewHref, viewOfAnchor, type SectionView, type View } from "@/lib/report/views";
 import { goToView, pushAddress, replaceAddress, showTop, useAddress } from "../../address";
 import { card, link, pill, quietButton } from "../../styles";
@@ -28,6 +30,9 @@ import { Playcards } from "./Playcards";
 import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
+import { sellingUnproven } from "@/lib/brief/brief";
+import { profilesOf } from "@/lib/brief/profile";
+import { Summary } from "./Summary";
 
 // The finished report (RR-05, part D; RR-14): the brief first, then the evidence: the eight sections of docs/PRD.md section 5. On the screen one view is shown at a time, and a claim's
 // quote and source open beside it (RR-24, parts B and C). On paper everything is there, each claim with its quote and source under it.
@@ -340,6 +345,19 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
           ))}
         </ol>
       </ScrollingTabs>
+      {/* On a phone most of the twelve names are out of sight in that line, so the same list opens downwards too (RR-71). */}
+      <details className="no-print all-parts">
+        <summary>{ANSWER_VIEW.allParts}</summary>
+        <ul>
+          {(["brief", "battlecards", ...(hasChanges ? (["changes"] as const) : []), ...(mapped ? (["map"] as const) : []), ...SECTION_VIEWS] as const).map((id) => (
+            <li key={id}>
+              <a href={viewHref(id)}>
+                {id === "brief" ? BRIEF_VIEW.brief : id === "battlecards" ? BRIEF_VIEW.battlecards : id === "changes" ? ANSWER_VIEW.changes : id === "map" ? MAP_VIEW.title : REPORT_VIEW.sections[id]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       <Answer report={report} view={view} startup={startup} meta={meta} />
 
@@ -372,6 +390,10 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
         <div className={pane(view === "battlecards")} data-claim-list>
           {writing}
           <Battlecards report={report} />
+          {/* The battlecards in one table stand with the battlecards (RR-71): the first view already has the field at a glance. On paper the cards and the brief's table say it. */}
+          <div className="no-print">
+            <Summary report={report} />
+          </div>
           <Playcards report={report} />
         </div>
         {/* The market map (RR-41) is a picture of claims that the brief and the evidence already print, so it is on the screen only. */}
@@ -403,6 +425,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
             <ReadingHelp />
             <h3 className="mt-4 font-medium">{REPORT_VIEW.playersTitle}</h3>
             <p className="mt-1 text-sm text-muted">{REPORT_VIEW.playersIntro}</p>
+            <p className="mt-1 text-sm text-muted">{REPORT_VIEW.roleWords}</p>
             <ul className="mt-3 space-y-3">
               {report.market.players.map((player) => (
                 <li key={player.competitor} className={card}>
@@ -458,7 +481,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                       <div className="mt-1">{row.promise ? <ClaimLine claim={row.promise} anchor={anchor(row.promise.id)} /> : <p className="text-sm">{REPORT_VIEW.notFound}</p>}</div>
                       <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.changesTitle}</h4>
                       {row.changes.length === 0 ? (
-                        <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                        <p className="mt-1 text-sm">{hasEarlierCopy(report, row.competitor) ? REPORT_VIEW.noChanges : REPORT_VIEW.noEarlierCopy}</p>
                       ) : (
                         <ul className="mt-2 space-y-3">
                           {row.changes.map((c) => (
@@ -499,6 +522,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     <li key={row.competitor} className={card}>
                       <h3 className="font-medium">{row.competitor}</h3>
                       <p className="mt-2 text-sm">{REPORT_VIEW.nothingPriced}</p>
+                      <p className="mt-1 text-sm">{thinSentence(report, row.competitor)}</p>
                       {row.notFound.map((text) => (
                         <p key={text} className="mt-1 text-sm text-muted">
                           {text}
@@ -512,6 +536,13 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     <h3 className="font-medium">{row.competitor}</h3>
                     <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.plansTitle}</h4>
                     {row.severalProducts ? <p className="mt-1 text-sm font-medium" data-several-products>{REPORT_VIEW.severalProducts}</p> : null}
+                    {priceConflicts(report)
+                      .filter((conflict) => conflict.competitor === row.competitor)
+                      .map((conflict) => (
+                        <p key={conflict.plan} className="mt-1 text-sm font-medium" data-price-conflict>
+                          {BRIEF_VIEW.priceConflict(conflict.competitor, conflict.plan, conflict.prices.join(BRIEF_VIEW.and))}
+                        </p>
+                      ))}
                     {row.plans.length === 0 ? (
                       <p className="mt-1 text-sm">{REPORT_VIEW.noPlans}</p>
                     ) : (
@@ -534,7 +565,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                     ))}
                     <h4 className="mt-3 text-sm font-semibold">{REPORT_VIEW.movesTitle}</h4>
                     {row.priceMoves.length === 0 ? (
-                      <p className="mt-1 text-sm">{REPORT_VIEW.noChanges}</p>
+                      <p className="mt-1 text-sm">{hasEarlierCopy(report, row.competitor) ? REPORT_VIEW.noChanges : REPORT_VIEW.noEarlierCopy}</p>
                     ) : (
                       <ul className="mt-2 space-y-3">
                         {row.priceMoves.map((c) => (
@@ -689,7 +720,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                             </p>
                             {row.roles && row.roles.length > 0 ? (
                               <details className="mt-1 text-sm">
-                                <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showRoles}</summary>
+                                <summary className="no-print min-h-6 cursor-pointer text-muted">{REPORT_VIEW.showRoles}</summary>
                                 <ShortList items={row.roles} keyOf={(role, i) => `${i}-${role.title}`} className="mt-2 space-y-3">
                                   {(role) => (
                                     <>
@@ -729,6 +760,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               {REPORT_VIEW.sections.voice}
             </h2>
             <p className="mt-2 text-sm text-muted">{VOICE_VIEW.intro}</p>
+            {report.mode === "brief" ? null : <p className="mt-1 text-sm text-muted">{VOICE_VIEW.howToRead}</p>}
             <ul className="mt-4 space-y-4">
               {report.voice.map((row) => (
                 <li key={row.competitor} className={card}>
@@ -754,16 +786,17 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                 <ol className="mt-4 space-y-4">
                   {report.lessons.map((lesson) => {
                     const reading = lesson.claimIds.some((id) => claims.get(id)?.kind === "reading");
+                    const unproven = sellingUnproven(profilesOf(report), lesson.text);
                     return (
                       <li key={lesson.id} id={lessonAnchor(lesson.id)} className={card}>
                         <p className="text-sm font-medium text-muted">
                           {REPORT_VIEW.lessonKind[lesson.kind]}
-                          {reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.restsOnReading}</span> : null}
-                          {lesson.reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.lessonReading}</span> : null}
+                          {reading || lesson.reading ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.lessonReading}</span> : null}
                           {lesson.ourSuggestion ? <span className={`ml-2 ${badge}`}>{REPORT_VIEW.ourSuggestion}</span> : null}
                         </p>
                         <p className="mt-1">{lesson.text}</p>
-                        {lesson.reading ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.lessonReadingHelp}</p> : null}
+                        {reading || lesson.reading ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.lessonReadingHelp}</p> : null}
+                        {unproven ? <p className="mt-1 text-sm text-muted" data-unproven="">{REPORT_VIEW.sellingUnproven(unproven)}</p> : null}
                         {lesson.ourSuggestion ? <p className="mt-1 text-sm text-muted">{REPORT_VIEW.ourSuggestionHelp}</p> : null}
                         <details className="mt-2 text-sm">
                           <summary className="min-h-6 cursor-pointer text-muted">{REPORT_VIEW.basedOn}</summary>
@@ -803,7 +836,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
               <ul className="mt-2 space-y-1 text-sm" data-list="could-not-read">
                 {report.sources.couldNotRead.map((miss, i) => (
                   <li key={i} className="wrap-anywhere">
-                    {miss.what}: {miss.reason}
+                    {miss.what}: {reasonAfter(miss)}
                   </li>
                 ))}
               </ul>

@@ -33,7 +33,7 @@ export const claimSchema = z.object({
   id: z.string().min(1),
   text: z.string().min(1),
   competitor: z.string().min(1),
-  sourceUrl: z.url(),
+  sourceUrl: z.url({ protocol: /^https?$/ }),
   quote: z.string().min(1),
   capturedAt: z.string().min(1),
   /** "fact": the source says it. "reading": our interpretation of sources, and labelled so. */

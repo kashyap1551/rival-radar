@@ -10,7 +10,7 @@ import { REPORT_VIEW } from "../../wording";
 export function Source({ url, capturedAt, fromArchive }: { url: string; capturedAt: string; fromArchive?: boolean }) {
   return (
     <p className="mt-1 text-sm text-muted wrap-anywhere">
-      {REPORT_VIEW.readOn(dateInWords(capturedAt))}{" "}
+      {(fromArchive ? REPORT_VIEW.copyDated : REPORT_VIEW.readOn)(dateInWords(capturedAt))}{" "}
       <a href={url} target="_blank" rel="noopener noreferrer" className={link}>
         {url}
       </a>

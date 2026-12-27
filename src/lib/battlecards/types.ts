@@ -13,7 +13,7 @@ export const lineSchema = z.object({
   kind: z.enum(LINE_KINDS),
   text: z.string().min(1).max(1_000),
   quote: z.string().min(1).max(2_000),
-  sourceUrl: z.url().max(2_000),
+  sourceUrl: z.url({ protocol: /^https?$/ }).max(2_000),
   capturedAt: z.string().min(1).max(40),
   topic: z.enum(TOPICS).optional(),
   count: z.number().int().positive().optional(),

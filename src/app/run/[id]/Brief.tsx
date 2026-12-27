@@ -1,4 +1,4 @@
-import { buildBrief, type Brief as BriefData, type Corner, type Ladder, type LessonShown, type MarketMap } from "@/lib/brief/brief";
+import { buildBrief, type Brief as BriefData, type Corner, type Ladder, type MarketMap } from "@/lib/brief/brief";
 import { money } from "@/lib/brief/money";
 import { footerText } from "@/lib/brief/print";
 import { shortAudience, type Profile } from "@/lib/brief/profile";
@@ -6,7 +6,8 @@ import { shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
-import { BRIEF_VIEW as WORDS, REPORT_VIEW, RUN, UI } from "../../wording";
+import { BRIEF_VIEW as WORDS, RUN, UI } from "../../wording";
+import { Matters } from "./Matters";
 
 // The brief (RR-14, part B): two pages before everything else, on the page and in the PDF. What they say is worked out in src/lib/brief; this file only draws it. The look is in
 // globals.css under "The brief". Every line links to the claim in the evidence below that it rests on.
@@ -65,7 +66,8 @@ function Head({ report, brief }: { report: Report; brief: BriefData }) {
       ) : null}
       {/* On the screen the page's own headline, above the tabs, already says the verdict, or else this line; saying it twice one scroll apart was RR-51's first finding. The paper has no such headline. */}
       <p className={verdict ? "b-headline" : "b-headline not-print:hidden"}>{brief.headline}</p>
-      {brief.second ? <p className="b-second">{brief.second}</p> : null}
+      {/* Said under the page's own headline on the screen (Answer.tsx); here it is for the paper. */}
+      {brief.second ? <p className="b-second not-print:hidden">{brief.second}</p> : null}
     </header>
   );
 }
@@ -77,7 +79,8 @@ function Cards({ brief }: { brief: BriefData }) {
       {brief.cards.map((card) => {
         const lead = firstOnly();
         return (
-          <li key={card.id} className="b-card" data-card={card.id}>
+          // What changed is listed in full above the cards on the screen.
+          <li key={card.id} className={card.id === "change" ? "b-card not-print:hidden" : "b-card"} data-card={card.id}>
             <h3 className="b-label">{card.title}</h3>
             <p>
               <span className={card.id === "change" ? "b-number b-number-name" : "b-number"}>{card.value}</span> <span className="b-caption">{card.caption}</span>
@@ -88,6 +91,7 @@ function Cards({ brief }: { brief: BriefData }) {
                 <span key={`${link.claimId}-${i}`}>
                   {i > 0 ? ", " : ""}
                   <Source id={link.claimId} lead={lead()}>{link.label}</Source>
+                  {link.detail ? ` (${link.detail})` : ""}
                 </span>
               ))}
               {card.note ? `. ${card.note}` : ""}
@@ -181,18 +185,6 @@ function Field({ rows }: { rows: Profile[] }) {
   );
 }
 
-function LessonText({ shown }: { shown: LessonShown }) {
-  return (
-    <>
-      <span className="b-clamp">{shown.text}</span>
-      <Mark show={shown.reading} />
-      <a href={`#${lessonAnchor(shown.lesson.id)}`} className="b-link b-more">
-        {WORDS.lessonLink}
-      </a>
-    </>
-  );
-}
-
 const SCALE = { 1: "b-lane-1", [-1]: "b-lane-m1", 2: "b-lane-2", [-2]: "b-lane-m2" } as const;
 
 const Names = ({ names, claimIds }: { names: string[]; claimIds: string[] }) => (
@@ -245,6 +237,11 @@ function PriceLadder({ ladder }: { ladder: Ladder }) {
       {ladder.onRequest.length > 0 ? (
         <p className="b-note">
           {WORDS.ladderOnRequest}: {ladder.onRequest.join(", ")}
+        </p>
+      ) : null}
+      {ladder.nothing.length > 0 ? (
+        <p className="b-note">
+          {WORDS.ladderNothing}: {ladder.nothing.join(", ")}
         </p>
       ) : null}
       {ladder.noPeriod.length > 0 ? (
@@ -330,23 +327,12 @@ export function Brief({ report }: { report: Report }) {
             {WORDS.brief}
           </h2>
           <Head report={report} brief={brief} />
+          {/* On the screen these stand at the top of the report (Answer.tsx); here they are for the paper's first page. */}
+          <div className="hidden print:block">
+            <Matters report={report} brief={brief} id="print" />
+          </div>
           <Cards brief={brief} />
           <Field rows={brief.rows} />
-          {brief.todo.length > 0 ? (
-            <section aria-labelledby="brief-todo">
-              <h3 id="brief-todo" className="b-label">
-                {WORDS.todoTitle}
-              </h3>
-              <ul className="b-todo">
-                {brief.todo.map((shown) => (
-                  <li key={shown.lesson.id}>
-                    <span className={`b-kind b-kind-${shown.lesson.kind}`}>{REPORT_VIEW.lessonKind[shown.lesson.kind]}</span>
-                    <LessonText shown={shown} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
           {brief.hasReading ? <p className="b-note">{WORDS.readingNote}</p> : null}
         </div>
         <SheetFooter idea={report.idea} page={1} />
@@ -356,21 +342,6 @@ export function Brief({ report }: { report: Report }) {
         <div className="sheet-body">
           <PriceLadder ladder={brief.ladder} />
           <MapPicture map={brief.map} />
-          {brief.lessons.length > 0 ? (
-            <section aria-labelledby="brief-lessons">
-              <h3 id="brief-lessons" className="b-label">
-                {WORDS.lessonsTitle}
-              </h3>
-              <ul className="b-three">
-                {brief.lessons.map((shown) => (
-                  <li key={shown.lesson.id} className="b-card">
-                    <span className={`b-kind b-kind-${shown.lesson.kind}`}>{REPORT_VIEW.lessonKind[shown.lesson.kind]}</span>
-                    <LessonText shown={shown} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
         </div>
         <SheetFooter idea={report.idea} page={2} />
       </div>

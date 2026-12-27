@@ -166,7 +166,7 @@ describe("the Markdown", () => {
     expect(headings).toEqual(["Contents", "1. Market on one page", "2. Positioning", "3. Pricing ladder", "4. Offer", "5. How they sell", "6. Customer voice", "7. Lessons for you", "8. Sources and limits"]);
     expect(text).toContain("[https://acme.example.com/pricing](https://acme.example.com/pricing)");
     expect(text).toContain("> Pro $19 per user per month");
-    expect(text).toContain("**Reading.**");
+    expect(text).toContain("**Partly stated.**");
     expect(text).toContain("Not in this report yet.");
   });
 

@@ -1354,6 +1354,11 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.b-against {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .b-headline {
   margin-top: 0.75rem;
   font-size: 2.25rem;
@@ -1906,6 +1911,10 @@
     grid-area: note;
     margin-top: 0;
     text-align: right;
+  }
+  .b-verdict .b-against {
+    grid-column: 1 / -1;
+    font-size: 10px;
   }
   .b-headline {
     margin-top: 2mm;

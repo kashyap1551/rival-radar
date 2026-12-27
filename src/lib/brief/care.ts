@@ -1,6 +1,6 @@
 import { CARE_VIEW as WORDS } from "../../app/wording";
 import type { Claim, Feature, Report } from "../report/types";
-import { entryPriceOf } from "./money";
+import { amountsOfClaim, entryPriceOf, forOtherCustomers, money } from "./money";
 import type { Profile } from "./profile";
 
 // Things a saved quote says that a figure alone leaves out (RR-75): that a price is an offer, that a free plan is only for people who look on, that two prices are billed in
@@ -25,6 +25,28 @@ export function enterpriseOnly(report: Report, rows: readonly Profile[]): string
     const priced = (report.pricing.find((p) => p.competitor === r.name)?.plans ?? []).filter((p) => entryPriceOf(claims.has(p.claimId) ? [claims.get(p.claimId)!] : []) !== null);
     return priced.length > 0 && priced.every((p) => /^enterprise\b/i.test(p.name.trim())) ? [r.name] : [];
   });
+}
+
+/**
+ * A plan cheaper than the price shown for a company, left out because its own words say it is for other customers (RR-49): a reader has to be told of it (walk finding 121).
+ * Prices are only compared when both name a month or a year, or neither does.
+ */
+export function cheaperForOthers(report: Report, row: Profile): { price: string; quote: string } | null {
+  const shown = row.entry;
+  if (!shown) return null;
+  const claims = new Map(report.claims.map((c) => [c.id, c]));
+  const left = (report.pricing.find((p) => p.competitor === row.name)?.plans ?? []).flatMap((p) => {
+    const claim = claims.get(p.claimId);
+    return claim && forOtherCustomers(claim) ? amountsOfClaim(claim).filter((a) => a.currency === shown.currency).map((a) => ({ ...a, quote: claim.quote })) : [];
+  });
+  const cheaper = left
+    .filter((a) => {
+      const year = a.period === "year" ? a.value : a.period === "month" ? a.value * 12 : null;
+      if (year !== null && shown.perYear !== null) return year < shown.perYear;
+      return year === null && shown.perYear === null && a.value < shown.value;
+    })
+    .sort((a, b) => a.value - b.value)[0];
+  return cheaper ? { price: money(cheaper.currency, cheaper.value), quote: cheaper.quote } : null;
 }
 
 /** One sentence when the monthly prices that stand side by side are billed in different ways, or null. */

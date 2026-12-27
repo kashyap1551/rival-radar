@@ -3,7 +3,7 @@ import { buildBrief, type Brief as BriefData, type Corner, type Ladder, type Mar
 import { money } from "@/lib/brief/money";
 import { footerText } from "@/lib/brief/print";
 import { shortAudience, type Profile } from "@/lib/brief/profile";
-import { shownVerdict } from "@/lib/brief/verdict";
+import { countsAgainst, shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
@@ -62,6 +62,11 @@ function Head({ report, brief }: { report: Report; brief: BriefData }) {
         <div className="b-verdict not-print:hidden" data-verdict="">
           <h3 className="b-label">{WORDS.verdictTitle}</h3>
           <p className="b-verdict-line">{verdict}</p>
+          {countsAgainst(verdict, brief.tally).map((words) => (
+            <p key={words} className="b-against">
+              {words}
+            </p>
+          ))}
           <p className="b-note">{WORDS.verdictNote} {CARE_VIEW.lineLimit}</p>
         </div>
       ) : null}
@@ -105,7 +110,7 @@ function Cards({ brief }: { brief: BriefData }) {
   );
 }
 
-function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, unmatched: boolean) {
+function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, unmatched: boolean, other: string | undefined) {
   if (unmatched)
     return (
       <a href={viewHref("pricing")} className="b-link">
@@ -118,6 +123,7 @@ function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, 
     <>
       <Source id={entry.claimId} lead={lead}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
       {large ? ` (${CARE_VIEW.enterprise})` : null}
+      {other ? ` (${CARE_VIEW.otherPlanCell(other)})` : null}
       {offer ? ` (${CARE_VIEW.offerShort})` : null}
       <Mark show={entry.reading} />
     </>
@@ -131,7 +137,7 @@ const Dash = () => (
   </>
 );
 
-function Field({ rows, large, viewers, offers, unmatched }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[] }) {
+function Field({ rows, large, viewers, offers, unmatched, otherPlans }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[]; otherPlans: Record<string, string> }) {
   return (
     // No landmark here: the scrolling table below is the region with this name (RR-47: two landmarks may not share a name).
     <section>
@@ -170,7 +176,7 @@ function Field({ rows, large, viewers, offers, unmatched }: { rows: Profile[]; l
                       <Dash />
                     )}
                   </td>
-                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name), unmatched.includes(row.name))}</td>
+                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name), unmatched.includes(row.name), otherPlans[row.name])}</td>
                   <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan} lead={lead()}>{viewers.includes(row.name) ? CARE_VIEW.viewers : WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.buy}>
@@ -265,9 +271,9 @@ function PriceLadder({ ladder, unmatched }: { ladder: Ladder; unmatched: string[
           {WORDS.ladderNothing}: {ladder.nothing.join(", ")}
         </p>
       ) : null}
-      {ladder.enterprise ? (
+      {ladder.planNotes ? (
         <p className="b-note">
-          {ladder.enterprise.map(WORDS.enterpriseOnly).join(" ")}
+          {ladder.planNotes.join(" ")}
         </p>
       ) : null}
       {ladder.noPeriod.length > 0 ? (
@@ -358,7 +364,7 @@ export function Brief({ report }: { report: Report }) {
             <Matters report={report} brief={brief} id="print" />
           </div>
           <Cards brief={brief} />
-          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} />
+          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} otherPlans={brief.otherPlans} />
           {brief.hasReading ? <p className="b-note">{WORDS.readingNote}</p> : null}
         </div>
         <SheetFooter idea={report.idea} page={1} />

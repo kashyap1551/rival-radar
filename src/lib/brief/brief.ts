@@ -8,7 +8,7 @@ import { changeSentence, firstChange, profilesOf, type Profile } from "./profile
 import { nothingAbout } from "./unknowns";
 import { checkedReport } from "../report/unsupported";
 import { CARE_VIEW } from "../../app/wording";
-import { lackUnproven, namesOf, priceUnproven, reviewedBy, BILLED_MONTHLY, BILLED_YEARLY, billedUnlike, enterpriseOnly, forViewersOnly, PLUS_VAT, usualPrice } from "./care";
+import { lackUnproven, namesOf, priceUnproven, reviewedBy, BILLED_MONTHLY, BILLED_YEARLY, billedUnlike, cheaperForOthers, enterpriseOnly, forViewersOnly, PLUS_VAT, usualPrice } from "./care";
 
 // The brief: two pages before everything else (RR-14, part B). Everything in it is counted or chosen by this code from the report's own data, and each line keeps the ids of the
 // claims it rests on. No AI. Pure: the same report gives the same brief. The rules are listed in docs/rounds/RR-14-report.md.
@@ -47,6 +47,8 @@ export type Ladder = {
   noPeriod: { name: string; shown: string; claimId: string }[];
   /** Those whose only price found is an Enterprise plan's. */
   enterprise?: string[];
+  /** What is said of those, and of a cheaper plan left out as being for other customers (RR-79). */
+  planNotes?: string[];
 };
 
 export type Corner = "small-self" | "large-self" | "small-sales" | "large-sales";
@@ -73,9 +75,15 @@ export type Brief = {
   offers: string[];
   /** Whose page showed sums that name no plan, and no plan's price was matched (RR-77). */
   unmatched: string[];
+  /** By company, the price of a cheaper plan left out as being for other customers (RR-79). */
+  otherPlans: Record<string, string>;
+  /** What code counted, to hold an AI's one line against (RR-79). */
+  tally: Tally;
   /** True when something shown on the two pages is marked as a reading, so that the mark is explained. */
   hasReading: boolean;
 };
+
+export type Tally = { total: number; priced: number; freePlan: number; trial: number; sales: number };
 
 /** A price this low or lower a year counts as "a low price" for the grey line, in each currency. */
 export const LOW_PRICE_BELOW: Record<string, number> = { $: 1_000, "£": 800, "€": 900, "₹": 80_000, "C$": 1_400, "A$": 1_500 };
@@ -118,10 +126,20 @@ function priceDetail(report: Report, row: Priced): string | undefined {
   return parts.length > 0 ? parts.join(", ") : undefined;
 }
 
+/** That a company's only price is an Enterprise plan's, and that a cheaper plan of it was left out as being for other customers (RR-79). */
+function planNotes(report: Report, rows: readonly Profile[]): string[] {
+  const large = enterpriseOnly(report, rows);
+  return rows.flatMap((r) => {
+    const other = cheaperForOthers(report, r);
+    if (!other) return large.includes(r.name) ? [WORDS.enterpriseOnly(r.name)] : [];
+    return [CARE_VIEW.planLeftOut(r.name, other.price, other.quote), ...(large.includes(r.name) ? [CARE_VIEW.restEnterprise] : [])];
+  });
+}
+
 /** What the price card says under its names: a price it had to leave out, and a plan that its own pages give two prices for. */
 function priceNote(report: Report, rows: readonly Profile[]): string | undefined {
   const unstated = rows.flatMap((r) => (r.entry && r.entry.perYear === null ? [`${r.name} (${money(r.entry.currency, r.entry.value)})`] : []));
-  const notes = [unstated.length > 0 ? WORDS.priceUnstated(unstated.join(", ")) : null, ...enterpriseOnly(report, rows).map(WORDS.enterpriseOnly), billedUnlike(report, rows), ...conflictWords(report)].filter((n): n is string => n !== null);
+  const notes = [unstated.length > 0 ? WORDS.priceUnstated(unstated.join(", ")) : null, ...planNotes(report, rows), billedUnlike(report, rows), ...conflictWords(report)].filter((n): n is string => n !== null);
   return notes.length > 0 ? notes.join(" ") : undefined;
 }
 
@@ -150,7 +168,7 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
     const links = list.map((r): Link => ({ label: r.name, claimId: r.entry.claimId, ...(priceDetail(report, r) ? { detail: priceDetail(report, r) } : {}) }));
     const note = priceNote(report, rows);
     // On paper each price already says how it is billed and the table says which is an Enterprise plan's, and the page has no room to say either twice.
-    const said = [...enterpriseOnly(report, rows).map(WORDS.enterpriseOnly), billedUnlike(report, rows)];
+    const said = [...planNotes(report, rows), billedUnlike(report, rows)];
     const paper = note ? said.reduce<string>((text, sentence) => (sentence ? text.replace(sentence, "") : text), note).replace(/\s+/g, " ").trim() : undefined;
     if (counts.currencies.length > 1) {
       cards.push({ id: "price", title: WORDS.priceTitle, value: WORDS.priceMixed, caption: WORDS.priceMixedCaption(counts.currencies.join(" and ")), source: WORDS.priceSource(list.length, m), links, ...(note ? { note, paperNote: paper } : {}) });
@@ -338,7 +356,10 @@ export function buildBrief(saved: Report): Brief {
   const rows = profilesOf(report);
   const counts = countsOf(rows);
   const large = enterpriseOnly(report, rows);
-  const ladder = { ...ladderOf(rows, nothingAbout(report)), ...(large.length > 0 ? { enterprise: large } : {}) };
+  const notes = planNotes(report, rows);
+  const ladder = { ...ladderOf(rows, nothingAbout(report)), ...(large.length > 0 ? { enterprise: large } : {}), ...(notes.length > 0 ? { planNotes: notes } : {}) };
+  const otherPlans = Object.fromEntries(rows.flatMap((r) => (cheaperForOthers(report, r) ? [[r.name, cheaperForOthers(report, r)!.price]] : [])));
+  const tally: Tally = { total: counts.total, priced: counts.priced.length, freePlan: counts.freePlan.length, trial: counts.trial.length, sales: counts.sales.length };
   const viewers = rows.filter((r) => forViewersOnly(report.claims.find((c) => c.id === r.freePlan))).map((r) => r.name);
   const mark = shownLesson(report, rows);
   const todo = report.lessons.filter((l) => l.kind === "gap" || l.kind === "avoid").slice(0, TODO_MAX).map(mark);
@@ -349,5 +370,5 @@ export function buildBrief(saved: Report): Brief {
   };
   const lessons = (["gap", "copy", "avoid"] satisfies LessonKind[]).flatMap((kind) => firstOf(kind) ?? []).map(mark);
   const hasReading = rows.some((r) => r.audience?.kind === "reading" || r.entry?.reading || r.buy?.reading) || [...todo, ...lessons].some((l) => l.reading);
-  return { ...headlineOf(report, counts), ...secondOf(counts, ladder), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, viewers, unmatched: unmatchedSums(report).map((s) => s.name), offers: rows.filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry?.claimId)?.quote ?? "")).map((r) => r.name), hasReading };
+  return { ...headlineOf(report, counts), ...secondOf(counts, ladder), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, otherPlans, tally, viewers, unmatched: unmatchedSums(report).map((s) => s.name), offers: rows.filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry?.claimId)?.quote ?? "")).map((r) => r.name), hasReading };
 }

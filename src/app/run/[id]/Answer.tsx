@@ -2,7 +2,7 @@ import { buildBrief } from "@/lib/brief/brief";
 import { changeRank, changeSentence } from "@/lib/brief/profile";
 import { copiesSpan } from "@/lib/brief/unknowns";
 import { beforeAfter, changesOf, priceChangesOf, statsOf, type Shown, type Stat, type StatId } from "@/lib/brief/screen";
-import { shownVerdict } from "@/lib/brief/verdict";
+import { countsAgainst, shownVerdict } from "@/lib/brief/verdict";
 import { dateInWords } from "@/lib/facts/words";
 import { COUNTRY_NAMES } from "@/lib/intake/types";
 import type { Report } from "@/lib/report/types";
@@ -24,6 +24,11 @@ function Head({ report, startup, meta }: { report: Report; startup?: string; met
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 flex-1 basis-96">
         <h1 className={title}>{verdict ?? brief.headline}</h1>
+        {(verdict ? countsAgainst(verdict, brief.tally) : []).map((words) => (
+          <p key={words} className="mt-1 text-sm font-medium" data-against="">
+            {words}
+          </p>
+        ))}
         {verdict ? <p className="meta mt-1 text-sm text-muted">{BRIEF_VIEW.verdictNote} {CARE_VIEW.lineLimit}</p> : null}
         <p className="mt-1 text-sm text-muted wrap-anywhere">{startup ?? report.idea}</p>
         {startup ? null : (

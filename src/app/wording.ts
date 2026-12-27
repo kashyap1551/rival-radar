@@ -843,6 +843,15 @@ export const CARE_VIEW = {
   pageOf: "of",
   // DRAFT (RR-78): after the approved note under an AI's top line, so that "checked" is not read as more than it is.
   lineLimit: "Code checked its names and numbers, not what it means.",
+  // Under an AI's one line, when what it says about most, all or none is not what code counted (RR-79).
+  countPriced: (n: number, of: number) => `Our own count is different: a price for a month or a year was found for ${n} of ${of}.`,
+  countFreePlan: (n: number, of: number) => `Our own count is different: a free plan was found for ${n} of ${of}.`,
+  countTrial: (n: number, of: number) => `Our own count is different: a free trial was found for ${n} of ${of}.`,
+  countSales: (n: number, of: number) => `Our own count is different: ${n} of ${of} were found to sell through a sales call.`,
+  // A cheaper plan that is left out because its own words say it is for other customers (RR-79).
+  planLeftOut: (name: string, price: string, quote: string) => `For ${name}, a ${price} plan is left out: its own words say it is for other customers (“${quote}”).`,
+  restEnterprise: "Of its other plans, only an Enterprise plan's price was found.",
+  otherPlanCell: (price: string) => `a ${price} plan is for other customers`,
   sumsIntro: (names: string, n: number) => `${names} ${n === 1 ? "also shows" : "also show"} sums on ${n === 1 ? "its own page" : "their own pages"} that name no plan:`,
   noMatched: (names: string, n: number) => `No plan’s price was matched for ${names}. The sums read on ${n === 1 ? "its page" : "their pages"} are under Pricing.`,
   listedOne: "Under each count is a list of every text it counts.",

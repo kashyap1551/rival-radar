@@ -1,13 +1,13 @@
 import { SHAPES } from "../ai/shapes";
 import { z } from "zod";
-import { BRIEF_VIEW as WORDS, REPORT_VIEW } from "../../app/wording";
+import { BRIEF_VIEW as WORDS, CARE_VIEW, REPORT_VIEW } from "../../app/wording";
 import { AiError, type GroqClient } from "../ai/groq";
 import type { Job } from "../ai/models";
 import { genericPhrasesIn } from "../generic-phrases";
 import { COUNTRY_NAMES, type Mode } from "../intake/types";
 import { numbersIn } from "../report/lessons";
 import type { Report } from "../report/types";
-import { buildBrief, type Brief, type Corner } from "./brief";
+import { buildBrief, type Brief, type Corner, type Tally } from "./brief";
 import { money } from "./money";
 
 // The brief's one-line verdict (RR-15, part C): one sentence, written by AI from the brief's own lines and nothing else, and shown only when this code finds nothing in it that the lines do
@@ -122,6 +122,37 @@ export function checkVerdict(sentence: string, lines: readonly string[]): string
   if (words > VERDICT_MAX_WORDS) failures.push(`it has ${words} words, and at most ${VERDICT_MAX_WORDS} are allowed`);
   if (!isOneSentence(text)) failures.push("it is not one sentence");
   return failures;
+}
+
+// ── Held against the count ──────────────────────────────────────────────────────────────────────────────────────────────
+// The check above reads names and numbers, not meaning: "most publish no price" passes where most do (walk finding 99). What a line says about all, most, few or none, of four
+// things that code counts, is held against that count; the line stays, and the count is put under it (RR-79). Any other meaning is still not checked, and the page says so.
+
+const COUNTED: { key: Exclude<keyof Tally, "total">; about: RegExp; words: (n: number, of: number) => string }[] = [
+  { key: "trial", about: /\btrials?\b/, words: CARE_VIEW.countTrial },
+  { key: "freePlan", about: /\bfree (?:plan|tier|version)s?\b/, words: CARE_VIEW.countFreePlan },
+  { key: "priced", about: /\bpric(?:e|es|ing)\b/, words: CARE_VIEW.countPriced },
+  { key: "sales", about: /\bsales (?:call|team|rep)s?\b|\bdemos?\b/, words: CARE_VIEW.countSales },
+];
+const HOW_MANY =
+  /\b(no (?:competitors?|rivals?|one)|nobody|none|all|every|each|most|few)\b(?: of (?:them|these|the))?(?: \d+| two| three| four| five| six| seven| eight)?(?: (?:competitors?|rivals?|compan(?:y|ies)|vendors?|tools|apps|products))?(?: here| read| listed)? (publish(?:es)?|shows?|lists?|hides?|offers?|have|has|gives?|sells?|requires?|asks?|keeps?|lacks?|do not|don't|does not|doesn't)\b(.*)$/;
+
+/** The counted sentences that a line disagrees with. Empty when it says nothing of the kind, or agrees. */
+export function countsAgainst(sentence: string, tally: Tally): string[] {
+  const clauses = sentence.toLowerCase().replace(/’/g, "'").split(/[,;:]|\b(?:so|but|while|and|yet|because|which)\b/);
+  return clauses.flatMap((clause): string[] => {
+    const said = HOW_MANY.exec(clause.trim());
+    if (!said || tally.total === 0) return [];
+    const [, howMany, verb, rest] = said;
+    const subject = COUNTED.map((c) => ({ ...c, at: `${verb}${rest}`.search(c.about) })).filter((c) => c.at >= 0).sort((a, b) => a.at - b.at)[0];
+    if (!subject) return [];
+    const not = /^(?:hides?|lacks?|do not|don't|does not|doesn't)$/.test(verb) || /^\s*(?:no|not|without)\b|\b(?:hidden|private)\b/.test(rest);
+    const has = tally[subject.key];
+    const [some, total] = [has * 2, tally.total];
+    const none = /^(?:no |nobody|none)/.test(howMany);
+    const agrees = none ? (not ? has === total : has === 0) : /^(?:all|every|each)$/.test(howMany) ? (not ? has === 0 : has === total) : howMany === "most" ? (not ? some < total : some > total) : not ? some > total : some < total;
+    return agrees ? [] : [subject.words(has, total)];
+  });
 }
 
 /** The line a report may show: its saved verdict, only if it passes the check against the brief as it is drawn now. */

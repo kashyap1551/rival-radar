@@ -29,4 +29,4 @@ Speed is the middle of 5 tries on a phone-sized screen with the processor slowed
 
 The complete checks before any change: type check, lint (0 errors, 0 warnings), 1,888 unit tests, build and bundle scan passed; 443 browser tests passed and 49 were skipped on purpose.
 
-The complete checks after the last change of code: type check, lint (0 errors, 0 warnings), 1,960 unit tests, build and bundle scan passed; 501 browser tests passed and 61 were skipped on purpose.
+The complete checks after the last change of code: type check, lint (0 errors, 0 warnings), 1,960 unit tests, build and bundle scan passed; 503 browser tests passed and 61 were skipped on purpose.

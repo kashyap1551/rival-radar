@@ -2,6 +2,8 @@
 
 Read on 27 December 2026 by the builder (an AI), from public pages only: [Crayon](https://crayon.co/), [its page about battlecards](https://www.crayon.co/success/modern-battlecard-blueprint), [Klue](https://klue.com/) and [Kompyte](https://kompyte.com/). Klue's help centre could not be read (the page came back with its title only). No export format, one-page summary, print view or date on each item was seen on the pages read, which is not the same as the products not having them. No design, words or pictures were copied.
 
+The middle column is how Rival Radar stood when this was written, before that night's repairs. What became of each "We should have it" row is in [the list of findings](rounds/RR-68-issues.md).
+
 These are products that a company pays to watch its competitors all year. Rival Radar makes one report for a founder who has only an idea, so much of what they offer is not its job.
 
 | What is taken for granted there | Does Rival Radar have it? | Answer |

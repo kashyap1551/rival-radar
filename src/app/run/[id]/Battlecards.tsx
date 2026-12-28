@@ -1,4 +1,5 @@
 import { money } from "@/lib/brief/money";
+import { printedPrices } from "@/lib/brief/printed";
 import { changeSentence, firstChange, profilesOf, type Profile } from "@/lib/brief/profile";
 import { claimAnchor } from "./Brief";
 import { dateInWords } from "@/lib/facts/words";
@@ -28,11 +29,12 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function Card({ profile, row, thin, why, change, claims }: { profile: Profile; row: SummaryRow | undefined; thin: string | null; why: string[]; change: Change | null; claims: Claim[] }) {
+/** `printed`: the price the company's page prints where none could be tied to a plan (RR-84). */
+function Card({ profile, row, thin, why, change, claims, printed }: { profile: Profile; row: SummaryRow | undefined; thin: string | null; why: string[]; change: Change | null; claims: Claim[]; printed: string | undefined }) {
   const { audience, promise, entry, freePlan, freeTrial, buy, features } = profile;
   // The first quote of a card is the one that shows it opens (RR-35); the others are underlined when pointed at.
   const lead = firstOnly();
-  const found = audience || promise || entry || freePlan || freeTrial || buy || change || features.length > 0;
+  const found = audience || promise || entry || printed || freePlan || freeTrial || buy || change || features.length > 0;
   return (
     <li className="b-card b-battle" id={`card-${profile.domain}`}>
       <h3>
@@ -60,6 +62,12 @@ function Card({ profile, row, thin, why, change, claims }: { profile: Profile; r
             <Line label={WORDS.card.entry}>
               <Source lead={lead()} id={entry.claimId}>{entry.perYear === null ? WORDS.noPeriod(money(entry.currency, entry.value)) : WORDS.aYear(money(entry.currency, entry.perYear), entry.perSeat)}</Source>
               <Mark show={entry.reading} />
+            </Line>
+          ) : printed ? (
+            <Line label={WORDS.card.entry}>
+              <a href={viewHref("pricing")} className="b-link">
+                {printed}
+              </a>
             </Line>
           ) : null}
           {freePlan || freeTrial ? (
@@ -138,6 +146,7 @@ export function Battlecards({ report }: { report: Report }) {
   if (profiles.length === 0) return null;
   const rows = new Map(summaryOf(report).map((row) => [row.name, row]));
   const read = pagesSpan(report);
+  const printed = new Map(printedPrices(report).map((p) => [p.name, p.price]));
   const pages = Array.from({ length: Math.ceil(profiles.length / CARDS_A_PAGE) }, (_, i) => profiles.slice(i * CARDS_A_PAGE, (i + 1) * CARDS_A_PAGE));
   return (
     <section aria-labelledby="h-battlecards" id="battlecards" className="b-brief">
@@ -162,7 +171,7 @@ export function Battlecards({ report }: { report: Report }) {
             ) : null}
             <ul className="b-battles">
               {page.map((profile) => (
-                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} thin={thinSentence(report, profile.name)} why={whyNothing(report, profile.name)} change={firstChange([...(report.positioning.find((p) => p.competitor === profile.name)?.changes ?? []), ...(report.pricing.find((p) => p.competitor === profile.name)?.priceMoves ?? [])])} claims={report.claims.filter((c) => c.competitor === profile.name)} />
+                <Card key={profile.domain} profile={profile} row={rows.get(profile.name)} thin={thinSentence(report, profile.name)} why={whyNothing(report, profile.name)} change={firstChange([...(report.positioning.find((p) => p.competitor === profile.name)?.changes ?? []), ...(report.pricing.find((p) => p.competitor === profile.name)?.priceMoves ?? [])])} claims={report.claims.filter((c) => c.competitor === profile.name)} printed={printed.get(profile.name)} />
               ))}
             </ul>
           </div>

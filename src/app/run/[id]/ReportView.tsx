@@ -567,11 +567,13 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                 const shown = (id: string | null) => (id ? claims.get(id) : undefined);
                 // A competitor with nothing at all is one line and the pages that were looked at, not four headings that each say it (RR-51).
                 if (row.plans.length === 0 && row.freeTier !== "yes" && row.trial !== "yes" && row.priceMoves.length === 0 && !row.olderFreeTier && !row.olderTrial) {
+                  // Where the page prints a price that names no plan, neither sentence of nothing found is true: the price stands alone (RR-84).
+                  const thin = thinSentence(report, row.competitor);
                   return (
                     <li key={row.competitor} className={card}>
                       <h3 className="font-medium">{row.competitor}</h3>
-                      <p className="mt-2 text-sm">{REPORT_VIEW.nothingPriced}</p>
-                      <p className="mt-1 text-sm">{thinSentence(report, row.competitor)}</p>
+                      {thin ? <p className="mt-2 text-sm">{REPORT_VIEW.nothingPriced}</p> : null}
+                      {thin ? <p className="mt-1 text-sm">{thin}</p> : null}
                       <Sums list={unmatched.get(row.competitor)} />
                       {row.notFound.filter((text) => !unmatched.has(row.competitor) || !PLAN_PRICES.test(text)).map((text) => (
                         <p key={text} className="mt-1 text-sm text-muted">

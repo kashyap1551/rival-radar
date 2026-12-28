@@ -45,11 +45,11 @@ const hasPriceSide = (report: Report, name: string): { price: boolean; free: boo
   return { price, free: row?.freeTier === "yes" || row?.trial === "yes" };
 };
 
-/** For a competitor with no price, no free plan and no free trial: how much of it was read, and what to do by hand. Null for every other one. */
+/** For a competitor with no price, tied to a plan or only printed, no free plan and no free trial: how much of it was read, and what to do by hand. Null for every other one. */
 export function thinSentence(report: Report, name: string): string | null {
   const competitor = report.competitors.find((c) => c.name === name);
   const { price, free } = hasPriceSide(report, name);
-  if (!competitor || price || free) return null;
+  if (!competitor || price || free || printedPrices(report).some((p) => p.name === name)) return null;
   const pages = pagesReadOf(report, name);
   return pages === 0 ? WORDS.noneRead(name, competitor.domain) : WORDS.thin(name, pages, competitor.domain);
 }

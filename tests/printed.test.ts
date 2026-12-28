@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Battlecards } from "@/app/run/[id]/Battlecards";
 import { Before } from "@/app/run/[id]/Before";
 import { Brief } from "@/app/run/[id]/Brief";
 import { MarketMap } from "@/app/run/[id]/MarketMap";
 import { Matters } from "@/app/run/[id]/Matters";
-import { BEFORE_VIEW, BRIEF_VIEW, CARE_VIEW, MAP_VIEW } from "@/app/wording";
+import { ReportView } from "@/app/run/[id]/ReportView";
+import { BEFORE_VIEW, BRIEF_VIEW, CARE_VIEW, MAP_VIEW, REPORT_VIEW } from "@/app/wording";
 import { beforeYouBuild } from "@/lib/brief/before";
 import { thingOf } from "@/lib/brief/ideaWords";
 import { buildBrief, ladderOf } from "@/lib/brief/brief";
@@ -14,7 +16,7 @@ import { money } from "@/lib/brief/money";
 import { nextSteps } from "@/lib/brief/next";
 import { companiesAsking, printedPrices } from "@/lib/brief/printed";
 import { profilesOf } from "@/lib/brief/profile";
-import { unknownsOf } from "@/lib/brief/unknowns";
+import { thinSentence, unknownsOf } from "@/lib/brief/unknowns";
 import { countedShown, WHOSE_PAGES_READ } from "@/lib/report/denominator";
 import { parseReportFile } from "@/lib/report/file";
 import type { Report, Sum } from "@/lib/report/types";
@@ -128,6 +130,31 @@ describe("who asks money", () => {
     const between = { name: "Otter Business", currency: "$", perYear: [600], price: "", sentence: "", sum: sumOf("Otter Business", money("$", 50)) };
     expect(ladderOf(rows, new Set(), [between]).gap).toBeNull();
     expect(ladderOf(rows, new Set(), [{ ...between, perYear: [60] }]).gap).toMatchObject({ low: 100, high: 2000 });
+  });
+});
+
+// A printed price and nothing else: no plan, no free plan, no free trial. None of the saved samples has such a company, a new report can.
+describe("a company whose only price is a printed one, with no free plan and no free trial", () => {
+  const bare: Report = { ...onlyPrinted, pricing: onlyPrinted.pricing.map((row) => ({ ...row, freeTier: "unknown", trial: "unknown", priceMoves: [], olderFreeTier: null, olderTrial: null })) };
+  const card = (report: Report) => text(renderToStaticMarkup(createElement(Battlecards, { report })).split(/(?=<li class="b-card b-battle")/).find((one) => one.includes('id="card-gong.io"'))!);
+
+  it("is not said to have no price, and its battlecard shows the printed one", () => {
+    expect(thinSentence(bare, "Gong.io")).toBeNull();
+    expect(card(bare)).toContain("$5 a month, plan not named");
+    expect(card(bare)).not.toContain(BRIEF_VIEW.nothingFound);
+  });
+
+  it("shows the price alone in the price part, without a sentence that nothing was found", () => {
+    const whole = renderToStaticMarkup(createElement(ReportView, { report: bare }));
+    const part = text(whole.slice(whole.indexOf('id="section-pricing"')));
+    expect(part).toContain("“$5 a month”");
+    expect(part.slice(0, part.indexOf("“$5 a month”"))).not.toContain(REPORT_VIEW.nothingPriced);
+  });
+
+  it("has a card that says the price where nothing else was kept about it", () => {
+    const only: Report = { ...bare, claims: bare.claims.filter((claim) => claim.competitor !== "Gong.io"), positioning: bare.positioning.filter((row) => row.competitor !== "Gong.io") };
+    expect(card(only)).toContain("$5 a month, plan not named");
+    expect(card(only)).not.toContain(BRIEF_VIEW.nothingFound);
   });
 });
 

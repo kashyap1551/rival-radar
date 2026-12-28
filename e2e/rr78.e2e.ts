@@ -6,7 +6,9 @@ import { sampleFile } from "@/lib/samples/list";
 test("the price ladder does not say no price was found for a company whose page showed sums", async ({ page }) => {
   await page.goto("/samples/uk-mtd-bookkeeping");
   const ladder = page.locator('section[aria-labelledby="brief-ladder"]');
-  await expect(ladder.locator("[data-sums]")).toContainText(`${CARE_VIEW.sumsCell}: FreeAgent Accounting, Xero Accounting`);
+  // RR-84: they stand under a heading of their own, each with the price its page prints.
+  await expect(ladder.locator("[data-printed]")).toContainText(CARE_VIEW.sumsTitle);
+  for (const name of ["FreeAgent Accounting", "Xero Accounting"]) await expect(ladder.locator("[data-printed]")).toContainText(`${name} prints £`);
   const none = ladder.locator("p", { hasText: BRIEF_VIEW.ladderOnRequest });
   await expect(none).toContainText("QuickBooks Self-Employed");
   await expect(none).not.toContainText("Xero");

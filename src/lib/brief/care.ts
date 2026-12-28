@@ -102,9 +102,9 @@ export const namesOf = (name: string): string => {
 };
 
 /** The first company that a lesson says others are "priced out" of, or whose price it calls high, while no price of it was found (RR-73). */
-export function priceUnproven(rows: readonly Profile[], text: string): string | null {
+export function priceUnproven(rows: readonly Profile[], text: string, printed: ReadonlySet<string> = new Set()): string | null {
   for (const row of rows) {
-    if (row.entry) continue;
+    if (row.entry || printed.has(row.name)) continue;
     const names = namesOf(row.name);
     if (new RegExp(`\\bpriced out of (?:${names})\\b|\\b(?:${names})(?:['’]s)?\\s+(?:high|expensive|steep)\\s+(?:price|pricing)`, "i").test(text)) return row.name;
   }

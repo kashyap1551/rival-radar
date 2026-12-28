@@ -7,6 +7,7 @@ import { motionShown } from "@/lib/brief/profile";
 import { changesOf } from "@/lib/brief/screen";
 import { dateInWords } from "@/lib/facts/words";
 import { hasMap } from "@/lib/map/map";
+import { countedShown } from "@/lib/report/denominator";
 import { exportReportJson } from "@/lib/report/file";
 import { reportToMarkdown } from "@/lib/report/markdown";
 import { playerLabel } from "@/lib/report/players";
@@ -33,7 +34,7 @@ import { Playcards } from "./Playcards";
 import { Quote, ShortList, Source } from "./PrintShort";
 import { RecheckResults } from "./RecheckResults";
 import { VoiceBody } from "./VoiceList";
-import { lessonDoubt, reviewedBy } from "@/lib/brief/brief";
+import { lessonDoubt, printedNames, reviewedBy } from "@/lib/brief/brief";
 import { profilesOf } from "@/lib/brief/profile";
 import { checkedReport } from "@/lib/report/unsupported";
 import { nearEntry } from "@/lib/brief/care";
@@ -143,7 +144,8 @@ function ChangeLine({ change, anchor }: { change: Change; anchor?: string }) {
 /** The number of a section, on the screen only. */
 const SectionNumber = ({ n }: { n: number }) => <span className="no-print">{n}. </span>;
 
-type Known = { claims: Map<string, Claim>; counted: Map<string, Report["counted"][number]>; changes: Map<string, Change> };
+/** `listed`: how many companies the report lists. */
+type Known = { claims: Map<string, Claim>; counted: Map<string, Report["counted"][number]>; changes: Map<string, Change>; listed: number };
 
 /** What a lesson or a role rests on: the claims (with their quotes) and the counted numbers. */
 function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
@@ -159,7 +161,7 @@ function Cites({ ids, known }: { ids: readonly string[]; known: Known }) {
           <ClaimLine claim={claim} />
         ) : number ? (
           <p className="wrap-anywhere">
-            {number.text} <span className={badge}>{number.example ? REPORT_VIEW.picked : REPORT_VIEW.counted}</span>
+            {countedShown(number, known.listed)} <span className={badge}>{number.example ? REPORT_VIEW.picked : REPORT_VIEW.counted}</span>
           </p>
         ) : (
           <p className="text-muted">{REPORT_VIEW.unknownId(id)}</p>
@@ -203,7 +205,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
   const counted = useMemo(() => new Map(report.counted.map((n) => [n.id, n])), [report]);
   const changes = useMemo(() => new Map([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)].map((c) => [c.id, c])), [report]);
   const unmatched = useMemo(() => new Map(unmatchedSums(report).map((s) => [s.name, s.sums])), [report]);
-  const known: Known = { claims, counted, changes };
+  const known: Known = { claims, counted, changes, listed: report.competitors.length };
   const proofs = useMemo(() => proofsOf(report), [report]);
   const hasChanges = changesOf(report).length > 0;
   const mapped = hasMap(report);
@@ -848,7 +850,7 @@ export function ReportView({ report, startup, meta, writing }: { report: Report;
                 <ol className="mt-4 space-y-4">
                   {checked.lessons.map((lesson) => {
                     const reading = lesson.claimIds.some((id) => claims.get(id)?.kind === "reading");
-                    const unproven = lessonDoubt(profilesOf(report), lesson.text, reviewedBy(report, lesson.claimIds));
+                    const unproven = lessonDoubt(profilesOf(report), lesson.text, reviewedBy(report, lesson.claimIds), printedNames(report));
                     return (
                       <li key={lesson.id} id={lessonAnchor(lesson.id)} className={card}>
                         <p className="text-sm font-medium text-muted">

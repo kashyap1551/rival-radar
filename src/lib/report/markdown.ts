@@ -7,7 +7,8 @@ import { COUNTRY_NAMES } from "../intake/types";
 import { statusOf } from "../recheck/status";
 import { playerLabel } from "./players";
 import { HN_MIN_ABOUT, type Change, type Claim, type Recheck, type Report, type VoiceCounts } from "./types";
-import { lessonDoubt, reviewedBy } from "../brief/brief";
+import { countedShown } from "./denominator";
+import { lessonDoubt, printedNames, reviewedBy } from "../brief/brief";
 import { checkedReport } from "./unsupported";
 import { profilesOf } from "../brief/profile";
 import { unmatchedSums } from "../brief/sums";
@@ -85,7 +86,7 @@ export function reportToMarkdown(saved: Report): string {
   const report = checkedReport(saved);
   const byId = new Map<string, { text: string; url: string | null; label?: string }>();
   for (const claim of report.claims) byId.set(claim.id, { text: claim.text, url: claim.sourceUrl });
-  for (const n of report.counted) byId.set(n.id, { text: n.text, url: null, label: (n.example ? REPORT_VIEW.picked : REPORT_VIEW.counted).toLowerCase() });
+  for (const n of report.counted) byId.set(n.id, { text: countedShown(n, report.competitors.length), url: null, label: (n.example ? REPORT_VIEW.picked : REPORT_VIEW.counted).toLowerCase() });
   const cited = (ids: readonly string[]) =>
     ids
       .map((id) => {
@@ -198,7 +199,7 @@ export function reportToMarkdown(saved: Report): string {
     if (report.lessons.length < 5) out.push(REPORT_VIEW.fewLessons(report.lessons.length), "");
     const rows = profilesOf(report);
     const unproven = (text: string, claimIds: readonly string[]) => {
-      const doubt = lessonDoubt(rows, text, reviewedBy(report, claimIds));
+      const doubt = lessonDoubt(rows, text, reviewedBy(report, claimIds), printedNames(report));
       return doubt ? ` ${escape(doubt)}` : "";
     };
     report.lessons.forEach((lesson, i) => {

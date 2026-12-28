@@ -58,6 +58,12 @@ export function nextSteps(report: Report): NextStep[] {
     const said = saidPrice(report, new Set(missing.map((r) => r.name)));
     const all = [
       text,
+      // A price that was found and is no entry price is said here too, so that "not found" and the price part don't seem to disagree (RR-84).
+      ...missing.flatMap((r) => {
+        if (!r.entry || !(r.entry.value > 0)) return [];
+        if (r.entry.perYear === null) return [`${CARE_VIEW.printsUnstated(r.name, money(r.entry.currency, r.entry.value), large.has(r.name))}.`];
+        return [BRIEF_VIEW.enterpriseOnly(r.name)];
+      }),
       ...(said ? [said.text] : []),
       ...(paid.length + seen.length < 2 ? [CARE_VIEW.tooLittle] : []),
       ...(seen.length > 0 ? [CARE_VIEW.sumsIntro(joinNames(seen.map((s) => s.name)), seen.length)] : []),

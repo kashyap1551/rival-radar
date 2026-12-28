@@ -1,6 +1,7 @@
 import { lessonLabel } from "@/lib/report/shownWords";
 import type { Brief } from "@/lib/brief/brief";
 import { nextSteps } from "@/lib/brief/next";
+import { printedPrices } from "@/lib/brief/printed";
 import { unknownsOf } from "@/lib/brief/unknowns";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
@@ -16,6 +17,7 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
   const unknowns = unknownsOf(report);
   // On the screen only (RR-75): the paper's first page has no room for it, and holds the prices as a table.
   const next = id === "screen" ? nextSteps(report) : [];
+  const printed = new Map(printedPrices(report).map((p) => [p.name, p.sentence]));
   return (
     <>
       {brief.lessons.length > 0 ? (
@@ -90,7 +92,7 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
                 {step.text}
                 {step.sums?.map(({ name, sums }) => (
                   <span key={name} className="mt-1 block" data-sums="">
-                    <span className="font-medium">{name}:</span>{" "}
+                    <span className="font-medium">{printed.get(name) ?? name}:</span>{" "}
                     {sums.map((sum) => (
                       <span key={sum.quote} className="block">
                         <a href={sum.sourceUrl} target="_blank" rel="noopener noreferrer" className="b-link">

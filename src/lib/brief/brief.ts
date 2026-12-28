@@ -1,3 +1,4 @@
+import { printedPrices, type Printed } from "./printed";
 import { unmatchedSums } from "./sums";
 import { BRIEF_VIEW as WORDS, REPORT_VIEW } from "../../app/wording";
 import { cutAtWord } from "../day0/text";
@@ -75,6 +76,8 @@ export type Brief = {
   offers: string[];
   /** Whose page showed sums that name no plan, and no plan's price was matched (RR-77). */
   unmatched: string[];
+  /** The prices those pages print, in words (RR-84). */
+  printed: Printed[];
   /** By company, the price of a cheaper plan left out as being for other customers (RR-79). */
   otherPlans: Record<string, string>;
   /** What code counted, to hold an AI's one line against (RR-79). */
@@ -83,7 +86,8 @@ export type Brief = {
   hasReading: boolean;
 };
 
-export type Tally = { total: number; priced: number; freePlan: number; trial: number; sales: number };
+/** `printed`: companies whose page prints a price that no plan could be tied to (RR-84). */
+export type Tally = { total: number; priced: number; freePlan: number; trial: number; sales: number; printed?: number };
 
 /** A price this low or lower a year counts as "a low price" for the grey line, in each currency. */
 export const LOW_PRICE_BELOW: Record<string, number> = { $: 1_000, "£": 800, "€": 900, "₹": 80_000, "C$": 1_400, "A$": 1_500 };
@@ -172,11 +176,14 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
     const printed = note ? said.reduce<string>((text, sentence) => (sentence ? text.replace(sentence, "") : text), note).replace(/\s+/g, " ").trim() : undefined;
     // A company whose page shows sums that name no plan is said to show them, or "the one company whose price was found" reads as if its pages named none (RR-82). On screen only.
     const sums = unmatchedSums(report).map((s) => s.name);
-    const beside = sums.length > 0 ? WORDS.sumsBeside(joinNames(sums), sums.length) : null;
+    const printed_ = printedPrices(report);
+    const beside = sums.length > 0 ? [WORDS.sumsBeside(joinNames(sums), sums.length), ...printed_.map((p) => `${p.sentence}.`)].join(" ") : null;
+    const tied = printed_.length > 0;
+    const sourced = tied ? CARE_VIEW.tiedSource(list.length, m) : WORDS.priceSource(list.length, m);
     const shown = [note, beside].filter(Boolean).join(" ") || undefined;
     const paper = beside ? (printed ?? "") : printed;
     if (counts.currencies.length > 1) {
-      cards.push({ id: "price", title: WORDS.priceTitle, value: WORDS.priceMixed, caption: WORDS.priceMixedCaption(counts.currencies.join(" and ")), source: WORDS.priceSource(list.length, m), links, ...(shown ? { note: shown, paperNote: paper } : {}) });
+      cards.push({ id: "price", title: WORDS.priceTitle, value: WORDS.priceMixed, caption: WORDS.priceMixedCaption(counts.currencies.join(" and ")), source: sourced, links, ...(shown ? { note: shown, paperNote: paper } : {}) });
     } else {
       const [low, high] = [list[0], list[list.length - 1]];
       const one = low.entry.perYear === high.entry.perYear;
@@ -184,8 +191,8 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
         id: "price",
         title: one ? WORDS.priceTitleOne : WORDS.priceTitle,
         value: one ? money(low.entry.currency, low.entry.perYear) : `${money(low.entry.currency, low.entry.perYear)} to ${money(high.entry.currency, high.entry.perYear)}`,
-        caption: one ? WORDS.priceOne(list.length) : WORDS.priceCaption,
-        source: WORDS.priceSource(list.length, m),
+        caption: one ? (tied ? CARE_VIEW.tiedOne(list.length) : WORDS.priceOne(list.length)) : WORDS.priceCaption,
+        source: sourced,
         links,
         ...(shown ? { note: shown, paperNote: paper } : {}),
       });
@@ -231,24 +238,27 @@ function headlineOf(report: Report, counts: Counts): { headline: string; headlin
 
   const list = counts.priced;
   if (counts.currencies.length === 1 && list.length >= 2 && list[0].entry.perYear < list[list.length - 1].entry.perYear) {
-    return { headline: WORDS.headlinePrices(money(list[0].entry.currency, list[0].entry.perYear), money(list[0].entry.currency, list[list.length - 1].entry.perYear)), headlineRule: "prices" };
+    const say = printedPrices(report).length > 0 ? CARE_VIEW.tiedRange : WORDS.headlinePrices;
+    return { headline: say(money(list[0].entry.currency, list[0].entry.perYear), money(list[0].entry.currency, list[list.length - 1].entry.perYear)), headlineRule: "prices" };
   }
   const change = firstChange([...report.positioning.flatMap((p) => p.changes), ...report.pricing.flatMap((p) => p.priceMoves)]);
   if (change) return { headline: WORDS.headlineChange(change.competitor, WORDS.changedWhat[change.field], dateInWords(change.before.capturedAt), dateInWords(change.capturedAt)), headlineRule: "change" };
   if (shares[0]) return { headline: shares[0].text, headlineRule: shares[0].rule };
-  if (list[0]) return { headline: WORDS.headlineOnePrice(list[0].name, money(list[0].entry.currency, list[0].entry.perYear)), headlineRule: "one_price" };
+  if (list[0]) return { headline: (printedPrices(report).length > 0 ? CARE_VIEW.tiedHeadline : WORDS.headlineOnePrice)(list[0].name, money(list[0].entry.currency, list[0].entry.perYear)), headlineRule: "one_price" };
   return { headline: WORDS.headlineNone, headlineRule: "none" };
 }
 
 /** The grey line under the headline: what the counts point to, only when one of these rules fits. The first that fits is shown. */
-function secondOf(counts: Counts, ladder: Ladder): { second: string | null; secondRule: SecondRule | null } {
+function secondOf(counts: Counts, ladder: Ladder, printed: readonly Printed[]): { second: string | null; secondRule: SecondRule | null } {
   const m = counts.total;
   const mostSell = m >= 3 && counts.sales.length * 2 > m;
   const anyPrice = counts.priced.length > 0;
-  if (mostSell && counts.currencies.length === 1 && anyPrice && counts.priced[0].entry.perYear >= (LOW_PRICE_BELOW[counts.currencies[0]] ?? Infinity)) {
+  const low = LOW_PRICE_BELOW[counts.currencies[0] ?? ""] ?? Infinity;
+  // A printed price below that line says a low price is already there, though no plan could be tied to it (RR-84).
+  if (mostSell && counts.currencies.length === 1 && anyPrice && counts.priced[0].entry.perYear >= low && !printed.some((p) => p.currency === counts.currencies[0] && p.perYear.some((v) => v < low))) {
     return { second: WORDS.secondSelfServe, secondRule: "self_serve" };
   }
-  if (mostSell && !anyPrice && ladder.noPeriod.length === 0) return { second: WORDS.secondNoPrice, secondRule: "no_price" };
+  if (mostSell && !anyPrice && ladder.noPeriod.length === 0 && printed.length === 0) return { second: WORDS.secondNoPrice, secondRule: "no_price" };
   if (m >= 3 && counts.freePlan.length === 0 && counts.trial.length * 2 > m) return { second: WORDS.secondNoFreePlan, secondRule: "no_free_plan" };
   if (ladder.gap && ladder.currency) return { second: WORDS.secondGap(money(ladder.currency, ladder.gap.low), money(ladder.currency, ladder.gap.high)), secondRule: "price_gap" };
   return { second: null, secondRule: null };
@@ -257,7 +267,8 @@ function secondOf(counts: Counts, ladder: Ladder): { second: string | null; seco
 /** About how wide a label is, in percent of the ladder, from its longest line. */
 const labelWidth = (names: string[], price: string) => Math.min(28, Math.max(names.join(", ").length, price.length) * 0.95 + 2);
 
-export function ladderOf(rows: readonly Profile[], nothingFound: ReadonlySet<string> = new Set()): Ladder {
+/** `printed`: prices no plan could be tied to. They are not on the ladder, but no step that one of them stands in is called empty (RR-84). */
+export function ladderOf(rows: readonly Profile[], nothingFound: ReadonlySet<string> = new Set(), printed: readonly Printed[] = []): Ladder {
   const list = priced(rows);
   const currencies = currenciesOf(list);
   const onRequest = rows.filter((r) => !r.entry && !nothingFound.has(r.name)).map((r) => r.name);
@@ -289,7 +300,8 @@ export function ladderOf(rows: readonly Profile[], nothingFound: ReadonlySet<str
   let gap: Ladder["gap"] = null;
   for (let i = 1; i < points.length; i++) {
     const [low, high] = [points[i - 1], points[i]];
-    if (high.value / low.value >= GAP_TIMES && (!gap || high.value / low.value > gap.high / gap.low)) gap = { low: low.value, high: high.value, from: low.left, to: high.left };
+    const taken = printed.some((p) => p.currency === currency && p.perYear.some((v) => v > low.value && v < high.value));
+    if (!taken && high.value / low.value >= GAP_TIMES && (!gap || high.value / low.value > gap.high / gap.low)) gap = { low: low.value, high: high.value, from: low.left, to: high.left };
   }
   return { ...base, currency, points, gap, note: null };
 }
@@ -338,19 +350,22 @@ export function sellingUnproven(rows: readonly Profile[], text: string): string 
 }
 
 /** What code can see that a lesson rests on and was not found, in one sentence, or null. */
-export function lessonDoubt(rows: readonly Profile[], text: string, reviewed: ReadonlySet<string> = new Set()): string | null {
+export function lessonDoubt(rows: readonly Profile[], text: string, reviewed: ReadonlySet<string> = new Set(), printed: ReadonlySet<string> = new Set()): string | null {
   const lacking = lackUnproven(rows, text, reviewed);
   if (lacking) return REPORT_VIEW.lackUnproven(lacking);
   const selling = sellingUnproven(rows, text);
   if (selling) return REPORT_VIEW.sellingUnproven(selling);
-  const price = priceUnproven(rows, text);
+  const price = priceUnproven(rows, text, printed);
   return price ? REPORT_VIEW.priceUnproven(price) : null;
 }
+
+/** The companies whose page prints a price, for the check of a lesson that calls one unknown (RR-84). */
+export const printedNames = (report: Report): Set<string> => new Set(printedPrices(report).map((p) => p.name));
 
 const shownLesson = (report: Report, rows: readonly Profile[]) => {
   const readings = new Set(report.claims.filter((c) => c.kind === "reading").map((c) => c.id));
   const short = (text: string) => (text.length <= LESSON_CHARS ? text : `${cutAtWord(text, LESSON_CHARS - 1).replace(/[,;:]$/, "")}…`);
-  return (lesson: Lesson): LessonShown => ({ lesson, text: short(lesson.text), reading: Boolean(lesson.reading) || lesson.claimIds.some((id) => readings.has(id)), unproven: lessonDoubt(rows, lesson.text, reviewedBy(report, lesson.claimIds)) });
+  return (lesson: Lesson): LessonShown => ({ lesson, text: short(lesson.text), reading: Boolean(lesson.reading) || lesson.claimIds.some((id) => readings.has(id)), unproven: lessonDoubt(rows, lesson.text, reviewedBy(report, lesson.claimIds), printedNames(report)) });
 };
 
 /** The most lines of "What to do with this". */
@@ -362,18 +377,19 @@ export function buildBrief(saved: Report): Brief {
   const counts = countsOf(rows);
   const large = enterpriseOnly(report, rows);
   const notes = planNotes(report, rows);
-  const ladder = { ...ladderOf(rows, nothingAbout(report)), ...(large.length > 0 ? { enterprise: large } : {}), ...(notes.length > 0 ? { planNotes: notes } : {}) };
+  const printed = printedPrices(report);
+  const ladder = { ...ladderOf(rows, nothingAbout(report), printed), ...(large.length > 0 ? { enterprise: large } : {}), ...(notes.length > 0 ? { planNotes: notes } : {}) };
   const otherPlans = Object.fromEntries(rows.flatMap((r) => (cheaperForOthers(report, r) ? [[r.name, cheaperForOthers(report, r)!.price]] : [])));
-  const tally: Tally = { total: counts.total, priced: counts.priced.length, freePlan: counts.freePlan.length, trial: counts.trial.length, sales: counts.sales.length };
+  const tally: Tally = { total: counts.total, priced: counts.priced.length, freePlan: counts.freePlan.length, trial: counts.trial.length, sales: counts.sales.length, printed: printed.length };
   const viewers = rows.filter((r) => forViewersOnly(report.claims.find((c) => c.id === r.freePlan))).map((r) => r.name);
   const mark = shownLesson(report, rows);
   const todo = report.lessons.filter((l) => l.kind === "gap" || l.kind === "avoid").slice(0, TODO_MAX).map(mark);
   // Of each kind, the first lesson that code has no doubt about; only when every one is in doubt, the first, with its doubt written under it (RR-73).
   const firstOf = (kind: LessonKind) => {
     const all = report.lessons.filter((l) => l.kind === kind);
-    return all.find((l) => !lessonDoubt(rows, l.text, reviewedBy(report, l.claimIds))) ?? all[0];
+    return all.find((l) => !lessonDoubt(rows, l.text, reviewedBy(report, l.claimIds), printedNames(report))) ?? all[0];
   };
   const lessons = (["gap", "copy", "avoid"] satisfies LessonKind[]).flatMap((kind) => firstOf(kind) ?? []).map(mark);
   const hasReading = rows.some((r) => r.audience?.kind === "reading" || r.entry?.reading || r.buy?.reading) || [...todo, ...lessons].some((l) => l.reading);
-  return { ...headlineOf(report, counts), ...secondOf(counts, ladder), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, otherPlans, tally, viewers, unmatched: unmatchedSums(report).map((s) => s.name), offers: rows.filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry?.claimId)?.quote ?? "")).map((r) => r.name), hasReading };
+  return { ...headlineOf(report, counts), ...secondOf(counts, ladder, printed), cards: cardsOf(report, counts, rows), rows, todo, ladder, map: mapOf(rows), lessons, otherPlans, tally, viewers, unmatched: unmatchedSums(report).map((s) => s.name), printed, offers: rows.filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry?.claimId)?.quote ?? "")).map((r) => r.name), hasReading };
 }

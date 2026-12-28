@@ -1,3 +1,4 @@
+import { printedPrices } from "@/lib/brief/printed";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -201,7 +202,8 @@ describe.each(SAMPLES.map((s) => s.id))("the market map of the sample %s", (id) 
     for (const p of pointsOf(report)) {
       if (p.price.kind !== "unknown") expect(proofs.has(p.price.claimId), p.name).toBe(true);
     }
-    const unknown = pointsOf(report).filter((p) => p.price.kind === "unknown").length;
+    // RR-84: a company whose page prints a price with no plan named says that price, not "not found".
+    const unknown = pointsOf(report).filter((p) => p.price.kind === "unknown" && !printedPrices(report).some((q) => q.name === p.name)).length;
     expect(html.split(MAP_VIEW.priceUnknown)).toHaveLength(unknown + 1);
     expect(html).toContain(BRIEF_VIEW.ladderNote);
   });

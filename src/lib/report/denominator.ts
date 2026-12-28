@@ -28,6 +28,12 @@ export function qualifyDenominator(text: string, claimIds: readonly string[], co
   return out;
 }
 
+/**
+ * A counted sentence as a screen shows it (RR-84): its own total is said to be of the companies whose pages could be read, where the report lists more, so that "1 of 4" does not stand
+ * unexplained beside "of 5" on the other screens.
+ */
+export const countedShown = (count: Counted, listed: number): string => qualifyDenominator(count.text, [count.id], [count], listed);
+
 /** The lessons or summary sentences with every cited tally's total made clear. */
 export const qualifyDenominators = <T extends Sentence>(sentences: readonly T[], counted: readonly Counted[], listed: number): T[] =>
   sentences.map((s) => {

@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Matters } from "@/app/run/[id]/Matters";
-import { BRIEF_VIEW, REPORT_VIEW } from "@/app/wording";
+import { CARE_VIEW, BRIEF_VIEW, REPORT_VIEW } from "@/app/wording";
 import { buildBrief, lessonDoubt, priceUnproven } from "@/lib/brief/brief";
 import { unknownsOf } from "@/lib/brief/unknowns";
 import { heroPieceOf } from "@/lib/home/facts";
@@ -76,7 +76,8 @@ describe("the price card", () => {
     const card = priceCard(UK);
     expect(card.links[0].detail).toContain(BRIEF_VIEW.plusVat);
     expect(card.title).toBe(BRIEF_VIEW.priceTitleOne);
-    expect(card.caption).toBe(BRIEF_VIEW.priceOne(1));
+    // RR-84: two more companies print a price that names no plan, so the one here is the one whose price is tied to a plan.
+    expect(card.caption).toBe(CARE_VIEW.tiedOne(1));
   });
 });
 

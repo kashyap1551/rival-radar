@@ -6,6 +6,7 @@ import { ladderOf, LOW_PRICE_BELOW } from "./brief";
 import { featureLabel } from "./featureLabel";
 import { namedIn, namesOfIdea, speaksOf, thingOf, writesName } from "./ideaWords";
 import { money } from "./money";
+import { printedPrices } from "./printed";
 import { unmatchedSums } from "./sums";
 import { levelOf, profilesOf, type Profile } from "./profile";
 import { beforeAfter, changesOf } from "./screen";
@@ -95,8 +96,21 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
   const large = new Set(enterpriseOnly(report, rows));
   // Who has a price by the month or the year: the same companies as the brief's price card names, so that the two pages never disagree. An Enterprise plan's price is marked as one.
   const priced = rows.filter((r): r is Priced => r.entry !== null && r.entry.value > 0 && r.entry.perYear !== null).sort((a, b) => a.entry.perYear - b.entry.perYear);
-  const paid = quoted(rows.filter((r): r is Priced => priced.some((p) => p.name === r.name)), (r) => r.entry.claimId)
-    .map(({ row, proof }) => ({ row, proof: large.has(row.name) ? { ...proof, note: WORDS.largePlan } : proof }));
+  // Who asks money (RR-84): every company whose own page prints a price for the product. A price with no month or year, or one no plan could be tied to, is said so in the same line.
+  const printed = printedPrices(report);
+  const asking = rows.flatMap((row): { row: Profile; proof: Proof; said: string | null }[] => {
+    const sum = printed.find((p) => p.name === row.name);
+    if (sum) {
+      const { quote, sourceUrl, capturedAt } = sum.sum;
+      return [{ row, proof: { competitor: row.name, quote, sourceUrl, capturedAt, note: WORDS.noPlanNamed }, said: sum.sentence }];
+    }
+    if (!row.entry || !(row.entry.value > 0)) return [];
+    const proof = proofOf(row.entry.claimId);
+    if (!proof) return [];
+    const said = row.entry.perYear === null ? CARE_VIEW.printsUnstated(row.name, money(row.entry.currency, row.entry.value), large.has(row.name)) : null;
+    const note = row.entry.perYear === null ? WORDS.noPeriodNamed : large.has(row.name) ? WORDS.largePlan : null;
+    return [{ row, proof: note ? { ...proof, note } : proof, said }];
+  });
   const oneCurrency = new Set(priced.map((r) => r.entry.currency)).size === 1;
   /** The price with what the page's own words say about it: per seat, how it is billed, tax on top, an offer. */
   const priceOf = (row: Priced): string => {
@@ -127,7 +141,7 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
     .sort((a, b) => b.poor - a.poor);
 
   const gap = (() => {
-    const ladder = ladderOf(rows);
+    const ladder = ladderOf(rows, new Set(), printed);
     if (!ladder.gap || !ladder.currency) return [];
     const at = (value: number) => ladder.points.find((p) => p.value === value)?.claimIds[0];
     const proofs = [proofOf(at(ladder.gap.low)), proofOf(at(ladder.gap.high))];
@@ -147,7 +161,7 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
     ...reasons("whyPay").slice(0, 1).flatMap((r) => made("pay", WORDS.pay(r.name), WORDS.payWhy, [r.proof])),
     ...(complaint ? made("complaint", WORDS.complaint(complaint.name, complaint.poor, complaint.tagged, complaint.topic), WORDS.complaintWhy, [own(complaint.example)]) : []),
     ...reasons("whyLeave").slice(0, 1).flatMap((r) => made("leave", WORDS.leave(r.name), WORDS.leaveWhy, [r.proof])),
-    ...(paid.length > 0 ? made("paid", WORDS.paid(namesIn(paid), paid.length), WORDS.paidWhy, paid.map((x) => x.proof)) : []),
+    ...(asking.length > 0 ? made("paid", [WORDS.paid(namesIn(asking), asking.length), ...asking.flatMap((x) => (x.said ? [`${x.said}.`] : []))].join(" "), WORDS.paidWhy, asking.map((x) => x.proof)) : []),
     ...(forLarge.length > 0 ? made("large", WORDS.large(namesIn(forLarge), forLarge.length), WORDS.largeWhy, forLarge.map((x) => x.proof)) : []),
     ...(bySales.length > 0 ? made("sales", WORDS.sales(namesIn(bySales), bySales.length), WORDS.salesWhy, bySales.map((x) => x.proof)) : []),
     ...gap,
@@ -164,8 +178,9 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
   const yours = (() => {
     const by = (listed: (row: Profile) => Proof | null | undefined, spoken: (quote: string) => boolean) =>
       rows.flatMap((row) => {
-        const own = listed(row) ?? report.claims.filter((c) => c.competitor === row.name && spoken(c.quote)).map((c) => proofOf(c.id)).find((p) => p);
-        return own ? [{ row, proof: own }] : [];
+        const inList = listed(row);
+        const own = inList ?? report.claims.filter((c) => c.competitor === row.name && spoken(c.quote)).map((c) => proofOf(c.id)).find((p) => p);
+        return own ? [{ row, proof: own, inList: Boolean(inList) }] : [];
       });
     // Two names for one thing ("e-invoicing", "auto e-invoice") are one here, under the shorter name.
     const things = new Map<string, typeof report.offer>();
@@ -185,7 +200,13 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
       .map((name) => ({ name, by: by(() => null, (quote) => writesName(quote, name)) }));
     const found = [...names, ...features].filter((f) => f.by.length > 0).slice(0, MOST_FEATURES);
     if (found.length === 0) return [];
-    const list = found.map((f) => WORDS.feature(f.name, joinNames(f.by.map((x) => x.row.name)))).join("; ");
+    const list = found
+      .map((f) => {
+        // Said only where the report's own feature list has the thing at some company: without one there is no table for the count to disagree with.
+        const spokenOnly = f.by.some((x) => x.inList) ? f.by.filter((x) => !x.inList).map((x) => x.row.name) : [];
+        return `${WORDS.feature(f.name, joinNames(f.by.map((x) => x.row.name)))}${spokenOnly.length > 0 ? WORDS.inWordsOnly(joinNames(spokenOnly), spokenOnly.length) : ""}`;
+      })
+      .join("; ");
     return made("yours", WORDS.yours(list), WORDS.yoursWhy, found.flatMap((f) => f.by.map((x) => x.proof)));
   })();
 
@@ -243,7 +264,7 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
   const two = report.competitors.slice(0, 2).map((c) => c.name);
   const found = { prices: priced.length, of: rows.length };
   const sums = unmatchedSums(report).map((s) => s.name);
-  const unpriced = rows.filter((r) => !(r.entry && r.entry.value > 0)).map((r) => r.name);
+  const unpriced = rows.filter((r) => !asking.some((a) => a.row.name === r.name)).map((r) => r.name);
   const named = (row: Priced) => WORDS.at(row.name, priceOf(row));
   const range = priced.length === 0 || !oneCurrency ? null : priced.length === 1 ? [named(priced[0])] : [named(priced[0]), named(priced[priced.length - 1])];
   // Where the highest is a plan only for large firms, the highest of the others is given too: it is the one a founder of a small product can compare with.
@@ -263,7 +284,7 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
       ? []
       : [
           { id: "want", text: WORDS.wantUnknown, test: WORDS.wantTest },
-          { id: "price", text: WORDS.priceUnknown, ...(sums.length > 0 ? { note: WORDS.sumsToo(joinNames(sums), sums.length) } : {}), test: WORDS.priceTest(range, usual, found, anyFree.length > 0) },
+          { id: "price", text: WORDS.priceUnknown, ...(sums.length > 0 ? { note: WORDS.sumsToo(joinNames(sums), sums.length) } : {}), test: WORDS.priceTest(range, usual, found, anyFree.length > 0, asking.flatMap((x) => (x.said ? [x.said] : []))) },
           third,
         ];
 

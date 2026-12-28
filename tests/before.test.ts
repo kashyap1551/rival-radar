@@ -6,6 +6,7 @@ import { Before } from "@/app/run/[id]/Before";
 import { BEFORE_VIEW } from "@/app/wording";
 import { beforeYouBuild, MOST, type Point } from "@/lib/brief/before";
 import { buildBrief } from "@/lib/brief/brief";
+import { companiesAsking } from "@/lib/brief/printed";
 import { namedIn, namesOfIdea, speaksOf, writesName } from "@/lib/brief/ideaWords";
 import { parseReportFile } from "@/lib/report/file";
 import type { Claim, Report } from "@/lib/report/types";
@@ -31,6 +32,8 @@ function saved(report: Report): Claim[] {
     ...changes,
     ...changes.map((c) => ({ ...c, ...c.before })),
     ...report.voice.flatMap((v) => [...v.whyPay, ...v.whyLeave, ...v.counts.flatMap((c) => c.topics.flatMap((t) => t.examples))]),
+    // RR-84: the words of a price that names no plan were found on the page too (src/lib/report/sums.ts).
+    ...((report.sums ?? []) as unknown as Claim[]),
   ];
 }
 
@@ -196,10 +199,12 @@ describe("what the walk asked for", () => {
     expect(ids).not.toContain("large");
   });
 
-  it.each(SAMPLES.map((s) => s.id))("names as asking money the companies the brief's price card names: %s", (id) => {
+  // RR-84 (the reviewer's choice): a company asks money when its page prints a price, whether or not the price card can compare it.
+  it.each(SAMPLES.map((s) => s.id))("names as asking money every company whose page prints a price, the price card's among them: %s", (id) => {
     const card = buildBrief(sample(id)).cards.find((c) => c.id === "price")!;
     const asked = point(id, "paid")!.proofs.map((p) => p.competitor);
-    expect([...asked].sort()).toEqual(card.links.map((l) => l.label).sort());
+    expect([...asked].sort()).toEqual([...companiesAsking(sample(id))].sort());
+    for (const { label } of card.links) expect(asked).toContain(label);
   });
 
   it("says that other pages show sums that name no plan, beside the one price found", () => {

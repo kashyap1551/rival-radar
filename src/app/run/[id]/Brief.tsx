@@ -114,11 +114,11 @@ function Cards({ cards, moved }: { cards: BriefData["cards"]; moved?: boolean })
   );
 }
 
-function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, unmatched: boolean, other: string | undefined) {
+function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, unmatched: boolean, other: string | undefined, printed: string | undefined) {
   if (unmatched)
     return (
       <a href={viewHref("pricing")} className="b-link">
-        {CARE_VIEW.sumsCell}
+        {printed ?? CARE_VIEW.sumsCell}
       </a>
     );
   if (!row.entry) return <Dash />;
@@ -141,7 +141,7 @@ const Dash = () => (
   </>
 );
 
-function Field({ rows, large, viewers, offers, unmatched, otherPlans, reading }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[]; otherPlans: Record<string, string>; reading: boolean }) {
+function Field({ rows, large, viewers, offers, unmatched, otherPlans, reading, printed }: { rows: Profile[]; large: string[]; viewers: string[]; offers: string[]; unmatched: string[]; otherPlans: Record<string, string>; reading: boolean; printed: BriefData["printed"] }) {
   return (
     // No landmark here: the scrolling table below is the region with this name (RR-47: two landmarks may not share a name).
     <section className="b-field">
@@ -182,7 +182,7 @@ function Field({ rows, large, viewers, offers, unmatched, otherPlans, reading }:
                       <Dash />
                     )}
                   </td>
-                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name), unmatched.includes(row.name), otherPlans[row.name])}</td>
+                  <td data-label={WORDS.columns.entry}>{entryCell(row, lead(), large.includes(row.name), offers.includes(row.name), unmatched.includes(row.name), otherPlans[row.name], printed.find((p) => p.name === row.name)?.price)}</td>
                   <td data-label={WORDS.columns.freePlan}>{row.freePlan ? <Source id={row.freePlan} lead={lead()}>{viewers.includes(row.name) ? CARE_VIEW.viewers : WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.freeTrial}>{row.freeTrial ? <Source id={row.freeTrial} lead={lead()}>{WORDS.yes}</Source> : <Dash />}</td>
                   <td data-label={WORDS.columns.buy}>
@@ -220,10 +220,10 @@ const Names = ({ names, claimIds }: { names: string[]; claimIds: string[] }) => 
   </>
 );
 
-function PriceLadder({ ladder, unmatched }: { ladder: Ladder; unmatched: string[] }) {
+function PriceLadder({ ladder, unmatched, printed }: { ladder: Ladder; unmatched: string[]; printed: BriefData["printed"] }) {
   const { currency } = ladder;
-  // A company whose page showed sums is not among those no price was found for (RR-78).
-  const sumsOnly = ladder.onRequest.filter((name) => unmatched.includes(name));
+  // A company whose page showed sums is not among those no price was found for (RR-78). Where the sums say a price, it stands under a heading of its own (RR-84).
+  const sumsOnly = ladder.onRequest.filter((name) => unmatched.includes(name) && !printed.some((p) => p.name === name));
   const none = ladder.onRequest.filter((name) => !unmatched.includes(name));
   return (
     <section aria-labelledby="brief-ladder" className="b-panel">
@@ -258,6 +258,20 @@ function PriceLadder({ ladder, unmatched }: { ladder: Ladder; unmatched: string[
           </ul>
           {ladder.gap ? <p className="b-gap-line">{WORDS.ladderGap(money(currency, ladder.gap.low), money(currency, ladder.gap.high))}</p> : null}
         </>
+      ) : null}
+      {printed.length > 0 ? (
+        <div data-printed="">
+          <h4 className="b-printed-title">{CARE_VIEW.sumsTitle}</h4>
+          <ul>
+            {printed.map((p) => (
+              <li key={p.name} className="b-note">
+                <a href={viewHref("pricing")} className="b-link">
+                  {p.sentence}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {sumsOnly.length > 0 ? (
         <p className="b-note" data-sums="">
@@ -372,7 +386,7 @@ export function Brief({ report }: { report: Report }) {
             <Matters report={report} brief={brief} id="print" />
           </div>
           <Cards cards={brief.cards} moved={many} />
-          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} otherPlans={brief.otherPlans} reading={brief.hasReading} />
+          <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} otherPlans={brief.otherPlans} reading={brief.hasReading} printed={brief.printed} />
           {brief.hasReading ? <p className="b-note print:hidden">{WORDS.readingNote}</p> : null}
         </div>
         <SheetFooter idea={report.idea} page={1} />
@@ -385,7 +399,7 @@ export function Brief({ report }: { report: Report }) {
               <Cards cards={moved} />
             </div>
           ) : null}
-          <PriceLadder ladder={brief.ladder} unmatched={brief.unmatched} />
+          <PriceLadder ladder={brief.ladder} unmatched={brief.unmatched} printed={brief.printed} />
           <MapPicture map={brief.map} />
         </div>
         <SheetFooter idea={report.idea} page={2} />

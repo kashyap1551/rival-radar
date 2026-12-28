@@ -1601,6 +1601,12 @@
 .b-next li {
   margin-top: 0.375rem;
 }
+/* RR-84: prices a page prints that no plan could be tied to, under a heading of their own in the price part. */
+.b-printed-title {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
 .b-unknowns {
   margin-top: 0.5rem;
   padding-left: 1.1rem;

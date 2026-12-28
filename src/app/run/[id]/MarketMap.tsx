@@ -1,6 +1,7 @@
 import { featureLabel } from "@/lib/brief/featureLabel";
 import { money } from "@/lib/brief/money";
 import { enterpriseOnly } from "@/lib/brief/care";
+import { printedPrices } from "@/lib/brief/printed";
 import { unmatchedSums } from "@/lib/brief/sums";
 import { profilesOf, shortAudience } from "@/lib/brief/profile";
 import { PAGE_NAME } from "@/lib/facts/types";
@@ -28,7 +29,7 @@ function priceWords(price: Point["price"]): string {
 }
 
 /** One competitor: its name, the two facts in words that lead to their quotes, and the line with its dot. The dot says nothing that the words do not, so it is left out of what is read aloud. */
-function PointRow({ point, large, unmatched }: { point: Point; large: boolean; unmatched: boolean }) {
+function PointRow({ point, large, unmatched, printed }: { point: Point; large: boolean; unmatched: boolean; printed: string | undefined }) {
   const { price, audience } = point;
   const priceHref = price.kind === "unknown" ? pagesOf(point.domain) : quoteOf(price.claimId);
   const dot = (hollow: boolean, left?: number) => (
@@ -42,8 +43,8 @@ function PointRow({ point, large, unmatched }: { point: Point; large: boolean; u
           <dt>{BRIEF_VIEW.card.entry}</dt>
           <dd>
             <a href={priceHref} className="map-link">
-              {priceWords(price)}
-              {price.kind === "unknown" && unmatched ? `. ${CARE_VIEW.sumsCell}` : null}
+              {price.kind === "unknown" && printed ? printed : priceWords(price)}
+              {price.kind === "unknown" && unmatched && !printed ? `. ${CARE_VIEW.sumsCell}` : null}
               {large ? ` (${CARE_VIEW.enterprise})` : null}
             </a>
             {price.kind !== "unknown" && price.reading ? <span className={pill}>{REPORT_VIEW.reading}</span> : null}
@@ -67,7 +68,7 @@ function PointRow({ point, large, unmatched }: { point: Point; large: boolean; u
   );
 }
 
-function Chart({ chart, large, unmatched }: { chart: Positioning; large: string[]; unmatched: string[] }) {
+function Chart({ chart, large, unmatched, printed }: { chart: Positioning; large: string[]; unmatched: string[]; printed: ReadonlyMap<string, string> }) {
   const { currency, low, high } = chart;
   return (
     <section aria-labelledby="h-map-position" data-claim-list className="mt-4">
@@ -96,7 +97,7 @@ function Chart({ chart, large, unmatched }: { chart: Positioning; large: string[
             ) : (
               <ul>
                 {points.map((point) => (
-                  <PointRow key={point.domain} point={point} large={large.includes(point.name)} unmatched={unmatched.includes(point.name)} />
+                  <PointRow key={point.domain} point={point} large={large.includes(point.name)} unmatched={unmatched.includes(point.name)} printed={printed.get(point.name)} />
                 ))}
               </ul>
             )}
@@ -224,7 +225,7 @@ export function MarketMap({ report }: { report: Report }) {
       <h2 id="h-map" className="text-xl font-semibold">
         {WORDS.title}
       </h2>
-      <Chart chart={positioningOf(report)} large={enterpriseOnly(report, profilesOf(report))} unmatched={unmatchedSums(report).map((s) => s.name)} />
+      <Chart chart={positioningOf(report)} large={enterpriseOnly(report, profilesOf(report))} unmatched={unmatchedSums(report).map((s) => s.name)} printed={new Map(printedPrices(report).map((p) => [p.name, p.price]))} />
       <Grid report={report} grid={grid} />
       <PagesRead grid={grid} />
     </section>

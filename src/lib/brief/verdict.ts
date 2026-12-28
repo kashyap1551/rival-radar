@@ -128,7 +128,7 @@ export function checkVerdict(sentence: string, lines: readonly string[]): string
 // The check above reads names and numbers, not meaning: "most publish no price" passes where most do (walk finding 99). What a line says about all, most, few or none, of four
 // things that code counts, is held against that count; the line stays, and the count is put under it (RR-79). Any other meaning is still not checked, and the page says so.
 
-const COUNTED: { key: Exclude<keyof Tally, "total">; about: RegExp; words: (n: number, of: number) => string }[] = [
+const COUNTED: { key: Exclude<keyof Tally, "total" | "printed">; about: RegExp; words: (n: number, of: number) => string }[] = [
   { key: "trial", about: /\btrials?\b/, words: CARE_VIEW.countTrial },
   { key: "freePlan", about: /\bfree (?:plan|tier|version)s?\b/, words: CARE_VIEW.countFreePlan },
   { key: "priced", about: /\bpric(?:e|es|ing)\b/, words: CARE_VIEW.countPriced },
@@ -151,7 +151,9 @@ export function countsAgainst(sentence: string, tally: Tally): string[] {
     const [some, total] = [has * 2, tally.total];
     const none = /^(?:no |nobody|none)/.test(howMany);
     const agrees = none ? (not ? has === total : has === 0) : /^(?:all|every|each)$/.test(howMany) ? (not ? has === 0 : has === total) : howMany === "most" ? (not ? some < total : some > total) : not ? some > total : some < total;
-    return agrees ? [] : [subject.words(has, total)];
+    // Where some pages print a price that no plan could be tied to, the count is of those that could (RR-84).
+    const words = subject.key === "priced" && tally.printed ? CARE_VIEW.tiedPriced : subject.words;
+    return agrees ? [] : [words(has, total)];
   });
 }
 

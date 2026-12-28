@@ -1,3 +1,4 @@
+import { printedPrices } from "@/lib/brief/printed";
 import { unmatchedSums } from "@/lib/brief/sums";
 import type { BattlecardSet, Card, Line, Opening } from "@/lib/battlecards/types";
 import { dateInWords } from "@/lib/facts/words";
@@ -47,7 +48,7 @@ function Lines({ title, lines, empty }: { title: string; lines: readonly Line[];
   );
 }
 
-function OneCard({ card, report, sums }: { card: Card; report: string; sums: boolean }) {
+function OneCard({ card, report, sums }: { card: Card; report: string; sums: string | null }) {
   const lines = new Map(card.lines.map((line) => [line.id, line]));
   const of = (...kinds: Line["kind"][]) => card.lines.filter((line) => kinds.includes(line.kind));
   const win = card.win.flatMap((w) => (lines.has(w.lineId) ? [{ ...w, line: lines.get(w.lineId)! }] : []));
@@ -56,7 +57,7 @@ function OneCard({ card, report, sums }: { card: Card; report: string; sums: boo
     <article className="p-sheet" data-playcard={card.competitor}>
       <h2 className="p-title">{WORDS.title(card.competitor)}</h2>
       <Lines title={WORDS.says} lines={of("promise", "audience", "feature").slice(0, MOST_SAYS)} />
-      <Lines title={WORDS.charges} lines={of("price", "free")} empty={sums ? CARE_VIEW.sumsCell : WORDS.noPrice} />
+      <Lines title={WORDS.charges} lines={of("price", "free")} empty={sums ?? WORDS.noPrice} />
       <Lines title={WORDS.complains} lines={of("complaint").slice(0, MOST_COMPLAINTS)} empty={WORDS.noComplaints} />
       <div>
         <h3 className="p-label">{WORDS.win}</h3>
@@ -140,7 +141,7 @@ export function Playcards({ report }: { report: Report }) {
         )}
       </div>
       {set.cards.map((card) => (
-        <OneCard key={card.competitor} card={card} report={report.createdAt} sums={unmatchedSums(report).some((s) => s.name === card.competitor)} />
+        <OneCard key={card.competitor} card={card} report={report.createdAt} sums={printedPrices(report).find((p) => p.name === card.competitor)?.price ?? (unmatchedSums(report).some((s) => s.name === card.competitor) ? CARE_VIEW.sumsCell : null)} />
       ))}
     </section>
   );

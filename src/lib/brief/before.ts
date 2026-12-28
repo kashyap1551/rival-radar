@@ -1,6 +1,6 @@
 import { BEFORE_VIEW as WORDS, CARE_VIEW } from "../../app/wording";
 import type { Claim, Report, Topic } from "../report/types";
-import { ONLY_SOME } from "../report/unsupported";
+import { checkedReport, ONLY_SOME } from "../report/unsupported";
 import { BILLED_YEARLY, cheaperForOthers, enterpriseOnly, forViewersOnly, PLUS_VAT, usualPrice } from "./care";
 import { ladderOf, LOW_PRICE_BELOW } from "./brief";
 import { featureLabel } from "./featureLabel";
@@ -27,7 +27,7 @@ export type Point = { id: PointId; text: string; why: string; proofs: Proof[]; i
 export type UnknownId = "want" | "price" | "prices" | "complaints" | "reach";
 export type Unknown = { id: UnknownId; text: string; note?: string; test: { title: string; do: string; forIt: string; against: string } };
 
-export type BeforeYouBuild = { speaksFor: Point[]; speaksAgainst: Point[]; unknowns: Unknown[] };
+export type BeforeYouBuild = { speaksFor: Point[]; speaksAgainst: Point[]; unknowns: Unknown[]; gapsOnBrief: boolean };
 
 /** The most points of one side, and the most unknowns. */
 export const MOST = 3;
@@ -293,5 +293,7 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
   const ordered = (points: Point[]) => points.map((point) => (point.id === "yours" ? point : { ...point, proofs: [...point.proofs].sort((a, b) => rank(point.id, a) - rank(point.id, b) || a.quote.length - b.quote.length) }));
 
   const used = new Set<string>();
-  return { speaksFor: ordered(pick(speaksFor, used)), speaksAgainst: ordered(pick(speaksAgainst, used)), unknowns };
+  // RR-90: the brief is said to hold gaps to take only where one is left after the lessons the evidence cannot carry are set aside.
+  const gapsOnBrief = checkedReport(report).lessons.some((lesson) => lesson.kind === "gap");
+  return { speaksFor: ordered(pick(speaksFor, used)), speaksAgainst: ordered(pick(speaksAgainst, used)), unknowns, gapsOnBrief };
 }

@@ -153,7 +153,7 @@ describe("the page", () => {
   it("says there is nothing to weigh when the report holds nothing to quote", () => {
     const report = sample(SAMPLES[0].id);
     const nothing: Report = { ...report, claims: [], positioning: [], pricing: [], voice: [], selling: [] };
-    expect(beforeYouBuild(nothing)).toEqual({ speaksFor: [], speaksAgainst: [], unknowns: [] });
+    expect(beforeYouBuild(nothing)).toEqual({ speaksFor: [], speaksAgainst: [], unknowns: [], gapsOnBrief: false });
     expect(drawn(nothing)).toContain(BEFORE_VIEW.nothing);
   });
 

@@ -173,7 +173,7 @@ export function Before({ report }: { report: Report }) {
           {[...found.speaksFor, ...found.speaksAgainst].some((point) => point.proofs.some((p) => p.reading)) ? <p className="mt-4 text-sm text-muted">{BRIEF_VIEW.readingNote}</p> : null}
           <Unseen report={report} />
           <Unknowns unknowns={found.unknowns} />
-          <p className="mt-4 text-sm text-muted">{WORDS.elsewhere}</p>
+          <p className="mt-4 text-sm text-muted">{found.gapsOnBrief ? `${WORDS.elsewhere} ${WORDS.gapsOnBrief}` : WORDS.elsewhere}</p>
         </>
       )}
     </section>

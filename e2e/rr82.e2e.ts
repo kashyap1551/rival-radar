@@ -15,6 +15,8 @@ test("the way to the page is a button, and the sums that name no plan are one pr
   await way.click();
   const before = page.locator("#section-before");
   await expect(before.getByText(BEFORE_VIEW.elsewhere)).toBeVisible();
+  // RR-90: both of this sample's gap ideas are set aside, so the page does not send the reader to the brief for one.
+  await expect(before.getByText(BEFORE_VIEW.gapsOnBrief)).toHaveCount(0);
   await accessible(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.screenshot({ path: `screenshots/rr-82/uk-before-${info.project.name}.png`, fullPage: true });

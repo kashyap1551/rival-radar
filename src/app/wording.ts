@@ -1001,7 +1001,8 @@ export const BEFORE_VIEW = {
   }),
   sumsToo: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums on ${n === 1 ? "its own page" : "their own pages"} that name no plan. So they are not compared with the prices that are tied to a plan.`,
   sumsLink: "See those sums",
-  elsewhere: "This page holds only what code can count or match to a quote. The AI’s ideas about gaps to take are on the brief.",
+  elsewhere: "This page holds only what code can count or match to a quote.",
+  gapsOnBrief: "The AI’s ideas about gaps to take are on the brief.",
   complaintsUnknown: "What their users dislike: too few poor reviews were read to say.",
   complaintsTest: (names: string) => ({
     title: "Read their poor reviews",

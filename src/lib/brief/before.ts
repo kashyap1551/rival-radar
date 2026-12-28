@@ -21,7 +21,8 @@ import { joinNames } from "./unknowns";
 export type Proof = { competitor: string; quote: string; sourceUrl: string; capturedAt: string; claimId?: string; reading?: true; note?: string };
 
 export type PointId = "yours" | "pay" | "complaint" | "leave" | "paid" | "large" | "sales" | "gap" | "free" | "cheap" | "cut" | "content" | "same" | "crowded";
-export type Point = { id: PointId; text: string; why: string; proofs: Proof[] };
+/** `items`: what would make one long sentence of the text, one line each (RR-89). */
+export type Point = { id: PointId; text: string; why: string; proofs: Proof[]; items?: string[] };
 
 export type UnknownId = "want" | "price" | "prices" | "complaints" | "reach";
 export type Unknown = { id: UnknownId; text: string; note?: string; test: { title: string; do: string; forIt: string; against: string } };
@@ -200,14 +201,12 @@ export function beforeYouBuild(report: Report): BeforeYouBuild {
       .map((name) => ({ name, by: by(() => null, (quote) => writesName(quote, name)) }));
     const found = [...names, ...features].filter((f) => f.by.length > 0).slice(0, MOST_FEATURES);
     if (found.length === 0) return [];
-    const list = found
-      .map((f) => {
-        // Said only where the report's own feature list has the thing at some company: without one there is no table for the count to disagree with.
-        const spokenOnly = f.by.some((x) => x.inList) ? f.by.filter((x) => !x.inList).map((x) => x.row.name) : [];
-        return `${WORDS.feature(f.name, joinNames(f.by.map((x) => x.row.name)))}${spokenOnly.length > 0 ? WORDS.inWordsOnly(joinNames(spokenOnly), spokenOnly.length) : ""}`;
-      })
-      .join("; ");
-    return made("yours", WORDS.yours(list), WORDS.yoursWhy, found.flatMap((f) => f.by.map((x) => x.proof)));
+    const items = found.map((f) => {
+      // Said only where the report's own feature list has the thing at some company: without one there is no table for the count to disagree with.
+      const spokenOnly = f.by.some((x) => x.inList) ? f.by.filter((x) => !x.inList).map((x) => x.row.name) : [];
+      return `${WORDS.feature(f.name, joinNames(f.by.map((x) => x.row.name)))}${spokenOnly.length > 0 ? WORDS.inWordsOnly(joinNames(spokenOnly), spokenOnly.length) : ""}`;
+    });
+    return made("yours", WORDS.yours, WORDS.yoursWhy, found.flatMap((f) => f.by.map((x) => x.proof))).map((point) => ({ ...point, items }));
   })();
 
   const forSmall = smallBuyers ? quoted(rows.filter((r) => r.level === "small"), (r) => r.audience?.id) : [];

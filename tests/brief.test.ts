@@ -169,7 +169,8 @@ describe("the four cards", () => {
     expect(cards.buy).toMatchObject({ value: "1 of 3", note: "For 1 of 3, the pages do not say how you buy." });
     expect(cards.price).toMatchObject({ value: "$60 to $1,200", source: "2 of 3 had a price found, for a month or a year:" });
     expect(cards.price.links.map((l) => l.label)).toEqual(["Bravo", "Alpha"]);
-    expect(cards.free).toMatchObject({ value: "1 of 3", caption: "offers a free trial, 1 a free plan" });
+    // Alpha has the trial and Bravo the free plan: two of the three have a free way in (RR-89).
+    expect(cards.free).toMatchObject({ value: "2 of 3", caption: "have a free way in: 1 a free trial, 1 a free plan" });
     expect(cards.change).toMatchObject({ value: "Bravo", caption: "The newer change.", source: "Seen on 1 May 2025, then on 1 June 2026:" });
     for (const card of Object.values(cards)) for (const link of card.links) expect(report.claims.some((c) => c.id === link.claimId) || ["h1", "h2"].includes(link.claimId)).toBe(true);
   });

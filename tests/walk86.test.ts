@@ -33,7 +33,7 @@ describe("what the walk found", () => {
 
   it("does not name a company among those with no entry price and then give what was found for it", () => {
     const step = nextSteps(US).find((s) => s.id === "price")!.text;
-    expect(step.split(":")[0]).toBe("Look up what Gong.io and Chorus charge before you set a price");
+    expect(step.split(". No entry price")[0]).toBe("Look up what Gong.io and Chorus charge before you set a price");
     expect(step).toContain(BRIEF_VIEW.enterpriseOnly("Avoma"));
   });
 

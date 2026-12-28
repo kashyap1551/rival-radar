@@ -168,15 +168,15 @@ describe("what the walk asked for", () => {
   const price = (id: string) => beforeYouBuild(sample(id)).unknowns.find((u) => u.id === "price")!;
 
   it("says which parts of the idea are already on rivals’ pages, counting what their quoted words say as well as their feature lists", () => {
-    expect(point("us-meeting-notes", "yours")!.text).toContain("“CRM integration” by Gong.io, Fireflies AI and Avoma");
-    expect(point("us-meeting-notes", "yours")!.text).toContain("“Meeting notes” by Otter Business and Avoma");
+    expect(point("us-meeting-notes", "yours")!.items?.join(" ")).toContain("“CRM integration” by Gong.io, Fireflies AI and Avoma.");
+    expect(point("us-meeting-notes", "yours")!.items?.join(" ")).toContain("“Meeting notes” by Otter Business and Avoma.");
     // Two names for one thing are one, and a name the idea writes with capitals is looked for in the quotes.
-    const india = point("in-gst-billing", "yours")!.text;
+    const india = point("in-gst-billing", "yours")!.items!.join(" ");
     expect(india).toContain("“WhatsApp” by TallyPrime and myBillBook GST");
     expect(india).toContain("“E-invoicing” by Zoho Books, TallyPrime, Busy GST and myBillBook GST");
     expect(india).toContain("“E-way bill” by Zoho Books, TallyPrime and Busy GST");
     expect(india).not.toContain("Auto");
-    expect(point("uk-mtd-bookkeeping", "yours")!.text).toContain("“Making Tax Digital” by FreeAgent Accounting");
+    expect(point("uk-mtd-bookkeeping", "yours")!.items?.join(" ")).toContain("“Making Tax Digital” by FreeAgent Accounting");
   });
 
   it.each(SAMPLES.map((s) => s.id))("shows no quote of one company twice under one point: %s", (id) => {

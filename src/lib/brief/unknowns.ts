@@ -106,7 +106,8 @@ export function unknownsOf(report: Report): Unknown[] {
   add("sums", names.filter((name) => seen.has(name)), CARE_VIEW.noMatched);
   add(
     "country",
-    known.filter((name) => missed.some((m) => m.what.endsWith(` ${name}`) && ELSEWHERE.test(m.reason)) && !ofTheCountry(report, name)),
+    // Only of a company whose price was found: there is no price to doubt where none was (RR-89).
+    known.filter((name) => (hasPriceSide(report, name).price || seen.has(name)) && missed.some((m) => m.what.endsWith(` ${name}`) && ELSEWHERE.test(m.reason)) && !ofTheCountry(report, name)),
     (joined, n) => WORDS.country(joined, n, report.countries.map((code) => COUNTRY_NAMES[code]).join(WORDS.and)),
   );
   add("history", known.filter((name) => !hasEarlierCopy(report, name)), WORDS.noHistory);

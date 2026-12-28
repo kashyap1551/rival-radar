@@ -340,7 +340,7 @@ export const VOICE_VIEW = {
   // RR-14, part E1. The first is the round file's sentence; the second was approved by the owner, 2026-12-09 (RR-23).
   tooFewTalk: "Too little talk on Hacker News to count.",
   // Approved by the reviewer (an AI, not the owner), 2026-12-15 (RR-51, row 380): the sentence now tells all of the rules code applies, not only the first three.
-  setAside: (count: number) => `Code set aside ${count} of those without asking the AI. A text is set aside when neither it nor the title of its thread speaks of the product, or when it speaks of another product of the same company. It speaks of the product when it gives the product's web address, links to its site, names it beside a word for what it does, or names it in full when the name has two words or more.`,
+  setAside: (count: number) => `Code set aside ${count} of those without asking the AI. A text is set aside when neither it nor the title of its thread speaks of the product. So is one that speaks of another product of the same company. A text speaks of the product when it gives its web address or links to its site. So does one that names it beside a word for what it does, or names it in full if the name has two words or more.`,
   // Approved by the reviewer, 2026-12-06 (RR-05, answer 3): only the newest texts of a competitor are tagged.
   newestOnly: (tagged: number, read: number, source: "appstore" | "hn") => `The newest ${tagged} of ${read} ${noun(read, source === "appstore" ? "review" : "comment")} ${agree(tagged, "was", "were")} tagged.`,
   stars: (lowStar: number, count: number) => `${lowStar} of ${count} at 1 or 2 stars (${Math.round((lowStar / count) * 100)}%)`,
@@ -443,7 +443,7 @@ export const REPORT_VIEW = {
   offerOnlyOne: (name: string) => `Under this name, only on ${name}'s pages`,
   offerOnlyOneHelp: "Marked only when at least 2 competitors had features to compare. The same feature may be named differently on another site.",
   offerGridLabel: "Features that each competitor's pages list",
-  sellingNote: "How each competitor sells: how a customer buys, whether its pages show a free trial or a demo, and the open roles on its careers page, or on the job board that page links to. The roles are counted by code.",
+  sellingNote: "How each competitor sells: how a customer buys, and whether its pages show a free trial or a demo. Also its open roles, from its careers page or the job board linked there. The roles are counted by code.",
   sellingNone: "How they sell could not be read for any competitor.",
   motionTitle: "How customers buy",
   motion: { "self-serve": "Self-serve", "talk to sales": "Talk to sales", both: "Both self-serve and talk to sales", unknown: "Not found on the pages read." },
@@ -590,6 +590,8 @@ export const BRIEF_VIEW = {
   priceCaption: (companies: number, large: boolean) => `cheapest price found at each of ${companies} companies, lowest to highest, a year${large ? "; the highest is an Enterprise plan" : ""}`,
   // DRAFT (RR-86): the large figure on the price card says where it is a price on offer.
   onOffer: (price: string) => `; ${price} is a price on offer, not the usual one`,
+  // DRAFT (RR-89): the big figure says itself that it is an offer, for a reader who reads nothing else.
+  offerFigure: (price: string) => `${price} on offer`,
   // DRAFT (RR-73): one number is not a range.
   priceTitleOne: "Price found",
   sumsBeside: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums that name no plan, so ${n === 1 ? "it is" : "they are"} not in this figure.`,
@@ -612,7 +614,9 @@ export const BRIEF_VIEW = {
   priceMixed: "Not compared",
   priceMixedCaption: (currencies: string) => `the prices found are in ${currencies}, and nothing is converted`,
   freeTitle: "Free way in",
-  freeSentence: (trial: number, plan: number) => `${trial === 1 ? "offers" : "offer"} a free trial, ${plan} a free plan`,
+  // DRAFT (RR-89): the figure counts the companies with either, so that it is not smaller than the list of names under it.
+  freeSentence: (either: number, trial: number, plan: number) =>
+    trial > 0 && plan > 0 ? `${either === 1 ? "has" : "have"} a free way in: ${trial} a free trial, ${plan} a free plan` : trial > 0 ? `${either === 1 ? "offers" : "offer"} a free trial` : `${either === 1 ? "offers" : "offer"} a free plan`,
   freeSource: "Shown on the pages read:",
   changeTitle: "What changed",
   changeSource: (from: string, to: string) => `Seen on ${from}, then on ${to}:`,
@@ -783,7 +787,7 @@ export const UNKNOWN_VIEW = {
   noPrice: (names: string, n: number) => `No price was found for ${names}. Look at ${n === 1 ? "its" : "their"} own pricing ${n === 1 ? "page" : "pages"}.`,
   country: (names: string, n: number, country: string) => `No page for ${country} was found for ${names}, so ${n === 1 ? "its" : "their"} prices may be for another country.`,
   noHistory: (names: string) => `No earlier copy was read for ${names}, so changes there are not known.`,
-  noReviews: (names: string) => `No App Store reviews were counted for ${names}: the search found no app that is clearly theirs, and it can miss one.`,
+  noReviews: (names: string, n: number) => `No App Store reviews were counted for ${n > 2 ? `${n} companies. They are ${names}` : names}. The search found no app that is clearly theirs, and it can miss one.`,
   // DRAFT (RR-86): after "No fact was found on its pages", where reviews or comments still speak of the company.
   butSaid: "What is said of it here comes from people’s reviews and comments.",
   noLessons: "Too little was found to write lessons.",
@@ -810,8 +814,8 @@ export const SET_ASIDE = {
 /** What to do next, in order, on the first screen (RR-75). DRAFT. */
 export const NEXT_VIEW = {
   title: "What to do next",
-  price: (names: string, found: string) => `Look up what ${names} charge before you set a price: no entry price by the month or year was found for them. Found: ${found}.`,
-  noPrice: (names: string) => `Look up what ${names} charge before you set a price: no paid price was found.`,
+  price: (names: string, found: string) => `Look up what ${names} charge before you set a price. No entry price by the month or year was found for them. Found: ${found}.`,
+  noPrice: (names: string) => `Look up what ${names} charge before you set a price. No paid price was found.`,
   from: (name: string, price: string) => `${name} from ${price}`,
   aMonth: (price: string) => `${price} a month`,
   plusTax: " plus VAT",
@@ -914,9 +918,9 @@ export const BEFORE_VIEW = {
   whole: "The whole quote",
   readOn: (date: string) => `read on ${date}`,
 
-  yours: (list: string) => `Parts of your idea are already on rivals’ pages: ${list}.`,
-  feature: (feature: string, names: string) => `“${feature}” by ${names}`,
-  inWordsOnly: (names: string, n: number) => ` (${names} in ${n === 1 ? "its" : "their"} own words, not in a feature list)`,
+  yours: "Parts of your idea are already on rivals’ pages.",
+  feature: (feature: string, names: string) => `“${feature}” by ${names}.`,
+  inWordsOnly: (names: string, n: number) => ` ${names} ${n === 1 ? "says it in its" : "say it in their"} own words, not in a feature list.`,
   yoursWhy: "Yours may need them too, but having them will not set you apart. More companies may offer them than are named: only the pages read are counted.",
   largePlan: "an Enterprise plan",
   noPlanNamed: "plan not named",
@@ -953,7 +957,7 @@ export const BEFORE_VIEW = {
   cutWhy: "Prices in this market can move down, and yours may have to follow.",
   content: (name: string, positive: number, tagged: number) => `${positive} of the ${tagged} App Store reviews of ${name} counted here are positive.`,
   contentWhy: "People who like what they have are hard to move.",
-  same: (names: string, n: number) => `${names} already ${n === 1 ? "says it is" : "say they are"} for small buyers, as your idea does.`,
+  same: (names: string, n: number) => (n === 1 ? `${names} already says it is for small buyers, as your idea does.` : `${n} companies already say they are for small buyers, as your idea does. They are ${names}.`),
   sameWhy: "You would not be the only one speaking to them.",
   crowded: (names: string, n: number, of: number) => `${n < of ? `${n} of the ${of} companies looked at` : `${n} companies`} already sell something like this: ${names}.`,
   crowdedWhy: "A buyer has somewhere to go today. You would have to say why you.",
@@ -963,13 +967,13 @@ export const BEFORE_VIEW = {
   unseenNoneTitle: "Your idea’s words, searched for",
   unseen: (list: string) => `No word of ${list} was found in anything read.`,
   unseenNot: "Not finding it doesn’t prove that nobody has it.",
-  unseenAll: (list: string) => `Every part of your idea that could be searched for was found in words somewhere: ${list}.`,
+  unseenAll: "Every part of your idea that could be searched for was found in words somewhere.",
   unseenAllWhy: "A word on a page does not show that a company does that part, so this does not say there is no gap.",
   unseenVague: "Your idea is told in words too general to search for. Say what it does, and for whom.",
-  unseenSearched: (pages: number, companies: number, of: number) => `Searched: the text of ${pages} company ${pages === 1 ? "page" : "pages"} as ${pages === 1 ? "it is" : "they are"} now, from ${companies} of ${of} companies, and the careers pages, reviews and quotes saved with them. Of the earlier copies, only quoted words were searched.${companies < of ? " The other companies’ pages saved almost no text." : ""}`,
+  unseenSearched: (pages: number, companies: number, of: number) => `Searched: the text of ${pages} company ${pages === 1 ? "page" : "pages"} as ${pages === 1 ? "it is" : "they are"} now, from ${companies} of ${of} companies. Also the careers pages, reviews and quotes saved with them. Of the earlier copies, only quoted words were searched.${companies < of ? " The other companies’ pages saved almost no text." : ""}`,
 
   unknownTitle: "Nobody knows yet",
-  unknownNote: "This report could not find these out, and they matter for your decision. The numbers in the tests are rules of thumb, not evidence. It also does not know what yours would cost to build, or whether a rule or an official approval applies to it: find that out before you spend money.",
+  unknownNote: "This report could not find these out, and they matter for your decision. The numbers in the tests are rules of thumb, not evidence. It also does not know what yours would cost to build, or whether a rule or an approval applies to it. Find that out before you spend money.",
   testDo: "Do this",
   testFor: "Speaks for the idea",
   testAgainst: "Speaks against it",
@@ -984,7 +988,7 @@ export const BEFORE_VIEW = {
   priceUnknown: "What your buyers would pay you.",
   priceTest: (range: string[] | null, usual: string | null, found: { prices: number; of: number }, free: boolean, printed: string[] = []) => ({
     title: "A price shown to ten people",
-    do: `Write one page that says what yours would do and one price a month that you could live on. Say plainly that it is not built yet, and show the same page to ten people.${range ? ` ${printed.length > 0 ? "A price tied to a plan, by the month or year," : "The cheapest price by the month or year"} was found for ${found.prices} of ${found.of} companies.${range.length === 1 ? ` It is ${range[0]}.` : ` The lowest is ${range[0]}; the highest is ${range[1]}.`}` : ""}${usual ? ` The highest that is not an Enterprise plan is ${usual}.` : ""}${printed.map((sentence) => ` ${sentence}.`).join("")}${free ? " Some here cost nothing to start, so ask why they would pay you." : ""} Ask each to pay the first month now, for example by bank transfer, and return it if you drop the idea.`,
+    do: `Write one page that says what yours would do and one price a month that you could live on. Say plainly that it is not built yet, and show the same page to ten people.${range ? ` ${printed.length > 0 ? "A price tied to a plan, by the month or year," : "The cheapest price by the month or year"} was found for ${found.prices} of ${found.of} companies.${range.length === 1 ? ` It is ${range[0]}.` : ` The lowest is ${range[0]}. The highest is ${range[1]}.`}` : ""}${usual ? ` The highest that is not an Enterprise plan is ${usual}.` : ""}${printed.map((sentence) => ` ${sentence}.`).join("")}${free ? " Some here cost nothing to start, so ask why they would pay you." : ""} Ask each to pay the first month now, for example by bank transfer, and return it if you drop the idea.`,
     forIt: "Two or more pay.",
     against: "They say kind things, and nobody pays.",
   }),
@@ -995,7 +999,7 @@ export const BEFORE_VIEW = {
     forIt: "You could charge about the same or less, for something better, and still earn enough.",
     against: "They charge less than you would need to earn a living.",
   }),
-  sumsToo: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums on ${n === 1 ? "its own page" : "their own pages"} that name no plan, so they are not compared with the prices that are tied to a plan.`,
+  sumsToo: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums on ${n === 1 ? "its own page" : "their own pages"} that name no plan. So they are not compared with the prices that are tied to a plan.`,
   sumsLink: "See those sums",
   elsewhere: "This page holds only what code can count or match to a quote. The AI’s ideas about gaps to take are on the brief.",
   complaintsUnknown: "What their users dislike: too few poor reviews were read to say.",
@@ -1008,7 +1012,7 @@ export const BEFORE_VIEW = {
   reachUnknown: "Whether you can reach enough of these buyers.",
   reachTest: {
     title: "A page with a sign-up",
-    do: "Make one page that says what yours does and for whom, with a place to leave a phone number or an email address, whichever your buyers use. Put it where they already are, and give it two weeks.",
+    do: "Make one page that says what yours does and for whom. Give it a place to leave a phone number or an email address, whichever your buyers use. Put it where they already are, and give it two weeks.",
     forIt: "Of every 100 people who open it, five or more leave one.",
     against: "Fewer than one in 100 does. In between, it is not settled: change the page and try again.",
   },

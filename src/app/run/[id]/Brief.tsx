@@ -95,16 +95,18 @@ function Cards({ cards, moved }: { cards: BriefData["cards"]; moved?: boolean })
             <p>
               <span className={card.id === "change" ? "b-number b-number-name" : "b-number"}>{card.value}</span> <span className="b-caption">{card.caption}</span>
             </p>
+            {/* On the screen each company is a line of its own, not one long sentence (RR-89); paper keeps the line, which its page has room for. */}
             <p className="b-source">
               {card.source}{" "}
               {card.links.map((link, i) => (
-                <span key={`${link.claimId}-${i}`}>
-                  {i > 0 ? ", " : ""}
+                <span key={`${link.claimId}-${i}`} className="not-print:block">
+                  {i > 0 ? <span className="hidden print:inline">, </span> : null}
                   <Source id={link.claimId} lead={lead()}>{link.label}</Source>
                   {link.detail ? ` (${link.detail})` : ""}
                 </span>
               ))}
-              {card.note ? <span className={card.paperNote !== undefined ? "no-print" : undefined}>{`. ${card.note}`}</span> : null}
+              {card.note ? <span className="no-print not-print:mt-1 not-print:block">{card.note}</span> : null}
+              {card.note && card.paperNote === undefined ? <span className="hidden print:inline">{`. ${card.note}`}</span> : null}
               {card.paperNote ? <span className="hidden print:inline">{`. ${card.paperNote}`}</span> : null}
             </p>
           </li>

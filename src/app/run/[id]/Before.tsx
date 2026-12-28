@@ -60,6 +60,13 @@ function Side({ id, title, points }: { id: "for" | "against"; title: string; poi
           return (
             <li key={point.id} className={`${card} mt-3`} data-point={point.id}>
               <p className="font-medium wrap-anywhere">{point.text}</p>
+              {point.items ? (
+                <ul className="mt-1 list-disc pl-5 wrap-anywhere">
+                  {point.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : null}
               <p className="mt-1 text-sm text-muted">{point.why}</p>
               <Quoted proof={first} />
               {rest.length > 0 ? (
@@ -124,11 +131,20 @@ function Unseen({ report }: { report: Report }) {
   const unseen = unseenOf(report);
   if (!unseen) return null;
   const list = (parts: string[]) => joinNames(parts.map((part) => `“${part}”`));
-  const [says, why] = unseen.parts.length === 0 ? [WORDS.unseenVague, null] : unseen.missing.length > 0 ? [WORDS.unseen(list(unseen.missing)), WORDS.unseenNot] : [WORDS.unseenAll(list(unseen.parts)), WORDS.unseenAllWhy];
+  const [says, why] = unseen.parts.length === 0 ? [WORDS.unseenVague, null] : unseen.missing.length > 0 ? [WORDS.unseen(list(unseen.missing)), WORDS.unseenNot] : [WORDS.unseenAll, WORDS.unseenAllWhy];
+  // Where every part was found, the words searched for stand as a list of their own, not at the end of a sentence (RR-89).
+  const found = unseen.parts.length > 0 && unseen.missing.length === 0 ? unseen.parts : [];
   return (
     <div className="mt-6" data-unseen="">
       <h3 className="font-semibold">{unseen.missing.length > 0 ? WORDS.unseenTitle : WORDS.unseenNoneTitle}</h3>
       <p className="mt-2 max-w-prose">{why ? `${says} ${why}` : says}</p>
+      {found.length > 0 ? (
+        <ul className="mt-2 max-w-prose columns-2 list-disc gap-x-8 pl-5 wrap-anywhere">
+          {found.map((part) => (
+            <li key={part}>{`“${part}”`}</li>
+          ))}
+        </ul>
+      ) : null}
       {unseen.parts.length > 0 ? <p className="mt-1 max-w-prose text-sm text-muted">{WORDS.unseenSearched(unseen.pages, unseen.companies, unseen.of)}</p> : null}
     </div>
   );

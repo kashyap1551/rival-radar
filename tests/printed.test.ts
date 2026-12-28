@@ -170,14 +170,14 @@ describe("other counts that stand on two screens", () => {
 
   it.each(ALL)("a company that Before you build names for a feature, and the feature grid does not, is said to be: %s", (_, report) => {
     const yours = beforeYouBuild(report).speaksAgainst.find((p) => p.id === "yours");
-    for (const part of yours?.text.replace(/^.*?: /, "").split("; ") ?? []) {
-      const [, feature, names] = /“(.+?)” by (.+?)(?: \(|\.?$)/.exec(part) ?? [];
+    for (const part of yours?.items ?? []) {
+      const [, feature, names] = /“(.+?)” by (.+?)\.(?:\s|$)/.exec(part) ?? [];
       // Two names for one thing are one, as the page has them ("e-invoicing", "auto e-invoice").
       const thing = thingOf(feature.toLowerCase());
       const listed = report.offer.filter((f) => thingOf(f.name) === thing).flatMap((f) => Object.keys(f.claimIdByCompetitor));
       if (listed.length === 0) continue;
       const unlisted = report.competitors.map((c) => c.name).filter((name) => names.includes(name) && !listed.includes(name));
-      for (const name of unlisted) expect(part.slice(part.indexOf(" (")), `${feature}: ${name}`).toContain(name);
+      for (const name of unlisted) expect(part.slice(part.indexOf(`by ${names}.`) + `by ${names}.`.length), `${feature}: ${name}`).toContain(name);
     }
     expect(BEFORE_VIEW.inWordsOnly("A", 1)).toContain("A");
   });

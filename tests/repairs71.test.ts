@@ -84,7 +84,8 @@ describe("what a report could not find out (issues 3, 5, 9, 14, 30, 52, 54)", ()
 
   it("says where prices may be for another country, and where no earlier copy was read", () => {
     const texts = unknownsOf(US).map((u) => u.text).join(" ");
-    expect(texts).toContain("No page for United States was found for Gong.io, Fireflies AI and Avoma");
+    // Gong.io is not named: no price of its was found, so there is none to doubt (RR-89).
+    expect(texts).toContain("No page for United States was found for Fireflies AI and Avoma");
     expect(texts).toContain("No earlier copy was read for Otter Business");
     expect(hasEarlierCopy(US, "Otter Business")).toBe(false);
     expect(reportToMarkdown(US)).toContain(REPORT_VIEW.noEarlierCopy);

@@ -195,7 +195,7 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
       cards.push({
         id: "price",
         title: one ? WORDS.priceTitleOne : WORDS.priceTitle,
-        value: one ? money(low.entry.currency, low.entry.perYear) : `${money(low.entry.currency, low.entry.perYear)} to ${money(high.entry.currency, high.entry.perYear)}`,
+        value: one ? (offered ? WORDS.offerFigure(money(low.entry.currency, low.entry.perYear)) : money(low.entry.currency, low.entry.perYear)) : `${money(low.entry.currency, low.entry.perYear)} to ${money(high.entry.currency, high.entry.perYear)}`,
         caption: `${one ? (tied ? CARE_VIEW.tiedOne(list.length) : WORDS.priceOne(list.length)) : WORDS.priceCaption(list.length, enterpriseOnly(report, rows).includes(high.name))}${offered}`,
         source: sourced,
         links,
@@ -205,11 +205,12 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
   }
   if (counts.trial.length + counts.freePlan.length > 0) {
     const viewers = counts.freePlan.filter((r) => forViewersOnly(report.claims.find((c) => c.id === r.freePlan))).map((r) => r.name);
+    const either = rows.filter((r) => r.freeTrial || r.freePlan).length;
     cards.push({
       id: "free",
       title: WORDS.freeTitle,
-      value: WORDS.of(counts.trial.length, m),
-      caption: WORDS.freeSentence(counts.trial.length, counts.freePlan.length),
+      value: WORDS.of(either, m),
+      caption: WORDS.freeSentence(either, counts.trial.length, counts.freePlan.length),
       source: WORDS.freeSource,
       links: rows.flatMap((r): Link[] => {
         const id = r.freeTrial ?? r.freePlan;

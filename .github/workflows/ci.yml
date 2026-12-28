@@ -29,13 +29,18 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
-  # The pages in a real browser (chromium), at desktop and phone size.
+  # The pages in a real browser (chromium): one job for each screen size in playwright.config.ts, side by side, so that a result
+  # takes about half as long (RR-87). A new screen size there needs a line here: tests/ciConfig.test.ts stops it from being forgotten.
   e2e:
     needs: verify
     runs-on: ubuntu-latest
-    # A run was about 20 minutes in RR-22, close to the earlier limit of 25. RR-24 added a test that opens every claim of every sample.
-    # RR-83: the whole suite now takes about 38 to 42 minutes, so runs were cancelled at 40.
-    timeout-minutes: 60
+    # One job for both sizes took about 40 minutes; each half is about 20.
+    timeout-minutes: 40
+    strategy:
+      # one size failing must not cancel the other: both results are wanted
+      fail-fast: false
+      matrix:
+        size: [desktop, phone]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,11 +49,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npm run e2e -- --project=${{ matrix.size }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e
+          name: e2e-${{ matrix.size }}
           path: |
             playwright-report
             test-results

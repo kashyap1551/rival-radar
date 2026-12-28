@@ -78,15 +78,19 @@ function Head({ report, brief }: { report: Report; brief: BriefData }) {
   );
 }
 
-function Cards({ brief }: { brief: BriefData }) {
-  if (brief.cards.length === 0) return null;
+/** From six companies on, the paper's first page is full: the card of what changed stands at the top of the second page instead (RR-83). */
+const MANY_COMPANIES = 6;
+
+function Cards({ cards, moved }: { cards: BriefData["cards"]; moved?: boolean }) {
+  if (cards.length === 0) return null;
   return (
     <ul className="b-cards">
-      {brief.cards.map((card) => {
+      {cards.map((card) => {
         const lead = firstOnly();
+        // What changed is listed in full above the cards on the screen.
+        const change = card.id === "change";
         return (
-          // What changed is listed in full above the cards on the screen.
-          <li key={card.id} className={card.id === "change" ? "b-card not-print:hidden" : "b-card"} data-card={card.id}>
+          <li key={card.id} className={change ? (moved ? "b-card hidden" : "b-card not-print:hidden") : "b-card"} data-card={card.id} data-moved={change && moved ? "" : undefined}>
             <h3 className="b-label">{card.title}</h3>
             <p>
               <span className={card.id === "change" ? "b-number b-number-name" : "b-number"}>{card.value}</span> <span className="b-caption">{card.caption}</span>
@@ -353,6 +357,8 @@ function MapPicture({ map }: { map: MarketMap }) {
 
 export function Brief({ report }: { report: Report }) {
   const brief = buildBrief(report);
+  const many = brief.rows.length >= MANY_COMPANIES;
+  const moved = many ? brief.cards.filter((card) => card.id === "change") : [];
   return (
     <section aria-labelledby="h-brief" id="brief" className="b-brief">
       <div className="sheet b-sheet" data-sheet="brief-1">
@@ -365,7 +371,7 @@ export function Brief({ report }: { report: Report }) {
           <div className="hidden print:block">
             <Matters report={report} brief={brief} id="print" />
           </div>
-          <Cards brief={brief} />
+          <Cards cards={brief.cards} moved={many} />
           <Field rows={brief.rows} large={brief.ladder.enterprise ?? []} viewers={brief.viewers} offers={brief.offers} unmatched={brief.unmatched} otherPlans={brief.otherPlans} reading={brief.hasReading} />
           {brief.hasReading ? <p className="b-note print:hidden">{WORDS.readingNote}</p> : null}
         </div>
@@ -374,6 +380,11 @@ export function Brief({ report }: { report: Report }) {
 
       <div className="sheet b-sheet" data-sheet="brief-2">
         <div className="sheet-body">
+          {moved.length > 0 ? (
+            <div className="hidden print:block">
+              <Cards cards={moved} />
+            </div>
+          ) : null}
           <PriceLadder ladder={brief.ladder} unmatched={brief.unmatched} />
           <MapPicture map={brief.map} />
         </div>

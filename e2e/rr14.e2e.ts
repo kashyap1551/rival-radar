@@ -88,7 +88,8 @@ const rooms = (page: Page) =>
 
 // RR-80: the same page is drawn a little taller on GitHub's computer than on this one, and a page that fits here can fail there. So each page is measured once more with every letter
 // and every line made 4% larger: what still has its room then, has it on a computer that draws the words a little differently.
-const TALLER = 1.04;
+// RR-83: GitHub's computer drew them about 6% larger, so each page is measured with 7% as well.
+const TALLER = [1.04, 1.07];
 
 async function drawTaller(page: Page, by: number) {
   await page.locator(".sheet").evaluateAll((sheets, factor) => {
@@ -256,19 +257,20 @@ for (const theme of ["light", "dark"] as const) {
       });
     }
 
-    for (const found of [...CASES, ...CASES.map((c) => ({ ...withLine(c, LINE), name: `${c.name} with the one line` }))]) {
-      test(`every printed page of ${found.name} keeps its room when the words are drawn 4% larger`, async ({ page }, info) => {
+    for (const taller of TALLER) for (const found of [...CASES, ...CASES.map((c) => ({ ...withLine(c, LINE), name: `${c.name} with the one line` }))]) {
+      const percent = Math.round((taller - 1) * 100);
+      test(`every printed page of ${found.name} keeps its room when the words are drawn ${percent}% larger`, async ({ page }, info) => {
         test.skip(info.project.name !== "desktop", "print has one size, whatever the screen is");
         await open(page, found);
         await page.setViewportSize(A4);
         await page.emulateMedia({ media: "print", colorScheme: theme });
         await interLoaded(page);
         const before = await page.locator('[data-sheet="brief-1"] .sheet-body').evaluate((e) => e.getBoundingClientRect().height);
-        await drawTaller(page, TALLER);
+        await drawTaller(page, taller);
         const after = await page.locator('[data-sheet="brief-1"] .sheet-body').evaluate((e) => e.getBoundingClientRect().height);
         expect(after, "the words are in fact larger").toBeGreaterThan(before);
         const all = await rooms(page);
-        console.log(`room 4% larger, ${found.name}, ${theme}: ${all.map((s) => `${s.name} ${s.room}`).slice(0, 2).join(", ")}`);
+        console.log(`room ${percent}% larger, ${found.name}, ${theme}: ${all.map((s) => `${s.name} ${s.room}`).slice(0, 2).join(", ")}`);
         expect(await misfits(page)).toEqual([]);
       });
     }

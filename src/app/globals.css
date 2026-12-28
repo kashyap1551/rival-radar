@@ -2960,3 +2960,47 @@ a[href^="mailto:"] {
     width: 100%;
   }
 }
+/* RR-83: GitHub's computer draws the words about 6% taller than this one, and with six companies or more the first page had no room left for that. The card of what changed goes to the
+   top of page two (Brief.tsx), the card before it takes the whole row, and the page closes up: less space between and inside the blocks, the price's card a little wider than its
+   neighbour. No word is removed and no letter made smaller. Pages with fewer companies are as before. */
+@media print {
+  .b-brief .sheet[data-sheet="brief-1"]:has(.b-table tbody tr:nth-child(6)) {
+    padding-top: 6mm;
+  }
+  .b-brief .sheet[data-sheet="brief-1"]:has(.b-table tbody tr:nth-child(6)) .b-eyebrow {
+    top: 6mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) {
+    gap: 1.2mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-idea {
+    margin-top: 1mm;
+    line-height: 1.35;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-verdict-line {
+    line-height: 1.2;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-unknowns {
+    margin-top: 0.5mm;
+    line-height: 1.22;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-todo {
+    gap: 0.8mm;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-todo li {
+    padding-block: 0.6mm;
+    line-height: 1.3;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-cards {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-cards > :nth-child(odd):has(+ [data-moved]) {
+    grid-column: 1 / -1;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-cards p:not(.b-source) {
+    line-height: 1.2;
+  }
+  .b-brief [data-sheet="brief-1"] .sheet-body:has(.b-table tbody tr:nth-child(6)) .b-source {
+    line-height: 1.22;
+  }
+}

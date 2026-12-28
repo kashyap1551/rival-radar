@@ -2,7 +2,7 @@
 // sentence case, with the short names of things in capitals ("CRM integration"). A name that already has a capital in it ("Zoom integration", "iOS app") only has its first letter raised.
 
 /** Words that are always written in capitals. Few on purpose: a word that is not here is left in lower case. */
-const ACRONYMS = new Set(["crm", "api", "apis", "sso", "ai", "sdk", "sla", "seo", "pdf", "csv", "ui", "ux", "gdpr", "hipaa", "ssl", "sms", "vpn", "erp", "kpi", "roi", "ocr", "url", "faq", "saml", "scim", "mfa", "rbac"]);
+const ACRONYMS = new Set(["crm", "api", "apis", "sso", "ai", "sdk", "sla", "seo", "pdf", "csv", "ui", "ux", "gdpr", "hipaa", "ssl", "sms", "vpn", "erp", "kpi", "roi", "ocr", "url", "faq", "saml", "scim", "mfa", "rbac", "gst", "vat", "pos"]);
 
 /** Short names that say which thing a feature is about. "AI" is left out: nearly every page of today says it. */
 const TELLING = ["crm", "api", "sso", "pdf", "csv", "sms", "ocr", "erp"];

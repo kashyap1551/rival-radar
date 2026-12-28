@@ -2,11 +2,12 @@
 
 Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF-ARCHIVE.md).
 
-## Where things are (27 December 2026)
+## Where things are (28 December 2026)
 
 - `main` is at `dd5b253` (pull request #47). It holds RR-00 to RR-65 and is live at https://rival-radar-olive.vercel.app.
 - RR-66 (UX-1) is on `rr-66-hero`, from `main`, pushed, no pull request ([round](rounds/RR-66.md)). The other four products are not in this repository.
 - **RR-67 to RR-79 are on `overnight-1227`**, which starts from `rr-66-hero`: a night of testing as a user and repairing, pushed, no pull request, nothing on the live site. What was found and what is open: [RR-68-issues.md](rounds/RR-68-issues.md), [SCORECARD.md](SCORECARD.md).
+- **RR-80 to RR-82 are on `week-1228`**, which starts from `overnight-1227`, pushed, no pull request, nothing on the live site. RR-80 makes room on the first printed page, for the test that failed only on GitHub ([round](rounds/RR-80.md)). RR-81 adds "Before you build" (`?view=before`; code only, `src/lib/brief/before.ts`), and RR-82 is the walk through it and its repairs ([RR-81](rounds/RR-81.md), [RR-82](rounds/RR-82.md)). The page is not printed and is not a tab.
 
 ## Done on 15 to 17 December
 
@@ -16,7 +17,7 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 ## Waiting
 
 - **Owner:** tag test with two people: `npx tsx scripts/agreeTagLabels.ts private/tag-labels-2-AB.json private/tag-labels-2-CD.json`. Blind kit: paste a chat assistant's answer into `private/blind-kit/chat-answer.txt`, run `npx tsx scripts/blindKit.ts`, and when founders reply `npx tsx scripts/blindKitTally.ts`. Read rows 381 to 387 and the case study (approved by the reviewer, not you).
-- **Reviewer (an AI):** read `overnight-1227` (it holds `rr-66-hero`). New wording is DRAFT: rows 394 to 524 of [WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). The record of printed words was made again in RR-71, RR-73, RR-75, RR-76, RR-77 and RR-78; neither the owner nor the reviewer has approved that. RR-75 also changes what a saved report shows: see [RR-75](rounds/RR-75.md), [RR-76](rounds/RR-76.md), [RR-77](rounds/RR-77.md) and [RR-78](rounds/RR-78.md). RR-77 adds counted reviews' numbers and quoted sums to the three samples.
+- **Reviewer (an AI):** read `overnight-1227` (it holds `rr-66-hero`), then `week-1228`. **Look at the GitHub run of `week-1228`**: `gh` is not installed on the builder's Mac, so whether RR-80 fixed the failing test there is not known. New wording is DRAFT: rows 394 to 557 of [WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). The record of printed words was made again in RR-71, RR-73, RR-75, RR-76, RR-77 and RR-78; neither the owner nor the reviewer has approved that. RR-75 also changes what a saved report shows: see [RR-75](rounds/RR-75.md), [RR-76](rounds/RR-76.md), [RR-77](rounds/RR-77.md) and [RR-78](rounds/RR-78.md). RR-77 adds counted reviews' numbers and quoted sums to the three samples.
 - **Builder:** nothing.
 - **Owner, to try:** a live run of the restaurant-scheduling idea: are Sling and Homebase named, are all copies read, is any "none offer" lesson shown? (RR-65 made no AI call.)
 - **Paid runs, only on the owner's go word:** `RR_CLAUDE_GO=yes npm run eval -- claude1`, `RR_SMOKE_GO=yes npm run eval -- smoke40`.
@@ -34,4 +35,4 @@ Read CLAUDE.md first. Older steps and known limits: [HANDOFF-ARCHIVE.md](HANDOFF
 
 ## Next round
 
-RR-80. Start from `main` once `overnight-1227` is merged; until then from `overnight-1227`.
+RR-83. Start from `main` once `week-1228` is merged; until then from `week-1228`.

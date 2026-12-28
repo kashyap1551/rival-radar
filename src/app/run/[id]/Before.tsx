@@ -1,10 +1,11 @@
 import { beforeYouBuild, MOST, type Point, type Proof, type Unknown } from "@/lib/brief/before";
+import { joinNames } from "@/lib/brief/unknowns";
 import { cutAtWord } from "@/lib/day0/text";
 import { dateInWords } from "@/lib/facts/words";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
 import { card, link } from "../../styles";
-import { BEFORE_VIEW as WORDS } from "../../wording";
+import { BEFORE_VIEW as WORDS, BRIEF_VIEW } from "../../wording";
 import { claimAnchor, Mark } from "./Brief";
 
 // "Before you build" (RR-81): what speaks for the idea and against it, each with the words it rests on, then what nobody knows yet with a small test for each. All of it is worked
@@ -28,6 +29,7 @@ function Quoted({ proof }: { proof: Proof }) {
       ) : null}
       <p className="meta text-sm text-muted wrap-anywhere">
         {proof.competitor}, {WORDS.readOn(dateInWords(proof.capturedAt))}
+        {proof.note ? ` (${proof.note})` : null}
         <Mark show={Boolean(proof.reading)} />
       </p>
       <p className="flex flex-wrap gap-x-4 text-sm text-muted">
@@ -52,8 +54,8 @@ function Side({ id, title, points }: { id: "for" | "against"; title: string; poi
       </h3>
       <ul>
         {points.map((point) => {
-          // The shortest words stand in the open, since they are the quickest to read; the others open below.
-          const [first, ...rest] = [...point.proofs].sort((a, b) => a.quote.length - b.quote.length);
+          // Code put the words that show the point best first; the others open below, under the names of the companies they are from.
+          const [first, ...rest] = point.proofs;
           return (
             <li key={point.id} className={`${card} mt-3`} data-point={point.id}>
               <p className="font-medium wrap-anywhere">{point.text}</p>
@@ -61,7 +63,7 @@ function Side({ id, title, points }: { id: "for" | "against"; title: string; poi
               <Quoted proof={first} />
               {rest.length > 0 ? (
                 <details className="mt-1">
-                  <summary className="min-h-10 cursor-pointer text-sm underline underline-offset-2">{WORDS.more(rest.length)}</summary>
+                  <summary className="min-h-10 cursor-pointer text-sm underline underline-offset-2">{WORDS.more(rest.length, joinNames([...new Set(rest.map((p) => p.competitor))]))}</summary>
                   {rest.map((proof) => (
                     <Quoted key={`${proof.sourceUrl} ${proof.quote}`} proof={proof} />
                   ))}
@@ -92,6 +94,14 @@ function Unknowns({ unknowns }: { unknowns: Unknown[] }) {
         {unknowns.map((unknown) => (
           <li key={unknown.id} className={`${card} mt-3`} data-unknown={unknown.id}>
             <p className="font-medium wrap-anywhere">{unknown.text}</p>
+              {unknown.note ? (
+                <p className="mt-2 text-sm text-muted">
+                  {unknown.note}{" "}
+                  <a className={press} href={viewHref("pricing")}>
+                    {WORDS.sumsLink}
+                  </a>
+                </p>
+              ) : null}
             <h4 className="mt-2 text-sm font-semibold">{unknown.test.title}</h4>
             <dl className="text-sm">
               {([[WORDS.testDo, unknown.test.do], [WORDS.testFor, unknown.test.forIt], [WORDS.testAgainst, unknown.test.against]] as const).map(([name, words]) => (
@@ -128,7 +138,9 @@ export function Before({ report }: { report: Report }) {
             <Side id="for" title={WORDS.forTitle} points={found.speaksFor} />
             <Side id="against" title={WORDS.againstTitle} points={found.speaksAgainst} />
           </div>
+          {[...found.speaksFor, ...found.speaksAgainst].some((point) => point.proofs.some((p) => p.reading)) ? <p className="mt-4 text-sm text-muted">{BRIEF_VIEW.readingNote}</p> : null}
           <Unknowns unknowns={found.unknowns} />
+          <p className="mt-4 text-sm text-muted">{WORDS.elsewhere}</p>
         </>
       )}
     </section>

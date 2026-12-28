@@ -5,6 +5,7 @@ import { unknownsOf } from "@/lib/brief/unknowns";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
 import { BEFORE_VIEW, BRIEF_VIEW, NEXT_VIEW, UNKNOWN_VIEW as WORDS } from "../../wording";
+import { quietButton } from "../../styles";
 import { claimAnchor, lessonAnchor, Mark } from "./Brief";
 
 // What matters for the idea, each with its proof one press away, and what the report could not find out (RR-71). The top of the report on the screen and the first page on paper draw this.
@@ -121,9 +122,9 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
               </li>
             ))}
           </ol>
-          {/* The founder's next question, "should I build it?", has a page of its own (RR-81). "b-goto": a link that stands alone, so it is 40 px high as the others are. */}
-          <p className="b-goto mt-2 text-sm">
-            <a href={viewHref("before")} className="b-link" hidden={!links}>
+          {/* The founder's next question, "should I build it?", has a page of its own (RR-81). A button, since a small link under a list was easy to miss (RR-82). */}
+          <p className="mt-3" hidden={!links}>
+            <a href={viewHref("before")} className={`${quietButton} min-h-10`}>
               {BEFORE_VIEW.lead}
             </a>
           </p>

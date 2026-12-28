@@ -5,7 +5,7 @@ import { dateInWords } from "../facts/words";
 import type { Lesson, LessonKind, Report } from "../report/types";
 import { money, priceConflicts } from "./money";
 import { changeSentence, firstChange, profilesOf, type Profile } from "./profile";
-import { nothingAbout } from "./unknowns";
+import { joinNames, nothingAbout } from "./unknowns";
 import { checkedReport } from "../report/unsupported";
 import { CARE_VIEW } from "../../app/wording";
 import { lackUnproven, namesOf, priceUnproven, reviewedBy, BILLED_MONTHLY, BILLED_YEARLY, billedUnlike, cheaperForOthers, enterpriseOnly, forViewersOnly, PLUS_VAT, usualPrice } from "./care";
@@ -169,9 +169,14 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
     const note = priceNote(report, rows);
     // On paper each price already says how it is billed and the table says which is an Enterprise plan's, and the page has no room to say either twice.
     const said = [...planNotes(report, rows), billedUnlike(report, rows)];
-    const paper = note ? said.reduce<string>((text, sentence) => (sentence ? text.replace(sentence, "") : text), note).replace(/\s+/g, " ").trim() : undefined;
+    const printed = note ? said.reduce<string>((text, sentence) => (sentence ? text.replace(sentence, "") : text), note).replace(/\s+/g, " ").trim() : undefined;
+    // A company whose page shows sums that name no plan is said to show them, or "the one company whose price was found" reads as if its pages named none (RR-82). On screen only.
+    const sums = unmatchedSums(report).map((s) => s.name);
+    const beside = sums.length > 0 ? WORDS.sumsBeside(joinNames(sums), sums.length) : null;
+    const shown = [note, beside].filter(Boolean).join(" ") || undefined;
+    const paper = beside ? (printed ?? "") : printed;
     if (counts.currencies.length > 1) {
-      cards.push({ id: "price", title: WORDS.priceTitle, value: WORDS.priceMixed, caption: WORDS.priceMixedCaption(counts.currencies.join(" and ")), source: WORDS.priceSource(list.length, m), links, ...(note ? { note, paperNote: paper } : {}) });
+      cards.push({ id: "price", title: WORDS.priceTitle, value: WORDS.priceMixed, caption: WORDS.priceMixedCaption(counts.currencies.join(" and ")), source: WORDS.priceSource(list.length, m), links, ...(shown ? { note: shown, paperNote: paper } : {}) });
     } else {
       const [low, high] = [list[0], list[list.length - 1]];
       const one = low.entry.perYear === high.entry.perYear;
@@ -182,7 +187,7 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
         caption: one ? WORDS.priceOne(list.length) : WORDS.priceCaption,
         source: WORDS.priceSource(list.length, m),
         links,
-        ...(note ? { note, paperNote: paper } : {}),
+        ...(shown ? { note: shown, paperNote: paper } : {}),
       });
     }
   }

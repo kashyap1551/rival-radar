@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { Before } from "@/app/run/[id]/Before";
 import { BEFORE_VIEW } from "@/app/wording";
 import { beforeYouBuild, MOST, type Point } from "@/lib/brief/before";
+import { buildBrief } from "@/lib/brief/brief";
+import { namedIn, namesOfIdea, speaksOf, writesName } from "@/lib/brief/ideaWords";
 import { parseReportFile } from "@/lib/report/file";
 import type { Claim, Report } from "@/lib/report/types";
 import { placeOf } from "@/lib/report/views";
@@ -154,5 +156,62 @@ describe("the page", () => {
 
   it("has an address of its own", () => {
     expect(placeOf("?view=before", false, false).view).toBe("before");
+  });
+});
+
+// RR-82: what the three invented founders' walk asked for (docs/rounds/RR-82.md).
+describe("what the walk asked for", () => {
+  const point = (id: string, name: string) => pointsOf(sample(id)).find((p) => p.id === name);
+  const price = (id: string) => beforeYouBuild(sample(id)).unknowns.find((u) => u.id === "price")!;
+
+  it("says which parts of the idea are already on rivals’ pages, counting what their quoted words say as well as their feature lists", () => {
+    expect(point("us-meeting-notes", "yours")!.text).toContain("“CRM integration” by Gong.io, Fireflies AI and Avoma");
+    expect(point("us-meeting-notes", "yours")!.text).toContain("“Meeting notes” by Otter Business and Avoma");
+    // Two names for one thing are one, and a name the idea writes with capitals is looked for in the quotes.
+    const india = point("in-gst-billing", "yours")!.text;
+    expect(india).toContain("“WhatsApp” by TallyPrime and myBillBook GST");
+    expect(india).toContain("“E-invoicing” by Zoho Books, TallyPrime, Busy GST and myBillBook GST");
+    expect(india).toContain("“E-way bill” by Zoho Books, TallyPrime and Busy GST");
+    expect(india).not.toContain("Auto");
+    expect(point("uk-mtd-bookkeeping", "yours")!.text).toContain("“Making Tax Digital” by FreeAgent Accounting");
+  });
+
+  it.each(SAMPLES.map((s) => s.id))("shows no quote of one company twice under one point: %s", (id) => {
+    for (const p of pointsOf(sample(id))) expect(new Set(p.proofs.map((q) => `${q.competitor}|${q.quote}`)).size).toBe(p.proofs.length);
+  });
+
+  it("finds a feature in an idea only when the idea names the whole of it, and in a quote only when its words stand together", () => {
+    expect(namedIn("records sales calls and meetings and writes the notes", "meeting notes")).toBe(true);
+    expect(namedIn("an app with payment reminders on WhatsApp", "whatsapp marketing")).toBe(false);
+    expect(namedIn("sends updates to HMRC", "ai assistant")).toBe(false);
+    expect(speaksOf("automated transcripts, meeting notes and summaries", "meeting notes")).toBe(true);
+    expect(speaksOf("Join any meeting. It is not a recorder of what you say in private, nor does it keep notes", "meeting notes")).toBe(false);
+    expect(namesOfIdea("Bookkeeping for UK traders that sends updates to HMRC for Making Tax Digital.")).toEqual(["HMRC", "Making Tax Digital"]);
+    expect(writesName("Ready for MTD.", "Making Tax Digital")).toBe(true);
+  });
+
+  it("does not call it a point for the idea that a rival sells through a sales team, where others let a buyer sign up", () => {
+    const ids = beforeYouBuild(sample("us-meeting-notes")).speaksFor.map((p) => p.id);
+    expect(ids).not.toContain("sales");
+    expect(ids).not.toContain("large");
+  });
+
+  it.each(SAMPLES.map((s) => s.id))("names as asking money the companies the brief's price card names: %s", (id) => {
+    const card = buildBrief(sample(id)).cards.find((c) => c.id === "price")!;
+    const asked = point(id, "paid")!.proofs.map((p) => p.competitor);
+    expect([...asked].sort()).toEqual(card.links.map((l) => l.label).sort());
+  });
+
+  it("says that other pages show sums that name no plan, beside the one price found", () => {
+    expect(price("uk-mtd-bookkeeping").note).toContain("FreeAgent Accounting and Xero Accounting also show sums");
+    const card = buildBrief(sample("uk-mtd-bookkeeping")).cards.find((c) => c.id === "price")!;
+    expect(card.note).toContain("FreeAgent Accounting and Xero Accounting also show sums");
+    expect(card.paperNote).toBe("");
+    expect(drawn(sample("uk-mtd-bookkeeping"))).toContain(BEFORE_VIEW.sumsLink);
+    expect(price("us-meeting-notes").note).toBeUndefined();
+  });
+
+  it("gives the highest price of a plan that is not only for large firms", () => {
+    expect(price("us-meeting-notes").test.do).toContain("The highest that is not an Enterprise plan is Otter Business");
   });
 });

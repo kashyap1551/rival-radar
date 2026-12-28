@@ -1,3 +1,4 @@
+import type { Searched } from "./searched";
 import { z } from "zod";
 import type { LedgerData } from "../ai/ledger";
 import type { BattlecardSet } from "../battlecards/types";
@@ -210,6 +211,8 @@ export type Report = {
   claims: Claim[];
   /** Absent when there are none, and in a report made before RR-76. */
   sums?: Sum[];
+  /** The parts of the idea searched for in what was read, and those with no word found (RR-85). Absent in a report made before. */
+  searched?: Searched;
   /** The numbers that code counted, each with the id that lessons cite (n001, ...). */
   counted: CountedNumber[];
   market: MarketPage;

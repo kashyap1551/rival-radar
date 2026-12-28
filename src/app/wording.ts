@@ -946,6 +946,15 @@ export const BEFORE_VIEW = {
   crowded: (names: string, n: number, of: number) => `${n < of ? `${n} of the ${of} companies looked at` : `${n} companies`} already sell something like this: ${names}.`,
   crowdedWhy: "A buyer has somewhere to go today. You would have to say why you.",
 
+  // DRAFT (RR-85): the parts of the reader's own idea that no page mentions, as far as a search for words can tell.
+  unseenTitle: "What nobody shows yet",
+  unseen: (list: string) => `No word of ${list} was found in anything read.`,
+  unseenNot: "Not finding it doesn’t prove that nobody has it.",
+  unseenAll: (list: string) => `Every part of your idea that could be searched for was found in words somewhere: ${list}.`,
+  unseenAllWhy: "A word on a page does not show that a company does that part.",
+  unseenVague: "Your idea is told in words too general to search for. Say what it does, and for whom.",
+  unseenSearched: (pages: number, companies: number, of: number) => `Searched: the words of ${pages} ${pages === 1 ? "page" : "pages"} with text, from ${companies} of ${of} companies, and of the careers pages, reviews and quotes saved with them.`,
+
   unknownTitle: "Nobody knows yet",
   unknownNote: "This report could not find these out, and they matter for your decision. The numbers in the tests are rules of thumb, not evidence.",
   testDo: "Do this",

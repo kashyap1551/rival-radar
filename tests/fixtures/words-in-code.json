@@ -862,7 +862,14 @@
   "The entry prices tied to a plan run from {} to {} a year.": 561,
   "The one entry price tied to a plan is {}’s, {} a year.": 561,
   "Our own count is different: a price for a month or a year was tied to a plan for {} of {}.": 561,
-  " ({} in {} own words, not in a feature list)": 562
+  " ({} in {} own words, not in a feature list)": 562,
+  "What nobody shows yet": 563,
+  "No word of {} was found in anything read.": 563,
+  "Not finding it doesn’t prove that nobody has it.": 563,
+  "Every part of your idea that could be searched for was found in words somewhere: {}.": 564,
+  "A word on a page does not show that a company does that part.": 564,
+  "Your idea is told in words too general to search for. Say what it does, and for whom.": 565,
+  "Searched: the words of {} {} with text, from {} of {} companies, and of the careers pages, reviews and quotes saved with them.": 566
  },
  "src/lib/access/codeRule.ts": {
   "ACCESS_CODE is too short: it needs at least {} characters. Use a long random code, or leave it unset.": "not shown: the server's log or a script"
@@ -1617,5 +1624,12 @@
  "src/lib/brief/ideaWords.ts": {
   "United States": "not shown: a place name the idea's own words are checked against, to leave it out",
   "United Kingdom": "not shown: a place name the idea's own words are checked against, to leave it out"
+ },
+ "src/lib/report/searched.ts": {
+  "i a an the their its his her them they it you your our we my me each every all any some one two three few many more most other same own new not no ": "not shown: code: a word list",
+  "app apps software tool tools platform service services product products system solution website site online mobile web simple easy small large little independent local cheap free ": "not shown: code: a word list",
+  "business businesses company companies people person user users customer customers buyer buyers owner owners someone anyone thing things way ways work works job jobs day days week weeks month months year years time ": "not shown: code: a word list",
+  "has have had was were been being will would could should may might also only just how what why up out off over again do does done": "not shown: code: a word list",
+  "record records get gets match matches make makes show shows track tracks create creates read reads turn turns find finds give gives manage manages book books see sees use uses need needs want wants save saves build builds run runs help helps helping improve improves start starts ask asks pay pays sell sells buy buys buying hire hires hiring promised": "not shown: code: a word list"
  }
 }

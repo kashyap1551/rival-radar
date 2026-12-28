@@ -3433,6 +3433,21 @@
           "completionTokens": 3488
         }
       }
+    },
+    "searched": {
+      "parts": [
+        "GST billing",
+        "invoicing",
+        "shops",
+        "traders",
+        "e-invoices",
+        "e-way bills",
+        "payment reminders",
+        "WhatsApp"
+      ],
+      "missing": [],
+      "pages": 10,
+      "companies": 5
     }
   }
 }

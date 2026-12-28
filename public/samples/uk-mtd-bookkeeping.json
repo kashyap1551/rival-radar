@@ -2611,6 +2611,21 @@
         "sourceUrl": "https://www.xero.com/uk/pricing-plans/",
         "capturedAt": "2026-12-07T01:22:35.608Z"
       }
-    ]
+    ],
+    "searched": {
+      "parts": [
+        "Bookkeeping",
+        "sole traders",
+        "landlords",
+        "digital records",
+        "quarterly updates",
+        "HMRC",
+        "Making Tax Digital",
+        "Income Tax"
+      ],
+      "missing": [],
+      "pages": 10,
+      "companies": 5
+    }
   }
 }

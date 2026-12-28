@@ -1,4 +1,5 @@
 import { sumsRead } from "./sums";
+import { searchedFor } from "./searched";
 import { mergeUsage, type LedgerData } from "../ai/ledger";
 import { isPrice, mayCoverSeveral, namedLine, otherLineCount, otherProductCount } from "../facts/fit";
 import { notFoundText } from "../facts/words";
@@ -255,13 +256,25 @@ export function assembleReport(run: RunRecord): Report {
     ];
   });
 
+  const claims = claimsOf(built);
+  // RR-85: the idea's parts are searched for here, where the pages' whole text still is. Careers pages, reviews and quotes count too, so that nothing quoted is ever said to be missing.
+  const searched = searchedFor(
+    run.idea,
+    confirmed.map((c) => (run.evidence?.pages[c.domain]?.pages ?? []).map((p) => p.text)),
+    [
+      ...Object.values(run.evidence?.selling ?? {}).map((s) => s.page?.text ?? ""),
+      ...Object.values(run.evidence?.reviews ?? {}).flatMap((r) => r.texts.flatMap((t) => [t.text, t.body ?? ""])),
+      ...claims.map((c) => c.quote),
+    ],
+  );
+
   return {
     mode: run.mode,
     idea: run.idea,
     countries: run.countries,
     createdAt: new Date(run.createdAt).toISOString(),
     competitors: confirmed.map((c) => ({ name: c.product, domain: c.domain, reason: c.reason })),
-    claims: claimsOf(built),
+    claims,
     counted: built.counts,
     market: { players, summary: qualifyDenominators(lessons?.summary ?? [], built.counts, confirmed.length) },
     positioning,
@@ -271,6 +284,7 @@ export function assembleReport(run: RunRecord): Report {
     selling,
     voice,
     ...(sums.length > 0 ? { sums } : {}),
+    ...(searched.pages > 0 ? { searched } : {}),
     lessons: qualifyDenominators(lessons?.lessons ?? [], built.counts, confirmed.length),
     sources: {
       used: sourcesOf(run),

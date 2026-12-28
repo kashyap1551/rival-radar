@@ -2,6 +2,7 @@ import { beforeYouBuild, MOST, type Point, type Proof, type Unknown } from "@/li
 import { joinNames } from "@/lib/brief/unknowns";
 import { cutAtWord } from "@/lib/day0/text";
 import { dateInWords } from "@/lib/facts/words";
+import { unseenOf } from "@/lib/report/searched";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
 import { card, link } from "../../styles";
@@ -118,6 +119,21 @@ function Unknowns({ unknowns }: { unknowns: Unknown[] }) {
   );
 }
 
+/** The parts of the reader's idea that nothing read mentions (RR-85), or that there are none, and what was searched. */
+function Unseen({ report }: { report: Report }) {
+  const unseen = unseenOf(report);
+  if (!unseen) return null;
+  const list = (parts: string[]) => joinNames(parts.map((part) => `“${part}”`));
+  const [says, why] = unseen.parts.length === 0 ? [WORDS.unseenVague, null] : unseen.missing.length > 0 ? [WORDS.unseen(list(unseen.missing)), WORDS.unseenNot] : [WORDS.unseenAll(list(unseen.parts)), WORDS.unseenAllWhy];
+  return (
+    <div className="mt-6" data-unseen="">
+      <h3 className="font-semibold">{WORDS.unseenTitle}</h3>
+      <p className="mt-2 max-w-prose">{why ? `${says} ${why}` : says}</p>
+      {unseen.parts.length > 0 ? <p className="mt-1 max-w-prose text-sm text-muted">{WORDS.unseenSearched(unseen.pages, unseen.companies, unseen.of)}</p> : null}
+    </div>
+  );
+}
+
 export function Before({ report }: { report: Report }) {
   const found = beforeYouBuild(report);
   const empty = found.speaksFor.length === 0 && found.speaksAgainst.length === 0 && found.unknowns.length === 0;
@@ -139,6 +155,7 @@ export function Before({ report }: { report: Report }) {
             <Side id="against" title={WORDS.againstTitle} points={found.speaksAgainst} />
           </div>
           {[...found.speaksFor, ...found.speaksAgainst].some((point) => point.proofs.some((p) => p.reading)) ? <p className="mt-4 text-sm text-muted">{BRIEF_VIEW.readingNote}</p> : null}
+          <Unseen report={report} />
           <Unknowns unknowns={found.unknowns} />
           <p className="mt-4 text-sm text-muted">{WORDS.elsewhere}</p>
         </>

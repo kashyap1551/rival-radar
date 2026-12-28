@@ -3981,6 +3981,19 @@
           "completionTokens": 7958
         }
       }
+    },
+    "searched": {
+      "parts": [
+        "sales calls",
+        "meetings",
+        "notes",
+        "action items",
+        "CRM",
+        "sales teams"
+      ],
+      "missing": [],
+      "pages": 9,
+      "companies": 3
     }
   }
 }

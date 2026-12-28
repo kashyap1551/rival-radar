@@ -1,3 +1,4 @@
+import { printedPrices } from "./printed";
 import { unmatchedSums } from "./sums";
 import { CARE_VIEW, UNKNOWN_VIEW as WORDS } from "../../app/wording";
 import { COUNTRY_NAMES } from "../intake/types";
@@ -77,7 +78,9 @@ const OWN_ADDRESS: Record<Country, RegExp> = { US: /\/(?:us|en-us)(?:\/|$)/i, IN
 function ofTheCountry(report: Report, name: string): boolean {
   const claims = new Map(report.claims.map((c) => [c.id, c]));
   const plans = report.pricing.find((p) => p.competitor === name)?.plans ?? [];
-  const amounts = plans.flatMap((p) => (claims.has(p.claimId) ? amountsOfClaim(claims.get(p.claimId)!) : []));
+  // A price printed with no plan named is in a currency too (RR-86): pounds on a page say as much there as beside a plan.
+  const printed = printedPrices(report).filter((p) => p.name === name);
+  const amounts = [...plans.flatMap((p) => (claims.has(p.claimId) ? amountsOfClaim(claims.get(p.claimId)!) : [])), ...printed];
   // The dollar is many countries' money, so it says nothing about which country a price is for. The rupee and the pound do.
   if (amounts.length > 0 && amounts.every((a) => report.countries.some((code) => code !== "US" && CURRENCY_OF[code] === a.currency))) return true;
   return usedBy(report, name).some((source) => isPage(source.what) && !source.readFromArchive && report.countries.some((code) => OWN_ADDRESS[code].test(source.url)));
@@ -94,7 +97,9 @@ export function unknownsOf(report: Report): Unknown[] {
   };
 
   // Each of these has its own line: how much of it was read, and where to look by hand.
-  for (const { name, domain } of report.competitors) if (nothing.has(name)) out.push({ id: "nothing", text: WORDS.nothing(name, pagesReadOf(report, name), domain) });
+  const spokenOf = (name: string) => report.voice.some((row) => row.competitor === name && row.counts.some((c) => c.tagged > 0));
+  for (const { name, domain } of report.competitors)
+    if (nothing.has(name)) out.push({ id: "nothing", text: spokenOf(name) ? `${WORDS.nothing(name, pagesReadOf(report, name), domain)} ${WORDS.butSaid}` : WORDS.nothing(name, pagesReadOf(report, name), domain) });
   // RR-77: where a page showed sums that name no plan, it is not the same as finding nothing.
   const seen = new Set(unmatchedSums(report).map((s) => s.name));
   add("price", known.filter((name) => !hasPriceSide(report, name).price && !seen.has(name)), WORDS.noPrice);

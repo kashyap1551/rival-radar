@@ -77,7 +77,7 @@ describe("the price card", () => {
     expect(card.links[0].detail).toContain(BRIEF_VIEW.plusVat);
     expect(card.title).toBe(BRIEF_VIEW.priceTitleOne);
     // RR-84: two more companies print a price that names no plan, so the one here is the one whose price is tied to a plan.
-    expect(card.caption).toBe(CARE_VIEW.tiedOne(1));
+    expect(card.caption).toBe(`${CARE_VIEW.tiedOne(1)}${BRIEF_VIEW.onOffer("£97")}`);
   });
 });
 

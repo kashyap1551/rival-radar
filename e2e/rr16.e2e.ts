@@ -24,6 +24,9 @@ import { accessible, watch } from "./helpers";
 // Recorded again for uk-mtd-bookkeeping only in RR-84 (28 December 2026), NOT yet approved by the owner or the reviewer: prices that name no plan are printed as prices, under a new heading, and
 // "price was found" reads "price is tied to a plan". docs/rounds/RR-84.md says which lines changed.
 
+// Recorded again for all three in RR-86 (28 December 2026), NOT yet approved by the owner or the reviewer: the price card says how many companies its figures come from, the line on App
+// Store apps says the search can miss one, an offer price is worded as one, and the UK page no longer doubts the country of prices printed in pounds. docs/rounds/RR-86.md says which.
+
 // The rest of this file is the new look on the screen (parts B and D).
 
 /**

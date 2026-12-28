@@ -103,11 +103,11 @@ describe("who asks money", () => {
   it("names the UK's three, where the price card can compare one", () => {
     expect(companiesAsking(UK)).toEqual(["FreeAgent Accounting", "Xero Accounting", "KashFlow Accounting"]);
     expect(printedPrices(UK).map((p) => p.sentence)).toEqual([
-      "FreeAgent Accounting prints £33 a month (less at first, as an offer), plan not named",
-      "Xero Accounting prints £18 to £70 a month, plus VAT (less at first, as an offer), plan not named",
+      "FreeAgent Accounting prints £33 a month (the usual price, not the lower one on offer), plan not named",
+      "Xero Accounting prints £18 to £70 a month, plus VAT (the usual price, not the lower one on offer), plan not named",
     ]);
     const card = buildBrief(UK).cards.find((c) => c.id === "price")!;
-    expect(card.caption).toBe(CARE_VIEW.tiedOne(1));
+    expect(card.caption).toBe(`${CARE_VIEW.tiedOne(1)}${BRIEF_VIEW.onOffer("£97")}`);
     expect(card.source).toBe(CARE_VIEW.tiedSource(1, 5));
   });
 

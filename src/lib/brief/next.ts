@@ -51,7 +51,8 @@ export function nextSteps(report: Report): NextStep[] {
     });
     // Where a company's page showed sums, they follow with their own words, and it is not among those nothing was found for.
     const seen = unmatchedSums(report);
-    const names = joinNames(missing.filter((r) => !seen.some((s) => s.name === r.name)).map((r) => r.name));
+    // One whose price is no entry price has its own sentence below, and is not also named as one that nothing was found for (RR-86).
+    const names = joinNames(missing.filter((r) => !seen.some((s) => s.name === r.name) && !(r.entry && r.entry.value > 0)).map((r) => r.name));
     const text = !names ? (found.length > 0 ? WORDS.foundOnly(joinNames(found)) : "") : found.length > 0 ? WORDS.price(names, joinNames(found)) : WORDS.noPrice(names);
     // The pricing page that was read, where there is one; else the company's home page.
     const pageOf = (name: string, domain: string) => report.sources.used.find((s) => !s.readFromArchive && s.what === `${name}: pricing page`)?.url ?? `https://${domain}`;

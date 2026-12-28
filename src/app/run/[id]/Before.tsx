@@ -127,7 +127,7 @@ function Unseen({ report }: { report: Report }) {
   const [says, why] = unseen.parts.length === 0 ? [WORDS.unseenVague, null] : unseen.missing.length > 0 ? [WORDS.unseen(list(unseen.missing)), WORDS.unseenNot] : [WORDS.unseenAll(list(unseen.parts)), WORDS.unseenAllWhy];
   return (
     <div className="mt-6" data-unseen="">
-      <h3 className="font-semibold">{WORDS.unseenTitle}</h3>
+      <h3 className="font-semibold">{unseen.missing.length > 0 ? WORDS.unseenTitle : WORDS.unseenNoneTitle}</h3>
       <p className="mt-2 max-w-prose">{why ? `${says} ${why}` : says}</p>
       {unseen.parts.length > 0 ? <p className="mt-1 max-w-prose text-sm text-muted">{WORDS.unseenSearched(unseen.pages, unseen.companies, unseen.of)}</p> : null}
     </div>

@@ -506,6 +506,8 @@ export const ANSWER_VIEW = {
     reviews: (n: number) => (n === 1 ? "review" : "reviews"),
   },
   reviewsRead: "App Store reviews read",
+  // DRAFT (RR-86): under the same number, where only the newest of each company are counted.
+  reviewsCounted: (n: number) => `; the newest of each company, ${n.toLocaleString("en-US")} in all, are counted`,
   // RR-31: what the "sources" figure is made of. A list is the App Store reviews of one country, or the Hacker News comments: one source, many reviews. The two numbers always add up to the figure (tests/screen.test.ts).
   madeOf: (pages: number, lists: number, other: number) =>
     [
@@ -585,7 +587,9 @@ export const BRIEF_VIEW = {
   buyAlsoSelf: (n: number, m: number) => `At ${n} of those ${m}, you can also sign up yourself.`,
   priceTitle: "Price range",
   // DRAFT (RR-71): the price card says what was compared, names every company it counts, and says what each price is.
-  priceCaption: "cheapest price found at each company, lowest to highest, a year",
+  priceCaption: (companies: number, large: boolean) => `cheapest price found at each of ${companies} companies, lowest to highest, a year${large ? "; the highest is an Enterprise plan" : ""}`,
+  // DRAFT (RR-86): the large figure on the price card says where it is a price on offer.
+  onOffer: (price: string) => `; ${price} is a price on offer, not the usual one`,
   // DRAFT (RR-73): one number is not a range.
   priceTitleOne: "Price found",
   sumsBeside: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums that name no plan, so ${n === 1 ? "it is" : "they are"} not in this figure.`,
@@ -779,9 +783,17 @@ export const UNKNOWN_VIEW = {
   noPrice: (names: string, n: number) => `No price was found for ${names}. Look at ${n === 1 ? "its" : "their"} own pricing ${n === 1 ? "page" : "pages"}.`,
   country: (names: string, n: number, country: string) => `No page for ${country} was found for ${names}, so ${n === 1 ? "its" : "their"} prices may be for another country.`,
   noHistory: (names: string) => `No earlier copy was read for ${names}, so changes there are not known.`,
-  noReviews: (names: string) => `No App Store reviews were counted for ${names}: no app that is clearly theirs was found.`,
+  noReviews: (names: string) => `No App Store reviews were counted for ${names}: the search found no app that is clearly theirs, and it can miss one.`,
+  // DRAFT (RR-86): after "No fact was found on its pages", where reviews or comments still speak of the company.
+  butSaid: "What is said of it here comes from people’s reviews and comments.",
   noLessons: "Too little was found to write lessons.",
   all: "All that could not be read, and why",
+  // DRAFT (RR-86): on the screen, how far the list of companies goes, and what a lesson rests on.
+  onlyThese: (n: number) => `Only ${n === 1 ? "one company was" : `${n} companies were`} looked at. Others may sell the same thing.`,
+  restsReviews: (n: number) => `${n} quoted App Store ${n === 1 ? "review" : "reviews"}`,
+  restsCounts: (n: number) => `${n} ${n === 1 ? "count" : "counts"} of this report`,
+  restsQuotes: (n: number) => `${n} ${n === 1 ? "quote" : "quotes"} from company pages or comments`,
+  rests: (parts: string) => `Rests on ${parts}.`,
   again: "Start again with other companies",
   thin: (name: string, pages: number, domain: string) => `${name}: ${pages.toLocaleString("en-US")} of its pages and copies ${pages === 1 ? "was" : "were"} read, and no price, free plan or free trial was found. Look it up at ${domain}.`,
   noneRead: (name: string, domain: string) => `${name}: none of its pages could be read. Look it up at ${domain}.`,
@@ -844,7 +856,7 @@ export const CARE_VIEW = {
   printedNoPeriod: (price: string) => `${price} with no month or year`,
   printedPerSeat: "per seat",
   printedVat: ", plus VAT",
-  printedOffer: " (less at first, as an offer)",
+  printedOffer: " (the usual price, not the lower one on offer)",
   printsUnstated: (name: string, price: string, large: boolean) => `${name} prints ${price} with no month or year${large ? " (an Enterprise plan)" : ""}`,
   tiedOne: (companies: number) => (companies === 1 ? "a year, at the one company whose price is tied to a plan" : "a year, at every company whose price is tied to a plan"),
   tiedSource: (priced: number, m: number) => `${priced} of ${m} had a price tied to a plan, for a month or a year:`,
@@ -905,7 +917,7 @@ export const BEFORE_VIEW = {
   yours: (list: string) => `Parts of your idea are already on rivals’ pages: ${list}.`,
   feature: (feature: string, names: string) => `“${feature}” by ${names}`,
   inWordsOnly: (names: string, n: number) => ` (${names} in ${n === 1 ? "its" : "their"} own words, not in a feature list)`,
-  yoursWhy: "These alone will not set you apart. More companies may offer them than are named: only the pages read are counted.",
+  yoursWhy: "Yours may need them too, but having them will not set you apart. More companies may offer them than are named: only the pages read are counted.",
   largePlan: "an Enterprise plan",
   noPlanNamed: "plan not named",
   noPeriodNamed: "no month or year named",
@@ -948,15 +960,16 @@ export const BEFORE_VIEW = {
 
   // DRAFT (RR-85): the parts of the reader's own idea that no page mentions, as far as a search for words can tell.
   unseenTitle: "What nobody shows yet",
+  unseenNoneTitle: "Your idea’s words, searched for",
   unseen: (list: string) => `No word of ${list} was found in anything read.`,
   unseenNot: "Not finding it doesn’t prove that nobody has it.",
   unseenAll: (list: string) => `Every part of your idea that could be searched for was found in words somewhere: ${list}.`,
-  unseenAllWhy: "A word on a page does not show that a company does that part.",
+  unseenAllWhy: "A word on a page does not show that a company does that part, so this does not say there is no gap.",
   unseenVague: "Your idea is told in words too general to search for. Say what it does, and for whom.",
-  unseenSearched: (pages: number, companies: number, of: number) => `Searched: the words of ${pages} ${pages === 1 ? "page" : "pages"} with text, from ${companies} of ${of} companies, and of the careers pages, reviews and quotes saved with them.`,
+  unseenSearched: (pages: number, companies: number, of: number) => `Searched: the text of ${pages} company ${pages === 1 ? "page" : "pages"} as ${pages === 1 ? "it is" : "they are"} now, from ${companies} of ${of} companies, and the careers pages, reviews and quotes saved with them. Of the earlier copies, only quoted words were searched.${companies < of ? " The other companies’ pages saved almost no text." : ""}`,
 
   unknownTitle: "Nobody knows yet",
-  unknownNote: "This report could not find these out, and they matter for your decision. The numbers in the tests are rules of thumb, not evidence.",
+  unknownNote: "This report could not find these out, and they matter for your decision. The numbers in the tests are rules of thumb, not evidence. It also does not know what yours would cost to build, or whether a rule or an official approval applies to it: find that out before you spend money.",
   testDo: "Do this",
   testFor: "Speaks for the idea",
   testAgainst: "Speaks against it",
@@ -982,7 +995,7 @@ export const BEFORE_VIEW = {
     forIt: "You could charge about the same or less, for something better, and still earn enough.",
     against: "They charge less than you would need to earn a living.",
   }),
-  sumsToo: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums on ${n === 1 ? "its own page" : "their own pages"} that name no plan, so they are not in the lowest and highest here.`,
+  sumsToo: (names: string, n: number) => `${names} also ${n === 1 ? "shows" : "show"} sums on ${n === 1 ? "its own page" : "their own pages"} that name no plan, so they are not compared with the prices that are tied to a plan.`,
   sumsLink: "See those sums",
   elsewhere: "This page holds only what code can count or match to a quote. The AI’s ideas about gaps to take are on the brief.",
   complaintsUnknown: "What their users dislike: too few poor reviews were read to say.",

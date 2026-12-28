@@ -1495,6 +1495,12 @@
 .b-table td:nth-child(n + 3) {
   white-space: nowrap;
 }
+/* A price told as a sentence (RR-86) is the one thing in those columns that may run to a second line: on one line it left no room for who each company is for. */
+.b-said {
+  display: block;
+  min-width: 11rem;
+  white-space: normal;
+}
 .b-audience {
   width: 34%;
   max-width: 0;

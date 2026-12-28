@@ -187,11 +187,16 @@ function cardsOf(report: Report, counts: Counts, rows: readonly Profile[]): Card
     } else {
       const [low, high] = [list[0], list[list.length - 1]];
       const one = low.entry.perYear === high.entry.perYear;
+      // A figure that is a price on offer says so beside itself, or a reader takes it for what the product costs (RR-86).
+      const offered = (one ? [low] : [low, high])
+        .filter((r) => usualPrice(report.claims.find((c) => c.id === r.entry.claimId)?.quote ?? ""))
+        .map((r) => WORDS.onOffer(money(r.entry.currency, r.entry.perYear)))
+        .join("");
       cards.push({
         id: "price",
         title: one ? WORDS.priceTitleOne : WORDS.priceTitle,
         value: one ? money(low.entry.currency, low.entry.perYear) : `${money(low.entry.currency, low.entry.perYear)} to ${money(high.entry.currency, high.entry.perYear)}`,
-        caption: one ? (tied ? CARE_VIEW.tiedOne(list.length) : WORDS.priceOne(list.length)) : WORDS.priceCaption,
+        caption: `${one ? (tied ? CARE_VIEW.tiedOne(list.length) : WORDS.priceOne(list.length)) : WORDS.priceCaption(list.length, enterpriseOnly(report, rows).includes(high.name))}${offered}`,
         source: sourced,
         links,
         ...(shown ? { note: shown, paperNote: paper } : {}),

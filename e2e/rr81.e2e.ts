@@ -38,8 +38,8 @@ for (const theme of ["light", "dark"] as const) {
         await expect(column.locator("[data-fewer]")).toHaveCount(points.length < 3 ? 1 : 0);
       }
       await expect(before.locator("[data-unknown]")).toHaveCount(found.unknowns.length);
-      // RR-85: what was searched for and not found, or that every part was found.
-      await expect(before.locator("[data-unseen]")).toContainText(BEFORE_VIEW.unseenTitle);
+      // RR-85: what was searched for and not found, or that every part was found. The heading says which (RR-86).
+      await expect(before.locator("[data-unseen]")).toContainText(reportOf(sample.id).searched!.missing.length > 0 ? BEFORE_VIEW.unseenTitle : BEFORE_VIEW.unseenNoneTitle);
       await accessible(page);
       await page.screenshot({ path: `screenshots/rr-81/${sample.id}-${info.project.name}-${theme}.png`, fullPage: true });
 

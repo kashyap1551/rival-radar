@@ -62,7 +62,10 @@ function Numbers({ report }: { report: Report }) {
     price_changes: (stat) => (stat.names ?? []).join(", "),
     competitors: () => report.competitors.map((c) => c.name).join(", "),
     sources: (stat) => (stat.made ? WORDS.madeOf(stat.made.pages, stat.made.lists, stat.made.other) : REPORT_VIEW.usedTitle),
-    reviews: () => WORDS.reviewsRead,
+    reviews: (stat) => {
+      const counted = report.voice.flatMap((row) => row.counts).reduce((sum, c) => sum + (c.source === "appstore" ? c.tagged : 0), 0);
+      return counted > 0 && counted < stat.figure ? `${WORDS.reviewsRead}${WORDS.reviewsCounted(counted)}` : WORDS.reviewsRead;
+    },
   };
   return (
     <ul className="stats" aria-label={WORDS.numbers}>

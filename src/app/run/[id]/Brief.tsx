@@ -117,7 +117,7 @@ function Cards({ cards, moved }: { cards: BriefData["cards"]; moved?: boolean })
 function entryCell(row: Profile, lead: boolean, large: boolean, offer: boolean, unmatched: boolean, other: string | undefined, printed: string | undefined) {
   if (unmatched)
     return (
-      <a href={viewHref("pricing")} className="b-link">
+      <a href={viewHref("pricing")} className="b-link b-said">
         {printed ?? CARE_VIEW.sumsCell}
       </a>
     );

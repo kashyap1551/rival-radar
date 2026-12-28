@@ -2,7 +2,7 @@ import { lessonLabel } from "@/lib/report/shownWords";
 import type { Brief } from "@/lib/brief/brief";
 import { nextSteps } from "@/lib/brief/next";
 import { printedPrices } from "@/lib/brief/printed";
-import { unknownsOf } from "@/lib/brief/unknowns";
+import { joinNames, unknownsOf } from "@/lib/brief/unknowns";
 import type { Report } from "@/lib/report/types";
 import { viewHref } from "@/lib/report/views";
 import { BEFORE_VIEW, BRIEF_VIEW, NEXT_VIEW, UNKNOWN_VIEW as WORDS } from "../../wording";
@@ -29,12 +29,23 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
             {brief.lessons.map(({ lesson, text, reading, unproven }) => {
               const proof = lesson.claimIds.find((claim) => claims.has(claim));
               const counts = report.counted.find((n) => lesson.claimIds.includes(n.id));
+              // How much the lesson stands on (RR-86): one review reads differently from twenty. An example picked from the counted reviews is one review.
+              const reviews = lesson.claimIds.filter((c) => report.counted.some((n) => n.id === c && n.example && / App Store review /.test(n.text)) || report.claims.some((q) => q.id === c && q.sourceUrl.includes("apps.apple.com"))).length;
+              const quotes = lesson.claimIds.filter((c) => report.claims.some((q) => q.id === c && !q.sourceUrl.includes("apps.apple.com")) || report.counted.some((n) => n.id === c && n.example && !/ App Store review /.test(n.text))).length;
+              // A tally ("11 of 12") rests on more than the reviews quoted, so it is said too.
+              const tallies = lesson.claimIds.filter((c) => report.counted.some((n) => n.id === c && !n.example)).length;
+              const rests = [...(reviews > 0 ? [WORDS.restsReviews(reviews)] : []), ...(quotes > 0 ? [WORDS.restsQuotes(quotes)] : []), ...(tallies > 0 ? [WORDS.restsCounts(tallies)] : [])];
               return (
                 <li key={lesson.id}>
                   {lessonLabel(lesson.kind, text) ? <span className={`b-kind b-kind-${lesson.kind}`}>{lessonLabel(lesson.kind, text)}</span> : null}
                   <span className="b-clamp">{text}</span>
                   <Mark show={reading} />
                   {unproven ? <span className="block text-muted" data-unproven="">{unproven}</span> : null}
+                  {id === "screen" && rests.length > 0 ? (
+                    <span className="block text-muted no-print" data-rests="">
+                      {WORDS.rests(joinNames(rests))}
+                    </span>
+                  ) : null}
                   <span className="b-more no-print" hidden={!links}>
                     {proof ? (
                       <a href={`#${claimAnchor(proof)}`} className="b-link">
@@ -66,6 +77,7 @@ export function Matters({ report, brief, id, links = true }: { report: Report; b
               <li key={unknown.text}>{unknown.text}</li>
             ))}
           </ul>
+          {id === "screen" ? <p className="b-note no-print">{WORDS.onlyThese(report.competitors.length)}</p> : null}
           <p className="b-note no-print" hidden={!links}>
             <a href={viewHref("sources")} className="b-link">
               {WORDS.all}

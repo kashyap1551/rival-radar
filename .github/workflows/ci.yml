@@ -34,7 +34,8 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     # A run was about 20 minutes in RR-22, close to the earlier limit of 25. RR-24 added a test that opens every claim of every sample.
-    timeout-minutes: 40
+    # RR-83: the whole suite now takes about 38 to 42 minutes, so runs were cancelled at 40.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

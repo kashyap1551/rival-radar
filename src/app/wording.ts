@@ -1013,3 +1013,28 @@ export const BEFORE_VIEW = {
     against: "Fewer than one in 100 does. In between, it is not settled: change the page and try again.",
   },
 } as const;
+
+/** Three ways a report could begin (RR-88), to be shown to people before the page is changed. No page of the site shows these yet. DRAFT. */
+export const OPENINGS_VIEW = {
+  fromPages: (names: string) => `Counted from the pages of ${names}.`,
+  span: (low: string, high: string) => `${low} to ${high}`,
+  range: (range: string, perSeat: boolean, n: number, of: number) => `Prices found run from ${range} a year${perSeat ? " per user" : ""}, at ${n} of ${of} competitors.`,
+  yearly: (price: string, offer: boolean, name: string) => `${price} a year${offer ? " on offer" : ""} at ${name}`,
+  monthly: (range: string) => `${range} a month`,
+  oneAndPrinted: (one: string, printed: string, n: number) => `Paid prices found: ${one}, and ${printed} at ${n} ${n === 1 ? "other that names" : "others that name"} no plan.`,
+  onlyOne: (one: string, rest: number) => `One paid price was found: ${one}. None was found for the other ${rest}.`,
+  printedOnly: (printed: string, n: number, of: number) => `Paid prices found are ${printed}, at ${n} of ${of} competitors, with no plan named.`,
+  noPrice: (of: number) => `No paid price was found on the pages read of the ${of} competitors.`,
+  mixed: (currencies: string, n: number, of: number) => `The paid prices found are in ${currencies}, at ${n} of ${of} competitors, so they are not compared.`,
+  fromPricing: (names: string) => `The cheapest price found on the pages of ${names}.`,
+  enterprise: (name: string, price: string) => `${price} is ${name}’s Enterprise plan, the only price found for it.`,
+  usual: (name: string, price: string) => `${name}’s page gives ${price} as the usual price.`,
+  vat: (name: string) => `${name}’s price is plus VAT.`,
+  unstated: (name: string, price: string, large: boolean) => `${name} prints ${price} with no month or year${large ? " (an Enterprise plan)" : ""}.`,
+  none: (names: string) => `No price was found for ${names}.`,
+  complaint: (topics: string, n: number, companies: number, of: number, equal: number) => `In 1 and 2 star app reviews, the most frequent complaint is ${topics}: ${n} reviews${equal > 1 ? " each" : ""}, at ${companies} of ${of} competitors.`,
+  fromReviews: (names: string) => `Counted from 1 and 2 star reviews among the newest App Store reviews read of ${names}. An AI sorted each review into topics, and code counted them.`,
+  noApps: (names: string) => `No app store reviews were counted for ${names}.`,
+  noneCounted: (read: number, of: number) => `No honest line can be made: no poor app review about any one thing was counted (app reviews were counted for ${read} of ${of} competitors).`,
+  tooFew: (topics: string, n: number, companies: number, read: number, of: number) => `No honest line can be made: ${topics} is named most often in poor app reviews (${n}), but only at ${companies} of the ${of} competitors. App reviews were counted for ${read} of them.`,
+} as const;
